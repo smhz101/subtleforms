@@ -15,8 +15,9 @@
     "start:block": "wp-scripts start ./resources/blocks/form/index.js --output-path=./build/blocks/form",
     "build:block": "wp-scripts build ./resources/blocks/form/index.js --output-path=./build/blocks/form && cp resources/blocks/form/block.json resources/blocks/form/editor.css build/blocks/form/",
     "build:flags": "node bin/build-flag-files.js",
+    "build:strings": "node bin/build-frontend-strings.js",
     "build:notices": "node bin/build-third-party-notices.js",
-    "build:all": "npm run build && npm run build:frontend && npm run build:block && npm run build:flags && npm run build:notices",
+    "build:all": "npm run build && npm run build:frontend && npm run build:block && npm run build:flags && npm run build:strings && npm run build:notices",
     "size": "node bin/check-bundle-size.js",
     "check:words": "node bin/check-built-words.js",
     "test": "wp-scripts test-unit-js",
@@ -32,7 +33,7 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
     "test:browser": "playwright test -c playwright.browser.config.js",
-    "i18n": "wp i18n make-pot . languages/subtleforms.pot --exclude=node_modules,vendor,build,dist,tests && wp i18n make-pot resources languages/subtleforms-js.pot --include=resources && wp i18n make-json languages languages --no-purge"
+    "i18n": "wp i18n make-pot . languages/subtleforms.pot --exclude=node_modules,vendor,build,dist,tests && wp i18n make-pot . languages/subtleforms-js.pot --domain=subtleforms --include=resources --skip-php && wp i18n make-json languages languages --no-purge"
   },
   "jest": {
     "testEnvironment": "jsdom",
