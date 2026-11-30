@@ -85,4 +85,15 @@ final class JsTranslationsFallback2121Test extends TestCase {
 		FrontendAssets::translationFallback();
 		$this->assertSame( '', $this->inline() );
 	}
+
+	public function test_json_for_the_form_script_skips_the_fallback(): void {
+		$json   = '{"locale_data":{"messages":{"":{"domain":"messages"},"Select file":["Aus JSON"]}}}';
+		$filter = static function () use ( $json ) {
+			return $json;
+		};
+		add_filter( 'pre_load_script_translations', $filter );
+		FrontendAssets::translationFallback();
+		remove_filter( 'pre_load_script_translations', $filter );
+		$this->assertSame( '', $this->inline() );
+	}
 }

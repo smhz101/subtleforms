@@ -127,10 +127,7 @@ final class FrontendAssets {
 		);
 
 		wp_set_script_translations( 'subtleforms-frontend', 'subtleforms', SUBTLEFORMS_PLUGIN_DIR . 'languages' );
-		$json = load_script_textdomain( self::HANDLE, 'subtleforms', SUBTLEFORMS_PLUGIN_DIR . 'languages' );
-		if ( ! is_string( $json ) || '' === $json ) {
-			self::translationFallback();
-		}
+		self::translationFallback();
 
 		wp_localize_script(
 			self::HANDLE,
@@ -716,11 +713,16 @@ final class FrontendAssets {
 	 * custom file) never reached the form text. When no JSON was found, the
 	 * strings the front-end code uses (build/frontend/strings.json) are taken
 	 * from the "subtleforms" text domain and set as locale data before the
-	 * form script runs. The field code files share the domain, so one call
+	 * form script runs, unless that script has a JSON file. The field code files share the domain, so one call
 	 * covers them. Nothing is added on an English site or without a .mo.
 	 */
 	public static function translationFallback(): void {
 		if ( self::$fallbackAdded || 'en_US' === determine_locale() || ! wp_script_is( self::HANDLE, 'registered' ) ) {
+			return;
+		}
+		// A JSON file for the form script is used as it is.
+		$json = load_script_textdomain( self::HANDLE, 'subtleforms', SUBTLEFORMS_PLUGIN_DIR . 'languages' );
+		if ( is_string( $json ) && '' !== $json ) {
 			return;
 		}
 		$list = json_decode( (string) @file_get_contents( SUBTLEFORMS_PLUGIN_DIR . 'build/frontend/strings.json' ), true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file that may not exist.
