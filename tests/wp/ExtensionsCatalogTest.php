@@ -68,7 +68,7 @@ final class ExtensionsCatalogTest extends TestCase {
 			$this->assertSame( 'settings', $by[ $slug ]['action']['kind'] );
 			$this->assertStringContainsString( 'page=subtleforms-settings', $by[ $slug ]['action']['url'] );
 		}
-		$plans = array( 'starter' => 8, 'pro' => 5, 'agency' => 2 );
+		$plans = array( 'starter' => 8, 'pro' => 6, 'agency' => 1 );
 		foreach ( $plans as $plan => $count ) {
 			$rows = array_filter( $by, static fn( $e ) => $e['plan'] === $plan );
 			$this->assertCount( $count, $rows, $plan );
