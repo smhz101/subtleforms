@@ -11,7 +11,7 @@ namespace SubtleForms\Tests\WP;
 
 use SubtleForms\Frontend\FrontendAssets;
 
-final class JsTranslationsFallback2121Test extends \WP_UnitTestCase {
+final class JsTranslationsFallback2121Test extends TestCase {
 
 	private $strings;
 	private $locale = 'de_DE';
