@@ -10,6 +10,7 @@ import './ConfirmModal.scss';
  * @param {Function} props.onClose - Close handler
  * @param {string} props.title - Modal title
  * @param {string} props.message - Confirmation message
+ * @param {string[]} [props.notices] - Extra plain-text paragraphs shown after the message
  * @param {Function} props.onConfirm - Primary action handler
  * @param {string} props.confirmText - Primary button text
  * @param {string} props.confirmVariant - Button variant: 'primary' | 'destructive'
@@ -24,6 +25,7 @@ export default function ConfirmModal({
   onClose,
   title,
   message,
+  notices = [],
   onConfirm,
   confirmText = __('Confirm', 'subtleforms'),
   confirmVariant = 'primary',
@@ -44,6 +46,11 @@ export default function ConfirmModal({
       shouldCloseOnEsc={!isLoading}>
       <div className='subtleforms-admin'>
         <p className='sf-confirm-modal__message'>{message}</p>
+        {notices.map((notice, index) => (
+          <p key={index} className='sf-confirm-modal__message'>
+            {notice}
+          </p>
+        ))}
 
         <div className='sf-confirm-modal__actions'>
           {onSecondary && secondaryText && (

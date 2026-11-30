@@ -44,7 +44,7 @@ import './DataTable.scss';
  * @param {boolean} props.selectable - Enable row selection
  * @param {Array} props.selectedItems - Array of selected item IDs
  * @param {Function} props.onSelectionChange - Callback when selection changes (newSelectedItems)
- * @param {Array} props.bulkActions - Array of bulk actions [{ label, onClick, isDestructive, icon, inMenu }].
+ * @param {Array} props.bulkActions - Array of bulk actions [{ label, onClick, isDestructive, icon, inMenu, busy }].
  *   An action with an icon is an icon-only button with a tooltip; `inMenu` moves it to the More menu.
  * @param {boolean} props.allMatching - Every entry that matches the view is selected, not only this page
  * @param {Function|null} props.onSelectAllMatching - Select every entry that matches the view (shows the link when the page is fully selected and there are more)
@@ -112,6 +112,7 @@ function BulkBar({ count, actions, selectedItems, onClear, children }) {
               label={action.label}
               icon={action.icon}
               isDestructive={action.isDestructive}
+              disabled={action.busy}
               onClick={() => action.onClick(selectedItems)}
             />
           ) : (
@@ -120,6 +121,8 @@ function BulkBar({ count, actions, selectedItems, onClear, children }) {
               size='compact'
               variant='link'
               isDestructive={action.isDestructive}
+              disabled={action.busy}
+              isBusy={action.busy}
               onClick={() => action.onClick(selectedItems)}>
               {action.label}
             </Button>

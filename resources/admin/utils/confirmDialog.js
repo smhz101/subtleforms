@@ -45,16 +45,18 @@ function open(props) {
  *
  * @param {Object}  args
  * @param {string}  args.message     The question.
+ * @param {string[]} [args.notices]  Extra plain-text paragraphs after the question.
  * @param {string}  [args.title]     Dialog title.
  * @param {string}  [args.confirmText] Primary button label.
  * @param {string}  [args.cancelText]  Cancel button label.
  * @param {boolean} [args.destructive] Red primary button.
  * @return {Promise<boolean>}
  */
-export function confirmDialog({ message, title, confirmText, cancelText, destructive = false }) {
+export function confirmDialog({ message, notices, title, confirmText, cancelText, destructive = false }) {
   return open({
     title: title || __('Are you sure?', 'subtleforms'),
     message,
+    notices,
     confirmText: confirmText || __('Continue', 'subtleforms'),
     cancelText: cancelText || __('Cancel', 'subtleforms'),
     confirmVariant: destructive ? 'destructive' : 'primary',

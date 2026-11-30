@@ -32,6 +32,7 @@ import './FormsList.scss';
 import { formsEmptyState } from './formsEmptyState';
 import { keepRowsAfterFailedLoad, listQueryKey } from '../utils/failedLoad';
 import { confirmDialog } from '../utils/confirmDialog';
+import { fetchDeleteNotices } from '../utils/deleteNotices';
 import { chunkPages } from '../utils/listBatches';
 import { takePreloaded } from '../data/preload';
 import { formsBatchPath, preloadedFormsBatch } from '../utils/formsBatch';
@@ -108,6 +109,8 @@ export default function FormsList({
   const [sortBy, setSortBy] = useState('created_at');
   const [sortDirection, setSortDirection] = useState('desc');
   const [deleteModal, setDeleteModal] = useState(null);
+  const [deleteNotices, setDeleteNotices] = useState([]);
+  const [noticesBusy, setNoticesBusy] = useState(null);
   const [statusModal, setStatusModal] = useState(null);
   const [statusValue, setStatusValue] = useState('draft');
   const [selectedForms, setSelectedForms] = useState([]);
@@ -422,12 +425,12 @@ export default function FormsList({
                       {__('Restore', 'subtleforms')}
                     </MenuItem>
                     <MenuItem
-                      icon={<Icon.Delete size={16} />}
+                      icon={noticesBusy === form.id ? <Spinner /> : <Icon.Delete size={16} />}
                       onClick={(e) => {
                         if (e && e.stopPropagation) e.stopPropagation();
-                        setDeleteModal(form.id);
-                        onClose();
+                        askDelete(form, onClose);
                       }}
+                      disabled={noticesBusy === form.id}
                       isDestructive>
                       {__('Delete permanently', 'subtleforms')}
                     </MenuItem>
@@ -463,12 +466,12 @@ export default function FormsList({
                       {__('View submissions', 'subtleforms')}
                     </MenuItem>
                     <MenuItem
-                      icon={<Icon.Delete size={16} />}
+                      icon={noticesBusy === form.id ? <Spinner /> : <Icon.Delete size={16} />}
                       onClick={(e) => {
                         if (e && e.stopPropagation) e.stopPropagation();
-                        setDeleteModal(form.id);
-                        onClose();
+                        askDelete(form, onClose);
                       }}
+                      disabled={noticesBusy === form.id}
                       isDestructive>
                       {__('Move to Trash', 'subtleforms')}
                     </MenuItem>
@@ -535,6 +538,20 @@ export default function FormsList({
         { type: 'snackbar', explicitDismiss: true }
       );
     }
+  };
+
+  // Open the delete confirm. A permanent delete first asks add-ons for notices.
+  const askDelete = async (form, onClose) => {
+    const permanent = deletesPermanently(hardDelete ? 'hard' : 'soft', form.status === 'trash');
+    let notices = [];
+    if (permanent) {
+      setNoticesBusy(form.id);
+      notices = await fetchDeleteNotices({ type: 'forms', ids: [form.id] });
+      setNoticesBusy(null);
+    }
+    setDeleteNotices(notices);
+    setDeleteModal(form.id);
+    onClose();
   };
 
   const handleDelete = async (formId) => {
@@ -659,9 +676,16 @@ export default function FormsList({
 
   const handleBulkDelete = async (ids) => {
     const permanent = deletesPermanently(hardDelete ? 'hard' : 'soft', statusFilter === 'trash');
+    let notices = [];
+    if (permanent) {
+      setNoticesBusy('bulk');
+      notices = await fetchDeleteNotices({ type: 'forms', ids });
+      setNoticesBusy(null);
+    }
     if (
       !(await confirmDialog({
         destructive: true,
+        notices,
         confirmText: permanent ? __('Delete permanently', 'subtleforms') : __('Move to Trash', 'subtleforms'),
         message: permanent
           ? sprintf(
@@ -844,6 +868,7 @@ export default function FormsList({
                 {
                   label: __('Delete permanently', 'subtleforms'),
                   onClick: handleBulkDelete,
+                  busy: noticesBusy === 'bulk',
                   isDestructive: true,
                 },
               ]
@@ -859,6 +884,7 @@ export default function FormsList({
                 {
                   label: __('Move to Trash', 'subtleforms'),
                   onClick: handleBulkDelete,
+                  busy: noticesBusy === 'bulk',
                   isDestructive: true,
                 },
               ]
@@ -902,6 +928,7 @@ export default function FormsList({
       <ConfirmModal
         isOpen={!!deleteModal}
         onClose={() => setDeleteModal(null)}
+        notices={deleteNotices}
         title={
           deletesPermanently(hardDelete ? 'hard' : 'soft', buffer.find((f) => f.id === deleteModal)?.status === 'trash')
             ? __('Delete form permanently', 'subtleforms')

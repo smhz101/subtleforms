@@ -52,6 +52,7 @@ import { countSchemaFields, fieldDeletedMessage } from '../utils/fieldDeleteNoti
 import { Skeleton } from '../ui/loading/Skeleton';
 import './BuilderPage.scss';
 import { confirmDialog } from '../utils/confirmDialog';
+import { fetchDeleteNotices } from '../utils/deleteNotices';
 import {
   structuralType,
   withStructuralType,
@@ -151,6 +152,8 @@ function FormBuilderInner({
 
   // Remaining UI-specific state
   const [formTitle, setFormTitle] = useState(stateFormTitle || '');
+  const [deleteNotices, setDeleteNotices] = useState([]);
+  const [deleteBusy, setDeleteBusy] = useState(false);
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [copyState, setCopyState] = useState('idle');
   const [currentFormId, setCurrentFormId] = useState(
@@ -804,7 +807,13 @@ function FormBuilderInner({
             onUnpublish={handleUnpublish}
             onDiscardChanges={handleDiscardChanges}
             onSaveAndClose={handleSaveAndCloseWrapped}
-            onDelete={() => setShowDeleteConfirm(true)}
+            onDelete={async () => {
+              setDeleteBusy(true);
+              setDeleteNotices(await fetchDeleteNotices({ type: 'forms', ids: [currentFormId] }));
+              setDeleteBusy(false);
+              setShowDeleteConfirm(true);
+            }}
+            deleteBusy={deleteBusy}
             onStartTour={() => setShowTour(true)}
             onOpenWizard={onOpenWizard}
             showWizard={showWizard}
@@ -841,6 +850,7 @@ function FormBuilderInner({
         showPreview={showPreview}
         onCloseDeleteConfirm={() => setShowDeleteConfirm(false)}
         onConfirmDelete={handleDelete}
+        deleteNotices={deleteNotices}
         onClosePublishConfirm={() => setShowPublishConfirm(false)}
         onConfirmPublish={confirmPublish}
         onCloseDiscardConfirm={() => setShowDiscardConfirm(false)}

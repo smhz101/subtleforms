@@ -25,6 +25,7 @@ import { ConfirmModal } from '../modals';
 import { apiGet } from '../utils/api';
 import { apiClient, useSettings } from '../data';
 import { deletesPermanently } from '../utils/deleteBehavior';
+import { fetchDeleteNotices } from '../utils/deleteNotices';
 import { Icon } from '../ui';
 import { keepRowsAfterFailedLoad, listQueryKey } from '../utils/failedLoad';
 import { startCsvDownload, startCsvDownloadOfIds } from '../utils/csvExport';
@@ -109,6 +110,9 @@ const SubmissionsTable = forwardRef(
     const [deleteModal, setDeleteModal] = useState(null);
     const [selectedSubmissions, setSelectedSubmissions] = useState([]);
     const [bulkDelete, setBulkDelete] = useState(null);
+    // Add-on notices for the permanent delete confirms, and what is being asked.
+    const [deleteNotices, setDeleteNotices] = useState([]);
+    const [noticesBusy, setNoticesBusy] = useState(null);
     // Every entry that matches the view is selected (not only the page), and
     // the destructive action waiting for a yes.
     const [allMatching, setAllMatching] = useState(false);
@@ -521,7 +525,15 @@ const SubmissionsTable = forwardRef(
       }
     };
 
-    const handleBulkDelete = (ids) => setBulkDelete(ids);
+    // Ask add-ons for notices (spinner on the trigger), then open the confirm.
+    const withNotices = async (busyKey, args, open) => {
+      setNoticesBusy(busyKey);
+      setDeleteNotices(await fetchDeleteNotices(args));
+      setNoticesBusy(null);
+      open();
+    };
+
+    const handleBulkDelete = (ids) => withNotices('bulk', { type: 'entries', ids }, () => setBulkDelete(ids));
 
     const confirmBulkDelete = async () => {
       const ids = bulkDelete || [];
@@ -607,7 +619,11 @@ const SubmissionsTable = forwardRef(
             return {
               ...action,
               onClick: () =>
-                MATCH_DESTRUCTIVE.includes(action.key) ? setMatchConfirm(serverAction) : runMatch(serverAction),
+                action.key === 'delete'
+                  ? withNotices('bulk', { type: 'trash', formId: formId ? Number(formId) : undefined }, () => setMatchConfirm(serverAction))
+                  : MATCH_DESTRUCTIVE.includes(action.key)
+                    ? setMatchConfirm(serverAction)
+                    : runMatch(serverAction),
             };
           })
         : actions;
@@ -691,7 +707,8 @@ const SubmissionsTable = forwardRef(
         onMark={(id, action) => handleBulkMarkStatus([id], action)}
         onRestore={(id) => restoreEntries([id])}
         onTrash={(id) => trashEntries([id])}
-        onDelete={(id) => setDeleteModal(id)}
+        onDelete={(id) => withNotices(id, { type: 'entries', ids: [id] }, () => setDeleteModal(id))}
+        deleteBusy={noticesBusy === submission.id}
       />
     );
 
@@ -932,6 +949,7 @@ const SubmissionsTable = forwardRef(
                     label: __('Delete permanently', 'subtleforms'),
                     icon: <Icon.Trash size={16} />,
                     onClick: handleBulkDelete,
+                    busy: noticesBusy === 'bulk',
                     isDestructive: true,
                   },
                 ]
@@ -984,6 +1002,7 @@ const SubmissionsTable = forwardRef(
                     label: hardDelete ? __('Delete permanently', 'subtleforms') : __('Move to Trash', 'subtleforms'),
                     icon: <Icon.Trash size={16} />,
                     onClick: hardDelete ? handleBulkDelete : trashEntries,
+                    busy: hardDelete && noticesBusy === 'bulk',
                     isDestructive: true,
                   },
                   {
@@ -998,6 +1017,7 @@ const SubmissionsTable = forwardRef(
         <ConfirmModal
           isOpen={!!matchConfirm}
           onClose={() => setMatchConfirm(null)}
+          notices={matchConfirm === 'delete' ? deleteNotices : []}
           title={__('Apply to all matching entries', 'subtleforms')}
           message={sprintf(
             /* translators: %s: number of entries, with thousands separators */
@@ -1011,6 +1031,7 @@ const SubmissionsTable = forwardRef(
         <ConfirmModal
           isOpen={!!bulkDelete}
           onClose={() => setBulkDelete(null)}
+          notices={deleteNotices}
           title={__('Delete entries permanently', 'subtleforms')}
           message={sprintf(
             /* translators: %d: number of entries */
@@ -1029,6 +1050,7 @@ const SubmissionsTable = forwardRef(
         <ConfirmModal
           isOpen={!!deleteModal}
           onClose={() => setDeleteModal(null)}
+          notices={deleteNotices}
           title={__('Delete entry permanently', 'subtleforms')}
           message={__(
             'Delete this entry permanently? Its uploaded files are deleted too. This cannot be undone.',

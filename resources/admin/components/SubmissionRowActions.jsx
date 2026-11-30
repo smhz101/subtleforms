@@ -1,4 +1,5 @@
 import { __ } from '@wordpress/i18n';
+import { Spinner } from '@wordpress/components';
 import clsx from 'clsx';
 import { Icon } from '../ui';
 import IconAction from './IconAction';
@@ -16,8 +17,9 @@ import IconAction from './IconAction';
  * @param {Function} props.onRestore Restore from the Trash (id).
  * @param {Function} props.onTrash Move to the Trash (id).
  * @param {Function} props.onDelete Ask to delete permanently (id).
+ * @param {boolean} [props.deleteBusy] Waiting for delete notices: the delete icon shows a spinner.
  */
-export default function SubmissionRowActions({ submission, hardDelete, onView, onMark, onRestore, onTrash, onDelete }) {
+export default function SubmissionRowActions({ submission, hardDelete, onView, onMark, onRestore, onTrash, onDelete, deleteBusy = false }) {
   const isStarred = parseInt(submission.starred, 10) === 1;
   const isFlagged = submission.status === 'flagged';
   const stop = (fn) => (event) => {
@@ -62,7 +64,8 @@ export default function SubmissionRowActions({ submission, hardDelete, onView, o
           />
           <IconAction
             label={__('Delete permanently', 'subtleforms')}
-            icon={<Icon.Trash size={16} />}
+            icon={deleteBusy ? <Spinner /> : <Icon.Trash size={16} />}
+            disabled={deleteBusy}
             isDestructive
             onClick={stop(() => onDelete(submission.id))}
           />
@@ -70,7 +73,8 @@ export default function SubmissionRowActions({ submission, hardDelete, onView, o
       ) : (
         <IconAction
           label={hardDelete ? __('Delete permanently', 'subtleforms') : __('Move to Trash', 'subtleforms')}
-          icon={<Icon.Trash size={16} />}
+          icon={deleteBusy && hardDelete ? <Spinner /> : <Icon.Trash size={16} />}
+          disabled={deleteBusy && hardDelete}
           isDestructive
           onClick={stop(() => (hardDelete ? onDelete(submission.id) : onTrash(submission.id)))}
         />
