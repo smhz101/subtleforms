@@ -66,7 +66,7 @@ final class JsTranslationsFallback2121Test extends TestCase {
 	public function test_mo_strings_become_locale_data(): void {
 		FrontendAssets::translationFallback();
 		$js = $this->inline();
-		$this->assertStringContainsString( 'setLocaleData', $js );
+		$this->assertStringContainsString( 'setLocaleData', $js, 'locale=' . determine_locale() . ' admin=' . (int) is_admin() . ' registered=' . (int) wp_script_is( 'subtleforms-frontend', 'registered' ) . ' file=' . (int) is_file( $this->strings ) . ' domain=' . get_class( get_translations_for_domain( 'subtleforms' ) ) . ' mo=' . (int) filesize( $this->mo ) );
 		$this->assertStringContainsString( 'Datei ausw', $js );
 		$this->assertStringContainsString( 'Dateien hier ablegen oder', $js );
 		$this->assertStringContainsString( '"noun\u0004File":["Datei"]', $js );
