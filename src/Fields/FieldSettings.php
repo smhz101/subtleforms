@@ -529,11 +529,10 @@ final class FieldSettings {
 				if ( ! $has( 'allowedExtensions' ) ) {
 					$add(
 						array(
-							'type'        => 'text',
+							'type'        => 'file_types',
 							'name'        => 'allowedExtensions',
 							'label'       => __( 'Allowed file types', 'subtleforms' ),
-							'placeholder' => $type === 'image_upload' ? 'jpg, png, webp' : 'pdf, docx, jpg',
-							'help'        => __( 'Extensions separated by commas. Leave empty for the usual document or image types. Scripts and web pages are never accepted.', 'subtleforms' ),
+							'help'        => __( 'Leave empty to accept every type this site allows.', 'subtleforms' ),
 							'section'     => 'validation',
 						)
 					);

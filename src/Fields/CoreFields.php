@@ -1083,9 +1083,9 @@ final class CoreFields {
 						'label' => __( 'Label', 'subtleforms' ),
 					),
 					array(
-						'type'  => 'number',
+						'type'  => 'file_size',
 						'name'  => 'maxSize',
-						'label' => __( 'Max Size (bytes)', 'subtleforms' ),
+						'label' => __( 'Max file size', 'subtleforms' ),
 					),
 				),
 				meta: array( 'category' => 'regular' ),
@@ -1111,9 +1111,9 @@ final class CoreFields {
 						'label' => __( 'Label', 'subtleforms' ),
 					),
 					array(
-						'type'  => 'number',
+						'type'  => 'file_size',
 						'name'  => 'maxSize',
-						'label' => __( 'Max Size (bytes)', 'subtleforms' ),
+						'label' => __( 'Max file size', 'subtleforms' ),
 					),
 				),
 				meta: array( 'category' => 'regular' ),

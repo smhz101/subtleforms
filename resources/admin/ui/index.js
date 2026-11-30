@@ -15,3 +15,4 @@ export { default as Icon } from './Icon';
 export { default as ContextualTip } from './ContextualTip';
 export { default as PanelSection } from './PanelSection';
 export { default as ErrorState } from './ErrorState';
+export { default as TokenSelect } from './TokenSelect';

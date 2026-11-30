@@ -49,7 +49,7 @@ final class Uploads {
 	private const NONCE_ACTION  = 'subtleforms_file';
 
 	/** Extensions that are never accepted, whatever a field allows. */
-	private const BLOCKED = array(
+	public const BLOCKED = array(
 		'php', 'php3', 'php4', 'php5', 'php7', 'php8', 'phtml', 'phar', 'pht', 'phps', 'pgif',
 		'shtml', 'html', 'htm', 'xhtml', 'xht', 'svg', 'svgz', 'xml', 'xsl', 'js', 'mjs', 'css',
 		'exe', 'msi', 'dll', 'com', 'bat', 'cmd', 'sh', 'bash', 'zsh', 'cgi', 'pl', 'py', 'rb',
@@ -260,10 +260,67 @@ final class Uploads {
 	public static function maxBytes( array $field ): int {
 		$server = (int) wp_max_upload_size();
 		$set    = (int) self::attr( $field, 'maxSize', 0 );
+		// Empty means the server limit (2.13).
 		if ( $set <= 0 ) {
-			$set = ( $field['type'] ?? '' ) === 'image_upload' ? 5 * MB_IN_BYTES : 10 * MB_IN_BYTES;
+			return $server;
 		}
 		return $server > 0 ? min( $set, $server ) : $set;
+	}
+
+	/**
+	 * Extensions the builder offers for the allowed file types setting: what
+	 * WordPress allows on this site minus the ones never accepted, with a group
+	 * label and key, in group order then name (2.13).
+	 *
+	 * @return array<int, array{value:string,group:string,key:string}>
+	 */
+	public static function typeSuggestions(): array {
+		$groups = array(
+			'images'       => __( 'Images', 'subtleforms' ),
+			'audio'        => __( 'Audio', 'subtleforms' ),
+			'video'        => __( 'Video', 'subtleforms' ),
+			'spreadsheets' => __( 'Spreadsheets', 'subtleforms' ),
+			'archives'     => __( 'Archives', 'subtleforms' ),
+			'documents'    => __( 'Documents', 'subtleforms' ),
+		);
+		$sheets = array( 'xls', 'xlsx', 'xlsm', 'xlsb', 'ods', 'csv', 'tsv', 'numbers' );
+		$zips   = array( 'zip', 'gz', 'gzip', 'rar', '7z', 'tar' );
+		$found  = array();
+		foreach ( get_allowed_mime_types() as $pattern => $mime ) {
+			foreach ( explode( '|', (string) $pattern ) as $ext ) {
+				$ext = strtolower( $ext );
+				if ( $ext === '' || in_array( $ext, self::BLOCKED, true ) ) {
+					continue;
+				}
+				if ( in_array( $ext, $sheets, true ) ) {
+					$key = 'spreadsheets';
+				} elseif ( in_array( $ext, $zips, true ) ) {
+					$key = 'archives';
+				} else {
+					$prefix = strstr( (string) $mime, '/', true );
+					$key    = array(
+						'image' => 'images',
+						'audio' => 'audio',
+						'video' => 'video',
+					)[ $prefix ] ?? 'documents';
+				}
+				$found[ $ext ] = $key;
+			}
+		}
+		$order = array_flip( array_keys( $groups ) );
+		uksort(
+			$found,
+			static fn( $a, $b ) => ( $order[ $found[ $a ] ] <=> $order[ $found[ $b ] ] ) ?: strcmp( (string) $a, (string) $b )
+		);
+		$out = array();
+		foreach ( $found as $ext => $key ) {
+			$out[] = array(
+				'value' => (string) $ext,
+				'group' => $groups[ $key ],
+				'key'   => $key,
+			);
+		}
+		return $out;
 	}
 
 	/**

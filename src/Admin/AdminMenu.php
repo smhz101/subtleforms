@@ -721,6 +721,11 @@ class AdminMenu {
 			// The streamed CSV download: its address and nonce (2.8.1).
 			'exportCsvUrl'   => admin_url( 'admin-post.php?action=subtleforms_export_csv' ),
 			'exportCsvNonce' => wp_create_nonce( \SubtleForms\Api\SubmissionsApi::EXPORT_NONCE_ACTION ),
+			// Upload field settings: the server limit, the types a site allows and
+			// the ones never accepted (2.13).
+			'maxUploadBytes'      => (int) wp_max_upload_size(),
+			'allowedUploadTypes'  => \SubtleForms\Uploads\Uploads::typeSuggestions(),
+			'blockedUploadTypes'  => array_values( \SubtleForms\Uploads\Uploads::BLOCKED ),
 			// Name, menu name and logo (2.1).
 			'branding'       => self::branding(),
 			// Preview device widths and the active theme's styles, so "inherit
