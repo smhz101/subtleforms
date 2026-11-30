@@ -202,6 +202,7 @@ Each entry is sent as JSON only to the URL the administrator enters.
 = 2.12.0 - 2026-11-30 =
 * New: Add-ons can add notices to the confirm before a permanent delete, and hear when the retention cleanup deletes entries.
 * New: Add-ons can list an email marketing service with a client class and this plugin connects, sends and logs it like Mailchimp or Kit.
+* New: The Extensions page shows the extension image from the catalog on each card, falling back to the icon.
 * New: New Extensions page lists what each plan adds to SubtleForms.
 * Change: The Extensions page shows extensions as cards with search, tabs and filters.
 * Change: Help sections on connection screens now start closed, show a lightbulb and span the full width, and an add-on email service can give a `logo` address that is shown in its tile.
