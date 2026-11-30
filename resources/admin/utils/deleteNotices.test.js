@@ -7,7 +7,7 @@ import { act } from 'react';
 import { screen, fireEvent, waitFor } from '@testing-library/dom';
 import { apiPost } from './api';
 import { confirmDialog } from './confirmDialog';
-import { fetchDeleteNotices, DELETE_NOTICES_TIMEOUT } from './deleteNotices';
+import { fetchDeleteNotices, createNoticesGuard, DELETE_NOTICES_TIMEOUT } from './deleteNotices';
 
 afterEach(() => {
   jest.useRealTimers();
@@ -67,5 +67,30 @@ describe('confirm with notices', () => {
     });
     await expect(box.promise).resolves.toBe(false);
     await waitFor(() => expect(document.querySelector('.subtleforms-dialog-host')).toBeNull());
+  });
+});
+
+describe('overlapping delete-notice requests', () => {
+  // The caller pattern used by every screen: take a token, wait, open only if still the latest.
+  const ask = async (guard, id, opened) => {
+    const token = guard.next();
+    await fetchDeleteNotices({ type: 'entries', ids: [id] });
+    if (!guard.isLatest(token)) return;
+    opened.push(id);
+  };
+
+  test('click A then B: the late reply for A cannot open or retarget the confirm', async () => {
+    let replyA;
+    apiPost
+      .mockReturnValueOnce(new Promise((resolve) => { replyA = resolve; }))
+      .mockResolvedValueOnce({ ok: true, body: { data: { notices: [] } } });
+    const guard = createNoticesGuard();
+    const opened = [];
+    const a = ask(guard, 1, opened);
+    await ask(guard, 2, opened);
+    expect(opened).toEqual([2]);
+    replyA({ ok: true, body: { data: { notices: [] } } });
+    await a;
+    expect(opened).toEqual([2]);
   });
 });

@@ -25,7 +25,7 @@ import { ConfirmModal } from '../modals';
 import { apiGet } from '../utils/api';
 import { apiClient, useSettings } from '../data';
 import { deletesPermanently } from '../utils/deleteBehavior';
-import { fetchDeleteNotices } from '../utils/deleteNotices';
+import { fetchDeleteNotices, createNoticesGuard } from '../utils/deleteNotices';
 import { Icon } from '../ui';
 import { keepRowsAfterFailedLoad, listQueryKey } from '../utils/failedLoad';
 import { startCsvDownload, startCsvDownloadOfIds } from '../utils/csvExport';
@@ -113,6 +113,7 @@ const SubmissionsTable = forwardRef(
     // Add-on notices for the permanent delete confirms, and what is being asked.
     const [deleteNotices, setDeleteNotices] = useState([]);
     const [noticesBusy, setNoticesBusy] = useState(null);
+    const noticesGuard = useRef(createNoticesGuard()).current;
     // Every entry that matches the view is selected (not only the page), and
     // the destructive action waiting for a yes.
     const [allMatching, setAllMatching] = useState(false);
@@ -527,8 +528,12 @@ const SubmissionsTable = forwardRef(
 
     // Ask add-ons for notices (spinner on the trigger), then open the confirm.
     const withNotices = async (busyKey, args, open) => {
+      const token = noticesGuard.next();
       setNoticesBusy(busyKey);
-      setDeleteNotices(await fetchDeleteNotices(args));
+      const notices = await fetchDeleteNotices(args);
+      // A newer request took over: this reply must not open or retarget a confirm.
+      if (!noticesGuard.isLatest(token)) return;
+      setDeleteNotices(notices);
       setNoticesBusy(null);
       open();
     };

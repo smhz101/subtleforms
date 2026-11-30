@@ -32,7 +32,7 @@ import './FormsList.scss';
 import { formsEmptyState } from './formsEmptyState';
 import { keepRowsAfterFailedLoad, listQueryKey } from '../utils/failedLoad';
 import { confirmDialog } from '../utils/confirmDialog';
-import { fetchDeleteNotices } from '../utils/deleteNotices';
+import { fetchDeleteNotices, createNoticesGuard } from '../utils/deleteNotices';
 import { chunkPages } from '../utils/listBatches';
 import { takePreloaded } from '../data/preload';
 import { formsBatchPath, preloadedFormsBatch } from '../utils/formsBatch';
@@ -111,6 +111,7 @@ export default function FormsList({
   const [deleteModal, setDeleteModal] = useState(null);
   const [deleteNotices, setDeleteNotices] = useState([]);
   const [noticesBusy, setNoticesBusy] = useState(null);
+  const noticesGuard = useRef(createNoticesGuard()).current;
   const [statusModal, setStatusModal] = useState(null);
   const [statusValue, setStatusValue] = useState('draft');
   const [selectedForms, setSelectedForms] = useState([]);
@@ -544,9 +545,11 @@ export default function FormsList({
   const askDelete = async (form, onClose) => {
     const permanent = deletesPermanently(hardDelete ? 'hard' : 'soft', form.status === 'trash');
     let notices = [];
+    const token = noticesGuard.next();
     if (permanent) {
       setNoticesBusy(form.id);
       notices = await fetchDeleteNotices({ type: 'forms', ids: [form.id] });
+      if (!noticesGuard.isLatest(token)) return;
       setNoticesBusy(null);
     }
     setDeleteNotices(notices);
@@ -677,9 +680,11 @@ export default function FormsList({
   const handleBulkDelete = async (ids) => {
     const permanent = deletesPermanently(hardDelete ? 'hard' : 'soft', statusFilter === 'trash');
     let notices = [];
+    const token = noticesGuard.next();
     if (permanent) {
       setNoticesBusy('bulk');
       notices = await fetchDeleteNotices({ type: 'forms', ids });
+      if (!noticesGuard.isLatest(token)) return;
       setNoticesBusy(null);
     }
     if (

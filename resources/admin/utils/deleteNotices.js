@@ -29,3 +29,17 @@ export function fetchDeleteNotices({ type, ids = [], formId }) {
     .catch(() => []);
   return Promise.race([ask, timeout]).finally(() => clearTimeout(timer));
 }
+
+/**
+ * Latest-request guard for one screen. Only the reply to the newest request
+ * may open a confirm, so a late reply for an earlier row cannot retarget it.
+ *
+ * @return {{next: () => number, isLatest: (token: number) => boolean}}
+ */
+export function createNoticesGuard() {
+  let latest = 0;
+  return {
+    next: () => ++latest,
+    isLatest: (token) => token === latest,
+  };
+}

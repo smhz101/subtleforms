@@ -52,7 +52,7 @@ import { countSchemaFields, fieldDeletedMessage } from '../utils/fieldDeleteNoti
 import { Skeleton } from '../ui/loading/Skeleton';
 import './BuilderPage.scss';
 import { confirmDialog } from '../utils/confirmDialog';
-import { fetchDeleteNotices } from '../utils/deleteNotices';
+import { fetchDeleteNotices, createNoticesGuard } from '../utils/deleteNotices';
 import {
   structuralType,
   withStructuralType,
@@ -154,6 +154,7 @@ function FormBuilderInner({
   const [formTitle, setFormTitle] = useState(stateFormTitle || '');
   const [deleteNotices, setDeleteNotices] = useState([]);
   const [deleteBusy, setDeleteBusy] = useState(false);
+  const deleteGuard = useRef(createNoticesGuard()).current;
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [copyState, setCopyState] = useState('idle');
   const [currentFormId, setCurrentFormId] = useState(
@@ -808,8 +809,11 @@ function FormBuilderInner({
             onDiscardChanges={handleDiscardChanges}
             onSaveAndClose={handleSaveAndCloseWrapped}
             onDelete={async () => {
+              const token = deleteGuard.next();
               setDeleteBusy(true);
-              setDeleteNotices(await fetchDeleteNotices({ type: 'forms', ids: [currentFormId] }));
+              const notices = await fetchDeleteNotices({ type: 'forms', ids: [currentFormId] });
+              if (!deleteGuard.isLatest(token)) return;
+              setDeleteNotices(notices);
               setDeleteBusy(false);
               setShowDeleteConfirm(true);
             }}
