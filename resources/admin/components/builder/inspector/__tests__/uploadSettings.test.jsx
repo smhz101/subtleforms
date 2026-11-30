@@ -21,7 +21,7 @@ function mount( field, onUpdate = () => {} ) {
 	const root = createRoot( container );
 	act( () =>
 		root.render(
-			<ConfigContext.Provider value={ { fieldDefinitions: { file_upload: definition } } }>
+			<ConfigContext.Provider value={ { fieldDefinitions: { file_upload: definition, image_upload: definition } } }>
 				<DynamicInspectorPanel field={ { type: 'file_upload', id: 'f', ...field } } onUpdate={ onUpdate } sections={ [ 'validation' ] } />
 			</ConfigContext.Provider>
 		)
@@ -45,7 +45,8 @@ beforeEach( () => {
 	window.subtleformsAdmin = {
 		maxUploadBytes: 67108864,
 		allowedUploadTypes: [
-			{ value: 'jpg', group: 'Images', key: 'images' },
+			{ value: 'jpg', group: 'Images', key: 'images', image: true },
+			{ value: 'bmp', group: 'Images', key: 'images', image: false },
 			{ value: 'pdf', group: 'Documents', key: 'documents' },
 		],
 		blockedUploadTypes: [ 'exe' ],
@@ -110,11 +111,19 @@ describe( 'Allowed file types', () => {
 		expect( tokens ).toHaveLength( 2 );
 	} );
 
+	it( 'the image field is offered only the types it accepts', () => {
+		const c = mount( { type: 'image_upload' } );
+		const input = c.querySelector( 'input[type="text"]' );
+		act( () => input.focus() );
+		expect( c.textContent ).toContain( 'jpg' );
+		expect( c.textContent ).not.toContain( 'bmp' );
+	} );
+
 	it( 'All images adds the image types and saves the comma list', () => {
 		const onUpdate = jest.fn();
 		const c = mount( { allowedExtensions: 'pdf' }, onUpdate );
 		const button = [ ...c.querySelectorAll( 'button' ) ].find( ( b ) => b.textContent === 'All images' );
 		act( () => button.click() );
-		expect( onUpdate ).toHaveBeenLastCalledWith( { allowedExtensions: 'pdf,jpg' } );
+		expect( onUpdate ).toHaveBeenLastCalledWith( { allowedExtensions: 'pdf,jpg,bmp' } );
 	} );
 } );

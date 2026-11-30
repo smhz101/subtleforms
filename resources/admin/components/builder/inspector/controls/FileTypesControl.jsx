@@ -26,7 +26,7 @@ const FileTypesControl = memo( function FileTypesControl( { value, onChange, lab
 	const tokens = useMemo( () => parseTypes( value ), [ value ] );
 	// An image field only takes images.
 	const suggestions = useMemo(
-		() => ( field?.type === 'image_upload' ? all.filter( ( s ) => s.key === 'images' ) : all ),
+		() => ( field?.type === 'image_upload' ? all.filter( ( s ) => s.image ) : all ),
 		[ all, field?.type ]
 	);
 	const known = useMemo( () => new Set( suggestions.map( ( s ) => s.value ) ), [ suggestions ] );

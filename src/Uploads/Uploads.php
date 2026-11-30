@@ -272,7 +272,7 @@ final class Uploads {
 	 * WordPress allows on this site minus the ones never accepted, with a group
 	 * label and key, in group order then name (2.13).
 	 *
-	 * @return array<int, array{value:string,group:string,key:string}>
+	 * @return array<int, array{value:string,group:string,key:string,image:bool}>
 	 */
 	public static function typeSuggestions(): array {
 		$groups = array(
@@ -318,6 +318,8 @@ final class Uploads {
 				'value' => (string) $ext,
 				'group' => $groups[ $key ],
 				'key'   => $key,
+				// The image field only takes these (see allowedExtensions).
+				'image' => in_array( $ext, self::IMAGE_EXT, true ),
 			);
 		}
 		return $out;

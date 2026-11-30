@@ -61,6 +61,9 @@ final class UploadSettings234Test extends TestCase {
 	public function test_suggestions_are_grouped(): void {
 		$g = $this->groups();
 		$this->assertSame( 'images', $g['jpg'] );
+		$images = array_column( Uploads::typeSuggestions(), 'image', 'value' );
+		$this->assertTrue( $images['jpg'] );
+		$this->assertFalse( $images['pdf'] );
 		$this->assertSame( 'spreadsheets', $g['csv'] );
 		$this->assertSame( 'documents', $g['pdf'] );
 		$this->assertSame( 'audio', $g['mp3'] );
