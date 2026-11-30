@@ -550,6 +550,29 @@ Entry statuses `payment_pending` and `payment_failed` stay valid stored values, 
 
 A form with a saved `payment_*` field and no add-on that registers it is not shown to visitors ("This form is not available right now.") and does not accept entries.
 
+## Delete notices (PHP, 2.12.0)
+
+An add-on can add a warning to the confirm that opens before a permanent delete of forms, entries or the Trash.
+
+| Item | Type | Use |
+| --- | --- | --- |
+| `subtleforms/delete/notices` | filter `( string[] $notices, array $context )` | Return the notices to show. `$context` is `type` (`forms`, `entries` or `trash`), `ids` (int[], empty for `trash`) and `form_id` (int or null, only for `trash`). Non-string and empty entries are dropped. Strings are plain text and are escaped on output. Since 2.12.0. |
+| `POST subtleforms/v1/delete-notices` | REST route | Body `{ type, ids, form_id? }`. Needs the same permission as deleting: an administrator with a valid REST nonce. Ids are cast to positive integers and capped at 500. Returns `{ data: { notices: string[] } }`. The admin app calls it with a 2 second limit; on a failure or a timeout the confirm opens without notices. Since 2.12.0. |
+| `subtleforms/submissions/purged` | action `( array $context )` | The retention cleanup deleted entries in bulk. `$context['before']` is the UTC cutoff (`Y-m-d H:i:s`): entries created before it are gone. Not fired when no row was deleted. Per-entry hooks do not fire for this bulk delete, so an add-on that keeps an index of entries reconciles on this action. Since 2.12.0. |
+
+```php
+add_filter( 'subtleforms/delete/notices', function ( array $notices, array $context ) {
+	if ( 'forms' === $context['type'] && my_addon_has_records( $context['ids'] ) ) {
+		$notices[] = 'These forms have saved records. A copy is kept for your accounts.';
+	}
+	return $notices;
+}, 10, 2 );
+
+add_action( 'subtleforms/submissions/purged', function ( array $context ) {
+	my_addon_reconcile( $context['before'] );
+} );
+```
+
 ## Spam time token (PHP)
 
 The page carries a render ticket (`t1.<time>.<form id>.<signature>`), the same for every visitor of a cached page. It is never accepted for a submission. On first interaction the browser trades it with `POST /forms/{id}/spam-token` (rate limited per client address) for a single-use submit token (`s1.<time>.<form id>.<nonce>.<signature>`) that keeps the render time, so the minimum-time check still applies. `s2` is the same for a visitor whose page was open longer than two hours. A submit token is claimed on use; a replay is dropped like any other spam.
