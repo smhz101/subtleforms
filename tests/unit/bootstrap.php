@@ -36,9 +36,11 @@ if ( ! function_exists( 'apply_filters' ) ) {
 
 if ( ! function_exists( 'do_action' ) ) {
 	/**
-	 * Stub: no-op.
+	 * Stub: records the call in $GLOBALS['sf_test_actions'].
 	 */
-	function do_action( string $hook, ...$args ): void {}
+	function do_action( string $hook, ...$args ): void {
+		$GLOBALS['sf_test_actions'][] = array( $hook, $args );
+	}
 }
 
 if ( ! function_exists( '__' ) ) {

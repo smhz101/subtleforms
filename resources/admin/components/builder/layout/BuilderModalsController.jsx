@@ -14,6 +14,7 @@ export default function BuilderModalsController({
   showDeleteConfirm,
   onCloseDeleteConfirm,
   onConfirmDelete,
+  deleteNotices = [],
 
   // Publish modal
   showPublishConfirm,
@@ -51,6 +52,7 @@ export default function BuilderModalsController({
       <ConfirmModal
         isOpen={showDeleteConfirm}
         onClose={onCloseDeleteConfirm}
+        notices={deleteNotices}
         title={__('Delete Form', 'subtleforms')}
         message={__(
           'Are you sure you want to delete this form? This action cannot be undone.',

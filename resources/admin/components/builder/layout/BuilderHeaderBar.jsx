@@ -8,7 +8,7 @@
  */
 
 import { useRef } from '@wordpress/element';
-import { Button, DropdownMenu, MenuGroup, MenuItem } from '@wordpress/components';
+import { Button, DropdownMenu, MenuGroup, MenuItem, Spinner } from '@wordpress/components';
 import { chevronDown } from '@wordpress/icons';
 import { __, sprintf } from '@wordpress/i18n';
 import Icon from '../../../ui/Icon';
@@ -111,6 +111,7 @@ export function BuilderActions({
   onDiscardChanges,
   onSaveAndClose,
   onDelete,
+  deleteBusy = false,
   onStartTour,
   onOpenWizard,
   showWizard,
@@ -372,8 +373,10 @@ export function BuilderActions({
                 <MenuGroup>
                   <MenuItem
                     isDestructive
-                    onClick={() => {
-                      onDelete();
+                    icon={deleteBusy ? <Spinner /> : undefined}
+                    disabled={deleteBusy}
+                    onClick={async () => {
+                      await onDelete();
                       onClose();
                     }}>
                     {__('Delete form', 'subtleforms')}

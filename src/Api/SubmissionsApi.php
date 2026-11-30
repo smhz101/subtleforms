@@ -327,6 +327,34 @@ final class SubmissionsApi {
 			)
 		);
 
+		// Notices add-ons attach to the permanent delete confirms (2.12.0).
+		// Same permission as the deletes themselves.
+		register_rest_route(
+			self::NAMESPACE,
+			'/delete-notices',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'delete_notices' ),
+				'permission_callback' => array( $this, 'check_write_permission' ),
+				'args'                => array(
+					'type'    => array(
+						'type'     => 'string',
+						'required' => true,
+						'enum'     => DeleteNotices::TYPES,
+					),
+					'ids'     => array(
+						'type'  => 'array',
+						'items' => array( 'type' => 'integer' ),
+					),
+					'form_id' => array(
+						'type'              => 'integer',
+						'required'          => false,
+						'sanitize_callback' => 'absint',
+					),
+				),
+			)
+		);
+
 		// A fresh nonce for the CSV download link, fetched just before the
 		// download starts so a screen left open for days still exports (2.8.1).
 		register_rest_route(
@@ -369,6 +397,30 @@ final class SubmissionsApi {
 	// ────────────────────────────────────────────────────────────────────
 	// Handlers
 	// ────────────────────────────────────────────────────────────────────
+
+	/**
+	 * Notices for a permanent delete, from the subtleforms/delete/notices filter.
+	 */
+	public function delete_notices( WP_REST_Request $request ): WP_REST_Response {
+		$rateLimitResponse = $this->guardRateLimit( $request );
+		if ( $rateLimitResponse ) {
+			return $rateLimitResponse;
+		}
+
+		$type = (string) $request->get_param( 'type' );
+		if ( ! in_array( $type, DeleteNotices::TYPES, true ) ) {
+			return ApiResponse::bad_request( __( 'Unknown delete type.', 'subtleforms' ) );
+		}
+
+		$formId = absint( $request->get_param( 'form_id' ) );
+		$notices = DeleteNotices::collect(
+			$type,
+			DeleteNotices::cleanIds( $request->get_param( 'ids' ) ),
+			$formId > 0 ? $formId : null
+		);
+
+		return ApiResponse::success( array( 'notices' => $notices ) );
+	}
 
 	/**
 	 * Get submissions for a form.

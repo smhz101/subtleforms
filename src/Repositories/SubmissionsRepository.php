@@ -1193,7 +1193,20 @@ $cutoff_date
 		);
 		// phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-		return $deleted !== false ? (int) $deleted : 0;
+		$deleted = $deleted !== false ? (int) $deleted : 0;
+
+		if ( $deleted > 0 ) {
+			/**
+			 * Fires after the retention cleanup deleted entries in bulk.
+			 *
+			 * @since 2.12.0
+			 *
+			 * @param array $context { 'before' => string UTC cutoff, entries created before it were deleted. }
+			 */
+			do_action( 'subtleforms/submissions/purged', array( 'before' => $cutoff_date ) );
+		}
+
+		return $deleted;
 	}
 
 	/**
