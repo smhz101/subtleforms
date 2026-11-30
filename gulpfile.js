@@ -58,6 +58,7 @@ function copyFilesToTemp() {
       'readme.txt',
       'changelog.txt',
       'uninstall.php',
+      'loco.xml',
       'composer.json',
       'composer.lock',
       'languages/**/*',
