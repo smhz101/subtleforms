@@ -4,7 +4,7 @@ Tags: form builder, contact form, conversational form, multi-step form, conditio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.12.0
+Stable tag: 2.12.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -198,6 +198,10 @@ Each entry is sent as JSON only to the URL the administrator enters.
 6. The form preview with appearance presets.
 
 == Changelog ==
+
+= 2.12.1 - 2026-11-30 =
+* Change: WPML and Polylang support is included in the Pro plan.
+* Fix: Front-end form texts are now translated from the site .mo file (for example one made with Loco Translate) when no JavaScript translation file exists.
 
 = 2.12.0 - 2026-11-30 =
 * New: Add-ons can add notices to the confirm before a permanent delete, and hear when the retention cleanup deletes entries.
