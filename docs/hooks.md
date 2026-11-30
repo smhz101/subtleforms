@@ -268,6 +268,7 @@ Use the exact path string the script requests, query included. A preloaded answe
 | `category` | `payments`, `integrations`, `fields`, `entries` or `site`. |
 | `plan` | `free`, `starter`, `pro` or `agency`. |
 | `icon` | A dashicon name. |
+| `image` | Optional https URL of an image shown instead of the icon, or an empty string. |
 | `docsUrl`, `settingsUrl` | A URL or an empty string. |
 | `source` | `core` (built into this plugin) or `addon`. |
 | `status` | `included`, `locked`, `available`, `installed`, `active` or `update`. This plugin sets `included` or `locked`. |
