@@ -76,7 +76,7 @@ for (const width of WIDTHS) {
     await expect(page.locator('.subtleforms-upload__item')).toHaveCount(1);
     await expect(page.locator('.subtleforms-upload__errors')).toContainText('Only one file can be added here.');
     await expect(page.locator('img.subtleforms-upload__thumb')).toBeVisible();
-    await expect(page.getByRole('status')).toContainText(/pic\.png (added|uploaded)\./);
+    await expect(page.locator('.subtleforms-upload [role="status"]')).toContainText(/pic\.png (added|uploaded)\./);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: path.join(SHOTS, `preview-${width}.png`), fullPage: true });
   });
@@ -110,11 +110,11 @@ test('cancel stops an upload and removes the row', async ({ page }) => {
   await open(page, 1440);
   await page.route(/uploads/, () => {}); // never answers
   await dropFiles(page, [{ name: 'slow.txt', type: 'text/plain' }]);
-  await expect(page.getByRole('progressbar')).toBeVisible();
+  await expect(page.locator('.subtleforms-upload').getByRole('progressbar')).toBeVisible();
   await expect(page.locator('.subtleforms-upload__percent')).toBeVisible();
-  await page.getByRole('button', { name: 'Cancel' }).click();
+  await page.locator('.subtleforms-upload').getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.locator('.subtleforms-upload__item')).toHaveCount(0);
-  await expect(page.getByRole('status')).toContainText('slow.txt removed.');
+  await expect(page.locator('.subtleforms-upload [role="status"]')).toContainText('slow.txt removed.');
   await expect(page.locator('.subtleforms-upload__zone')).toBeVisible();
 });
 
@@ -128,9 +128,9 @@ test('a failed upload can be retried', async ({ page }) => {
   await dropFiles(page, [{ name: 'retry.txt', type: 'text/plain' }]);
   await expect(page.locator('.subtleforms-upload__failed')).toHaveText('retry.txt could not be uploaded.');
   await page.screenshot({ path: path.join(SHOTS, 'failed-1440.png'), fullPage: true });
-  await page.getByRole('button', { name: 'Retry' }).click();
+  await page.locator('.subtleforms-upload').getByRole('button', { name: 'Retry', exact: true }).click();
   await expect(page.locator('.subtleforms-upload__failed')).toHaveCount(0);
-  await expect(page.getByRole('status')).toContainText('retry.txt uploaded.');
+  await expect(page.locator('.subtleforms-upload [role="status"]')).toContainText('retry.txt uploaded.');
   expect(calls).toBe(2);
 });
 
@@ -138,7 +138,7 @@ test('submit waits while a file is uploading', async ({ page }) => {
   await open(page, 1440);
   await page.route(/uploads/, () => {}); // never answers
   await dropFiles(page, [{ name: 'slow.txt', type: 'text/plain' }]);
-  await expect(page.getByRole('progressbar')).toBeVisible();
+  await expect(page.locator('.subtleforms-upload').getByRole('progressbar')).toBeVisible();
   await page.locator('button[type="submit"]').click();
   await expect(page.getByText('Wait for your files to finish uploading.')).toBeVisible();
 });
@@ -146,10 +146,10 @@ test('submit waits while a file is uploading', async ({ page }) => {
 test('a file can be removed', async ({ page }) => {
   await open(page, 1440);
   await dropFiles(page, [{ name: 'gone.txt', type: 'text/plain' }]);
-  await expect(page.getByRole('status')).toContainText('gone.txt uploaded.');
+  await expect(page.locator('.subtleforms-upload [role="status"]')).toContainText('gone.txt uploaded.');
   await page.getByRole('button', { name: 'Remove gone.txt' }).click();
   await expect(page.locator('.subtleforms-upload__item')).toHaveCount(0);
-  await expect(page.getByRole('status')).toContainText('gone.txt removed.');
+  await expect(page.locator('.subtleforms-upload [role="status"]')).toContainText('gone.txt removed.');
 });
 
 test('the zone works with the keyboard', async ({ page }) => {
@@ -159,7 +159,7 @@ test('the zone works with the keyboard', async ({ page }) => {
     await zone.focus();
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press(key)]);
     await chooser.setFiles({ name: `${key}.txt`, mimeType: 'text/plain', buffer: Buffer.from('hello') });
-    await expect(page.getByRole('status')).toContainText(`${key}.txt uploaded.`);
+    await expect(page.locator('.subtleforms-upload [role="status"]')).toContainText(`${key}.txt uploaded.`);
     await page.getByRole('button', { name: `Remove ${key}.txt` }).click();
   }
 });
