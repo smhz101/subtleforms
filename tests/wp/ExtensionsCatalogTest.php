@@ -52,7 +52,7 @@ final class ExtensionsCatalogTest extends TestCase {
 		$this->assertCount( 20, $entries );
 		$ids = wp_list_pluck( Catalog::categories(), 'id' );
 		foreach ( $entries as $e ) {
-			$this->assertSame( array( 'slug', 'title', 'description', 'category', 'plan', 'icon', 'docsUrl', 'settingsUrl', 'source', 'status', 'action' ), array_keys( $e ) );
+			$this->assertSame( array( 'slug', 'title', 'description', 'category', 'plan', 'icon', 'image', 'docsUrl', 'settingsUrl', 'source', 'status', 'action' ), array_keys( $e ) );
 			$this->assertContains( $e['category'], $ids );
 			$this->assertNotSame( '', $e['title'] );
 			$this->assertStringNotContainsString( "\u{2014}", $e['description'] );
