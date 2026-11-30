@@ -40,7 +40,7 @@ final class JsTranslationsFallback2121Test extends TestCase {
 		$mo->add_entry( new \Translation_Entry( array( 'singular' => 'Drop files here or', 'translations' => array( 'Dateien hier ablegen oder' ) ) ) );
 		$mo->add_entry( new \Translation_Entry( array( 'singular' => 'File', 'context' => 'noun', 'translations' => array( 'Datei' ) ) ) );
 		$mo->set_header( 'Plural-Forms', 'nplurals=2; plural=n != 1;' );
-		$this->mo = tempnam( sys_get_temp_dir(), 'sfmo' );
+		$this->mo = sys_get_temp_dir() . '/sf2121-' . uniqid() . '.mo';
 		$mo->export_to_file( $this->mo );
 		load_textdomain( 'subtleforms', $this->mo );
 	}
@@ -66,7 +66,7 @@ final class JsTranslationsFallback2121Test extends TestCase {
 	public function test_mo_strings_become_locale_data(): void {
 		FrontendAssets::translationFallback();
 		$js = $this->inline();
-		$this->assertStringContainsString( 'setLocaleData', $js, 'locale=' . determine_locale() . ' admin=' . (int) is_admin() . ' registered=' . (int) wp_script_is( 'subtleforms-frontend', 'registered' ) . ' file=' . (int) is_file( $this->strings ) . ' domain=' . get_class( get_translations_for_domain( 'subtleforms' ) ) . ' mo=' . (int) filesize( $this->mo ) );
+		$this->assertStringContainsString( 'setLocaleData', $js );
 		$this->assertStringContainsString( 'Datei ausw', $js );
 		$this->assertStringContainsString( 'Dateien hier ablegen oder', $js );
 		$this->assertStringContainsString( '"noun\u0004File":["Datei"]', $js );
