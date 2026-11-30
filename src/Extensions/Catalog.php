@@ -93,6 +93,7 @@ final class Catalog {
 				'category'    => $entry['category'],
 				'plan'        => $entry['plan'],
 				'icon'        => sanitize_key( $entry['icon'] ),
+				'image'       => self::https_url( $entry['image'] ?? '' ),
 				'docsUrl'     => self::url( $entry['docsUrl'] ?? '' ),
 				'settingsUrl' => self::url( $entry['settingsUrl'] ?? '' ),
 				'source'      => $entry['source'],
@@ -109,6 +110,14 @@ final class Catalog {
 	 */
 	private static function url( $value ): string {
 		return is_string( $value ) ? esc_url_raw( $value ) : '';
+	}
+
+	/**
+	 * @param mixed $value Raw URL.
+	 * @return string An https URL, else an empty string.
+	 */
+	private static function https_url( $value ): string {
+		return is_string( $value ) && 0 === strpos( $value, 'https://' ) ? esc_url_raw( $value ) : '';
 	}
 
 	/**

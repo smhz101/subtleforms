@@ -84,7 +84,11 @@ export default function ExtensionCard({ entry, onChanged }) {
     <article className='sf-ext-card' data-status={status} data-slug={entry.slug}>
       <header className='sf-ext-card__top'>
         <span className='sf-ext-card__tile' aria-hidden='true'>
-          <span className={`dashicons dashicons-${entry.icon}`} />
+          {/^https:\/\//.test(entry.image || '') ? (
+            <img className='sf-ext-card__image' src={entry.image} alt={entry.title} width={48} height={48} loading='lazy' />
+          ) : (
+            <span className={`dashicons dashicons-${entry.icon}`} />
+          )}
         </span>
         <div>
           <h3 className='sf-ext-card__title'>{entry.title}</h3>

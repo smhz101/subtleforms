@@ -217,6 +217,26 @@ describe('card', () => {
     expect(byText('a', 'Settings').getAttribute('href')).toBe('/s');
   });
 
+  test('shows the image when it is https, else the icon', async () => {
+    await render(<ExtensionCard entry={e('a', { image: 'https://example.com/a.png' })} />);
+    const img = container.querySelector('img.sf-ext-card__image');
+    expect(img.getAttribute('src')).toBe('https://example.com/a.png');
+    expect(img.getAttribute('alt')).toBe('A');
+    expect(img.getAttribute('loading')).toBe('lazy');
+    expect(container.querySelector('.dashicons')).toBeNull();
+    act(() => root.unmount());
+    container.remove();
+    await render(<ExtensionCard entry={e('b')} />);
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('.dashicons-edit')).not.toBeNull();
+  });
+
+  test('ignores an image that is not https', async () => {
+    await render(<ExtensionCard entry={e('a', { image: 'http://example.com/a.png' })} />);
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('.dashicons-edit')).not.toBeNull();
+  });
+
   test('plans link opens a new tab with noopener', async () => {
     await render(<ExtensionCard entry={e('a')} />);
     const a = container.querySelector('a.sf-ext-card__link');

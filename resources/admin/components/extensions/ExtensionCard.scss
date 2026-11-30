@@ -30,6 +30,13 @@
 		background: var(--sf-primary-100);
 		color: var(--sf-primary-600);
 
+		.sf-ext-card__image {
+			width: 48px;
+			height: 48px;
+			border-radius: var(--sf-radius-lg);
+			object-fit: cover;
+		}
+
 		.dashicons {
 			width: 22px;
 			height: 22px;
