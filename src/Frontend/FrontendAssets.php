@@ -127,6 +127,10 @@ final class FrontendAssets {
 		);
 
 		wp_set_script_translations( 'subtleforms-frontend', 'subtleforms', SUBTLEFORMS_PLUGIN_DIR . 'languages' );
+		$json = load_script_textdomain( self::HANDLE, 'subtleforms', SUBTLEFORMS_PLUGIN_DIR . 'languages' );
+		if ( ! is_string( $json ) || '' === $json ) {
+			self::translationFallback();
+		}
 
 		wp_localize_script(
 			self::HANDLE,
@@ -568,6 +572,9 @@ final class FrontendAssets {
 	/** Field code files whose translations were added. */
 	private static $translatedChunks = array();
 
+	/** Whether the .mo fallback translations were added (2.12.1). */
+	private static $fallbackAdded = false;
+
 	/** Field code groups whose files are preloaded from the page head. */
 	private static $preloadGroups = array();
 
@@ -687,6 +694,7 @@ final class FrontendAssets {
 			wp_register_script( $handle, $base . $file, array(), null, true ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- The file name carries its hash.
 			$json = load_script_textdomain( $handle, 'subtleforms', SUBTLEFORMS_PLUGIN_DIR . 'languages' );
 			if ( ! is_string( $json ) || '' === $json ) {
+				self::translationFallback();
 				continue;
 			}
 			wp_add_inline_script(
@@ -698,6 +706,72 @@ final class FrontendAssets {
 				'before'
 			);
 		}
+	}
+
+	/**
+	 * Gives the form script its translations from the site's .mo file (2.12.1).
+	 *
+	 * WordPress reads script translations only from JSON files named after the
+	 * script file, so a translation made as a plain .mo (Loco Translate, a
+	 * custom file) never reached the form text. When no JSON was found, the
+	 * strings the front-end code uses (build/frontend/strings.json) are taken
+	 * from the "subtleforms" text domain and set as locale data before the
+	 * form script runs. The field code files share the domain, so one call
+	 * covers them. Nothing is added on an English site or without a .mo.
+	 */
+	public static function translationFallback(): void {
+		if ( self::$fallbackAdded || 'en_US' === determine_locale() || ! wp_script_is( self::HANDLE, 'registered' ) ) {
+			return;
+		}
+		$list = json_decode( (string) @file_get_contents( SUBTLEFORMS_PLUGIN_DIR . 'build/frontend/strings.json' ), true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file that may not exist.
+		if ( ! is_array( $list ) ) {
+			return;
+		}
+		translate( 'subtleforms', 'subtleforms' ); // Loads the .mo just in time.
+		$domain = get_translations_for_domain( 'subtleforms' );
+		if ( $domain instanceof \NOOP_Translations ) {
+			return;
+		}
+		$plural = 'nplurals=2; plural=n != 1;';
+		if ( ! empty( $domain->headers['Plural-Forms'] ) ) {
+			$plural = (string) $domain->headers['Plural-Forms'];
+		}
+		$data = array(
+			'' => array(
+				'domain'       => 'subtleforms',
+				'lang'         => determine_locale(),
+				'plural_forms' => $plural,
+			),
+		);
+		// Keyed by "context\4singular", whichever way the entries are stored.
+		$entries = array();
+		foreach ( $domain->entries as $entry ) {
+			if ( $entry instanceof \Translation_Entry ) {
+				$entries[ $entry->key() ] = $entry->translations;
+			}
+		}
+		foreach ( $list as $item ) {
+			if ( ! is_array( $item ) || ! isset( $item['msgid'] ) ) {
+				continue;
+			}
+			$key = ( isset( $item['context'] ) ? $item['context'] . "\4" : '' ) . $item['msgid'];
+			if ( isset( $data[ $key ] ) || empty( $entries[ $key ] ) ) {
+				continue;
+			}
+			$forms = array_values( $entries[ $key ] );
+			if ( '' !== implode( '', $forms ) ) {
+				$data[ $key ] = $forms;
+			}
+		}
+		if ( count( $data ) < 2 ) {
+			return;
+		}
+		self::$fallbackAdded = true;
+		wp_add_inline_script(
+			self::HANDLE,
+			'wp.i18n.setLocaleData( ' . wp_json_encode( $data ) . ', "subtleforms" );',
+			'before'
+		);
 	}
 
 	/**
@@ -768,6 +842,7 @@ final class FrontendAssets {
 		self::$preloads      = array();
 		self::$preloadGroups    = array();
 		self::$translatedChunks = array();
+		self::$fallbackAdded    = false;
 		self::$lateScheduled    = false;
 		self::$themeFormSeen    = false;
 		self::$styledFormSeen   = false;
