@@ -630,9 +630,11 @@ export default function FormRenderer({
   // The tab or section each Tabs and Accordion has open, kept here so it
   // survives a step change (their fields are drawn again then).
   const panelState = useRef(new Map()).current;
+  // Upload fields that have a file on its way; submit waits for them.
+  const uploads = useRef(new Set()).current;
   const formContext = useMemo(
-    () => ({ formId, preview, fieldDefaults, panelState, instance }),
-    [formId, preview, fieldDefaults, panelState, instance]
+    () => ({ formId, preview, fieldDefaults, panelState, instance, uploads }),
+    [formId, preview, fieldDefaults, panelState, instance, uploads]
   );
 
   // On a multi-step form, show the first step that has a field in error.
@@ -678,6 +680,11 @@ export default function FormRenderer({
       // Reset intent flag after checking
       if (isSubmitIntentional) {
         setIsSubmitIntentional(false);
+      }
+
+      if (uploads.size > 0) {
+        setSubmitError(__('Wait for your files to finish uploading.', 'subtleforms'));
+        return;
       }
 
       // For submission, validate all required fields across all steps, not just current step

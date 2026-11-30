@@ -400,8 +400,9 @@
 
 .subtleforms-upload__item {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: 10px;
+	gap: 6px 10px;
 	padding: 8px 10px;
 	border: var(--subtleforms-border-width, 1px) solid var(--subtleforms-color-border, #dcdcde);
 	border-radius: var(--subtleforms-radius-md, 4px);
@@ -410,7 +411,7 @@
 }
 
 .subtleforms-upload__name {
-	flex: 1 1 auto;
+	flex: 1 1 120px;
 	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -436,6 +437,82 @@
 	height: 100%;
 	background: var(--subtleforms-color-primary, #3858e9);
 	transition: width 0.2s;
+}
+
+.subtleforms-upload__thumb,
+.subtleforms-upload__icon {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border-radius: var(--subtleforms-radius-sm, 4px);
+	background: color-mix(in srgb, currentColor 8%, transparent);
+	color: var(--subtleforms-color-text-light, #646970);
+}
+
+.subtleforms-upload__thumb {
+	object-fit: cover;
+}
+
+.subtleforms-upload__percent {
+	flex: none;
+	min-width: 3ch;
+	color: var(--subtleforms-color-text-light, #646970);
+	font-variant-numeric: tabular-nums;
+}
+
+.subtleforms-upload__failed {
+	flex: 1 1 100%;
+	color: var(--subtleforms-color-error, #d63638);
+}
+
+.subtleforms-upload__action {
+	flex: none;
+	padding: 2px 10px;
+	border: 1px solid var(--subtleforms-color-border, #d0d5dd);
+	border-radius: var(--subtleforms-radius-sm, 4px);
+	background: transparent;
+	color: var(--subtleforms-color-text, inherit);
+	font: inherit;
+	font-size: 0.875em;
+	cursor: pointer;
+}
+
+.subtleforms-upload__action:hover,
+.subtleforms-upload__action:focus-visible {
+	border-color: var(--subtleforms-color-primary, #3858e9);
+	color: var(--subtleforms-color-primary, #3858e9);
+}
+
+.subtleforms-upload__errors {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.subtleforms-upload__errors .subtleforms-upload__error {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.subtleforms-upload__dismiss {
+	flex: none;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font-size: 18px;
+	line-height: 1;
+	cursor: pointer;
 }
 
 .subtleforms-upload__remove {
@@ -496,6 +573,16 @@
 .subtleforms-upload__zone:focus-within,
 .subtleforms-upload__zone.is-dragover {
 	border-color: var(--subtleforms-color-primary, #3858e9);
+}
+
+.subtleforms-upload__zone:focus-visible {
+	outline: 2px solid var(--subtleforms-color-primary, #3858e9);
+	outline-offset: 2px;
+}
+
+.subtleforms-upload__zone.is-refused {
+	border-color: var(--subtleforms-color-error, #d63638);
+	background: color-mix(in srgb, var(--subtleforms-color-error, #d63638) 8%, transparent);
 }
 
 .subtleforms-upload__zone.is-dragover {
