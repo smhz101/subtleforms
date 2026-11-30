@@ -4,7 +4,7 @@ Tags: form builder, contact form, conversational form, multi-step form, conditio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.11.1
+Stable tag: 2.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -198,6 +198,17 @@ Each entry is sent as JSON only to the URL the administrator enters.
 6. The form preview with appearance presets.
 
 == Changelog ==
+
+= 2.12.0 - 2026-11-30 =
+* New: Add-ons can add notices to the confirm before a permanent delete, and hear when the retention cleanup deletes entries.
+* New: Add-ons can list an email marketing service with a client class and this plugin connects, sends and logs it like Mailchimp or Kit.
+* New: The Extensions page shows the extension image from the catalog on each card, falling back to the icon.
+* New: New Extensions page lists what each plan adds to SubtleForms.
+* Change: The Extensions page shows extensions as cards with search, tabs and filters.
+* Change: Help sections on connection screens now start closed, show a lightbulb and span the full width, and an add-on email service can give a `logo` address that is shown in its tile.
+* Fix: A wrong account URL for an email marketing service is reported even when the API key is also wrong.
+* Fix: The uploads privacy notice and Site Health result now show their steps in the right order (explain, fix, then check again) and give the fix for the server in use: an nginx rule, an Apache or LiteSpeed .htaccess note, or both when the server is unknown.
+* Security: API keys and secrets are now stored encrypted, including a CAPTCHA field's own secret key, which is also left out of form exports, and a saved secret that can no longer be read is treated as missing and asked for again.
 
 = 2.11.1 - 2026-11-27 =
 * Fix: Editing a phone number in the middle no longer moves the cursor to the end.
