@@ -15,6 +15,7 @@ final class JsTranslationsFallback2121Test extends TestCase {
 
 	private $strings;
 	private $locale = 'de_DE';
+	private $mo = '';
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -39,16 +40,16 @@ final class JsTranslationsFallback2121Test extends TestCase {
 		$mo->add_entry( new \Translation_Entry( array( 'singular' => 'Drop files here or', 'translations' => array( 'Dateien hier ablegen oder' ) ) ) );
 		$mo->add_entry( new \Translation_Entry( array( 'singular' => 'File', 'context' => 'noun', 'translations' => array( 'Datei' ) ) ) );
 		$mo->set_header( 'Plural-Forms', 'nplurals=2; plural=n != 1;' );
-		$file = tempnam( sys_get_temp_dir(), 'sfmo' );
-		$mo->export_to_file( $file );
-		load_textdomain( 'subtleforms', $file );
-		unlink( $file );
+		$this->mo = tempnam( sys_get_temp_dir(), 'sfmo' );
+		$mo->export_to_file( $this->mo );
+		load_textdomain( 'subtleforms', $this->mo );
 	}
 
 	protected function tearDown(): void {
 		unload_textdomain( 'subtleforms' );
 		remove_filter( 'locale', array( $this, 'locale' ) );
 		@unlink( $this->strings );
+		@unlink( $this->mo );
 		wp_deregister_script( 'subtleforms-frontend' );
 		FrontendAssets::resetForTests();
 		parent::tearDown();

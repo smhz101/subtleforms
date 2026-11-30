@@ -308,7 +308,8 @@ final class FrontEndSpeed260Test extends TestCase {
 		$this->assertCount( 1, array_filter( $before, static function ( $code ) {
 			return is_string( $code ) && false !== strpos( $code, 'Datum wählen' );
 		} ) );
-		$this->assertSame( array( 'subtleforms-frontend-field-date' ), $seen );
+		// The form script itself is looked up too (2.12.1 fallback check).
+		$this->assertSame( array( 'subtleforms-frontend-field-date' ), array_values( array_diff( $seen, array( 'subtleforms-frontend' ) ) ) );
 	}
 
 	public function test_logged_in_users_get_no_preload_hint(): void {
