@@ -134,6 +134,8 @@ final class FrontendAssets {
 			'subtleformsFrontend',
 			array(
 				'restUrl'        => rest_url( 'subtleforms/v1' ),
+				// Largest file the server takes, in bytes; upload fields refuse bigger files before sending.
+				'maxUploadSize'  => (int) wp_max_upload_size(),
 				// Where the field code files are, for a page whose optimiser
 				// moved or combined the main script (2.6.0).
 				'assetsUrl'      => SUBTLEFORMS_PLUGIN_URL . 'build/frontend/',

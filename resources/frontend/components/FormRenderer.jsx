@@ -550,12 +550,20 @@ export default function FormRenderer({
   // Handle step navigation
   // IMPORTANT: Step navigation NEVER triggers submission
   // This is intentional to prevent accidental form submission
+  // Upload fields that have a file on its way; submit waits for them.
+  const uploads = useRef(new Set()).current;
   const handleNextStep = useCallback(() => {
     debug('[SubtleForms] Next Step:', {
       currentStepIndex: currentStepIndex,
       currentValues: values,
       valuesKeys: Object.keys(values),
     });
+
+    // A step change would unmount the upload field and cancel its upload.
+    if (uploads.size > 0) {
+      setSubmitError(__('Wait for your files to finish uploading.', 'subtleforms'));
+      return;
+    }
 
     if (!validateStep()) {
       return;
@@ -631,8 +639,8 @@ export default function FormRenderer({
   // survives a step change (their fields are drawn again then).
   const panelState = useRef(new Map()).current;
   const formContext = useMemo(
-    () => ({ formId, preview, fieldDefaults, panelState, instance }),
-    [formId, preview, fieldDefaults, panelState, instance]
+    () => ({ formId, preview, fieldDefaults, panelState, instance, uploads }),
+    [formId, preview, fieldDefaults, panelState, instance, uploads]
   );
 
   // On a multi-step form, show the first step that has a field in error.
@@ -678,6 +686,11 @@ export default function FormRenderer({
       // Reset intent flag after checking
       if (isSubmitIntentional) {
         setIsSubmitIntentional(false);
+      }
+
+      if (uploads.size > 0) {
+        setSubmitError(__('Wait for your files to finish uploading.', 'subtleforms'));
+        return;
       }
 
       // For submission, validate all required fields across all steps, not just current step
