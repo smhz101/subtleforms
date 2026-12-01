@@ -247,6 +247,25 @@ final class FormsApi {
 		)
 	);
 
+	// Id, title and status of every form, for pickers and filters (2.13.0).
+	register_rest_route(
+		self::NAMESPACE,
+		'/forms/titles',
+		array(
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'get_form_titles' ),
+				'permission_callback' => array( $this, 'check_read_permission' ),
+				'args'                => array(
+					'search' => array(
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+				),
+			),
+		)
+	);
+
 	// Status counts for the All Forms tab bar (Part B10).
 	register_rest_route(
 		self::NAMESPACE,
@@ -1287,6 +1306,15 @@ final class FormsApi {
 			),
 			201
 		);
+	}
+
+	/**
+	 * Id, title and status of every non-trashed form, ordered by title.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 */
+	public function get_form_titles( WP_REST_Request $request ): WP_REST_Response {
+		return ApiResponse::success( $this->formsRepo->list_titles( (string) $request->get_param( 'search' ) ) );
 	}
 
 	/**

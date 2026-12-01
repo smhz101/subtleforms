@@ -11,6 +11,7 @@ export const queryKeys = {
     all: ['forms'],
     lists: () => [...queryKeys.forms.all, 'list'],
     list: (filters) => [...queryKeys.forms.lists(), { filters }],
+    titles: () => [...queryKeys.forms.all, 'titles'],
     details: () => [...queryKeys.forms.all, 'detail'],
     detail: (id) => [...queryKeys.forms.details(), id],
     status: (id) => [...queryKeys.forms.detail(id), 'status'],

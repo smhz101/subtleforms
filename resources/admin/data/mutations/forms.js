@@ -19,6 +19,7 @@ export function useCreateForm() {
     onSuccess: () => {
       // Invalidate all form lists to show new form
       queryClient.invalidateQueries({ queryKey: queryKeys.forms.lists() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.forms.titles() });
     },
   });
 }
@@ -36,6 +37,7 @@ export function useUpdateForm() {
         queryKey: queryKeys.forms.detail(variables.formId),
       });
       queryClient.invalidateQueries({ queryKey: queryKeys.forms.lists() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.forms.titles() });
     },
   });
 }
@@ -53,6 +55,7 @@ export function useDeleteForm() {
       queryClient.removeQueries({ queryKey: queryKeys.forms.detail(formId) });
       // Invalidate lists to remove from UI
       queryClient.invalidateQueries({ queryKey: queryKeys.forms.lists() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.forms.titles() });
     },
   });
 }
@@ -68,6 +71,7 @@ export function useDuplicateForm() {
     onSuccess: () => {
       // Invalidate lists to show new duplicate
       queryClient.invalidateQueries({ queryKey: queryKeys.forms.lists() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.forms.titles() });
     },
   });
 }
@@ -86,6 +90,7 @@ export function useUpdateFormStatus() {
         queryKey: queryKeys.forms.detail(variables.formId),
       });
       queryClient.invalidateQueries({ queryKey: queryKeys.forms.lists() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.forms.titles() });
     },
   });
 }

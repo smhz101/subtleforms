@@ -10,7 +10,7 @@ import SubmissionsTable, { ALL_COLUMNS, DEFAULT_VISIBLE, COLUMN_LABELS } from '.
 import useRealTimeUpdates from '../hooks/useRealTimeUpdates';
 import { Icon } from '../ui';
 import { apiPost } from '../utils/api';
-import { useAllForms, useSettings } from '../data';
+import { useFormTitles, useSettings } from '../data';
 import SubmissionsFormFilter from '../components/SubmissionsFormFilter';
 import { deletesPermanently } from '../utils/deleteBehavior';
 import { tabsFor } from '../utils/tabCounts';
@@ -251,7 +251,9 @@ export default function SubmissionsPage({ formId }) {
     }
   };
 
-  const { data: formsData = [] } = useAllForms({ enabled: !formId });
+  // The names fill the form filter only; the table rows carry their own form
+  // title. So ask for them once the filter bar is open or a form is picked.
+  const { data: formsData = [] } = useFormTitles({ enabled: !formId && (showFilters || selectedFormId !== 'all') });
 
   // Real-time updates for live badge and table refresh
   const countFormId = selectedFormId !== 'all' ? selectedFormId : (formId || '');
