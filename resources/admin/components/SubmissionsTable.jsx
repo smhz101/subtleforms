@@ -36,12 +36,21 @@ import { entryAfter } from '../utils/tabCounts';
 import useElementWidth from '../hooks/useElementWidth';
 import { chunkPagesFor } from '../utils/listChunks';
 import SubmissionRowActions from './SubmissionRowActions';
+import ExtensionSlot, { SlotItemBoundary } from './ExtensionSlot';
+import { extColumns, withExtVisible } from '../utils/submissionExtColumns';
 import './SubmissionsTable.scss';
 
 /** Narrower than this, the columns do not fit and rows become two lines. */
 const COMPACT_BELOW = 960;
 /** Narrower than this (a phone), the second line gives up its indent so it fits. */
 const NARROW_BELOW = 420;
+
+/** Add-on badges for one entry, shown after its title. */
+const RowBadges = ({ submission }) => (
+  <span className='sf-sub-badges'>
+    <ExtensionSlot name='submissions.row.badges' submission={submission} />
+  </span>
+);
 
 const restNonce =
   window.subtleformsAdmin && window.subtleformsAdmin.restNonce
@@ -81,7 +90,7 @@ const SubmissionsTable = forwardRef(
       dateRange = 'all',
       fieldValue = '',
       processingStatus = '',
-      visibleColumns = DEFAULT_VISIBLE,
+      visibleColumns,
       readingId = null,
       density = 'default',
       onNeighbors = null,
@@ -740,6 +749,7 @@ const SubmissionsTable = forwardRef(
                 {title}
                 {isUnread && <span className='screen-reader-text'> {__('(unread)', 'subtleforms')}</span>}
               </span>
+              <RowBadges submission={submission} />
               {showsForm && (name || email) && (
                 <span className='sf-sub-compact__sender' title={sender}>
                   {sender}
@@ -794,6 +804,7 @@ const SubmissionsTable = forwardRef(
                 <span className='sf-sub-entry__meta'>
                   {email && name ? <span>{email}</span> : null}
                   <span className='sf-sub-entry__id'>#{id}</span>
+                  {!(showFormColumn && (!Array.isArray(visibleColumns) || visibleColumns.includes('form_title'))) && <RowBadges submission={submission} />}
                 </span>
               </span>
             </span>
@@ -806,7 +817,10 @@ const SubmissionsTable = forwardRef(
               key: 'form_title',
               title: __('Form', 'subtleforms'),
               render: (formTitle, submission) => (
-                <span className='sf-sub-form'>{formTitle || `#${submission.form_id}`}</span>
+                <span className='sf-sub-form'>
+                  {formTitle || `#${submission.form_id}`}
+                  <RowBadges submission={submission} />
+                </span>
               ),
             },
           ]
@@ -824,6 +838,15 @@ const SubmissionsTable = forwardRef(
           );
         },
       },
+      ...extColumns().map(({ key, title, component: Cell }) => ({
+        key,
+        title,
+        render: (_, submission) => (
+          <SlotItemBoundary>
+            <Cell submission={submission} />
+          </SlotItemBoundary>
+        ),
+      })),
       {
         key: 'browser',
         title: __('Browser', 'subtleforms'),
@@ -858,7 +881,7 @@ const SubmissionsTable = forwardRef(
     // Filter to visible columns (always show actions).
     // A default alone isn't enough: an explicit `visibleColumns={undefined}` from
     // a caller skips the default, and this runs on every render.
-    const visible = Array.isArray(visibleColumns) ? visibleColumns : DEFAULT_VISIBLE;
+    const visible = Array.isArray(visibleColumns) ? visibleColumns : withExtVisible(DEFAULT_VISIBLE);
     const columns = allColumns.filter(
       (col) =>
         col.key === 'actions' ||

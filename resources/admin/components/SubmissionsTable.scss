@@ -466,3 +466,16 @@
 		}
 	}
 }
+
+// Add-on badges after an entry's title: inline, wrapping, small gap.
+.sf-sub-badges {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-inline-start: 6px;
+	vertical-align: middle;
+
+	&:empty {
+		display: none;
+	}
+}

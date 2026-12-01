@@ -145,6 +145,28 @@ The SubtleForms submenu is: Dashboard, All Forms, Add New, Submissions, Reports,
 
 The Submissions screen reads `?tab=unread` (the Unread tab; `?unread=1` from older links opens it too) and `?range=today|7days|30days|3months` from the address, so dashboard tiles and the admin bar can link to a filtered list. The ranges count calendar days of the site timezone, from local midnight: `7days` is today and the six days before it, the same seven days as the Dashboard tile and the WP dashboard widget. The `/submissions` list and export take `range` for this; `after` (a date, from midnight UTC) still works.
 
+### Submissions list (2.13.0)
+
+Add-ons can add a badge or a column to each entry in the Submissions list. Nothing is hidden: every entry stays in the list.
+
+**PHP:** `apply_filters( 'subtleforms/submissions/list_items', array $items, WP_REST_Request $request )`. It runs once per list request, on the whole page of items, so an add-on can run one query for all the ids. Put your data under `$item['addons']['<addon-slug>']`. Every item carries an `addons` map (an empty one is sent as `{}`). Return the same items in the same order. If the filter returns something that is not an array, changes the number of items or any item's `id`, the original items are used. The single entry route does not run this filter (the entry screen has `submission.panels`).
+
+| Slot | Where | Item props |
+| --- | --- | --- |
+| `submissions.row.badges` | Inline after the entry's title in each row (the Form cell, or the entry cell when the Form column is off) and in the compact two-line row | `{ submission }` (the list item, with `addons`) |
+| `submissions.columns` | A column after Status. Register `{ component, order, title }`; `title` is the header and the name in the View picker. The column is shown unless the person unticks it. The column key is `ext:<id>` | `{ submission }` |
+
+A throwing item is dropped; the rest of the row renders. To feature-detect, check that `getSlotItems` exists or that the row has `addons`.
+
+```js
+window.SubtleFormsExtend.registerSlotItem( 'submissions.row.badges', 'my-addon', {
+	component: ( { submission } ) => {
+		const data = submission.addons[ 'subtleforms-pro' ];
+		return data && data.paid ? <span className="sf-pill">{ data.label }</span> : null;
+	},
+} );
+```
+
 ### Reports endpoint
 
 `GET /subtleforms/v1/reports?from=YYYY-MM-DD&to=YYYY-MM-DD&form_id=N` (site time zone, at most 366 days) returns `series` (`date`, `count`, `previous`), `totals`, `breakdown` per form, `forms` and, for one form, `field_summary` (the first 10 choice, rating and scale fields). The answer is kept for 60 seconds and ends with the next change to an entry.

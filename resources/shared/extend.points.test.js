@@ -123,3 +123,9 @@ test('getSlotItems is on window.SubtleFormsExtend and returns a registered item'
   expect(window.SubtleFormsExtend.getSlotItems).toBe(getSlotItems);
   expect(window.SubtleFormsExtend.getSlotItems('settings.payments.gateways').map((i) => i.id)).toEqual(['stripe']);
 });
+
+test('registerSlotItem keeps the title of a submissions column item (#235)', () => {
+  const component = () => null;
+  registerSlotItem('submissions.columns', 'pay', { component, title: 'Payment', order: 2 });
+  expect(getSlotItems('submissions.columns')).toEqual([{ id: 'pay', component, title: 'Payment', order: 2 }]);
+});

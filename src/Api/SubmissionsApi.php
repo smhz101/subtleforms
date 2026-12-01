@@ -440,6 +440,7 @@ final class SubmissionsApi {
 		);
 
 		$submissions = array_map( array( $this, 'listItem' ), $this->submissionsRepo->findAll( $args ) );
+		$submissions = $this->filterListItems( $submissions, $request );
 		$total       = $this->submissionsRepo->count( $args );
 
 		return ApiResponse::paginated(
@@ -448,6 +449,48 @@ final class SubmissionsApi {
 			( $args['offset'] / $args['limit'] ) + 1,
 			$args['limit']
 		);
+	}
+
+	/**
+	 * Let add-ons add data to the page of list items, once per request.
+	 * A filter that returns something else, changes the count or an id, is
+	 * ignored and the original items go out.
+	 *
+	 * @param array           $items   List items (each has an `addons` map).
+	 * @param WP_REST_Request $request The list request.
+	 * @return array
+	 */
+	private function filterListItems( array $items, WP_REST_Request $request ): array {
+		foreach ( $items as $i => $item ) {
+			if ( is_array( $item ) ) {
+				$items[ $i ]['addons'] = array();
+			}
+		}
+		$filtered = apply_filters( 'subtleforms/submissions/list_items', $items, $request );
+		$valid    = is_array( $filtered ) && count( $filtered ) === count( $items );
+		if ( $valid ) {
+			$filtered = array_values( $filtered );
+			foreach ( array_values( $items ) as $i => $item ) {
+				$got = $filtered[ $i ];
+				if ( ! is_array( $got ) ) {
+					$filtered[ $i ] = $item;
+				} elseif ( is_array( $item ) && (string) ( $got['id'] ?? '' ) !== (string) ( $item['id'] ?? '' ) ) {
+					$valid = false;
+					break;
+				}
+			}
+		}
+		if ( ! $valid ) {
+			\SubtleForms\Support\Logger::debug( 'subtleforms/submissions/list_items returned an unusable list; using the original items' );
+			$filtered = $items;
+		}
+		// An empty PHP array would serialise as [], so send {} for an empty map.
+		foreach ( $filtered as $i => $item ) {
+			if ( is_array( $item ) && empty( $item['addons'] ) ) {
+				$filtered[ $i ]['addons'] = (object) array();
+			}
+		}
+		return $filtered;
 	}
 
 	/**
@@ -590,6 +633,7 @@ final class SubmissionsApi {
 		);
 
 		$submissions = array_map( array( $this, 'listItem' ), $this->submissionsRepo->findAll( $args ) );
+		$submissions = $this->filterListItems( $submissions, $request );
 		$total       = $this->submissionsRepo->count( $args );
 
 		// Bulk fetch form titles to avoid N+1
