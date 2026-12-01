@@ -749,6 +749,7 @@ class AdminMenu {
 		// Localize script with data
 		wp_localize_script( 'subtleforms-admin', 'subtleformsAdmin', $admin_data );
 		wp_set_script_translations( 'subtleforms-admin', 'subtleforms', SUBTLEFORMS_PLUGIN_DIR . 'languages' );
+		\SubtleForms\Frontend\FrontendAssets::translationFallback( 'subtleforms-admin', 'build/admin/strings.json' );
 
 		// Additional data for Settings page
 		wp_localize_script(
