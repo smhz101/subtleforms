@@ -58,7 +58,14 @@ final class ReceiptLocale259Test extends TestCase {
 	}
 
 	public function requestLocale( $locale ) {
-		return '' !== $this->requestLocale ? $this->requestLocale : $locale;
+		// Only the submit route sees the visitor's language; switch_to_locale()
+		// must still see the language the request is in.
+		foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 10 ) as $frame ) {
+			if ( 'submitLocale' === ( $frame['function'] ?? '' ) && '' !== $this->requestLocale ) {
+				return $this->requestLocale;
+			}
+		}
+		return $locale;
 	}
 
 	/** The email is built in the language it is sent in: {field:loc} shows which. */
