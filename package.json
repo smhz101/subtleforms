@@ -1,6 +1,6 @@
 {
   "name": "subtleforms-admin",
-  "version": "2.12.1",
+  "version": "2.13.0",
   "private": true,
   "engines": {
     "node": ">=20.0.0"

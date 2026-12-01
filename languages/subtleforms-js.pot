@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SubtleForms 2.12.1\n"
+"Project-Id-Version: SubtleForms 2.13.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/subtleforms\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T13:18:00+00:00\n"
+"POT-Creation-Date: 2026-12-01T18:36:02+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: subtleforms\n"
@@ -56,8 +56,8 @@ msgstr ""
 #: resources/admin/app/AdminApp.jsx:207
 #: resources/admin/components/AppNav.jsx:36
 #: resources/admin/components/TrendChart.jsx:43
-#: resources/admin/pages/SubmissionDetailPage.jsx:1245
-#: resources/admin/pages/SubmissionsPage.jsx:336
+#: resources/admin/pages/SubmissionDetailPage.jsx:1251
+#: resources/admin/pages/SubmissionsPage.jsx:348
 #: resources/admin/pages/ToolsPage.jsx:308
 msgid "Submissions"
 msgstr ""
@@ -480,8 +480,8 @@ msgstr ""
 #: resources/admin/components/logs/LogList.jsx:53
 #: resources/admin/components/logs/LogList.jsx:80
 #: resources/admin/components/SubmissionsFormFilter.jsx:47
-#: resources/admin/components/SubmissionsTable.jsx:55
-#: resources/admin/components/SubmissionsTable.jsx:807
+#: resources/admin/components/SubmissionsTable.jsx:64
+#: resources/admin/components/SubmissionsTable.jsx:818
 #: resources/admin/pages/BuilderPage.jsx:706
 #: resources/admin/pages/BuilderPage.jsx:720
 #: resources/admin/pages/BuilderPage.jsx:756
@@ -493,7 +493,7 @@ msgstr ""
 #: resources/admin/pages/ToolsPage.jsx:318
 #: resources/blocks/form/FormPicker.jsx:80
 #: resources/blocks/form/FormPicker.jsx:90
-#: resources/frontend/components/FormRenderer.jsx:1285
+#: resources/frontend/components/FormRenderer.jsx:1298
 msgid "Form"
 msgstr ""
 
@@ -541,7 +541,7 @@ msgstr ""
 #: resources/admin/components/builder/appearance/AppearanceControls.jsx:225
 #: resources/admin/components/builder/appearance/FormAppearancePanel.jsx:253
 #: resources/admin/components/settings/GeneralSettings.jsx:124
-#: resources/admin/pages/SubmissionsPage.jsx:463
+#: resources/admin/pages/SubmissionsPage.jsx:475
 msgid "Default"
 msgstr ""
 
@@ -740,13 +740,13 @@ msgstr ""
 #: resources/admin/components/builder/appearance/FormAppearancePanel.jsx:409
 #: resources/admin/components/builder/appearance/labels.js:114
 #: resources/admin/components/settings/GeneralSettings.jsx:125
-#: resources/admin/pages/SubmissionsPage.jsx:464
+#: resources/admin/pages/SubmissionsPage.jsx:476
 msgid "Compact"
 msgstr ""
 
 #: resources/admin/components/builder/appearance/FormAppearancePanel.jsx:410
 #: resources/admin/components/settings/GeneralSettings.jsx:123
-#: resources/admin/pages/SubmissionsPage.jsx:462
+#: resources/admin/pages/SubmissionsPage.jsx:474
 msgid "Comfortable"
 msgstr ""
 
@@ -1263,12 +1263,14 @@ msgstr ""
 #: resources/admin/components/builder/appearance/tokenDefs.js:95
 #: resources/admin/components/builder/FieldInspector.jsx:51
 #: resources/admin/components/builder/inspector/controls/SubfieldInspectorControl.jsx:171
+#: resources/admin/components/builder/inspector/controls/SubfieldInspectorControl.jsx:187
 #: resources/admin/components/builder/inspector/panels/OptionsPanel.jsx:119
 msgid "Label"
 msgstr ""
 
 #: resources/admin/components/builder/appearance/tokenDefs.js:97
 #: resources/admin/components/builder/inspector/controls/SubfieldInspectorControl.jsx:178
+#: resources/admin/components/builder/inspector/controls/SubfieldInspectorControl.jsx:196
 #: resources/admin/utils/saveErrors.js:67
 msgid "Placeholder"
 msgstr ""
@@ -1504,7 +1506,7 @@ msgstr ""
 #: resources/admin/components/builder/FieldInspector.jsx:75
 #: resources/admin/components/builder/FieldRenderer.jsx:548
 #: resources/admin/components/OnboardingWizard.jsx:529
-#: resources/frontend/components/StepNavigation.jsx:15
+#: resources/admin/pages/SubmissionDetailPage.jsx:44
 msgid "Step"
 msgstr ""
 
@@ -1641,17 +1643,19 @@ msgstr ""
 #: resources/admin/modals/CreateFormModal.jsx:395
 #: resources/admin/pages/CreateFormPage.jsx:249
 #: resources/admin/utils/confirmDialog.js:61
+#: resources/frontend/components/fields/FileUpload.jsx:511
 msgid "Cancel"
 msgstr ""
 
 #: resources/admin/components/builder/ConversationalCanvas.jsx:239
 #: resources/admin/components/logs/Pager.jsx:9
-#: resources/frontend/components/FormRenderer.jsx:1371
+#: resources/frontend/components/FormRenderer.jsx:1384
 msgid "Previous"
 msgstr ""
 
 #. translators: %d: question number
 #: resources/admin/components/builder/ConversationalCanvas.jsx:252
+#: resources/frontend/components/ConversationalFormRenderer.jsx:687
 #, js-format
 msgid "Question %d"
 msgstr ""
@@ -1666,7 +1670,7 @@ msgstr ""
 #: resources/admin/components/logs/Pager.jsx:20
 #: resources/admin/components/OnboardingWizard.jsx:580
 #: resources/frontend/components/ConversationalFormRenderer.jsx:652
-#: resources/frontend/components/FormRenderer.jsx:1381
+#: resources/frontend/components/FormRenderer.jsx:1394
 msgid "Next"
 msgstr ""
 
@@ -1824,7 +1828,7 @@ msgstr ""
 #: resources/admin/components/builder/FieldKeyEditor.jsx:215
 #: resources/admin/components/builder/layout/BuilderHeaderBar.jsx:232
 #: resources/admin/components/SpamProtectionNotice.jsx:47
-#: resources/admin/components/SubmissionsTable.jsx:452
+#: resources/admin/components/SubmissionsTable.jsx:461
 #: resources/admin/pages/BuilderPage.jsx:428
 #: resources/admin/pages/BuilderPage.jsx:443
 #: resources/admin/pages/BuilderPage.jsx:458
@@ -1940,12 +1944,12 @@ msgid "No conditions yet. Show or hide this field depending on another answer."
 msgstr ""
 
 #: resources/admin/components/builder/FieldInspector.jsx:657
-#: resources/admin/components/builder/inspector/DynamicInspectorPanel.jsx:261
+#: resources/admin/components/builder/inspector/DynamicInspectorPanel.jsx:263
 msgid "Layout field: configure via canvas"
 msgstr ""
 
 #: resources/admin/components/builder/FieldInspector.jsx:658
-#: resources/admin/components/builder/inspector/DynamicInspectorPanel.jsx:262
+#: resources/admin/components/builder/inspector/DynamicInspectorPanel.jsx:264
 msgid "No configurable settings for this field type."
 msgstr ""
 
@@ -2268,7 +2272,7 @@ msgstr ""
 
 #: resources/admin/components/builder/FormBehaviorPanels.jsx:116
 #: resources/frontend/components/ConversationalFormRenderer.jsx:566
-#: resources/frontend/components/FormRenderer.jsx:1394
+#: resources/frontend/components/FormRenderer.jsx:1407
 msgid "Submit"
 msgstr ""
 
@@ -2354,7 +2358,7 @@ msgstr ""
 
 #: resources/admin/components/builder/FormBuilder.jsx:770
 #: resources/frontend/components/ConversationalFormRenderer.jsx:600
-#: resources/frontend/components/FormRenderer.jsx:1338
+#: resources/frontend/components/FormRenderer.jsx:1351
 msgid "indicates required fields"
 msgstr ""
 
@@ -2700,6 +2704,7 @@ msgid "The lists you have now will be replaced by this file. This cannot be undo
 msgstr ""
 
 #: resources/admin/components/builder/inspector/controls/ChainedCsvControl.jsx:113
+#: resources/frontend/components/fields/FileUpload.jsx:444
 msgid "Replace"
 msgstr ""
 
@@ -2921,6 +2926,51 @@ msgstr ""
 msgid "Use a relative date"
 msgstr ""
 
+#: resources/admin/components/builder/inspector/controls/FileSizeControl.jsx:66
+msgid "Uploaded files are not private on this server yet."
+msgstr ""
+
+#: resources/admin/components/builder/inspector/controls/FileSizeControl.jsx:67
+msgid "See Site Health for the fix."
+msgstr ""
+
+#: resources/admin/components/builder/inspector/controls/FileSizeControl.jsx:79
+msgid "Server limit"
+msgstr ""
+
+#: resources/admin/components/builder/inspector/controls/FileSizeControl.jsx:87
+msgid "Unit"
+msgstr ""
+
+#: resources/admin/components/builder/inspector/controls/FileSizeControl.jsx:102
+#, js-format
+msgid "Your server accepts files up to %s."
+msgstr ""
+
+#: resources/admin/components/builder/inspector/controls/FileSizeControl.jsx:107
+msgid "This is more than your server accepts. Larger files will be refused."
+msgstr ""
+
+#. translators: %s: file extension
+#: resources/admin/components/builder/inspector/controls/FileTypesControl.jsx:37
+#, js-format
+msgid "SubtleForms never accepts .%s files."
+msgstr ""
+
+#. translators: %s: file extension
+#: resources/admin/components/builder/inspector/controls/FileTypesControl.jsx:41
+#, js-format
+msgid "This site does not allow .%s uploads."
+msgstr ""
+
+#: resources/admin/components/builder/inspector/controls/FileTypesControl.jsx:48
+msgid "All images"
+msgstr ""
+
+#: resources/admin/components/builder/inspector/controls/FileTypesControl.jsx:49
+msgid "All documents"
+msgstr ""
+
 #: resources/admin/components/builder/inspector/controls/MaskTryControl.jsx:24
 #: resources/admin/components/builder/inspector/controls/MaskTryControl.jsx:48
 msgid "Try it"
@@ -2933,15 +2983,18 @@ msgstr ""
 msgid "Add…"
 msgstr ""
 
-#: resources/admin/components/builder/inspector/controls/OptionsInspectorControl.jsx:43
-msgid "Option"
+#. translators: %d: option number
+#: resources/admin/components/builder/inspector/controls/OptionsInspectorControl.jsx:45
+#: resources/admin/components/builder/inspector/panels/OptionsPanel.jsx:377
+#, js-format
+msgid "Option %d"
 msgstr ""
 
-#: resources/admin/components/builder/inspector/controls/OptionsInspectorControl.jsx:57
+#: resources/admin/components/builder/inspector/controls/OptionsInspectorControl.jsx:59
 msgid "Option label"
 msgstr ""
 
-#: resources/admin/components/builder/inspector/controls/OptionsInspectorControl.jsx:75
+#: resources/admin/components/builder/inspector/controls/OptionsInspectorControl.jsx:77
 msgid "+ Add Option"
 msgstr ""
 
@@ -2951,6 +3004,7 @@ msgid "Untitled tab"
 msgstr ""
 
 #: resources/admin/components/builder/inspector/controls/SubfieldInspectorControl.jsx:54
+#: resources/admin/components/builder/inspector/controls/SubfieldInspectorControl.jsx:159
 msgid "Expand sub-field settings"
 msgstr ""
 
@@ -3010,7 +3064,7 @@ msgstr ""
 msgid "Saturday"
 msgstr ""
 
-#: resources/admin/components/builder/inspector/DynamicInspectorPanel.jsx:152
+#: resources/admin/components/builder/inspector/DynamicInspectorPanel.jsx:154
 msgid "Saved. Enter a new key to replace it."
 msgstr ""
 
@@ -3077,14 +3131,8 @@ msgid "Use Label|value to set a stored value."
 msgstr ""
 
 #: resources/admin/components/builder/inspector/panels/OptionsPanel.jsx:321
-#: resources/admin/components/SubmissionsTable.jsx:1033
+#: resources/admin/components/SubmissionsTable.jsx:1056
 msgid "Apply"
-msgstr ""
-
-#. translators: %d: option number
-#: resources/admin/components/builder/inspector/panels/OptionsPanel.jsx:377
-#, js-format
-msgid "Option %d"
 msgstr ""
 
 #: resources/admin/components/builder/inspector/panels/OptionsPanel.jsx:395
@@ -3120,10 +3168,11 @@ msgstr ""
 #: resources/admin/components/builder/layout/BuilderHeaderBar.jsx:209
 #: resources/admin/components/FormsList.jsx:846
 #: resources/admin/components/FormsList.jsx:904
-#: resources/admin/components/SubmissionsTable.jsx:875
-#: resources/admin/components/SubmissionsTable.jsx:897
+#: resources/admin/components/SubmissionsTable.jsx:898
+#: resources/admin/components/SubmissionsTable.jsx:920
 #: resources/admin/pages/BuilderPage.jsx:733
 #: resources/admin/ui/ErrorState.jsx:59
+#: resources/frontend/components/fields/FileUpload.jsx:480
 msgid "Retry"
 msgstr ""
 
@@ -3176,6 +3225,7 @@ msgstr ""
 #: resources/admin/components/integrations/crm/CrmProBanner.jsx:86
 #: resources/admin/components/integrations/emailMarketing/ProBanner.jsx:86
 #: resources/admin/components/MoreFeaturesCard.jsx:44
+#: resources/frontend/components/fields/FileUpload.jsx:529
 msgid "Dismiss"
 msgstr ""
 
@@ -3214,8 +3264,8 @@ msgstr ""
 #: resources/admin/components/FormsList.jsx:997
 #: resources/admin/components/integrations/emailMarketing/MailPoetStatus.jsx:92
 #: resources/admin/components/logs/ApiLog.jsx:38
-#: resources/admin/components/SubmissionsTable.jsx:56
-#: resources/admin/components/SubmissionsTable.jsx:816
+#: resources/admin/components/SubmissionsTable.jsx:65
+#: resources/admin/components/SubmissionsTable.jsx:830
 msgid "Status"
 msgstr ""
 
@@ -3565,6 +3615,7 @@ msgstr ""
 #. translators: %d: step number
 #: resources/admin/components/builder/schema/commands/steps.js:35
 #: resources/admin/components/builder/StepNavigator.jsx:95
+#: resources/frontend/components/StepNavigation.jsx:17
 #, js-format
 msgid "Step %d"
 msgstr ""
@@ -3867,27 +3918,33 @@ msgstr ""
 msgid "Header value"
 msgstr ""
 
-#: resources/admin/components/builder/webhook/HeadersEditor.jsx:134
+#. translators: %s: header name
+#: resources/admin/components/builder/webhook/HeadersEditor.jsx:136
+#, js-format
+msgid "Remove header %s"
+msgstr ""
+
+#: resources/admin/components/builder/webhook/HeadersEditor.jsx:136
 msgid "Remove header"
 msgstr ""
 
-#: resources/admin/components/builder/webhook/HeadersEditor.jsx:149
+#: resources/admin/components/builder/webhook/HeadersEditor.jsx:151
 msgid "Add header"
 msgstr ""
 
-#: resources/admin/components/builder/webhook/HeadersEditor.jsx:158
+#: resources/admin/components/builder/webhook/HeadersEditor.jsx:160
 msgid "Headers as JSON"
 msgstr ""
 
-#: resources/admin/components/builder/webhook/HeadersEditor.jsx:167
+#: resources/admin/components/builder/webhook/HeadersEditor.jsx:169
 msgid "A JSON object of header names and values. Rows that SubtleForms refuses are listed below."
 msgstr ""
 
-#: resources/admin/components/builder/webhook/HeadersEditor.jsx:171
+#: resources/admin/components/builder/webhook/HeadersEditor.jsx:173
 msgid "What you typed is kept. Nothing is saved until it is valid."
 msgstr ""
 
-#: resources/admin/components/builder/webhook/HeadersEditor.jsx:177
+#: resources/admin/components/builder/webhook/HeadersEditor.jsx:179
 msgid "(no name)"
 msgstr ""
 
@@ -4016,7 +4073,7 @@ msgid "Form ID"
 msgstr ""
 
 #: resources/admin/components/builder/webhook/webhookModel.js:272
-#: resources/admin/components/SubmissionsTable.jsx:772
+#: resources/admin/components/SubmissionsTable.jsx:782
 #: resources/admin/pages/SubmissionDetailPage.jsx:664
 msgid "Submission"
 msgstr ""
@@ -4590,7 +4647,7 @@ msgstr ""
 #: resources/admin/components/FormsList.jsx:426
 #: resources/admin/components/FormsList.jsx:870
 #: resources/admin/components/SubmissionRowActions.jsx:61
-#: resources/admin/components/SubmissionsTable.jsx:948
+#: resources/admin/components/SubmissionsTable.jsx:971
 #: resources/admin/pages/SubmissionDetailPage.jsx:866
 msgid "Restore"
 msgstr ""
@@ -4601,10 +4658,10 @@ msgstr ""
 #: resources/admin/components/FormsList.jsx:984
 #: resources/admin/components/SubmissionRowActions.jsx:66
 #: resources/admin/components/SubmissionRowActions.jsx:75
-#: resources/admin/components/SubmissionsTable.jsx:954
-#: resources/admin/components/SubmissionsTable.jsx:1007
-#: resources/admin/components/SubmissionsTable.jsx:1052
-#: resources/admin/components/SubmissionsTable.jsx:1065
+#: resources/admin/components/SubmissionsTable.jsx:977
+#: resources/admin/components/SubmissionsTable.jsx:1030
+#: resources/admin/components/SubmissionsTable.jsx:1075
+#: resources/admin/components/SubmissionsTable.jsx:1088
 #: resources/admin/pages/SubmissionDetailPage.jsx:883
 #: resources/admin/pages/SubmissionDetailPage.jsx:920
 msgid "Delete permanently"
@@ -4623,7 +4680,7 @@ msgstr ""
 #: resources/admin/components/FormsList.jsx:890
 #: resources/admin/components/FormsList.jsx:985
 #: resources/admin/components/SubmissionRowActions.jsx:75
-#: resources/admin/components/SubmissionsTable.jsx:1007
+#: resources/admin/components/SubmissionsTable.jsx:1030
 #: resources/admin/pages/SubmissionDetailPage.jsx:883
 msgid "Move to Trash"
 msgstr ""
@@ -4986,6 +5043,7 @@ msgstr ""
 
 #: resources/admin/components/integrations/crm/CrmFormPanel.jsx:60
 #: resources/admin/components/integrations/crm/CrmSettings.jsx:224
+#: resources/admin/pages/SubmissionDetailPage.jsx:39
 msgid "CRM"
 msgstr ""
 
@@ -5068,7 +5126,7 @@ msgid "Last name"
 msgstr ""
 
 #: resources/admin/components/integrations/crm/HubSpotFormPanel.jsx:12
-#: resources/frontend/components/fields/PhoneField.jsx:246
+#: resources/frontend/components/fields/PhoneField.jsx:248
 msgid "Phone number"
 msgstr ""
 
@@ -6759,22 +6817,22 @@ msgid "Row padding on the submissions list. An admin who chooses on that page ke
 msgstr ""
 
 #: resources/admin/components/settings/GeneralSettings.jsx:137
-#: resources/admin/pages/SubmissionsPage.jsx:479
+#: resources/admin/pages/SubmissionsPage.jsx:491
 msgid "Reading pane"
 msgstr ""
 
 #: resources/admin/components/settings/GeneralSettings.jsx:140
-#: resources/admin/pages/SubmissionsPage.jsx:483
+#: resources/admin/pages/SubmissionsPage.jsx:495
 msgid "Right of inbox"
 msgstr ""
 
 #: resources/admin/components/settings/GeneralSettings.jsx:141
-#: resources/admin/pages/SubmissionsPage.jsx:484
+#: resources/admin/pages/SubmissionsPage.jsx:496
 msgid "Below inbox"
 msgstr ""
 
 #: resources/admin/components/settings/GeneralSettings.jsx:142
-#: resources/admin/pages/SubmissionsPage.jsx:485
+#: resources/admin/pages/SubmissionsPage.jsx:497
 msgid "No split"
 msgstr ""
 
@@ -6815,7 +6873,7 @@ msgstr ""
 
 #: resources/admin/components/SpamBlockedCard.jsx:48
 #: resources/admin/pages/ReportsPage.jsx:29
-#: resources/admin/pages/SubmissionsPage.jsx:353
+#: resources/admin/pages/SubmissionsPage.jsx:365
 msgid "Last 30 days"
 msgstr ""
 
@@ -6892,17 +6950,17 @@ msgstr ""
 
 #: resources/admin/components/SubmissionRowActions.jsx:33
 #: resources/admin/pages/FormsPage.jsx:171
-#: resources/admin/pages/SubmissionsPage.jsx:547
+#: resources/admin/pages/SubmissionsPage.jsx:559
 msgid "View"
 msgstr ""
 
 #: resources/admin/components/SubmissionRowActions.jsx:38
-#: resources/admin/components/SubmissionsTable.jsx:982
+#: resources/admin/components/SubmissionsTable.jsx:1005
 msgid "Remove star"
 msgstr ""
 
 #: resources/admin/components/SubmissionRowActions.jsx:38
-#: resources/admin/components/SubmissionsTable.jsx:976
+#: resources/admin/components/SubmissionsTable.jsx:999
 #: resources/admin/pages/SubmissionDetailPage.jsx:837
 msgid "Star"
 msgstr ""
@@ -6917,7 +6975,7 @@ msgid "Flag"
 msgstr ""
 
 #: resources/admin/components/SubmissionRowActions.jsx:53
-#: resources/admin/components/SubmissionsTable.jsx:989
+#: resources/admin/components/SubmissionsTable.jsx:1012
 #: resources/admin/pages/SubmissionDetailPage.jsx:876
 msgid "Not spam"
 msgstr ""
@@ -6949,53 +7007,53 @@ msgstr ""
 msgid "Form #%d"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:54
+#: resources/admin/components/SubmissionsTable.jsx:63
 msgid "ID"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:57
-#: resources/admin/components/SubmissionsTable.jsx:829
+#: resources/admin/components/SubmissionsTable.jsx:66
+#: resources/admin/components/SubmissionsTable.jsx:852
 #: resources/admin/pages/SubmissionDetailPage.jsx:1196
 msgid "Browser"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:58
-#: resources/admin/components/SubmissionsTable.jsx:836
+#: resources/admin/components/SubmissionsTable.jsx:67
+#: resources/admin/components/SubmissionsTable.jsx:859
 #: resources/admin/pages/SubmissionDetailPage.jsx:1198
 msgid "Device"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:59
+#: resources/admin/components/SubmissionsTable.jsx:68
 msgid "Submitted"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:235
+#: resources/admin/components/SubmissionsTable.jsx:244
 msgid "Entries could not be loaded."
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:428
+#: resources/admin/components/SubmissionsTable.jsx:437
 msgid "restored"
 msgstr ""
 
 #. translators: %d: number of entries
-#: resources/admin/components/SubmissionsTable.jsx:445
+#: resources/admin/components/SubmissionsTable.jsx:454
 #, js-format
 msgid "%d entry moved to the Trash"
 msgid_plural "%d entries moved to the Trash"
 msgstr[0] ""
 msgstr[1] ""
 
-#: resources/admin/components/SubmissionsTable.jsx:478
+#: resources/admin/components/SubmissionsTable.jsx:487
 msgid "Entry deleted permanently"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:484
+#: resources/admin/components/SubmissionsTable.jsx:493
 #: resources/admin/pages/SubmissionDetailPage.jsx:566
 msgid "Failed to delete submission"
 msgstr ""
 
 #. translators: %1$d: number of entries, %2$s: what happened, e.g. "updated"
-#: resources/admin/components/SubmissionsTable.jsx:508
+#: resources/admin/components/SubmissionsTable.jsx:517
 #, js-format
 msgid "%1$d entry %2$s"
 msgid_plural "%1$d entries %2$s"
@@ -7003,132 +7061,132 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %1$d: number done, %2$d: total requested
-#: resources/admin/components/SubmissionsTable.jsx:519
+#: resources/admin/components/SubmissionsTable.jsx:528
 #, js-format
 msgid "Some entries could not be changed (%1$d of %2$d done)"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:549
+#: resources/admin/components/SubmissionsTable.jsx:558
 msgid "deleted permanently"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:572
+#: resources/admin/components/SubmissionsTable.jsx:581
 msgid "updated"
 msgstr ""
 
 #. translators: %s: number of entries, with thousands separators
-#: resources/admin/components/SubmissionsTable.jsx:591
+#: resources/admin/components/SubmissionsTable.jsx:600
 #, js-format
 msgid "%s entries updated."
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:597
+#: resources/admin/components/SubmissionsTable.jsx:606
 msgid "Entries could not be changed."
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:607
-#: resources/admin/components/SubmissionsTable.jsx:642
+#: resources/admin/components/SubmissionsTable.jsx:616
+#: resources/admin/components/SubmissionsTable.jsx:651
 msgid "No submissions to export"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:609
-#: resources/admin/components/SubmissionsTable.jsx:612
-#: resources/admin/components/SubmissionsTable.jsx:644
-#: resources/admin/components/SubmissionsTable.jsx:647
-#: resources/admin/pages/SubmissionsPage.jsx:422
+#: resources/admin/components/SubmissionsTable.jsx:618
+#: resources/admin/components/SubmissionsTable.jsx:621
+#: resources/admin/components/SubmissionsTable.jsx:653
+#: resources/admin/components/SubmissionsTable.jsx:656
+#: resources/admin/pages/SubmissionsPage.jsx:434
 msgid "Failed to export submissions"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:726
-#: resources/admin/components/SubmissionsTable.jsx:782
-#: resources/admin/components/SubmissionsTable.jsx:786
+#: resources/admin/components/SubmissionsTable.jsx:735
+#: resources/admin/components/SubmissionsTable.jsx:792
+#: resources/admin/components/SubmissionsTable.jsx:796
 msgid "Anonymous"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:741
-#: resources/admin/components/SubmissionsTable.jsx:790
+#: resources/admin/components/SubmissionsTable.jsx:750
+#: resources/admin/components/SubmissionsTable.jsx:800
 msgid "(unread)"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:750
-#: resources/admin/components/SubmissionsTable.jsx:752
+#: resources/admin/components/SubmissionsTable.jsx:760
+#: resources/admin/components/SubmissionsTable.jsx:762
 #: resources/admin/pages/SubmissionDetailPage.jsx:837
-#: resources/admin/pages/SubmissionsPage.jsx:343
+#: resources/admin/pages/SubmissionsPage.jsx:355
 msgid "Starred"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:843
+#: resources/admin/components/SubmissionsTable.jsx:866
 #: resources/admin/pages/SubmissionDetailPage.jsx:1163
 #: resources/admin/utils/submissionStatus.js:21
 msgid "Received"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:919
+#: resources/admin/components/SubmissionsTable.jsx:942
 #: resources/admin/pages/DashboardPage.jsx:506
 msgid "No entries yet"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:919
+#: resources/admin/components/SubmissionsTable.jsx:942
 msgid "No submissions here"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:923
+#: resources/admin/components/SubmissionsTable.jsx:946
 msgid "Publish the form and add it to a page with the SubtleForms block or its shortcode. Entries appear here as they arrive."
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:924
+#: resources/admin/components/SubmissionsTable.jsx:947
 msgid "Entries show up the moment a visitor sends one of your forms. Try another tab or clear the filters."
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:964
+#: resources/admin/components/SubmissionsTable.jsx:987
 #: resources/admin/pages/SubmissionDetailPage.jsx:828
 msgid "Mark read"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:970
+#: resources/admin/components/SubmissionsTable.jsx:993
 #: resources/admin/pages/SubmissionDetailPage.jsx:828
 msgid "Mark unread"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:995
+#: resources/admin/components/SubmissionsTable.jsx:1018
 msgid "Mark as spam"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:1001
+#: resources/admin/components/SubmissionsTable.jsx:1024
 msgid "Export selected (CSV)"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:1015
+#: resources/admin/components/SubmissionsTable.jsx:1038
 msgid "Mark as flagged"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:1026
+#: resources/admin/components/SubmissionsTable.jsx:1049
 msgid "Apply to all matching entries"
 msgstr ""
 
 #. translators: %s: number of entries, with thousands separators
-#: resources/admin/components/SubmissionsTable.jsx:1029
+#: resources/admin/components/SubmissionsTable.jsx:1052
 #, js-format
 msgid "Apply this to %s entries?"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:1040
+#: resources/admin/components/SubmissionsTable.jsx:1063
 msgid "Delete entries permanently"
 msgstr ""
 
 #. translators: %d: number of entries
-#: resources/admin/components/SubmissionsTable.jsx:1043
+#: resources/admin/components/SubmissionsTable.jsx:1066
 #, js-format
 msgid "Delete %d entry permanently? Its uploaded files are deleted too. This cannot be undone."
 msgid_plural "Delete %d entries permanently? Their uploaded files are deleted too. This cannot be undone."
 msgstr[0] ""
 msgstr[1] ""
 
-#: resources/admin/components/SubmissionsTable.jsx:1059
+#: resources/admin/components/SubmissionsTable.jsx:1082
 msgid "Delete entry permanently"
 msgstr ""
 
-#: resources/admin/components/SubmissionsTable.jsx:1060
+#: resources/admin/components/SubmissionsTable.jsx:1083
 #: resources/admin/pages/SubmissionDetailPage.jsx:921
 msgid "Delete this entry permanently? Its uploaded files are deleted too. This cannot be undone."
 msgstr ""
@@ -7394,7 +7452,7 @@ msgstr ""
 
 #: resources/admin/components/TrendChart.jsx:152
 #: resources/admin/pages/ReportsPage.jsx:27
-#: resources/admin/pages/SubmissionsPage.jsx:351
+#: resources/admin/pages/SubmissionsPage.jsx:363
 #: resources/frontend/components/fields/DateTimeField.jsx:989
 msgid "Today"
 msgstr ""
@@ -7419,6 +7477,7 @@ msgid "The form could not be loaded."
 msgstr ""
 
 #: resources/admin/hooks/useBuilderOrchestrator.js:41
+#: resources/admin/hooks/useDraftAutosave.js:256
 msgid "This form was changed somewhere else after you opened it."
 msgstr ""
 
@@ -7818,7 +7877,7 @@ msgstr ""
 #: resources/admin/pages/ReportsPage.jsx:290
 #: resources/admin/pages/ReportsPage.jsx:351
 #: resources/admin/pages/SubmissionDetailPage.jsx:1157
-#: resources/admin/pages/SubmissionsPage.jsx:340
+#: resources/admin/pages/SubmissionsPage.jsx:352
 msgid "Unread"
 msgstr ""
 
@@ -8018,7 +8077,7 @@ msgstr ""
 
 #: resources/admin/pages/ExtensionsPage.jsx:154
 #: resources/admin/pages/FormsPage.jsx:125
-#: resources/admin/pages/SubmissionsPage.jsx:339
+#: resources/admin/pages/SubmissionsPage.jsx:351
 msgid "All"
 msgstr ""
 
@@ -8085,7 +8144,7 @@ msgid "The form could not be created. Try again."
 msgstr ""
 
 #: resources/admin/pages/FormsPage.jsx:128
-#: resources/admin/pages/SubmissionsPage.jsx:345
+#: resources/admin/pages/SubmissionsPage.jsx:357
 msgid "Trash"
 msgstr ""
 
@@ -8094,7 +8153,7 @@ msgid "Build, publish and manage every form on your site."
 msgstr ""
 
 #: resources/admin/pages/FormsPage.jsx:169
-#: resources/admin/pages/SubmissionsPage.jsx:545
+#: resources/admin/pages/SubmissionsPage.jsx:557
 msgid "Show/hide columns"
 msgstr ""
 
@@ -8103,7 +8162,7 @@ msgid "Search forms"
 msgstr ""
 
 #: resources/admin/pages/ReportsPage.jsx:28
-#: resources/admin/pages/SubmissionsPage.jsx:352
+#: resources/admin/pages/SubmissionsPage.jsx:364
 msgid "Last 7 days"
 msgstr ""
 
@@ -8156,8 +8215,8 @@ msgid "Date range"
 msgstr ""
 
 #: resources/admin/pages/ReportsPage.jsx:268
-#: resources/admin/pages/SubmissionsPage.jsx:418
-#: resources/admin/pages/SubmissionsPage.jsx:443
+#: resources/admin/pages/SubmissionsPage.jsx:430
+#: resources/admin/pages/SubmissionsPage.jsx:455
 #: resources/admin/pages/ToolsPage.jsx:333
 msgid "Export CSV"
 msgstr ""
@@ -8304,8 +8363,65 @@ msgstr ""
 msgid "Save changes"
 msgstr ""
 
+#: resources/admin/pages/SubmissionDetailPage.jsx:32
+msgid "Store Submission"
+msgstr ""
+
+#: resources/admin/pages/SubmissionDetailPage.jsx:33
+msgid "Send Email"
+msgstr ""
+
+#: resources/admin/pages/SubmissionDetailPage.jsx:34
+msgid "Call Webhook"
+msgstr ""
+
+#: resources/admin/pages/SubmissionDetailPage.jsx:35
+msgid "Email Marketing"
+msgstr ""
+
+#: resources/admin/pages/SubmissionDetailPage.jsx:36
+msgid "Mailchimp"
+msgstr ""
+
+#: resources/admin/pages/SubmissionDetailPage.jsx:37
+msgid "Brevo"
+msgstr ""
+
+#: resources/admin/pages/SubmissionDetailPage.jsx:38
+msgid "Kit"
+msgstr ""
+
+#: resources/admin/pages/SubmissionDetailPage.jsx:40
+msgid "Entry PDF"
+msgstr ""
+
 #: resources/admin/pages/SubmissionDetailPage.jsx:80
 msgid "Its conditions did not match this entry."
+msgstr ""
+
+#: resources/admin/pages/SubmissionDetailPage.jsx:87
+msgid "Succeeded"
+msgstr ""
+
+#: resources/admin/pages/SubmissionDetailPage.jsx:88
+#: resources/admin/pages/SubmissionDetailPage.jsx:92
+#: resources/admin/pages/SubmissionsPage.jsx:617
+#: resources/admin/utils/submissionStatus.js:12
+msgid "Failed"
+msgstr ""
+
+#: resources/admin/pages/SubmissionDetailPage.jsx:89
+msgid "Skipped"
+msgstr ""
+
+#: resources/admin/pages/SubmissionDetailPage.jsx:90
+msgid "Started"
+msgstr ""
+
+#: resources/admin/pages/SubmissionDetailPage.jsx:91
+#: resources/admin/pages/SubmissionsPage.jsx:616
+#: resources/admin/utils/submissionStatus.js:9
+msgid "Completed"
 msgstr ""
 
 #: resources/admin/pages/SubmissionDetailPage.jsx:108
@@ -8371,7 +8487,7 @@ msgstr ""
 
 #: resources/admin/pages/SubmissionDetailPage.jsx:648
 #: resources/admin/pages/SubmissionDetailPage.jsx:666
-#: resources/admin/pages/SubmissionsPage.jsx:671
+#: resources/admin/pages/SubmissionsPage.jsx:686
 msgid "Loading submission…"
 msgstr ""
 
@@ -8456,7 +8572,7 @@ msgid "Resend notifications"
 msgstr ""
 
 #: resources/admin/pages/SubmissionDetailPage.jsx:856
-#: resources/admin/pages/SubmissionsPage.jsx:344
+#: resources/admin/pages/SubmissionsPage.jsx:356
 #: resources/admin/utils/submissionStatus.js:16
 msgid "Flagged"
 msgstr ""
@@ -8570,131 +8686,125 @@ msgid "Not stored"
 msgstr ""
 
 #: resources/admin/pages/SubmissionDetailPage.jsx:1202
+msgid "Language"
+msgstr ""
+
+#: resources/admin/pages/SubmissionDetailPage.jsx:1208
 msgid "Page"
 msgstr ""
 
 #. translators: 1: absolute date, 2: relative time
-#: resources/admin/pages/SubmissionDetailPage.jsx:1227
-#: resources/admin/pages/SubmissionDetailPage.jsx:1251
+#: resources/admin/pages/SubmissionDetailPage.jsx:1233
+#: resources/admin/pages/SubmissionDetailPage.jsx:1257
 #, js-format
 msgid "Received %1$s · %2$s"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:194
-#: resources/admin/pages/SubmissionsPage.jsx:206
+#: resources/admin/pages/SubmissionsPage.jsx:204
+#: resources/admin/pages/SubmissionsPage.jsx:216
 msgid "The display options could not be saved."
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:335
+#: resources/admin/pages/SubmissionsPage.jsx:347
 msgid "Form submissions"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:341
+#: resources/admin/pages/SubmissionsPage.jsx:353
 msgid "Read"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:342
+#: resources/admin/pages/SubmissionsPage.jsx:354
 #: resources/admin/utils/submissionStatus.js:15
 msgid "Spam"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:350
+#: resources/admin/pages/SubmissionsPage.jsx:362
 msgid "All time"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:354
+#: resources/admin/pages/SubmissionsPage.jsx:366
 msgid "Last 3 months"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:419
+#: resources/admin/pages/SubmissionsPage.jsx:431
 #: resources/admin/utils/csvExport.js:199
 msgid "Nothing to export for these filters."
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:429
+#: resources/admin/pages/SubmissionsPage.jsx:441
 msgid "Every entry from every form. Open one to read it, reply, or see what happened after it was sent."
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:442
+#: resources/admin/pages/SubmissionsPage.jsx:454
 msgid "Exporting…"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:450
+#: resources/admin/pages/SubmissionsPage.jsx:462
 msgid "Display options"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:458
+#: resources/admin/pages/SubmissionsPage.jsx:470
 msgid "Density"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:506
+#: resources/admin/pages/SubmissionsPage.jsx:518
 msgid "Use site default"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:511
+#: resources/admin/pages/SubmissionsPage.jsx:523
 msgid "Saved for your account. Site defaults are in Settings → General."
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:512
+#: resources/admin/pages/SubmissionsPage.jsx:524
 msgid "Using the site default. A choice here is saved for your account."
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:571
+#: resources/admin/pages/SubmissionsPage.jsx:586
 msgid "Filters"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:578
+#: resources/admin/pages/SubmissionsPage.jsx:593
 msgid "Search submissions"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:589
+#: resources/admin/pages/SubmissionsPage.jsx:604
 msgid "Date Range"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:597
+#: resources/admin/pages/SubmissionsPage.jsx:612
 msgid "Result"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:600
+#: resources/admin/pages/SubmissionsPage.jsx:615
 msgid "All results"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:601
-#: resources/admin/utils/submissionStatus.js:9
-msgid "Completed"
-msgstr ""
-
-#: resources/admin/pages/SubmissionsPage.jsx:602
-#: resources/admin/utils/submissionStatus.js:12
-msgid "Failed"
-msgstr ""
-
-#: resources/admin/pages/SubmissionsPage.jsx:603
+#: resources/admin/pages/SubmissionsPage.jsx:618
 msgid "Awaiting Payment"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:604
+#: resources/admin/pages/SubmissionsPage.jsx:619
 #: resources/admin/utils/submissionStatus.js:11
 msgid "Processing"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:605
+#: resources/admin/pages/SubmissionsPage.jsx:620
 msgid "Preview (test entries)"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:617
+#: resources/admin/pages/SubmissionsPage.jsx:632
 msgid "Clear all filters"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:623
+#: resources/admin/pages/SubmissionsPage.jsx:638
 msgid "Search responses"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:628
+#: resources/admin/pages/SubmissionsPage.jsx:643
 msgid "Filter by field value"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:631
+#: resources/admin/pages/SubmissionsPage.jsx:646
 msgid "e.g. john@example.com"
 msgstr ""
 
@@ -8883,6 +8993,10 @@ msgstr ""
 msgid "Search templates..."
 msgstr ""
 
+#: resources/admin/ui/ContextualTip.jsx:59
+msgid "Dismiss tip"
+msgstr ""
+
 #: resources/admin/ui/ErrorState.jsx:19
 msgid "Unable to connect"
 msgstr ""
@@ -8941,6 +9055,16 @@ msgstr ""
 
 #: resources/admin/ui/feedback/ErrorBoundary.jsx:52
 msgid "Reload page"
+msgstr ""
+
+#. translators: %d: HTTP status code
+#: resources/admin/ui/feedback/normalizeError.js:43
+#, js-format
+msgid "Request failed with status %d"
+msgstr ""
+
+#: resources/admin/ui/feedback/normalizeError.js:73
+msgid "An unexpected error occurred"
 msgstr ""
 
 #: resources/admin/ui/feedback/NoticeProvider.jsx:127
@@ -9429,25 +9553,31 @@ msgstr ""
 msgid "Edit this form"
 msgstr ""
 
+#: resources/blocks/form/index.js:20
+#: resources/blocks/form/block.json
+msgctxt "block description"
+msgid "Embed a SubtleForms form"
+msgstr ""
+
 #: resources/frontend/components/ConversationalFormRenderer.jsx:280
-#: resources/frontend/components/FormRenderer.jsx:703
+#: resources/frontend/components/FormRenderer.jsx:716
 msgid "Save the form first, then submit the preview."
 msgstr ""
 
 #: resources/frontend/components/ConversationalFormRenderer.jsx:318
-#: resources/frontend/components/FormRenderer.jsx:746
+#: resources/frontend/components/FormRenderer.jsx:759
 msgid "CAPTCHA verification failed. Please try again."
 msgstr ""
 
 #: resources/frontend/components/ConversationalFormRenderer.jsx:416
-#: resources/frontend/components/FormRenderer.jsx:854
-#: resources/frontend/components/FormRenderer.jsx:993
+#: resources/frontend/components/FormRenderer.jsx:867
+#: resources/frontend/components/FormRenderer.jsx:1006
 #: resources/frontend/utils/classicResult.js:58
 msgid "Submission failed."
 msgstr ""
 
 #: resources/frontend/components/ConversationalFormRenderer.jsx:420
-#: resources/frontend/components/FormRenderer.jsx:998
+#: resources/frontend/components/FormRenderer.jsx:1011
 msgid "Network error. Please try again."
 msgstr ""
 
@@ -9479,14 +9609,15 @@ msgstr ""
 msgid "Press Enter ↵"
 msgstr ""
 
-#: resources/frontend/components/ConversationalFormRenderer.jsx:685
-msgid "Question"
-msgstr ""
-
 #: resources/frontend/components/FieldRenderer.jsx:107
 #: resources/frontend/components/FieldRenderer.jsx:737
 #: resources/frontend/utils/fieldValidation.js:508
 msgid "The passwords do not match."
+msgstr ""
+
+#: resources/frontend/components/FieldRenderer.jsx:430
+#: resources/frontend/components/FieldRenderer.jsx:555
+msgid ", required"
 msgstr ""
 
 #: resources/frontend/components/FieldRenderer.jsx:757
@@ -9549,7 +9680,7 @@ msgid "Search countries"
 msgstr ""
 
 #: resources/frontend/components/fields/CountrySelect.jsx:242
-#: resources/frontend/components/fields/PhoneField.jsx:208
+#: resources/frontend/components/fields/PhoneField.jsx:210
 msgid "No countries match that search."
 msgstr ""
 
@@ -9625,50 +9756,111 @@ msgstr ""
 msgid "Today is outside the allowed dates"
 msgstr ""
 
-#: resources/frontend/components/fields/FileUpload.jsx:80
+#: resources/frontend/components/fields/FileUpload.jsx:87
 msgid "The file could not be uploaded."
 msgstr ""
 
-#: resources/frontend/components/fields/FileUpload.jsx:83
+#: resources/frontend/components/fields/FileUpload.jsx:91
 msgid "The file could not be uploaded. Check your connection."
 msgstr ""
 
-#. translators: %s: list of allowed file extensions
-#: resources/frontend/components/fields/FileUpload.jsx:118
+#. translators: %s: file name
+#: resources/frontend/components/fields/FileUpload.jsx:211
 #, js-format
-msgid "This type of file is not allowed. Allowed: %s."
+msgid "%s uploaded."
 msgstr ""
 
-#. translators: %s: maximum size, e.g. 5 MB
-#: resources/frontend/components/fields/FileUpload.jsx:128
+#. translators: %s: file name
+#: resources/frontend/components/fields/FileUpload.jsx:216
+#: resources/frontend/components/fields/FileUpload.jsx:475
 #, js-format
-msgid "This file is too large. The limit is %s."
+msgid "%s could not be uploaded."
 msgstr ""
 
-#. translators: 1: allowed extensions, 2: maximum size
-#: resources/frontend/components/fields/FileUpload.jsx:168
+#. translators: 1: file name, 2: list of allowed extensions
+#: resources/frontend/components/fields/FileUpload.jsx:241
 #, js-format
-msgid "%1$s up to %2$s"
+msgid "%1$s is not an allowed file type. Allowed: %2$s."
 msgstr ""
 
-#: resources/frontend/components/fields/FileUpload.jsx:223
-msgid "Drop files here or"
+#. translators: 1: file name, 2: maximum size, e.g. 5 MB
+#: resources/frontend/components/fields/FileUpload.jsx:253
+#, js-format
+msgid "%1$s is too big. The limit is %2$s."
 msgstr ""
 
-#: resources/frontend/components/fields/FileUpload.jsx:231
-msgid "Select file"
+#. translators: 1: new file name, 2: old file name
+#: resources/frontend/components/fields/FileUpload.jsx:276
+#, js-format
+msgid "%1$s replaced %2$s."
 msgstr ""
 
 #. translators: %s: file name
 #. translators: %s: group name, e.g. "Companies 2"
-#: resources/frontend/components/fields/FileUpload.jsx:252
+#: resources/frontend/components/fields/FileUpload.jsx:277
+#: resources/frontend/components/fields/RepeaterField.jsx:116
+#, js-format
+msgid "%s added."
+msgstr ""
+
+#: resources/frontend/components/fields/FileUpload.jsx:297
+msgid "Only one file can be added here."
+msgstr ""
+
+#. translators: 1: file name, 2: reason
+#: resources/frontend/components/fields/FileUpload.jsx:306
+#, js-format
+msgid "%1$s refused: %2$s"
+msgstr ""
+
+#. translators: %s: file name
+#. translators: %s: group name, e.g. "Companies 2"
+#: resources/frontend/components/fields/FileUpload.jsx:324
+#: resources/frontend/components/fields/FileUpload.jsx:332
+#: resources/frontend/components/fields/RepeaterField.jsx:132
+#, js-format
+msgid "%s removed."
+msgstr ""
+
+#. translators: 1: allowed extensions, 2: maximum size
+#: resources/frontend/components/fields/FileUpload.jsx:339
+#, js-format
+msgid "%1$s up to %2$s"
+msgstr ""
+
+#: resources/frontend/components/fields/FileUpload.jsx:416
+msgid "Drop files here or"
+msgstr ""
+
+#: resources/frontend/components/fields/FileUpload.jsx:416
+msgid "Drop a file here or"
+msgstr ""
+
+#: resources/frontend/components/fields/FileUpload.jsx:417
+msgid "Select files"
+msgstr ""
+
+#: resources/frontend/components/fields/FileUpload.jsx:417
+msgid "Select file"
+msgstr ""
+
+#. translators: %s: file name
+#: resources/frontend/components/fields/FileUpload.jsx:441
+#, js-format
+msgid "Replace %s"
+msgstr ""
+
+#. translators: %s: file name
+#. translators: %s: group name, e.g. "Companies 2"
+#: resources/frontend/components/fields/FileUpload.jsx:453
+#: resources/frontend/components/fields/FileUpload.jsx:488
 #: resources/frontend/components/fields/RepeaterField.jsx:186
 #, js-format
 msgid "Remove %s"
 msgstr ""
 
 #. translators: %s: file name
-#: resources/frontend/components/fields/FileUpload.jsx:270
+#: resources/frontend/components/fields/FileUpload.jsx:504
 #, js-format
 msgid "Uploading %s"
 msgstr ""
@@ -9769,13 +9961,19 @@ msgstr ""
 msgid " (not met)"
 msgstr ""
 
-#: resources/frontend/components/fields/PhoneField.jsx:167
-#: resources/frontend/components/fields/PhoneField.jsx:204
+#. translators: 1: country name, 2: dialling code
+#: resources/frontend/components/fields/PhoneField.jsx:169
+#, js-format
+msgid "Country code, %1$s +%2$s"
+msgstr ""
+
+#: resources/frontend/components/fields/PhoneField.jsx:169
+#: resources/frontend/components/fields/PhoneField.jsx:206
 msgid "Country code"
 msgstr ""
 
-#: resources/frontend/components/fields/PhoneField.jsx:188
-#: resources/frontend/components/fields/PhoneField.jsx:189
+#: resources/frontend/components/fields/PhoneField.jsx:190
+#: resources/frontend/components/fields/PhoneField.jsx:191
 msgid "Search country or code"
 msgstr ""
 
@@ -9783,18 +9981,6 @@ msgstr ""
 #: resources/frontend/components/fields/RepeaterField.jsx:103
 #, js-format
 msgid "Entry %d"
-msgstr ""
-
-#. translators: %s: group name, e.g. "Companies 2"
-#: resources/frontend/components/fields/RepeaterField.jsx:116
-#, js-format
-msgid "%s added."
-msgstr ""
-
-#. translators: %s: group name, e.g. "Companies 2"
-#: resources/frontend/components/fields/RepeaterField.jsx:132
-#, js-format
-msgid "%s removed."
 msgstr ""
 
 #. translators: %d: maximum groups
@@ -9828,42 +10014,47 @@ msgstr ""
 msgid "Failed to load form."
 msgstr ""
 
+#: resources/frontend/components/FormRenderer.jsx:564
+#: resources/frontend/components/FormRenderer.jsx:692
+msgid "Wait for your files to finish uploading."
+msgstr ""
+
 #. translators: %s: URL
-#: resources/frontend/components/FormRenderer.jsx:959
+#: resources/frontend/components/FormRenderer.jsx:972
 #, js-format
 msgid "Visitors will be sent to %s."
 msgstr ""
 
-#: resources/frontend/components/FormRenderer.jsx:963
-#: resources/frontend/components/FormRenderer.jsx:1099
-#: resources/frontend/components/FormRenderer.jsx:1151
+#: resources/frontend/components/FormRenderer.jsx:976
+#: resources/frontend/components/FormRenderer.jsx:1112
+#: resources/frontend/components/FormRenderer.jsx:1164
 msgid "Thank you! Your submission has been received."
 msgstr ""
 
-#: resources/frontend/components/FormRenderer.jsx:1175
+#: resources/frontend/components/FormRenderer.jsx:1188
 msgid "Submit another response"
 msgstr ""
 
-#: resources/frontend/components/FormRenderer.jsx:1298
+#: resources/frontend/components/FormRenderer.jsx:1311
 msgid "Leave this field empty"
 msgstr ""
 
-#: resources/frontend/components/FormRenderer.jsx:1391
+#: resources/frontend/components/FormRenderer.jsx:1404
 msgid "Submitting…"
 msgstr ""
 
-#: resources/frontend/components/StepNavigation.jsx:34
+#: resources/frontend/components/StepNavigation.jsx:36
 msgid "Form steps"
 msgstr ""
 
 #. translators: %s: step title
-#: resources/frontend/components/StepNavigation.jsx:59
+#: resources/frontend/components/StepNavigation.jsx:61
 #, js-format
 msgid "%s (completed)"
 msgstr ""
 
 #. translators: %s: step title
-#: resources/frontend/components/StepNavigation.jsx:65
+#: resources/frontend/components/StepNavigation.jsx:67
 #, js-format
 msgid "%s (current)"
 msgstr ""
@@ -10124,11 +10315,6 @@ msgstr ""
 #: resources/blocks/form/block.json
 msgctxt "block title"
 msgid "SubtleForms"
-msgstr ""
-
-#: resources/blocks/form/block.json
-msgctxt "block description"
-msgid "Embed a SubtleForms form"
 msgstr ""
 
 #: resources/blocks/form/block.json
