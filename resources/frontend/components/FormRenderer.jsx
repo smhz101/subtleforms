@@ -550,12 +550,20 @@ export default function FormRenderer({
   // Handle step navigation
   // IMPORTANT: Step navigation NEVER triggers submission
   // This is intentional to prevent accidental form submission
+  // Upload fields that have a file on its way; submit waits for them.
+  const uploads = useRef(new Set()).current;
   const handleNextStep = useCallback(() => {
     debug('[SubtleForms] Next Step:', {
       currentStepIndex: currentStepIndex,
       currentValues: values,
       valuesKeys: Object.keys(values),
     });
+
+    // A step change would unmount the upload field and cancel its upload.
+    if (uploads.size > 0) {
+      setSubmitError(__('Wait for your files to finish uploading.', 'subtleforms'));
+      return;
+    }
 
     if (!validateStep()) {
       return;
@@ -630,8 +638,6 @@ export default function FormRenderer({
   // The tab or section each Tabs and Accordion has open, kept here so it
   // survives a step change (their fields are drawn again then).
   const panelState = useRef(new Map()).current;
-  // Upload fields that have a file on its way; submit waits for them.
-  const uploads = useRef(new Set()).current;
   const formContext = useMemo(
     () => ({ formId, preview, fieldDefaults, panelState, instance, uploads }),
     [formId, preview, fieldDefaults, panelState, instance, uploads]
