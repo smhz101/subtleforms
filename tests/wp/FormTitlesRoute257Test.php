@@ -32,7 +32,7 @@ final class FormTitlesRoute257Test extends TestCase {
 	}
 
 	public function test_a_subscriber_is_refused(): void {
-		$user = self::factory_user( 'subscriber' );
+		$user = $this->makeUser257( 'subscriber' );
 		wp_set_current_user( $user );
 		$this->assertSame( 403, $this->get()->get_status() );
 	}
@@ -61,7 +61,7 @@ final class FormTitlesRoute257Test extends TestCase {
 		$this->assertSame( array( 'Zz257 Newsletter' ), array_column( $rows, 'title' ) );
 	}
 
-	private static function factory_user( string $role ): int {
+	private function makeUser257( string $role ): int {
 		$id = wp_insert_user( array( 'user_login' => 'zz257_' . wp_generate_password( 6, false ), 'user_pass' => wp_generate_password(), 'role' => $role ) );
 		return (int) $id;
 	}
