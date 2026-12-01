@@ -11,7 +11,7 @@ global.IS_REACT_ACT_ENVIRONMENT = true;
 const definition = {
 	inspectorControls: [
 		{ type: 'file_size', name: 'maxSize', label: 'Max file size', section: 'validation' },
-		{ type: 'file_types', name: 'allowedExtensions', label: 'Allowed file types', help: 'Leave empty to accept every type this site allows.', section: 'validation' },
+		{ type: 'file_types', name: 'allowedExtensions', label: 'Allowed file types', help: 'Leave empty to use the default types: pdf, doc, jpg.', section: 'validation' },
 	],
 };
 

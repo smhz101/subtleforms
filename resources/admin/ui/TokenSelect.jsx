@@ -6,6 +6,8 @@
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { FormTokenField } from '@wordpress/components';
 
+import './TokenSelect.scss';
+
 const MESSAGE_MS = 4000;
 
 /**
@@ -68,6 +70,12 @@ export default function TokenSelect( {
 
 	return (
 		<div className="sf-token-select">
+			{ /* Above the field: the suggestion list opens below it and would push the message out of view. */ }
+			{ message ? (
+				<p className="sf-prow__note is-error" role="status">
+					{ message }
+				</p>
+			) : null }
 			<FormTokenField
 				label={ label }
 				value={ value }
@@ -82,11 +90,6 @@ export default function TokenSelect( {
 				) }
 				id={ id }
 			/>
-			{ message ? (
-				<p className="sf-prow__note is-error" role="status">
-					{ message }
-				</p>
-			) : null }
 			{ quickPicks.length ? (
 				<div className="sf-token-select__picks" style={ { display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' } }>
 					{ quickPicks.map( ( pick ) => (
