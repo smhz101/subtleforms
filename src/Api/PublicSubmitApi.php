@@ -535,6 +535,9 @@ final class PublicSubmitApi {
 			$claimedToken = $timeTokenToClaim;
 		}
 
+		// The language the form was submitted in (2.13.0), for the visitor's receipt.
+		$submitLocale = self::submitLocale();
+
 		// Create submission record
 		try {
 			$submissionId = $this->submissionsRepo->create(
@@ -572,6 +575,7 @@ final class PublicSubmitApi {
 		$context->setMeta( 'logic_payload', $logicValues );
 		$context->setMeta( 'schema_version', is_int( $formVersion ) ? $formVersion : null );
 		$context->setMeta( 'preview', ! empty( $isPreview ) );
+		$context->setMeta( 'submission_locale', $submitLocale );
 
 		// What a webhook can send about the visit (2.5.0).
 		$referer = function_exists( 'wp_get_raw_referer' ) ? wp_get_raw_referer() : '';
@@ -1079,6 +1083,16 @@ final class PublicSubmitApi {
 		}
 
 		return $payload;
+	}
+
+	/**
+	 * The locale of this request, or the site locale when it is not a valid one.
+	 *
+	 * @return string
+	 */
+	public static function submitLocale(): string {
+		$locale = function_exists( 'determine_locale' ) ? determine_locale() : get_locale();
+		return is_string( $locale ) && 1 === preg_match( '/^[a-z]{2,3}(_[A-Z]{2})?(_[a-z0-9]+)?$/', $locale ) ? $locale : get_locale();
 	}
 
 	/**

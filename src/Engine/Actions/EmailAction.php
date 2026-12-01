@@ -232,6 +232,7 @@ final class EmailAction implements ActionInterface {
                         'form_id'       => $context->formId,
                         'audience'      => $this->audience( $settings['to'] ?? '' ),
                         'step_sig'      => \SubtleForms\Async\AsyncDispatcher::stepSignature( $settings ),
+                        'submission_locale' => is_string( $context->getMeta( 'submission_locale' ) ) ? $context->getMeta( 'submission_locale' ) : '',
                 ) );
 
                 if ( ! $dispatched ) {

@@ -74,6 +74,7 @@ public static function dispatchEmail( array $payload ): bool {
 			'form_id'       => isset( $payload['form_id'] ) ? (int) $payload['form_id'] : 0,
 			'audience'      => $payload['audience'] ?? 'admin',
 			'step_sig'      => $payload['step_sig'] ?? '',
+			'submission_locale' => $payload['submission_locale'] ?? '',
 			'retry_count'   => $payload['retry_count'] ?? 0,
 			// A fresh id so a second send within ten minutes is not dropped as a duplicate cron event.
 			'dispatch_id'   => self::dispatchId(),
@@ -591,6 +592,7 @@ public static function dispatchEmail( array $payload ): bool {
 			'submission_id' => $job['submission_id'] ?? null,
 			'step_id'       => $job['step_id'] ?? '',
 			'step_sig'      => $job['step_sig'] ?? '',
+			'submission_locale' => $job['submission_locale'] ?? '',
 			'retry_count'   => $job['retry_count'] ?? 0,
 		);
 	}
@@ -709,6 +711,11 @@ public static function dispatchEmail( array $payload ): bool {
 				}
 				$context = new \SubtleForms\Engine\SubmissionContext( $form_id, $entry['payload'] );
 				$context->setMeta( 'submission_id', $submission_id );
+				// The language the form was submitted in (2.13.0).
+				$locale = $reference['submission_locale'] ?? ( $entry['meta']['locale'] ?? '' );
+				if ( is_string( $locale ) && '' !== $locale ) {
+					$context->setMeta( 'submission_locale', $locale );
+				}
 				$context->setMeta( 'form_schema', $schema );
 				$context->setMeta( 'current_step_id', $step->id() );
 				$context->setMeta( 'current_step_settings', $step->settings() );
