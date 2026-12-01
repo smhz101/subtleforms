@@ -18,8 +18,6 @@ use SubtleForms\Async\AsyncDispatcher;
 
 final class ReceiptLocale259Test extends TestCase {
 
-	private const EN = 'A new entry was submitted with no answers.';
-
 	/** @var array[] */
 	private $jobs = array();
 
@@ -32,13 +30,13 @@ final class ReceiptLocale259Test extends TestCase {
 		$this->requestLocale = '';
 		add_filter( 'pre_schedule_event', array( $this, 'catchJob' ), 10, 2 );
 		add_filter( 'determine_locale', array( $this, 'requestLocale' ) );
-		add_filter( 'gettext', array( $this, 'mark' ), 10, 3 );
+		add_filter( 'subtleforms/merge_tags/value', array( $this, 'localeTag' ), 10, 2 );
 	}
 
 	protected function tearDown(): void {
 		remove_filter( 'pre_schedule_event', array( $this, 'catchJob' ), 10 );
 		remove_filter( 'determine_locale', array( $this, 'requestLocale' ) );
-		remove_filter( 'gettext', array( $this, 'mark' ), 10 );
+		remove_filter( 'subtleforms/merge_tags/value', array( $this, 'localeTag' ), 10 );
 		parent::tearDown();
 	}
 
@@ -54,9 +52,9 @@ final class ReceiptLocale259Test extends TestCase {
 		return '' !== $this->requestLocale ? $this->requestLocale : $locale;
 	}
 
-	/** Stands in for a .mo: marks the string when the active locale is German. */
-	public function mark( $translation, $text, $domain ) {
-		return ( 'subtleforms' === $domain && self::EN === $text && 'de_DE' === get_locale() ) ? 'DE: ' . $text : $translation;
+	/** The email is built in the language it is sent in: {field:loc} shows which. */
+	public function localeTag( $custom, $key ) {
+		return 'loc' === $key ? 'LANG=' . get_locale() : $custom;
 	}
 
 	private function form(): int {
@@ -65,7 +63,7 @@ final class ReceiptLocale259Test extends TestCase {
 				'id'       => $id,
 				'type'     => 'email',
 				'enabled'  => true,
-				'settings' => array( 'to' => $to, 'subject' => 'Hi', 'message' => '', 'is_html' => false ),
+				'settings' => array( 'to' => $to, 'subject' => 'Hi', 'message' => '{field:loc}', 'is_html' => false ),
 			);
 		};
 		return $this->publish(
@@ -94,21 +92,21 @@ final class ReceiptLocale259Test extends TestCase {
 
 	public function test_receipt_follows_the_submit_language_and_admin_email_stays_on_the_site_language(): void {
 		$sent = $this->send( 'de_DE' );
-		$this->assertStringContainsString( 'DE: ' . self::EN, $sent['submitter']['body'] );
-		$this->assertStringNotContainsString( 'DE: ', $sent['admin']['body'] );
+		$this->assertStringContainsString( 'LANG=de_DE', $sent['submitter']['body'] );
+		$this->assertStringContainsString( 'LANG=' . get_locale(), $sent['admin']['body'] );
 		$this->assertStringContainsString( '"locale":"de_DE"', $sent['meta'] );
 		$this->assertSame( 'de_DE', $sent['submitter']['submission_locale'] );
 	}
 
 	public function test_an_invalid_locale_is_ignored(): void {
 		$sent = $this->send( 'de_DE; DROP' );
-		$this->assertStringNotContainsString( 'DE: ', $sent['submitter']['body'] );
-		$this->assertStringNotContainsString( 'locale', $sent['meta'] );
+		$this->assertStringContainsString( 'LANG=' . get_locale(), $sent['submitter']['body'] );
+		$this->assertStringNotContainsString( '"locale":', $sent['meta'] );
 	}
 
 	public function test_a_submit_in_the_site_language_stores_no_locale(): void {
 		$sent = $this->send( get_locale() );
-		$this->assertStringNotContainsString( 'locale', $sent['meta'] );
+		$this->assertStringNotContainsString( '"locale":', $sent['meta'] );
 	}
 
 	public function test_an_email_built_again_from_the_entry_keeps_the_language(): void {
@@ -129,6 +127,6 @@ final class ReceiptLocale259Test extends TestCase {
 		);
 		AsyncDispatcher::executeEmail( $ref );
 		$this->assertNotEmpty( $mails );
-		$this->assertStringContainsString( 'DE: ' . self::EN, $mails[0]['message'] );
+		$this->assertStringContainsString( 'LANG=de_DE', $mails[0]['message'] );
 	}
 }
