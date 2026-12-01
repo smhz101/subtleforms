@@ -1197,6 +1197,12 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
                 <dd>{ parsedBrowser }</dd>
                 <dt>{ __( 'Device', 'subtleforms' ) }</dt>
                 <dd>{ parsedDevice }</dd>
+                { meta.locale && (
+                  <>
+                    <dt>{ __( 'Language', 'subtleforms' ) }</dt>
+                    <dd><code>{ meta.locale }</code></dd>
+                  </>
+                ) }
                 { meta.source_url && (
                   <>
                     <dt>{ __( 'Page', 'subtleforms' ) }</dt>
