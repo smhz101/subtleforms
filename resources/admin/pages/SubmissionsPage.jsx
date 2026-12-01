@@ -5,6 +5,7 @@ import { Button } from '../components/navigation';
 import { __ } from '@wordpress/i18n';
 import AdminShell from '../components/AdminShell';
 import TabBar from '../components/TabBar';
+import { extColumns, isExtKey, withExtVisible, readHiddenExt, saveHiddenExt } from '../utils/submissionExtColumns';
 import SubmissionsTable, { ALL_COLUMNS, DEFAULT_VISIBLE, COLUMN_LABELS } from '../components/SubmissionsTable';
 import useRealTimeUpdates from '../hooks/useRealTimeUpdates';
 import { Icon } from '../ui';
@@ -62,6 +63,7 @@ export default function SubmissionsPage({ formId }) {
       return DEFAULT_VISIBLE;
     }
   });
+  const [hiddenExt, setHiddenExt] = useState(readHiddenExt);
   const [showColPicker, setShowColPicker] = useState(false);
   const colPickerRef = useRef(null);
   const gearRef = useRef(null);
@@ -124,6 +126,14 @@ export default function SubmissionsPage({ formId }) {
   }, []);
 
   const toggleColumn = (key) => {
+    if (isExtKey(key)) {
+      setHiddenExt((prev) => {
+        const next = prev.includes(key) ? prev.filter((c) => c !== key) : [...prev, key];
+        saveHiddenExt(next);
+        return next;
+      });
+      return;
+    }
     setVisibleColumns((prev) => {
       const next = prev.includes(key) ? prev.filter((c) => c !== key) : [...prev, key];
       try {
@@ -549,14 +559,17 @@ export default function SubmissionsPage({ formId }) {
             </Button>
             {showColPicker && (
               <div className='sf-col-picker__dropdown'>
-                {ALL_COLUMNS.filter((k) => k !== 'actions').map((key) => (
+                {[
+                  ...ALL_COLUMNS.filter((k) => k !== 'actions').map((key) => ({ key, label: COLUMN_LABELS[key] || key })),
+                  ...extColumns().map((c) => ({ key: c.key, label: c.title })),
+                ].map(({ key, label }) => (
                   <label key={key} className='sf-col-picker__item'>
                     <input
                       type='checkbox'
-                      checked={visibleColumns.includes(key)}
+                      checked={withExtVisible(visibleColumns, hiddenExt).includes(key)}
                       onChange={() => toggleColumn(key)}
                     />
-                    <span>{COLUMN_LABELS[key] || key}</span>
+                    <span>{label}</span>
                   </label>
                 ))}
               </div>
@@ -646,7 +659,7 @@ export default function SubmissionsPage({ formId }) {
             dateRange={dateRange}
             fieldValue={debouncedFieldValue}
             processingStatus={processingStatus}
-            visibleColumns={visibleColumns}
+            visibleColumns={withExtVisible(visibleColumns, hiddenExt)}
             density={view.density}
             readingId={split ? openId : null}
             onNeighbors={split ? onNeighbors : null}
