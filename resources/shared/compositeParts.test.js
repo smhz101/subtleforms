@@ -6,6 +6,27 @@ import { compositeParts, missingParts, partSettingsMap } from './compositeParts'
 
 const parts = (type, config) => compositeParts(type, config).map((p) => p.part);
 
+describe('compositeParts default labels in another language', () => {
+  // The labels are read when the module loads, so the translation is set first.
+  const load = () => {
+    let mod;
+    jest.isolateModules(() => {
+      // eslint-disable-next-line global-require
+      require('@wordpress/i18n').setLocaleData({ '': { domain: 'subtleforms', lang: 'de_DE' }, 'First Name': ['Vorname'] }, 'subtleforms');
+      mod = require('./compositeParts');
+    });
+    return mod;
+  };
+
+  it('shows a label saved as the English default translated, an edited one as typed', () => {
+    const { compositeParts: parts } = load();
+    const saved = parts('name_group', { fields: { first_name: { enabled: true, label: 'First Name' } } });
+    expect(saved[0].label).toBe('Vorname');
+    const edited = parts('name_group', { fields: { first_name: { enabled: true, label: 'Given name' } } });
+    expect(edited[0].label).toBe('Given name');
+  });
+});
+
 describe('compositeParts', () => {
   it('draws first and last name by default', () => {
     expect(parts('name_group', {})).toEqual(['first_name', 'last_name']);

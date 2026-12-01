@@ -350,7 +350,7 @@ final class SchemaBuilder {
 		$settings = array_merge(
 			array(
 				'to'      => '{admin_email}',
-				'subject' => __( 'New entry: {form_title}', 'subtleforms' ),
+				'subject' => \SubtleForms\Support\DefaultTexts::translated( 'email_subject' ),
 				'message' => '',
 				'format'  => 'html',
 			),
@@ -368,7 +368,7 @@ final class SchemaBuilder {
 			$settings['to'] = '{admin_email}';
 		}
 		if ( '' === trim( (string) $settings['subject'] ) ) {
-			$settings['subject'] = __( 'New entry: {form_title}', 'subtleforms' );
+			$settings['subject'] = \SubtleForms\Support\DefaultTexts::translated( 'email_subject' );
 		}
 		return array(
 			'id'       => 'imported_email_' . $index,

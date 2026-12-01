@@ -1,3 +1,4 @@
+import { __, sprintf } from '@wordpress/i18n';
 /**
  * Error Normalization
  *
@@ -37,7 +38,11 @@ export function normalizeError(error) {
   if (error instanceof Response) {
     return {
       normalized: true,
-      message: `Request failed with status ${error.status}`,
+      message: sprintf(
+        /* translators: %d: HTTP status code */
+        __('Request failed with status %d', 'subtleforms'),
+        error.status
+      ),
       status: error.status,
       original: error,
     };
@@ -65,7 +70,7 @@ export function normalizeError(error) {
   // Unknown format
   return {
     normalized: true,
-    message: 'An unexpected error occurred',
+    message: __('An unexpected error occurred', 'subtleforms'),
     details: error,
     original: error,
   };

@@ -12,7 +12,9 @@ import { fieldConfig } from '../../shared/fieldConfig';
 export function stepText(step, index) {
   const c = fieldConfig(step);
   return {
-    title: c.title || c.label || __('Step', 'subtleforms') + ' ' + (index + 1),
+    title: c.title || c.label || 
+      /* translators: %d: step number */
+      sprintf(__('Step %d', 'subtleforms'), index + 1),
     description: typeof c.description === 'string' ? c.description : '',
   };
 }

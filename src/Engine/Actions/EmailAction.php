@@ -19,7 +19,7 @@ final class EmailAction implements ActionInterface {
 	}
 
 	public function label(): string {
-		return 'Send email';
+		return __( 'Send email', 'subtleforms' );
 	}
 
 	public function validate(): bool {
@@ -27,6 +27,20 @@ final class EmailAction implements ActionInterface {
 	}
 
 	public function handle( SubmissionContext $context ): void {
+		$settings = $context->getMeta( 'current_step_settings', array() );
+		$settings = is_array( $settings ) ? $settings : array();
+		// The visitor's receipt uses the language the form was submitted in when
+		// it is known, every other email the site language (2.13.0).
+		$locale = 'submitter' === $this->audience( $settings['to'] ?? '' ) ? $context->getMeta( 'submission_locale' ) : null;
+		\SubtleForms\Support\EmailLocale::run( fn() => $this->deliver( $context ), is_string( $locale ) ? $locale : null );
+	}
+
+	/**
+	 * Build and queue the email (runs in the email locale).
+	 *
+	 * @param SubmissionContext $context Submission context.
+	 */
+	private function deliver( SubmissionContext $context ): void {
 		$settings = $context->getMeta( 'current_step_settings', array() );
 		if ( ! is_array( $settings ) ) {
 			$settings = array();
@@ -57,7 +71,7 @@ final class EmailAction implements ActionInterface {
 		}
 
 		$to      = $settings['to'] ?? null;
-		$subject = $settings['subject'] ?? 'Form submission';
+		$subject = \SubtleForms\Support\DefaultTexts::render( 'email_subject', $settings['subject'] ?? \SubtleForms\Support\DefaultTexts::translated( 'email_subject_blank' ) );
 		$body    = $settings['body'] ?? $settings['message'] ?? '';
 		$headers = $settings['headers'] ?? array();
 

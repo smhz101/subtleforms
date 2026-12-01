@@ -19,7 +19,7 @@ final class WebhookAction implements ActionInterface {
 	}
 
 	public function label(): string {
-		return 'Call webhook';
+		return __( 'Call webhook', 'subtleforms' );
 	}
 
 	public function validate(): bool {

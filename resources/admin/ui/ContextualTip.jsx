@@ -16,6 +16,7 @@
  * </ContextualTip>
  */
 
+import { __ } from '@wordpress/i18n';
 import { useState, useEffect } from '@wordpress/element';
 import { Icon } from '@wordpress/components';
 import { info, close } from '@wordpress/icons';
@@ -55,7 +56,7 @@ export default function ContextualTip({
           type="button"
           className="sf-contextual-tip__dismiss"
           onClick={handleDismiss}
-          aria-label="Dismiss tip">
+          aria-label={__('Dismiss tip', 'subtleforms')}>
           <Icon icon={close} />
         </button>
       )}

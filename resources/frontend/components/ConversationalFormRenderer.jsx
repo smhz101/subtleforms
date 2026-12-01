@@ -682,7 +682,9 @@ export default function ConversationalFormRenderer({
                   ? 'completed'
                   : 'pending'
               }`}
-              title={`${__('Question', 'subtleforms')} ${index + 1}`}
+              title={
+                /* translators: %d: question number */
+                sprintf(__('Question %d', 'subtleforms'), index + 1)}
             />
           );
         })}

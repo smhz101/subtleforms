@@ -144,8 +144,8 @@ final class FrontendAssets {
 				// Only logged-in users need a nonce; a guest's would go stale in a
 				// cached page and block the submit (FF-03).
 				'nonce'          => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
-				'successMessage' => $settings ? $settings->get( 'success_message' ) : __( 'Thank you! Your submission has been received.', 'subtleforms' ),
-				'errorMessage'   => $settings ? $settings->get( 'error_message' ) : __( 'An error occurred. Please try again.', 'subtleforms' ),
+				'successMessage' => \SubtleForms\Support\DefaultTexts::render( 'success_message', $settings ? $settings->get( 'success_message' ) : \SubtleForms\Support\DefaultTexts::translated( 'success_message' ) ),
+				'errorMessage'   => \SubtleForms\Support\DefaultTexts::render( 'error_message', $settings ? $settings->get( 'error_message' ) : \SubtleForms\Support\DefaultTexts::translated( 'error_message' ) ),
 				'redirectUrl'    => $settings ? $settings->get( 'redirect_after_submit' ) : '',
 				'locale'         => str_replace( '_', '-', get_locale() ),
 				/**

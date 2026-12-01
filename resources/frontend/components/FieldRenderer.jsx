@@ -427,7 +427,7 @@ export default function FieldRenderer({
         <span id={`${inputId}-label`} className='subtleforms-field-label subtleforms-group-label'>
           {label}
           {required && (
-            <span className='subtleforms-required' aria-label=', required'>{requiredMark}</span>
+            <span className='subtleforms-required' aria-label={__(', required', 'subtleforms')}>{requiredMark}</span>
           )}
         </span>
         {config.description && display.descriptionAbove && (
@@ -552,7 +552,7 @@ export default function FieldRenderer({
             {...(grouped ? {} : { htmlFor: inputId })}>
             {label}
             {required && (
-              <span className='subtleforms-required' aria-label={', required'}>{requiredMark}</span>
+              <span className='subtleforms-required' aria-label={__(', required', 'subtleforms')}>{requiredMark}</span>
             )}
           </LabelTag>
         );

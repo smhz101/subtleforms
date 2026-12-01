@@ -38,7 +38,7 @@ const walk = ( dir ) =>
 
 // Each script gets the strings of its own source folders (2.13.0).
 const targets = {
-	'frontend': [ 'frontend' ],
+	'frontend': [ 'frontend', 'shared' ],
 	'admin': [ 'admin', 'shared' ],
 	'blocks': [ 'blocks', 'shared' ],
 };

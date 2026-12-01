@@ -319,6 +319,7 @@ final class SubtleFormsBlock {
 				true
 			);
 			wp_set_script_translations( self::PREVIEW_HANDLE, 'subtleforms', SUBTLEFORMS_PLUGIN_DIR . 'languages' );
+			\SubtleForms\Frontend\FrontendAssets::translationFallback( self::PREVIEW_HANDLE );
 			return;
 		}
 
@@ -330,6 +331,14 @@ final class SubtleFormsBlock {
 		$translations = wp_scripts()->print_translations( self::PREVIEW_HANDLE, false );
 		if ( is_string( $translations ) && '' !== $translations ) {
 			wp_add_inline_script( self::LOADER_HANDLE, $translations, 'before' );
+		}
+		// The same for a site that has the translation as a .mo only (2.13.0).
+		\SubtleForms\Frontend\FrontendAssets::translationFallback( self::PREVIEW_HANDLE );
+		$fallback = wp_scripts()->get_data( self::PREVIEW_HANDLE, 'before' );
+		foreach ( is_array( $fallback ) ? $fallback : array() as $inline ) {
+			if ( is_string( $inline ) && '' !== $inline ) {
+				wp_add_inline_script( self::LOADER_HANDLE, $inline, 'before' );
+			}
 		}
 
 		wp_add_inline_script(

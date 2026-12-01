@@ -4,6 +4,7 @@
  * Registers the subtleforms/form block for Gutenberg editor.
  */
 import { registerBlockType } from '@wordpress/blocks';
+import { _x } from '@wordpress/i18n';
 import metadata from './block.json';
 import Edit from './edit.jsx';
 import save from './save.js';
@@ -15,6 +16,8 @@ import icon from './icon.jsx';
  */
 registerBlockType(metadata.name, {
   ...metadata,
+  // The client copy of the metadata is English; this is the translated text.
+  description: _x('Embed a SubtleForms form', 'block description', 'subtleforms'),
   icon,
   edit: Edit,
   save,

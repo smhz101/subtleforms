@@ -38,7 +38,7 @@ final class SaveAction implements ActionInterface {
 		return 'save'; }
 
 	public function label(): string {
-		return 'Save submission'; }
+		return __( 'Save submission', 'subtleforms' ); }
 
 	public function validate(): bool {
 		return true; }
