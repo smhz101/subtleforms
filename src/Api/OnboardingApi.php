@@ -202,10 +202,13 @@ final class OnboardingApi {
 		try {
 			$settings = new \SubtleForms\Support\Settings();
 			$to       = $settings->getAdminEmail();
-			$subject  = __( 'SubtleForms: Test email', 'subtleforms' );
-			$message  = __( 'This is a test email sent from SubtleForms to verify delivery to your admin email address.', 'subtleforms' );
-
-			$sent = \SubtleForms\Support\Mailer::send( $to, $subject, $message );
+			$sent = \SubtleForms\Support\EmailLocale::run(
+				static fn() => \SubtleForms\Support\Mailer::send(
+					$to,
+					__( 'SubtleForms: Test email', 'subtleforms' ),
+					__( 'This is a test email sent from SubtleForms to verify delivery to your admin email address.', 'subtleforms' )
+				)
+			);
 
 			if ( $sent ) {
 				return ApiResponse::success( array( 'success' => true ) );
