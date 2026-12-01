@@ -218,9 +218,10 @@ export function compositeParts(type, config = {}) {
     })
     .map((def) => {
       const s = (map && isObject(map[def.part]) && map[def.part]) || {};
-      const label = typeof s.label === 'string' && s.label.trim() ? s.label : LABELS[def.label] || def.label;
+      // A label saved as the English default shows translated; an edited one stays as typed.
+      const label = typeof s.label === 'string' && s.label.trim() && s.label.trim() !== def.label ? s.label : LABELS[def.label] || def.label;
       const placeholder =
-        typeof s.placeholder === 'string' && s.placeholder.trim()
+        typeof s.placeholder === 'string' && s.placeholder.trim() && s.placeholder.trim() !== def.placeholder
           ? s.placeholder
           : def.placeholder
           ? LABELS[def.placeholder] || def.placeholder

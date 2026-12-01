@@ -8,6 +8,7 @@
  * @version 1.4.0
  */
 
+import { __ } from '@wordpress/i18n';
 import { useEffect, useRef } from '@wordpress/element';
 import { BUILDER_STATES, BUILDER_ACTIONS } from './useBuilderReducer';
 import { apiPost } from '../utils/api';
@@ -252,7 +253,7 @@ export function useDraftAutosave({ builderState, dispatch, formId, enabled = tru
           type: BUILDER_ACTIONS.AUTOSAVE_ERROR,
           payload: {
             error: {
-              message: 'This form was changed somewhere else after you opened it.',
+              message: __('This form was changed somewhere else after you opened it.', 'subtleforms'),
               isConflict: true,
               currentETag: meta.current_etag,
               providedIfMatch: meta.provided_if_match,

@@ -1,6 +1,6 @@
 import { memo } from '@wordpress/element';
 import { Button, TextControl } from '@wordpress/components';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import PropertyRow, { useRowIds } from '../PropertyRow';
 
 /**
@@ -40,7 +40,9 @@ const OptionsInspectorControl = memo( function OptionsInspectorControl( {
 		onChange( [
 			...options,
 			{
-				label: `${ __( 'Option', 'subtleforms' ) } ${ options.length + 1 }`,
+				label: 
+					/* translators: %d: option number */
+					sprintf( __( 'Option %d', 'subtleforms' ), options.length + 1 ),
 				value: `option_${ Date.now() }`,
 			},
 		] );

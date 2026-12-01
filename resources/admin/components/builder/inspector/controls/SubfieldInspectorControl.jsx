@@ -156,7 +156,7 @@ const SubfieldInspectorControl = memo( function SubfieldInspectorControl( {
 									type='button'
 									className={ `sf-subfield-ctrl__chevron${ isOpen ? ' sf-subfield-ctrl__chevron--open' : '' }` }
 									onClick={ () => toggleExpand( sf.key ) }
-									aria-label='Expand sub-field settings'
+									aria-label={ __( 'Expand sub-field settings', 'subtleforms' ) }
 								>
 									<ChevronGlyph size={ 13 } />
 								</button>
@@ -184,7 +184,7 @@ const SubfieldInspectorControl = memo( function SubfieldInspectorControl( {
 								) : (
 									<>
 										<TextControl
-											label='Label'
+											label={ __( 'Label', 'subtleforms' ) }
 											value={ sub.label }
 											onChange={ ( val ) =>
 												updateSub( sf.key, { label: val } )
@@ -193,7 +193,7 @@ const SubfieldInspectorControl = memo( function SubfieldInspectorControl( {
 											disabled={ disabled }
 										/>
 										<TextControl
-											label='Placeholder'
+											label={ __( 'Placeholder', 'subtleforms' ) }
 											value={ sub.placeholder }
 											onChange={ ( val ) =>
 												updateSub( sf.key, { placeholder: val } )

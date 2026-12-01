@@ -9,7 +9,7 @@
  */
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { Button, TextControl, TextareaControl } from '@wordpress/components';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import Icon from '../../../ui/Icon';
 import {
   headersToRows,
@@ -131,7 +131,9 @@ export default function HeadersEditor({ value, onChange, disabled }) {
                     size='compact'
                     disabled={disabled}
                     onClick={() => remove(row.id)}
-                    label={row.name ? `${__('Remove header', 'subtleforms')} ${row.name}` : __('Remove header', 'subtleforms')}>
+                    label={row.name ? 
+                      /* translators: %s: header name */
+                      sprintf(__('Remove header %s', 'subtleforms'), row.name) : __('Remove header', 'subtleforms')}>
                     <Icon.Trash size={16} aria-hidden='true' />
                   </Button>
                 </div>
