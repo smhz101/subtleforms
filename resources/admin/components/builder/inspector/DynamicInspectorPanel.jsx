@@ -91,6 +91,8 @@ const ROW_TYPES = [
 	'date',
 	'time',
 	'weekdays',
+	'file_size',
+	'file_types',
 ];
 
 /**
@@ -182,7 +184,7 @@ function ControlRenderer( { ctrl, field, onUpdate, isReadOnly, override } ) {
 		props.subfields = compositeSubfields( field?.type, Array.isArray( ctrl.subfields ) ? ctrl.subfields : [] );
 	}
 	// "Tab shown first" lists the panels of the selected Tabs container.
-	if ( ctrl.type === 'panel_select' ) {
+	if ( ctrl.type === 'panel_select' || ctrl.type === 'file_types' ) {
 		props.field = field;
 	}
 	// Add-on controls get the full definition, the selected field and the

@@ -19,6 +19,8 @@ import DateInspectorControl from './controls/DateInspectorControl';
 import TimeInspectorControl from './controls/TimeInspectorControl';
 import WeekdaysInspectorControl from './controls/WeekdaysInspectorControl';
 import ChainedLevelsControl from './controls/ChainedLevelsControl';
+import FileSizeControl from './controls/FileSizeControl';
+import FileTypesControl from './controls/FileTypesControl';
 import { getInspectorControl } from '../../../../shared/extend';
 
 /**
@@ -37,6 +39,8 @@ import { getInspectorControl } from '../../../../shared/extend';
  *   date     → a date or a relative date such as +7 days
  *   time     → a 24-hour time
  *   weekdays → seven day chips, a list of day numbers
+ *   file_size  → number and unit, saved in bytes (upload fields)
+ *   file_types → extension tokens, saved as a comma list (upload fields)
  *   subfield → composite sub-field config (toggle + label + placeholder per sub-field)
  */
 const CONTROL_REGISTRY = {
@@ -57,6 +61,8 @@ const CONTROL_REGISTRY = {
 	date: DateInspectorControl,
 	time: TimeInspectorControl,
 	weekdays: WeekdaysInspectorControl,
+	file_size: FileSizeControl,
+	file_types: FileTypesControl,
 };
 
 /**
