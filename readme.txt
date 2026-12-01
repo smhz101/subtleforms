@@ -4,7 +4,7 @@ Tags: form builder, contact form, conversational form, multi-step form, conditio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.12.1
+Stable tag: 2.13.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -199,6 +199,17 @@ Each entry is sent as JSON only to the URL the administrator enters.
 
 == Changelog ==
 
+= 2.13.0 - 2026-12-01 =
+* New: SubtleForms now ships a Loco Translate bundle config, and the admin app and block editor texts are translated from the site .mo file (for example one made with Loco Translate) when no JavaScript translation file exists.
+* New: The visitor's receipt is sent in the language the form was submitted in, also when the email is queued and sent later. The entry keeps the language when it differs from the site language, and the entry detail shows it.
+* New: Add-ons can add badges and columns to each entry in the Submissions list, through the `subtleforms/submissions/list_items` filter and the `submissions.row.badges` and `submissions.columns` slots.
+* Change: The Submissions screen no longer loads every form when it opens. The form names load in one light request when you open the filters.
+* Change: The File upload and Image upload settings now show Max file size as a number with a KB, MB or GB unit, with your server limit under it and a warning above it, and Allowed file types as a picker with suggestions and quick buttons for all images or all documents. An empty max size now means the server limit. Saved forms are unchanged.
+* Change: Upload fields have clearer drop zone states, check size and type before sending, show progress with cancel and retry, and preview each file with a thumbnail or icon.
+* Change: The uploads privacy notice now shows only when a live form has a File upload or Image upload field, in plainer words. The builder adds a short note in the upload field settings on a server where uploaded files are not private. Site Health is unchanged.
+* Fix: Texts that a translation could not reach now translate: required marks, name and address part labels, the form preview in the block editor, pipeline step names, saved default messages and email subjects, and the language of emails sent from cron.
+* Fix: A single-file upload field now replaces its file when a new one is picked or dropped, says "Drop a file here" when it takes one file, and shows whole sizes without ".0".
+
 = 2.12.1 - 2026-11-30 =
 * Change: WPML and Polylang support is included in the Pro plan.
 * Fix: Front-end form texts are now translated from the site .mo file (for example one made with Loco Translate) when no JavaScript translation file exists.
@@ -266,21 +277,6 @@ Each entry is sent as JSON only to the URL the administrator enters.
 * Fix: A form placed twice on one page now gives each copy its own field ids, so labels and error links point at the right copy.
 * Fix: Opening an unread entry now lowers the Unread count straight away, and the entry leaves the Unread list when you close it.
 * Security: SubtleForms checks whether uploaded files can be opened from the web, for example on nginx, and shows the server rule to block them in Site Health and on SubtleForms screens.
-
-= 2.9.1 - 2026-11-16 =
-* Change: The Upgrade to Pro item in the admin menu and in the admin bar is a lime button that opens the Pro page on subtleforms.com in a new tab, and the separate Upgrade to Pro page is gone.
-* Fix: The SubtleForms block icon in the editor is the same size as the other block icons.
-
-= 2.9.0 - 2026-11-16 =
-* New: Tabs and Accordion layout containers let you group fields into tabs or collapsible sections, with errors in a closed tab or section opened and focused on submit.
-* New: Add-ons can show country flags in the Address field: Free draws the flags when an add-on declares the address_flags feature and the field has showFlags on, and loads flag images only for forms that use it.
-* New: Add-ons can draw under each answer on the entry screen, and email and confirmation text can use parts of an address or name answer, such as {field:address:city}.
-* Change: Add-ons can add parts to the Address field and draw it around the built-in one, the Address field now stores only its own parts, and the validate_value filter now runs for the Name and Address fields.
-* Change: The Appearance panel in Preview now looks like the field settings panel, with Presets and Custom tabs and ten new themes (Clean, Soft, Bordered, Editorial, Compact, Rounded, Classic, Dark and High contrast beside Inherit from theme), the preview loads what your theme loads so Inherit from theme looks like your site, and a Light and Dark switch changes the page around the form.
-* Change: The Date, Time and Date & time fields now use a typed input with an icon button instead of a button, so a theme styles them like any other field. The calendar has month and year views and skips days that cannot be picked, the time list steps by a minute step you choose, and the formats are presets with an example instead of free text. New options: first day of the week, earliest and latest date (a date or a relative date such as +7 days), no past dates, unavailable weekdays, earliest and latest time, and a default of today or now. The limits are checked on the server and in the browser with the same messages. Saved values do not change: dates stay Y-m-d, times H:i and date and times Y-m-dTH:i. A saved relative minimum such as today is now enforced on the server too.
-* Change: The field settings panel in the form builder is one scrolling sheet of property rows instead of four tabs, with Required, Width and Visibility at the top.
-* Fix: The field settings panel now shows a control's default until it is saved, shows placeholders on number settings, and disables a setting that an add-on marks as disabled.
-* Fix: The pickers on a form that uses the theme look (dropdown, country, address, date and time) now load their own small stylesheet, picker.css, so they no longer show up unstyled or twice next to the theme's own select. The stylesheet is only loaded for forms that have a picker. (#109)
 
 The full history is in changelog.txt in the plugin folder.
 
