@@ -57,48 +57,58 @@ const FileSizeControl = memo( function FileSizeControl( { value, onChange, label
 	const bytes = Math.round( ( parseFloat( state.text ) || 0 ) * UNITS[ state.unit ] );
 	const over = server > 0 && bytes > server;
 
+	const admin = ( typeof window !== 'undefined' && window.subtleformsAdmin ) || {};
+
 	return (
-		<PropertyRow label={ label } ids={ ids } stacked wide>
-			<span className="sf-prow__number">
-				<input
-					type="number"
-					id={ ids.id }
-					className="sf-prow__input sf-prow__input--number"
-					value={ state.text }
-					min="0"
-					step="any"
-					placeholder={ __( 'Server limit', 'subtleforms' ) }
-					disabled={ disabled }
-					aria-describedby={ ids.helpId }
-					onChange={ ( event ) => emit( event.target.value, state.unit ) }
-				/>
-				<select
-					className="sf-prow__input"
-					style={ { width: 'auto' } }
-					aria-label={ __( 'Unit', 'subtleforms' ) }
-					value={ state.unit }
-					disabled={ disabled }
-					onChange={ ( event ) => emit( state.text, event.target.value ) }
-				>
-					{ names.map( ( u ) => (
-						<option key={ u } value={ u }>
-							{ u }
-						</option>
-					) ) }
-				</select>
-			</span>
-			{ server > 0 ? (
-				<p className="sf-prow__note" id={ ids.helpId }>
-					{ /* translators: %s: size such as 64 MB */ }
-					{ sprintf( __( 'Your server accepts files up to %s.', 'subtleforms' ), format( server ) ) }
-				</p>
-			) : null }
-			{ over ? (
+		<>
+			{ admin.uploadsExposed ? (
 				<p className="sf-prow__note is-error" role="status">
-					{ __( 'This is more than your server accepts. Larger files will be refused.', 'subtleforms' ) }
+					{ __( 'Uploaded files are not private on this server yet.', 'subtleforms' ) }{ ' ' }
+					<a href={ admin.adminUrls?.siteHealth || 'site-health.php' }>{ __( 'See Site Health for the fix.', 'subtleforms' ) }</a>
 				</p>
 			) : null }
-		</PropertyRow>
+			<PropertyRow label={ label } ids={ ids } stacked wide>
+				<span className="sf-prow__number">
+					<input
+						type="number"
+						id={ ids.id }
+						className="sf-prow__input sf-prow__input--number"
+						value={ state.text }
+						min="0"
+						step="any"
+						placeholder={ __( 'Server limit', 'subtleforms' ) }
+						disabled={ disabled }
+						aria-describedby={ ids.helpId }
+						onChange={ ( event ) => emit( event.target.value, state.unit ) }
+					/>
+					<select
+						className="sf-prow__input"
+						style={ { width: 'auto' } }
+						aria-label={ __( 'Unit', 'subtleforms' ) }
+						value={ state.unit }
+						disabled={ disabled }
+						onChange={ ( event ) => emit( state.text, event.target.value ) }
+					>
+						{ names.map( ( u ) => (
+							<option key={ u } value={ u }>
+								{ u }
+							</option>
+						) ) }
+					</select>
+				</span>
+				{ server > 0 ? (
+					<p className="sf-prow__note" id={ ids.helpId }>
+						{ /* translators: %s: size such as 64 MB */ }
+						{ sprintf( __( 'Your server accepts files up to %s.', 'subtleforms' ), format( server ) ) }
+					</p>
+				) : null }
+				{ over ? (
+					<p className="sf-prow__note is-error" role="status">
+						{ __( 'This is more than your server accepts. Larger files will be refused.', 'subtleforms' ) }
+					</p>
+				) : null }
+			</PropertyRow>
+		</>
 	);
 } );
 

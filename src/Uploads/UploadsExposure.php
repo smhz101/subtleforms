@@ -44,6 +44,9 @@ final class UploadsExposure {
 
 	public const DISMISS_ACTION = 'subtleforms_dismiss_uploads_notice';
 
+	/** Cached answer to "does a live form have an upload field": yes or no, and when. */
+	public const HAS_UPLOAD_OPTION = 'subtleforms_has_upload_field';
+
 	/**
 	 * Wire the Site Health test, the pending check and the dismiss handler.
 	 */
@@ -239,10 +242,11 @@ final class UploadsExposure {
 		if ( ! $screen || false === strpos( (string) $screen->id, 'subtleforms' ) ) {
 			return;
 		}
-		if ( ! current_user_can( 'manage_options' ) || self::EXPOSED !== self::lastResult() ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		if ( get_user_meta( get_current_user_id(), self::DISMISSED_META, true ) ) {
+		$dismissed = (bool) get_user_meta( get_current_user_id(), self::DISMISSED_META, true );
+		if ( ! self::shouldShowNotice( self::lastResult(), $dismissed, self::hasUploadField() ) ) {
 			return;
 		}
 		self::renderNotice(
@@ -253,6 +257,53 @@ final class UploadsExposure {
 	}
 
 	/**
+	 * The notice shows only for an exposed folder, a form that can receive
+	 * files and a person who has not dismissed it (issue 260).
+	 *
+	 * @param string|null $status       Last result, or null.
+	 * @param bool        $dismissed    Whether this person dismissed the notice.
+	 * @param bool        $hasUploadField Whether a live form has an upload field.
+	 */
+	public static function shouldShowNotice( ?string $status, bool $dismissed, bool $hasUploadField ): bool {
+		return self::EXPOSED === $status && $hasUploadField && ! $dismissed;
+	}
+
+	/**
+	 * Whether any form that is not in the Trash has a File upload or Image
+	 * upload field in its live schema. The answer is kept in an option and
+	 * rebuilt on the next ask after forgetUploadField().
+	 */
+	public static function hasUploadField(): bool {
+		$cached = get_option( self::HAS_UPLOAD_OPTION );
+		if ( is_array( $cached ) && isset( $cached['has'] ) && in_array( $cached['has'], array( 'yes', 'no' ), true ) ) {
+			return 'yes' === $cached['has'];
+		}
+
+		global $wpdb;
+		$schemas = $wpdb->prefix . 'subtleforms_form_schemas';
+		$forms   = $wpdb->prefix . 'subtleforms_forms';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names come from the prefix; the answer is cached in an option.
+		$found = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT s.form_id FROM {$schemas} s JOIN {$forms} f ON f.id = s.form_id WHERE s.active = 1 AND f.status <> 'trash' AND ( s.schema_data LIKE %s OR s.schema_data LIKE %s ) LIMIT 1", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				'%"type":"file_upload"%',
+				'%"type":"image_upload"%'
+			)
+		);
+		$has = ! empty( $found );
+		update_option( self::HAS_UPLOAD_OPTION, array( 'has' => $has ? 'yes' : 'no', 'at' => time() ), false );
+		return $has;
+	}
+
+	/**
+	 * Drop the cached answer. Called when a form is saved, published, trashed,
+	 * restored or deleted.
+	 */
+	public static function forgetUploadField(): void {
+		delete_option( self::HAS_UPLOAD_OPTION );
+	}
+
+	/**
 	 * Print the notice markup.
 	 *
 	 * @param string $kind       Result of serverKind().
@@ -260,8 +311,8 @@ final class UploadsExposure {
 	 * @param string $dismissUrl Dismiss link.
 	 */
 	public static function renderNotice( string $kind, string $healthUrl, string $dismissUrl ): void {
-		echo '<div class="notice notice-warning"><p><strong>' . esc_html__( 'SubtleForms: uploaded files are not private on this server.', 'subtleforms' ) . '</strong></p>'
-			. self::stepsHtml( $kind ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in stepsHtml().
+		echo '<div class="notice notice-warning"><p><strong>' . esc_html__( 'Files uploaded through your forms can be opened by anyone who has the file\'s link.', 'subtleforms' ) . '</strong></p>'
+			. self::stepsHtml( $kind, true ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in stepsHtml().
 			. '<p><a href="' . esc_url( $healthUrl ) . '">' . esc_html__( 'Open Site Health', 'subtleforms' ) . '</a> | <a href="' . esc_url( $dismissUrl ) . '">' . esc_html__( 'Dismiss', 'subtleforms' ) . '</a></p></div>';
 	}
 
@@ -290,7 +341,7 @@ final class UploadsExposure {
 	 * Escaped steps for the notice and Site Health: what is wrong, the fix for
 	 * this server, then the host fallback.
 	 */
-	private static function stepsHtml( string $kind ): string {
+	private static function stepsHtml( string $kind, bool $notice = false ): string {
 		$rule   = '<pre><code>' . esc_html( self::nginxRule( self::folderPath() ) ) . '</code></pre>';
 		$nginx  = '<p>' . esc_html__( 'Add this rule to your nginx site configuration:', 'subtleforms' ) . '</p>' . $rule
 			. '<p>' . esc_html__( 'Reload nginx, then check again in Tools > Site Health.', 'subtleforms' ) . '</p>';
@@ -304,6 +355,10 @@ final class UploadsExposure {
 			$fix = $apache;
 		} else {
 			$fix = $nginx . '<p>' . esc_html__( 'On Apache or LiteSpeed, ask your host to allow .htaccess files (AllowOverride) in this folder.', 'subtleforms' ) . '</p>';
+		}
+
+		if ( $notice ) {
+			return $fix . '<p>' . esc_html__( 'If you cannot edit your server settings, send this rule to your host and ask them to add it.', 'subtleforms' ) . '</p>';
 		}
 
 		return '<p>' . esc_html__( 'Your server ignores the folder rules, so anyone with a file\'s address can open it.', 'subtleforms' ) . '</p>'
