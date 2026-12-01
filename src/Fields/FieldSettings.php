@@ -529,11 +529,11 @@ final class FieldSettings {
 				if ( ! $has( 'allowedExtensions' ) ) {
 					$add(
 						array(
-							'type'        => 'text',
+							'type'        => 'file_types',
 							'name'        => 'allowedExtensions',
 							'label'       => __( 'Allowed file types', 'subtleforms' ),
-							'placeholder' => $type === 'image_upload' ? 'jpg, png, webp' : 'pdf, docx, jpg',
-							'help'        => __( 'Extensions separated by commas. Leave empty for the usual document or image types. Scripts and web pages are never accepted.', 'subtleforms' ),
+							/* translators: %s: default file types, e.g. pdf, doc, jpg */
+							'help'        => sprintf( __( 'Leave empty to use the default types: %s.', 'subtleforms' ), implode( ', ', \SubtleForms\Uploads\Uploads::DEFAULTS[ $type ] ) ),
 							'section'     => 'validation',
 						)
 					);

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Writes build/frontend/strings.json (2.12.1): the msgids the front-end code
- * uses, with plural and context, read from resources/frontend.
+ * Writes build/<frontend|admin|blocks>/strings.json (2.12.1, admin and blocks 2.13.0): the msgids each script
+ * uses, with plural and context, read from its resources folders.
  *
  * The plugin uses it to pick only these strings out of the site's
  * "subtleforms" translations when WordPress has no JSON file for the script
@@ -36,19 +36,28 @@ const walk = ( dir ) =>
 		return /\.(jsx?|tsx?)$/.test( e.name ) && ! /\.(test|stories)\./.test( e.name ) ? [ p ] : [];
 	} );
 
-const found = new Map();
-for ( const file of walk( path.join( root, 'resources', 'frontend' ) ) ) {
-	const src = fs.readFileSync( file, 'utf8' );
-	for ( const { re, keys } of calls ) {
-		for ( const m of src.matchAll( re ) ) {
-			const entry = {};
-			keys.forEach( ( k, i ) => ( entry[ k ] = unquote( m[ i + 1 ] ) ) );
-			found.set( JSON.stringify( entry ), entry );
+// Each script gets the strings of its own source folders (2.13.0).
+const targets = {
+	'frontend': [ 'frontend' ],
+	'admin': [ 'admin', 'shared' ],
+	'blocks': [ 'blocks', 'shared' ],
+};
+for ( const [ name, dirs ] of Object.entries( targets ) ) {
+	const found = new Map();
+	for ( const dir of dirs ) {
+		for ( const file of walk( path.join( root, 'resources', dir ) ) ) {
+			const src = fs.readFileSync( file, 'utf8' );
+			for ( const { re, keys } of calls ) {
+				for ( const m of src.matchAll( re ) ) {
+					const entry = {};
+					keys.forEach( ( k, i ) => ( entry[ k ] = unquote( m[ i + 1 ] ) ) );
+					found.set( JSON.stringify( entry ), entry );
+				}
+			}
 		}
 	}
+	const out = path.join( root, 'build', name, 'strings.json' );
+	fs.mkdirSync( path.dirname( out ), { recursive: true } );
+	fs.writeFileSync( out, JSON.stringify( [ ...found.values() ] ) );
+	console.log( `${ name }/strings.json: ${ found.size } strings` );
 }
-
-const out = path.join( root, 'build', 'frontend', 'strings.json' );
-fs.mkdirSync( path.dirname( out ), { recursive: true } );
-fs.writeFileSync( out, JSON.stringify( [ ...found.values() ] ) );
-console.log( `strings.json: ${ found.size } strings` );
