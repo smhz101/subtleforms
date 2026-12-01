@@ -28,6 +28,9 @@ if ( ! class_exists( 'SfUploadScopeWpdb' ) ) {
 		public function prepare( $query, ...$args ) {
 			return $query;
 		}
+		public function esc_like( $text ) {
+			return addcslashes( $text, '_%\\' );
+		}
 		public function get_var( $sql ) {
 			++$this->queries;
 			return $this->found;

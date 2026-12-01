@@ -286,8 +286,8 @@ final class UploadsExposure {
 		$found = $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT s.form_id FROM {$schemas} s JOIN {$forms} f ON f.id = s.form_id WHERE s.active = 1 AND f.status <> 'trash' AND ( s.schema_data LIKE %s OR s.schema_data LIKE %s ) LIMIT 1", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				'%"type":"file_upload"%',
-				'%"type":"image_upload"%'
+				'%' . $wpdb->esc_like( '"type":"file_upload"' ) . '%',
+				'%' . $wpdb->esc_like( '"type":"image_upload"' ) . '%'
 			)
 		);
 		$has = ! empty( $found );
