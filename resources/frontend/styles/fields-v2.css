@@ -855,6 +855,15 @@
 		border-right: 0;
 		border-bottom: 1px solid var(--subtleforms-color-border);
 	}
+
+	/* Keep a file row on one line on phones: the name shrinks, the buttons stay. */
+	.subtleforms-upload__item {
+		flex-wrap: nowrap;
+	}
+
+	.subtleforms-upload__name {
+		flex-basis: 0;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
