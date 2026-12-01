@@ -45,7 +45,7 @@ function maxBytes(config) {
 
 export function formatBytes(bytes) {
   const n = Number(bytes) || 0;
-  if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+  if (n >= 1024 * 1024) return `${Number((n / (1024 * 1024)).toFixed(1))} MB`;
   if (n >= 1024) return `${Math.round(n / 1024)} KB`;
   return `${n} B`;
 }
@@ -223,7 +223,6 @@ export default function FileUpload({ field, config, value, onChange, inputId, er
   const addFiles = (list) => {
     const picked = Array.from(list || []);
     if (!picked.length) return;
-    if (!multiple && latest.current.length + pending.length > 0) return;
 
     const notes = [];
     const refuse = (name, reason) => {
@@ -259,6 +258,23 @@ export default function FileUpload({ field, config, value, onChange, inputId, er
         return;
       }
       accepted += 1;
+      let replaced = '';
+      if (!multiple && (latest.current.length || pending.length)) {
+        // A valid new file replaces the one already in a single-file field.
+        replaced = (latest.current[0] || pending[0]).name;
+        pending.forEach((x) => {
+          if (aborts.current[x.temp]) aborts.current[x.temp]();
+          delete aborts.current[x.temp];
+          dropThumb(x.temp);
+        });
+        latest.current.forEach((x) => dropThumb(x.id));
+        latest.current = [];
+        setPending([]);
+        onChange([]);
+      }
+      const addedText = replaced
+        ? sprintf(/* translators: 1: new file name, 2: old file name */ __('%1$s replaced %2$s.', 'subtleforms'), file.name, replaced)
+        : sprintf(/* translators: %s: file name */ __('%s added.', 'subtleforms'), file.name);
       const temp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       if (isImage(file) && window.URL?.createObjectURL) thumbs.current[temp] = window.URL.createObjectURL(file);
 
@@ -270,10 +286,10 @@ export default function FileUpload({ field, config, value, onChange, inputId, er
           delete thumbs.current[temp];
         }
         commit(record);
-        announce(sprintf(/* translators: %s: file name */ __('%s added.', 'subtleforms'), file.name));
+        announce(addedText);
         return;
       }
-      announce(sprintf(/* translators: %s: file name */ __('%s added.', 'subtleforms'), file.name));
+      announce(addedText);
       start(file, temp);
     });
 
@@ -317,7 +333,6 @@ export default function FileUpload({ field, config, value, onChange, inputId, er
   };
 
   const describedBy = [error ? `${inputId}-error` : null, `${inputId}-hint`].filter(Boolean).join(' ');
-  const canAdd = multiple || files.length + pending.length === 0;
 
   const hint = sprintf(
     /* translators: 1: allowed extensions, 2: maximum size */
@@ -327,7 +342,7 @@ export default function FileUpload({ field, config, value, onChange, inputId, er
   );
 
   const openPicker = () => {
-    if (canAdd && inputRef.current) {
+    if (inputRef.current) {
       inputRef.current.click();
     }
   };
@@ -347,7 +362,6 @@ export default function FileUpload({ field, config, value, onChange, inputId, er
         className='subtleforms-input subtleforms-file-input'
         accept={accept}
         multiple={multiple}
-        disabled={!canAdd}
         tabIndex={-1}
         onChange={(e) => {
           addFiles(e.target.files);
@@ -358,42 +372,40 @@ export default function FileUpload({ field, config, value, onChange, inputId, er
         aria-describedby={describedBy}
       />
 
-      {canAdd && (
-        <div
-          role='button'
-          tabIndex={0}
-          aria-describedby={`${inputId}-hint`}
-          className={['subtleforms-upload__zone', dragOver ? 'is-dragover' : '', zoneRefused ? 'is-refused' : '']
-            .filter(Boolean)
-            .join(' ')}
-          onClick={openPicker}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              openPicker();
-            }
-          }}
-          onDragEnter={(e) => {
-            stop(e);
-            setDragOver(true);
-          }}
-          onDragOver={(e) => {
-            stop(e);
-            setDragOver(true);
-          }}
-          onDragLeave={(e) => {
-            stop(e);
-            setDragOver(false);
-          }}
-          onDrop={(e) => {
-            stop(e);
-            setDragOver(false);
-            addFiles(e.dataTransfer?.files);
-          }}>
-          <span>{__('Drop files here or', 'subtleforms')}</span>
-          <span className='subtleforms-upload__select'>{__('Select file', 'subtleforms')}</span>
-        </div>
-      )}
+      <div
+        role='button'
+        tabIndex={0}
+        aria-describedby={`${inputId}-hint`}
+        className={['subtleforms-upload__zone', dragOver ? 'is-dragover' : '', zoneRefused ? 'is-refused' : '']
+          .filter(Boolean)
+          .join(' ')}
+        onClick={openPicker}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openPicker();
+          }
+        }}
+        onDragEnter={(e) => {
+          stop(e);
+          setDragOver(true);
+        }}
+        onDragOver={(e) => {
+          stop(e);
+          setDragOver(true);
+        }}
+        onDragLeave={(e) => {
+          stop(e);
+          setDragOver(false);
+        }}
+        onDrop={(e) => {
+          stop(e);
+          setDragOver(false);
+          addFiles(e.dataTransfer?.files);
+        }}>
+        <span>{multiple ? __('Drop files here or', 'subtleforms') : __('Drop a file here or', 'subtleforms')}</span>
+        <span className='subtleforms-upload__select'>{multiple ? __('Select files', 'subtleforms') : __('Select file', 'subtleforms')}</span>
+      </div>
 
       <p id={`${inputId}-hint`} className='subtleforms-upload__hint'>
         {hint}
