@@ -58,7 +58,7 @@ final class Uploads {
 	);
 
 	/** Default allowed extensions per field type. */
-	private const DEFAULTS = array(
+	public const DEFAULTS = array(
 		'image_upload' => array( 'jpg', 'jpeg', 'png', 'gif', 'webp' ),
 		'file_upload'  => array( 'pdf', 'doc', 'docx', 'txt', 'rtf', 'odt', 'xls', 'xlsx', 'csv', 'ppt', 'pptx', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'zip' ),
 	);

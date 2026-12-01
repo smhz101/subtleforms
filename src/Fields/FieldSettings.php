@@ -532,7 +532,8 @@ final class FieldSettings {
 							'type'        => 'file_types',
 							'name'        => 'allowedExtensions',
 							'label'       => __( 'Allowed file types', 'subtleforms' ),
-							'help'        => __( 'Leave empty to accept every type this site allows.', 'subtleforms' ),
+							/* translators: %s: default file types, e.g. pdf, doc, jpg */
+							'help'        => sprintf( __( 'Leave empty to use the default types: %s.', 'subtleforms' ), implode( ', ', \SubtleForms\Uploads\Uploads::DEFAULTS[ $type ] ) ),
 							'section'     => 'validation',
 						)
 					);
