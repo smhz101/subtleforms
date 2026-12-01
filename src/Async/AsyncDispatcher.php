@@ -573,7 +573,7 @@ public static function dispatchEmail( array $payload ): bool {
 	private static function stash( array $job, int $delay = 0 ): array {
 		$ref    = (string) ( $job['dispatch_id'] ?? self::dispatchId() );
 		$stored = $job;
-		unset( $stored['dispatch_id'], $stored['submission_id'], $stored['step_id'], $stored['retry_count'], $stored['step_sig'], $stored['submission_locale'] );
+		unset( $stored['dispatch_id'], $stored['submission_id'], $stored['step_id'], $stored['retry_count'], $stored['step_sig'] );
 		if ( ! empty( $job['submission_id'] ) ) {
 			unset( $stored['form_id'] );
 		}
