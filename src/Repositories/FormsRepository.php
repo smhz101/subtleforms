@@ -763,6 +763,7 @@ final class FormsRepository {
 			// Invalidate both the form row and the cached active schema.
 			wp_cache_delete( "subtleforms_form_{$formId}", 'subtleforms' );
 			wp_cache_delete( "subtleforms_schema_{$formId}", 'subtleforms' );
+			\SubtleForms\Uploads\UploadsExposure::forgetUploadField();
 		}
 
 		return $updated !== false;
@@ -832,6 +833,7 @@ final class FormsRepository {
 
 		if ( $result !== false ) {
 			wp_cache_delete( "subtleforms_form_{$id}", 'subtleforms' );
+			\SubtleForms\Uploads\UploadsExposure::forgetUploadField();
 		}
 
 		return $result !== false;
@@ -894,6 +896,7 @@ final class FormsRepository {
 		 *
 		 * @param int $id Form ID.
 		 */
+\SubtleForms\Uploads\UploadsExposure::forgetUploadField();
 		do_action( 'subtleforms/form/deleted', $id );
 	}
 
@@ -929,6 +932,7 @@ final class FormsRepository {
 		);
 		if ( $result !== false ) {
 			wp_cache_delete( "subtleforms_form_{$id}", 'subtleforms' );
+			\SubtleForms\Uploads\UploadsExposure::forgetUploadField();
 		}
 		return $result !== false;
 	}
@@ -963,6 +967,7 @@ final class FormsRepository {
 		);
 		if ( $result !== false ) {
 			wp_cache_delete( "subtleforms_form_{$id}", 'subtleforms' );
+			\SubtleForms\Uploads\UploadsExposure::forgetUploadField();
 		}
 		return $result !== false ? $status : false;
 	}

@@ -76,11 +76,11 @@ final class UploadsNotice224Test extends TestCase {
 	public function test_nginx_notice_order(): void {
 		$html = $this->render( 'nginx' );
 		$this->assertInOrder( $html, array(
-			'Your server ignores the folder rules',
+			'Files uploaded through your forms can be opened by anyone who has the file&#039;s link.',
 			'Add this rule to your nginx site configuration:',
 			'<pre><code>location ^~ /wp-content/uploads/' . self::FOLDER . '/',
 			'Reload nginx, then check again in Tools &gt; Site Health.',
-			'If you cannot edit the server configuration, send this to your host.',
+			'If you cannot edit your server settings, send this rule to your host and ask them to add it.',
 			'Open Site Health',
 		) );
 		$this->assertStringNotContainsString( 'AllowOverride', $html );
@@ -89,11 +89,11 @@ final class UploadsNotice224Test extends TestCase {
 	public function test_apache_notice_order(): void {
 		$html = $this->render( 'apache' );
 		$this->assertInOrder( $html, array(
-			'Your server ignores the folder rules',
+			'Files uploaded through your forms can be opened by anyone who has the file&#039;s link.',
 			'AllowOverride) or to block this folder:',
 			'<code>/wp-content/uploads/' . self::FOLDER . '/</code>',
 			'Then check again in Tools &gt; Site Health.',
-			'If you cannot edit the server configuration, send this to your host.',
+			'If you cannot edit your server settings, send this rule to your host and ask them to add it.',
 			'Open Site Health',
 		) );
 		$this->assertStringNotContainsString( 'nginx', $html );
@@ -102,12 +102,12 @@ final class UploadsNotice224Test extends TestCase {
 	public function test_unknown_notice_shows_both(): void {
 		$html = $this->render( 'unknown' );
 		$this->assertInOrder( $html, array(
-			'Your server ignores the folder rules',
+			'Files uploaded through your forms can be opened by anyone who has the file&#039;s link.',
 			'Add this rule to your nginx site configuration:',
 			'<pre><code>',
 			'Reload nginx, then check again',
 			'On Apache or LiteSpeed, ask your host to allow .htaccess files (AllowOverride) in this folder.',
-			'If you cannot edit the server configuration, send this to your host.',
+			'If you cannot edit your server settings, send this rule to your host and ask them to add it.',
 			'Open Site Health',
 		) );
 	}

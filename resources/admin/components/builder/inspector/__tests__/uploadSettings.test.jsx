@@ -102,6 +102,19 @@ describe( 'Max file size', () => {
 	} );
 } );
 
+describe( 'Uploads privacy note', () => {
+	it( 'shows only when the uploads folder is exposed, with a Site Health link', () => {
+		let c = mount( {} );
+		expect( c.textContent ).not.toContain( 'not private on this server' );
+		document.body.innerHTML = '';
+		window.subtleformsAdmin.uploadsExposed = true;
+		window.subtleformsAdmin.adminUrls = { siteHealth: 'https://example.test/wp-admin/site-health.php' };
+		c = mount( {} );
+		expect( c.textContent ).toContain( 'Uploaded files are not private on this server yet. See Site Health for the fix.' );
+		expect( c.querySelector( 'a' ).getAttribute( 'href' ) ).toBe( 'https://example.test/wp-admin/site-health.php' );
+	} );
+} );
+
 describe( 'Allowed file types', () => {
 	it( 'loads "pdf, .JPG" as two tokens', () => {
 		const c = mount( { allowedExtensions: 'pdf, .JPG' } );

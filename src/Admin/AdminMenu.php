@@ -669,6 +669,7 @@ class AdminMenu {
 				'entries'  => admin_url( 'admin.php?page=subtleforms-submissions' ),
 				'settings' => admin_url( 'admin.php?page=subtleforms-settings' ),
 				'plugins'  => admin_url( 'plugins.php' ),
+				'siteHealth' => admin_url( 'site-health.php' ),
 			),
 			'extensions'     => $this->buildExtensionsData(),
 			// Email marketing: the services, who adds extras to them and the Pro note.
@@ -726,6 +727,8 @@ class AdminMenu {
 			'maxUploadBytes'      => (int) wp_max_upload_size(),
 			'allowedUploadTypes'  => \SubtleForms\Uploads\Uploads::typeSuggestions(),
 			'blockedUploadTypes'  => array_values( \SubtleForms\Uploads\Uploads::BLOCKED ),
+			// The uploads folder can be opened from the web: the builder says so in the upload field settings (2.13).
+			'uploadsExposed'      => \SubtleForms\Uploads\UploadsExposure::EXPOSED === \SubtleForms\Uploads\UploadsExposure::lastResult(),
 			// Name, menu name and logo (2.1).
 			'branding'       => self::branding(),
 			// Preview device widths and the active theme's styles, so "inherit
