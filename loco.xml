@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Loco Translate bundle configuration for SubtleForms. -->
+<bundle name="SubtleForms">
+	<domain name="subtleforms">
+		<project name="SubtleForms" slug="subtleforms">
+			<source>
+				<file>subtleforms.php</file>
+				<file>uninstall.php</file>
+				<directory recursive="true">src</directory>
+				<directory recursive="true">templates</directory>
+				<directory recursive="true">build</directory>
+				<exclude>
+					<directory>vendor</directory>
+					<directory>node_modules</directory>
+					<directory>tests</directory>
+					<directory>resources</directory>
+					<file>src/Validation/EXAMPLES.php</file>
+				</exclude>
+			</source>
+			<target>
+				<directory>languages</directory>
+			</target>
+			<template>
+				<file>languages/subtleforms.pot</file>
+			</template>
+		</project>
+	</domain>
+</bundle>

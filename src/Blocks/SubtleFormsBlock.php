@@ -67,6 +67,7 @@ final class SubtleFormsBlock {
 			}
 			foreach ( array_unique( $handles ) as $handle ) {
 				wp_set_script_translations( $handle, 'subtleforms', SUBTLEFORMS_PLUGIN_DIR . 'languages' );
+				\SubtleForms\Frontend\FrontendAssets::translationFallback( $handle, 'build/blocks/strings.json' );
 			}
 		}
 	}
