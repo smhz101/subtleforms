@@ -46,7 +46,7 @@ export function useFormTitles(options = {}) {
   return useQuery({
     queryKey: queryKeys.forms.titles(),
     queryFn: () => apiClient.get('/forms/titles'),
-    staleTime: 5 * 60 * 1000,
+    staleTime: 30 * 1000,
     ...options,
   });
 }
