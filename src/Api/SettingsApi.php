@@ -431,11 +431,11 @@ class SettingsApi {
 				'maximum'           => 60,
 				'validate_callback' => function ( $value, $request, $key ) {
 					if ( ! is_numeric( $value ) ) {
-						return new \WP_Error( 'rest_invalid_param', 'autosave_interval must be a number', array( 'status' => 400 ) );
+						return new \WP_Error( 'rest_invalid_param', __( 'autosave_interval must be a number', 'subtleforms' ), array( 'status' => 400 ) );
 					}
 					$int_value = intval( $value );
 					if ( $int_value < 1 || $int_value > 60 ) {
-						return new \WP_Error( 'rest_invalid_param', 'autosave_interval must be between 1 and 60', array( 'status' => 400 ) );
+						return new \WP_Error( 'rest_invalid_param', __( 'autosave_interval must be between 1 and 60', 'subtleforms' ), array( 'status' => 400 ) );
 					}
 					return true;
 				},
@@ -476,11 +476,11 @@ class SettingsApi {
 				'maximum'           => 100,
 				'validate_callback' => function ( $value, $request, $key ) {
 					if ( ! is_numeric( $value ) ) {
-						return new \WP_Error( 'rest_invalid_param', 'submission_limit must be a number', array( 'status' => 400 ) );
+						return new \WP_Error( 'rest_invalid_param', __( 'submission_limit must be a number', 'subtleforms' ), array( 'status' => 400 ) );
 					}
 					$int_value = intval( $value );
 					if ( $int_value < 1 || $int_value > 100 ) {
-						return new \WP_Error( 'rest_invalid_param', 'submission_limit must be between 1 and 100', array( 'status' => 400 ) );
+						return new \WP_Error( 'rest_invalid_param', __( 'submission_limit must be between 1 and 100', 'subtleforms' ), array( 'status' => 400 ) );
 					}
 					return true;
 				},

@@ -45,7 +45,28 @@ if ( ! function_exists( 'do_action' ) ) {
 
 if ( ! function_exists( '__' ) ) {
 	function __( string $text, string $domain = 'default' ): string {
-		return $text;
+		// A test can set $GLOBALS['sf_test_translations'] to stand in for a loaded .mo.
+		return $GLOBALS['sf_test_translations'][ $text ] ?? $text;
+	}
+}
+
+// Locale switching, recorded so a test can see it happened (EmailLocale).
+if ( ! function_exists( 'get_locale' ) ) {
+	function get_locale(): string {
+		return $GLOBALS['sf_test_locale'] ?? 'en_US';
+	}
+}
+if ( ! function_exists( 'switch_to_locale' ) ) {
+	function switch_to_locale( string $locale ): bool {
+		$GLOBALS['sf_test_locale_stack'][] = $GLOBALS['sf_test_locale'] ?? 'en_US';
+		$GLOBALS['sf_test_locale_log'][]   = $locale;
+		$GLOBALS['sf_test_locale']         = $locale;
+		return true;
+	}
+}
+if ( ! function_exists( 'restore_previous_locale' ) ) {
+	function restore_previous_locale(): void {
+		$GLOBALS['sf_test_locale'] = array_pop( $GLOBALS['sf_test_locale_stack'] ) ?? 'en_US';
 	}
 }
 

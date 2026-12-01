@@ -288,12 +288,14 @@ public static function dispatchEmail( array $payload ): bool {
 			$attachments = is_array( $filtered ) ? array_values( array_filter( $filtered, 'is_string' ) ) : $attachments;
 
 			try {
-				$sent = \SubtleForms\Support\Mailer::send(
-					$job['to'],
-					$job['subject'],
-					$job['body'],
-					$job['headers'] ?? array(),
-					$attachments
+				$sent = \SubtleForms\Support\EmailLocale::run(
+					static fn() => \SubtleForms\Support\Mailer::send(
+						$job['to'],
+						$job['subject'],
+						$job['body'],
+						$job['headers'] ?? array(),
+						$attachments
+					)
 				);
 			} finally {
 				/**

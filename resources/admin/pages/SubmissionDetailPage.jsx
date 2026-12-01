@@ -29,19 +29,19 @@ import './SubmissionDetailPage.scss';
 // ─── Pipeline timeline helpers ──────────────────────────────────────────────
 
 const ACTION_META = {
-  save:    { iconName: 'Database', label: 'Store Submission' },
-  email:   { iconName: 'Mail',     label: 'Send Email' },
-  webhook: { iconName: 'Zap',      label: 'Call Webhook' },
-  email_marketing: { iconName: 'Mail',     label: 'Email Marketing' },
-  mailchimp: { iconName: 'Mail',     label: 'Mailchimp' },
-  brevo:     { iconName: 'Mail',     label: 'Brevo' },
-  kit:       { iconName: 'Mail',     label: 'Kit' },
-  crm:     { iconName: 'Users',    label: 'CRM' },
-  pdf:     { iconName: 'FileText', label: 'Entry PDF' },
+  save:    { iconName: 'Database', label: __( 'Store Submission', 'subtleforms' ) },
+  email:   { iconName: 'Mail',     label: __( 'Send Email', 'subtleforms' ) },
+  webhook: { iconName: 'Zap',      label: __( 'Call Webhook', 'subtleforms' ) },
+  email_marketing: { iconName: 'Mail',     label: __( 'Email Marketing', 'subtleforms' ) },
+  mailchimp: { iconName: 'Mail',     label: __( 'Mailchimp', 'subtleforms' ) },
+  brevo:     { iconName: 'Mail',     label: __( 'Brevo', 'subtleforms' ) },
+  kit:       { iconName: 'Mail',     label: __( 'Kit', 'subtleforms' ) },
+  crm:     { iconName: 'Users',    label: __( 'CRM', 'subtleforms' ) },
+  pdf:     { iconName: 'FileText', label: __( 'Entry PDF', 'subtleforms' ) },
 };
 
 const getActionMeta = ( actionType ) =>
-  ACTION_META[ actionType ] || { iconName: 'Settings', label: actionType || 'Step' };
+  ACTION_META[ actionType ] || { iconName: 'Settings', label: actionType || __( 'Step', 'subtleforms' ) };
 
 /** Group log rows into per-step objects, preserving order of first appearance. */
 const buildTimeline = ( logs ) => {
@@ -84,12 +84,12 @@ const SKIP_REASON_TEXT = {
 export const skipReasonText = ( reason ) => ( reason ? SKIP_REASON_TEXT[ reason ] || String( reason ) : '' );
 
 const STATUS_LABEL = {
-  succeeded:       'Succeeded',
-  failed:          'Failed',
-  skipped:         'Skipped',
-  started:         'Started',
-  async_completed: 'Completed',
-  async_failed:    'Failed',
+  succeeded: __( 'Succeeded', 'subtleforms' ),
+  failed: __( 'Failed', 'subtleforms' ),
+  skipped: __( 'Skipped', 'subtleforms' ),
+  started: __( 'Started', 'subtleforms' ),
+  async_completed: __( 'Completed', 'subtleforms' ),
+  async_failed: __( 'Failed', 'subtleforms' ),
 };
 
 /** A single pipeline step card showing dispatch + async completion. */

@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import {
   filterPhoneCountries,
   flagMark,
@@ -164,7 +164,9 @@ export default function PhoneField({
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-controls={open ? listId : undefined}
-          aria-label={country ? `${__('Country code', 'subtleforms')}, ${country.name} +${country.dial}` : __('Country code', 'subtleforms')}
+          aria-label={country ? 
+            /* translators: 1: country name, 2: dialling code */
+            sprintf(__('Country code, %1$s +%2$s', 'subtleforms'), country.name, country.dial) : __('Country code', 'subtleforms')}
           disabled={disabled || readOnly}
           onClick={() => setOpen((current) => !current)}
         >

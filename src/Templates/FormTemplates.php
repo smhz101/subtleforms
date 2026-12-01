@@ -702,7 +702,7 @@ class FormTemplates {
 			'enabled' => true,
 			'config'  => array(
 				'to'      => '{admin_email}',
-				'subject' => __( 'New entry: {form_title}', 'subtleforms' ),
+				'subject' => \SubtleForms\Support\DefaultTexts::translated( 'email_subject' ),
 				'message' => '',
 			),
 		);
