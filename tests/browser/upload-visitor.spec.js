@@ -100,7 +100,7 @@ for (const width of WIDTHS) {
       route.continue();
     });
     await dropFiles(page, [{ name: 'huge.pdf', type: 'application/pdf', size: 2 * 1024 * 1024 }]);
-    await expect(page.locator('.subtleforms-upload__errors')).toContainText('huge.pdf is too big. The limit is 1.0 MB.');
+    await expect(page.locator('.subtleforms-upload__errors')).toContainText('huge.pdf is too big. The limit is 1 MB.');
     await expect(page.locator('.subtleforms-upload__zone')).toHaveClass(/is-refused/);
     await page.locator('.subtleforms-upload__dismiss').click();
     await dropFiles(page, [{ name: 'run.exe', type: 'application/octet-stream' }]);

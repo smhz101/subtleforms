@@ -28,10 +28,22 @@ function mount(props) {
 }
 
 function drop(container, files) {
-  const zone = container.querySelector('.subtleforms-upload__zone');
+  const zone = container.querySelector('.subtleforms-upload__zone') || container.querySelector('.subtleforms-upload__item');
   const e = new Event('drop', { bubbles: true, cancelable: true });
   e.dataTransfer = { files };
   act(() => { zone.dispatchEvent(e); });
+}
+
+function mountWithForm(Ctx) {
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  act(() => root.render(
+    <Ctx.Provider value={{ formId: 7, preview: false }}>
+      <Harness />
+    </Ctx.Provider>
+  ));
+  return { container, unmount: () => { act(() => root.unmount()); container.remove(); } };
 }
 
 const status = (c) => c.querySelector('[role="status"]').textContent;
@@ -68,9 +80,9 @@ test('a too big file is refused with its name and the limit', () => {
   const { container, unmount } = mount({ config: { key: 'docs', maxSize: 1024 * 1024 } });
   drop(container, [file('big.pdf', 2 * 1024 * 1024)]);
   expect(container.querySelectorAll('.subtleforms-upload__item')).toHaveLength(0);
-  expect(container.querySelector('.subtleforms-upload__errors').textContent).toContain('big.pdf is too big. The limit is 1.0 MB.');
+  expect(container.querySelector('.subtleforms-upload__errors').textContent).toContain('big.pdf is too big. The limit is 1 MB.');
   expect(container.querySelector('.is-refused')).not.toBeNull();
-  expect(status(container)).toBe('big.pdf refused: big.pdf is too big. The limit is 1.0 MB.');
+  expect(status(container)).toBe('big.pdf refused: big.pdf is too big. The limit is 1 MB.');
   unmount();
 });
 
@@ -130,6 +142,86 @@ test('sizes use 1024 steps', () => {
   expect(formatBytes(3.4 * 1024 * 1024)).toBe('3.4 MB');
 });
 
+test('sizes drop the .0 on whole numbers', () => {
+  expect(formatBytes(2097152)).toBe('2 MB');
+  expect(formatBytes(512 * 1024 * 1024)).toBe('512 MB');
+  expect(formatBytes(1572864)).toBe('1.5 MB');
+  expect(formatBytes(245760)).toBe('240 KB');
+});
+
+test('drop text and button follow single or multiple', () => {
+  const one = mount({});
+  expect(one.container.textContent).toContain('Drop a file here or');
+  expect(one.container.textContent).toContain('Select file');
+  expect(one.container.textContent).not.toContain('Select files');
+  one.unmount();
+  const many = mount({ multiple: true });
+  expect(many.container.textContent).toContain('Drop files here or');
+  expect(many.container.textContent).toContain('Select files');
+  many.unmount();
+});
+
+test('a new file replaces the uploaded one in a single file field', () => {
+  const { container, unmount } = mount({ preview: false });
+  drop(container, [file('a.png', 10, 'image/png')]);
+  drop(container, [file('b.pdf')]);
+  const items = container.querySelectorAll('.subtleforms-upload__item');
+  expect(items).toHaveLength(1);
+  expect(container.textContent).toContain('b.pdf');
+  expect(items[0].textContent).not.toContain('a.png');
+  expect(revoked).toEqual(['blob:test-1']);
+  expect(status(container)).toBe('b.pdf replaced a.png.');
+  unmount();
+});
+
+test('a file dropped on the row replaces it and the row shows the drag state', () => {
+  const { container, unmount } = mount({});
+  drop(container, [file('a.pdf')]);
+  expect(container.querySelector('.subtleforms-upload__zone')).toBeNull();
+  const row = container.querySelector('.subtleforms-upload__item');
+  act(() => { row.dispatchEvent(new Event('dragenter', { bubbles: true, cancelable: true })); });
+  expect(container.querySelector('.subtleforms-upload__item').classList).toContain('is-dragover');
+  drop(container, [file('b.pdf')]);
+  expect(container.querySelectorAll('.subtleforms-upload__item')).toHaveLength(1);
+  expect(container.querySelector('.subtleforms-upload__item').textContent).toContain('b.pdf');
+  expect(container.querySelector('.subtleforms-upload__item').classList).not.toContain('is-dragover');
+  unmount();
+});
+
+test('a refused new file keeps the current one', () => {
+  const { container, unmount } = mount({});
+  drop(container, [file('a.pdf')]);
+  drop(container, [file('b.exe')]);
+  expect(container.querySelectorAll('.subtleforms-upload__item')).toHaveLength(1);
+  expect(container.textContent).toContain('a.pdf');
+  expect(container.textContent).toContain('b.exe is not an allowed file type.');
+  unmount();
+});
+
+test('a new file replaces one that is still uploading and aborts it', () => {
+  const abort = jest.fn();
+  const sent = [];
+  window.XMLHttpRequest = function () {
+    this.upload = {};
+    this.open = () => {};
+    this.setRequestHeader = () => {};
+    this.send = () => sent.push(this);
+    this.abort = () => { abort(); this.onabort(); };
+  };
+  const Ctx = require('./contexts').FormContext;
+  const { container, unmount } = mountWithForm(Ctx);
+  drop(container, [file('a.pdf')]);
+  expect(container.textContent).toContain('a.pdf');
+  drop(container, [file('b.pdf')]);
+  expect(abort).toHaveBeenCalledTimes(1);
+  expect(sent).toHaveLength(2);
+  const rows = container.querySelectorAll('.subtleforms-upload__item');
+  expect(rows).toHaveLength(1);
+  expect(rows[0].textContent).toContain('b.pdf');
+  expect(status(container)).toBe('b.pdf replaced a.pdf.');
+  unmount();
+});
+
 test('extensions are normalized', () => {
   const exts = allowedExtensions('file_upload', { allowedExtensions: ' .PDF, jpg ' });
   expect(exts).toEqual(['pdf', 'jpg']);
@@ -151,7 +243,7 @@ test('icons follow the file type', () => {
 test('the server limit lowers the field limit', () => {
   window.subtleformsFrontend = { maxUploadSize: 1024 * 1024 };
   const { container, unmount } = mount({ config: { key: 'docs', maxSize: 50 * 1024 * 1024 } });
-  expect(container.textContent).toContain('up to 1.0 MB');
+  expect(container.textContent).toContain('up to 1 MB');
   unmount();
   delete window.subtleformsFrontend;
 });
@@ -159,7 +251,7 @@ test('the server limit lowers the field limit', () => {
 test('an empty max size uses the server limit', () => {
   window.subtleformsFrontend = { maxUploadSize: 64 * 1024 * 1024 };
   const { container, unmount } = mount({ field: { type: 'image_upload', key: 'pic' }, config: { key: 'pic', maxSize: '' } });
-  expect(container.textContent).toContain('up to 64.0 MB');
+  expect(container.textContent).toContain('up to 64 MB');
   drop(container, [file('big.png', 30 * 1024 * 1024, 'image/png')]);
   expect(container.querySelectorAll('.subtleforms-upload__item')).toHaveLength(1);
   unmount();
