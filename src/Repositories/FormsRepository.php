@@ -976,17 +976,11 @@ final class FormsRepository {
 	 */
 	public function list_titles( string $search = '' ): array {
 		global $wpdb;
-		$where  = "status <> 'trash'";
-		$params = array();
-		if ( '' !== $search ) {
-			$where   .= ' AND title LIKE %s';
-			$params[] = '%' . $wpdb->esc_like( $search ) . '%';
-		}
-		$sql = "SELECT id, title, status FROM {$this->table} WHERE {$where} ORDER BY title ASC, id ASC";
-		if ( $params ) {
-			$sql = $wpdb->prepare( $sql, ...$params ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name from $wpdb->prefix; the value is prepared.
-		}
-		$rows = $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name from $wpdb->prefix; the value is prepared.
+		$like = '%' . $wpdb->esc_like( $search ) . '%';
+		$sql  = '' === $search
+			? $wpdb->prepare( "SELECT id, title, status FROM %i WHERE status <> 'trash' ORDER BY title ASC, id ASC", $this->table )
+			: $wpdb->prepare( "SELECT id, title, status FROM %i WHERE status <> 'trash' AND title LIKE %s ORDER BY title ASC, id ASC", $this->table, $like );
+		$rows = $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Prepared above, table bound with %i.
 		$out  = array();
 		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
 			$out[] = array(
