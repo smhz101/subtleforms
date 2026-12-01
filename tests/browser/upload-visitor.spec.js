@@ -58,6 +58,16 @@ async function dropFiles(page, files) {
   }, files);
 }
 
+/** A stored-file answer, so the specs do not depend on the server's file checks. */
+const stored = (route) => {
+  const name = /filename="([^"]+)"/.exec(route.request().postData() || '')?.[1] || 'file.txt';
+  return route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ data: { id: `up-${Date.now()}`, name, size: 5, type: 'text/plain' } }),
+  });
+};
+
 const open = async (page, width) => {
   await page.setViewportSize({ width, height: 900 });
   await page.goto(form.url);
@@ -67,6 +77,7 @@ const open = async (page, width) => {
 for (const width of WIDTHS) {
   test(`drop several files keeps the first and shows a preview at ${width}px`, async ({ page }) => {
     await open(page, width);
+    await page.route(/uploads/, stored);
     const zone = page.locator('.subtleforms-upload__zone');
     await expect(zone).toHaveAttribute('role', 'button');
     await dropFiles(page, [
@@ -123,7 +134,7 @@ test('a failed upload can be retried', async ({ page }) => {
   let calls = 0;
   await page.route(/uploads/, (route) => {
     calls += 1;
-    return calls === 1 ? route.abort('failed') : route.continue();
+    return calls === 1 ? route.abort('failed') : stored(route);
   });
   await dropFiles(page, [{ name: 'retry.txt', type: 'text/plain' }]);
   await expect(page.locator('.subtleforms-upload__failed')).toHaveText('retry.txt could not be uploaded.');
@@ -145,6 +156,7 @@ test('submit waits while a file is uploading', async ({ page }) => {
 
 test('a file can be removed', async ({ page }) => {
   await open(page, 1440);
+  await page.route(/uploads/, stored);
   await dropFiles(page, [{ name: 'gone.txt', type: 'text/plain' }]);
   await expect(page.locator('.subtleforms-upload [role="status"]')).toContainText('gone.txt uploaded.');
   await page.getByRole('button', { name: 'Remove gone.txt' }).click();
@@ -154,6 +166,7 @@ test('a file can be removed', async ({ page }) => {
 
 test('the zone works with the keyboard', async ({ page }) => {
   await open(page, 1440);
+  await page.route(/uploads/, stored);
   const zone = page.locator('.subtleforms-upload__zone');
   for (const key of ['Enter', 'Space']) {
     await zone.focus();
