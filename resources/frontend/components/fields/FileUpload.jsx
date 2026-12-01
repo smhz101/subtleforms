@@ -347,10 +347,35 @@ export default function FileUpload({ field, config, value, onChange, inputId, er
     }
   };
 
+  const showZone = multiple || files.length + pending.length === 0;
+
   const stop = (e) => {
     e.preventDefault();
     e.stopPropagation();
   };
+
+  const dropProps = {
+    onDragEnter: (e) => {
+      stop(e);
+      setDragOver(true);
+    },
+    onDragOver: (e) => {
+      stop(e);
+      setDragOver(true);
+    },
+    onDragLeave: (e) => {
+      stop(e);
+      if (!e.currentTarget.contains(e.relatedTarget)) setDragOver(false);
+    },
+    onDrop: (e) => {
+      stop(e);
+      setDragOver(false);
+      addFiles(e.dataTransfer?.files);
+    },
+  };
+  // A single-file field with a file has no zone: the row takes the drop.
+  const rowProps = multiple ? {} : dropProps;
+  const rowClass = dragOver && !multiple ? ' is-dragover' : '';
 
   return (
     <div className='subtleforms-upload'>
@@ -372,40 +397,26 @@ export default function FileUpload({ field, config, value, onChange, inputId, er
         aria-describedby={describedBy}
       />
 
-      <div
-        role='button'
-        tabIndex={0}
-        aria-describedby={`${inputId}-hint`}
-        className={['subtleforms-upload__zone', dragOver ? 'is-dragover' : '', zoneRefused ? 'is-refused' : '']
-          .filter(Boolean)
-          .join(' ')}
-        onClick={openPicker}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            openPicker();
-          }
-        }}
-        onDragEnter={(e) => {
-          stop(e);
-          setDragOver(true);
-        }}
-        onDragOver={(e) => {
-          stop(e);
-          setDragOver(true);
-        }}
-        onDragLeave={(e) => {
-          stop(e);
-          setDragOver(false);
-        }}
-        onDrop={(e) => {
-          stop(e);
-          setDragOver(false);
-          addFiles(e.dataTransfer?.files);
-        }}>
-        <span>{multiple ? __('Drop files here or', 'subtleforms') : __('Drop a file here or', 'subtleforms')}</span>
-        <span className='subtleforms-upload__select'>{multiple ? __('Select files', 'subtleforms') : __('Select file', 'subtleforms')}</span>
-      </div>
+      {showZone && (
+        <div
+          role='button'
+          tabIndex={0}
+          aria-describedby={`${inputId}-hint`}
+          className={['subtleforms-upload__zone', dragOver ? 'is-dragover' : '', zoneRefused ? 'is-refused' : '']
+            .filter(Boolean)
+            .join(' ')}
+          onClick={openPicker}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openPicker();
+            }
+          }}
+          {...dropProps}>
+          <span>{multiple ? __('Drop files here or', 'subtleforms') : __('Drop a file here or', 'subtleforms')}</span>
+          <span className='subtleforms-upload__select'>{multiple ? __('Select files', 'subtleforms') : __('Select file', 'subtleforms')}</span>
+        </div>
+      )}
 
       <p id={`${inputId}-hint`} className='subtleforms-upload__hint'>
         {hint}
@@ -414,12 +425,25 @@ export default function FileUpload({ field, config, value, onChange, inputId, er
       {(files.length > 0 || pending.length > 0) && (
         <ul className='subtleforms-upload__list'>
           {files.map((f) => (
-            <li key={f.id} className='subtleforms-upload__item'>
+            <li key={f.id} className={`subtleforms-upload__item${rowClass}`} {...rowProps}>
               <Thumb name={f.name} thumb={thumbs.current[f.id]} />
               <span className='subtleforms-upload__name' title={f.name}>
                 {f.name}
               </span>
               <span className='subtleforms-upload__size'>{formatBytes(f.size)}</span>
+              {!multiple && (
+                <button
+                  type='button'
+                  className='subtleforms-upload__action'
+                  onClick={openPicker}
+                  aria-label={sprintf(
+                    /* translators: %s: file name */
+                    __('Replace %s', 'subtleforms'),
+                    f.name
+                  )}>
+                  {__('Replace', 'subtleforms')}
+                </button>
+              )}
               <button
                 type='button'
                 className='subtleforms-upload__remove'
@@ -436,7 +460,8 @@ export default function FileUpload({ field, config, value, onChange, inputId, er
           {pending.map((p) => (
             <li
               key={p.temp}
-              className={['subtleforms-upload__item', p.status === 'failed' ? 'is-failed' : 'is-uploading'].join(' ')}>
+              className={['subtleforms-upload__item', p.status === 'failed' ? 'is-failed' : 'is-uploading'].join(' ') + rowClass}
+              {...rowProps}>
               <Thumb name={p.name} thumb={thumbs.current[p.temp]} />
               <span className='subtleforms-upload__name' title={p.name}>
                 {p.name}

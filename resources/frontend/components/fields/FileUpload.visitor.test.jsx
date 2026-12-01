@@ -28,7 +28,7 @@ function mount(props) {
 }
 
 function drop(container, files) {
-  const zone = container.querySelector('.subtleforms-upload__zone');
+  const zone = container.querySelector('.subtleforms-upload__zone') || container.querySelector('.subtleforms-upload__item');
   const e = new Event('drop', { bubbles: true, cancelable: true });
   e.dataTransfer = { files };
   act(() => { zone.dispatchEvent(e); });
@@ -171,6 +171,20 @@ test('a new file replaces the uploaded one in a single file field', () => {
   expect(items[0].textContent).not.toContain('a.png');
   expect(revoked).toEqual(['blob:test-1']);
   expect(status(container)).toBe('b.pdf replaced a.png.');
+  unmount();
+});
+
+test('a file dropped on the row replaces it and the row shows the drag state', () => {
+  const { container, unmount } = mount({});
+  drop(container, [file('a.pdf')]);
+  expect(container.querySelector('.subtleforms-upload__zone')).toBeNull();
+  const row = container.querySelector('.subtleforms-upload__item');
+  act(() => { row.dispatchEvent(new Event('dragenter', { bubbles: true, cancelable: true })); });
+  expect(container.querySelector('.subtleforms-upload__item').classList).toContain('is-dragover');
+  drop(container, [file('b.pdf')]);
+  expect(container.querySelectorAll('.subtleforms-upload__item')).toHaveLength(1);
+  expect(container.querySelector('.subtleforms-upload__item').textContent).toContain('b.pdf');
+  expect(container.querySelector('.subtleforms-upload__item').classList).not.toContain('is-dragover');
   unmount();
 });
 

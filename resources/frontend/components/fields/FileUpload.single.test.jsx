@@ -35,14 +35,19 @@ test('a field saved with several files shows a single file drop zone', () => {
   unmount();
 });
 
-test('the picker stays open once a file is attached so a new file can replace it', () => {
+test('a single file field with a file hides the zone and offers Replace', () => {
   const { container, unmount } = mount({
     field,
     config: { key: 'docs', multiple: true },
     value: [{ id: 'a1', name: 'a.pdf', size: 10, type: 'application/pdf' }],
   });
-  expect(container.querySelector('input[type="file"]').disabled).toBe(false);
-  expect(container.querySelector('.subtleforms-upload__zone')).not.toBeNull();
-  expect(container.textContent).toContain('a.pdf');
+  expect(container.querySelector('.subtleforms-upload__zone')).toBeNull();
+  const input = container.querySelector('input[type="file"]');
+  expect(input.disabled).toBe(false);
+  const click = jest.spyOn(input, 'click').mockImplementation(() => {});
+  const replace = container.querySelector('[aria-label="Replace a.pdf"]');
+  expect(replace.textContent).toBe('Replace');
+  act(() => { replace.click(); });
+  expect(click).toHaveBeenCalledTimes(1);
   unmount();
 });
