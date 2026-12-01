@@ -21,6 +21,9 @@ final class ReceiptLocale259Test extends TestCase {
 	/** @var array[] */
 	private $jobs = array();
 
+	/** @var array */
+	private $languageList = array();
+
 	/** @var string */
 	private $requestLocale = '';
 
@@ -29,12 +32,18 @@ final class ReceiptLocale259Test extends TestCase {
 		$this->jobs = array();
 		$this->requestLocale = '';
 		add_filter( 'pre_schedule_event', array( $this, 'catchJob' ), 10, 2 );
+		// WordPress only switches to an installed language, and reads the list once.
+		$list = new \ReflectionProperty( $GLOBALS['wp_locale_switcher'], 'available_languages' );
+		$list->setAccessible( true );
+		$this->languageList = $list->getValue( $GLOBALS['wp_locale_switcher'] );
+		$list->setValue( $GLOBALS['wp_locale_switcher'], array_merge( $this->languageList, array( 'de_DE' ) ) );
 		add_filter( 'determine_locale', array( $this, 'requestLocale' ) );
 		add_filter( 'subtleforms/merge_tags/value', array( $this, 'localeTag' ), 10, 2 );
 	}
 
 	protected function tearDown(): void {
 		remove_filter( 'pre_schedule_event', array( $this, 'catchJob' ), 10 );
+		( new \ReflectionProperty( $GLOBALS['wp_locale_switcher'], 'available_languages' ) )->setValue( $GLOBALS['wp_locale_switcher'], $this->languageList );
 		remove_filter( 'determine_locale', array( $this, 'requestLocale' ) );
 		remove_filter( 'subtleforms/merge_tags/value', array( $this, 'localeTag' ), 10 );
 		parent::tearDown();
