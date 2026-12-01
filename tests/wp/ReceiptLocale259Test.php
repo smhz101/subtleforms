@@ -111,7 +111,7 @@ final class ReceiptLocale259Test extends TestCase {
 		$this->assertStringContainsString( 'LANG=de_DE', $sent['submitter']['body'] );
 		$this->assertStringContainsString( 'LANG=' . get_locale(), $sent['admin']['body'] );
 		$this->assertStringContainsString( '"locale":"de_DE"', $sent['meta'] );
-		$this->assertSame( 'de_DE', $sent['submitter']['submission_locale'] );
+		$this->assertSame( 'de_DE', $sent['submitter']['_ref']['submission_locale'] );
 	}
 
 	public function test_an_invalid_locale_is_ignored(): void {
