@@ -98,6 +98,13 @@ final class SaveAction implements ActionInterface {
 		// The answers as typed are only for conditional logic in this
 		// request. They are not sanitized for storage and are never saved.
 		unset( $meta['logic_payload'] );
+		// The language the form was submitted in is kept only when it is not
+		// the site language (2.13.0).
+		$submitLocale = $meta['submission_locale'] ?? '';
+		unset( $meta['submission_locale'] );
+		if ( is_string( $submitLocale ) && '' !== $submitLocale && get_locale() !== $submitLocale ) {
+			$meta['locale'] = $submitLocale;
+		}
 
 		if ( is_array( $schema ) ) {
 			$payload = $this->sanitize_payload( $schema, $payload );

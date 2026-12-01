@@ -548,7 +548,6 @@ final class PublicSubmitApi {
 					// an entry that fails validation never holds one as typed.
 					'payload'        => self::storablePayload( $payload, $activeSchema['schema'] ?? $activeSchema ),
 					'status'         => 'processing',
-					'meta'           => get_locale() !== $submitLocale ? array( 'locale' => $submitLocale ) : array(),
 					'ip_address'     => $ip ?: null,
 					'user_agent'     => isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : null,
 				)
