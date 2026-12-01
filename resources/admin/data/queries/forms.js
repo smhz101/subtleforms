@@ -39,6 +39,19 @@ export function useAllForms(options = {}) {
 }
 
 /**
+ * Id, title and status of every form in one light request, for the
+ * Submissions form filter.
+ */
+export function useFormTitles(options = {}) {
+  return useQuery({
+    queryKey: queryKeys.forms.titles(),
+    queryFn: () => apiClient.get('/forms/titles'),
+    staleTime: 30 * 1000,
+    ...options,
+  });
+}
+
+/**
  * Fetch a single form by ID
  */
 export function useForm(formId, options = {}) {

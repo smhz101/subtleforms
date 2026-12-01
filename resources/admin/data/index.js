@@ -14,6 +14,7 @@ export { apiClient } from './apiClient';
 export {
   useForms,
   useAllForms,
+  useFormTitles,
   useForm,
   useFormStatus,
 } from './queries/forms';

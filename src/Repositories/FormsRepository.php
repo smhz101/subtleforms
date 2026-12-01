@@ -973,6 +973,31 @@ final class FormsRepository {
 	}
 
 	/**
+	 * Id, title and status of every non-trashed form, ordered by title. One
+	 * query, no schema decoding.
+	 *
+	 * @param string $search Optional text the title contains.
+	 * @return array<int,array{id:int,title:string,status:string}>
+	 */
+	public function list_titles( string $search = '' ): array {
+		global $wpdb;
+		$like = '%' . $wpdb->esc_like( $search ) . '%';
+		$sql  = '' === $search
+			? $wpdb->prepare( "SELECT id, title, status FROM %i WHERE status <> 'trash' ORDER BY title ASC, id ASC", $this->table )
+			: $wpdb->prepare( "SELECT id, title, status FROM %i WHERE status <> 'trash' AND title LIKE %s ORDER BY title ASC, id ASC", $this->table, $like );
+		$rows = $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Prepared above, table bound with %i.
+		$out  = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$out[] = array(
+				'id'     => (int) $row['id'],
+				'title'  => (string) $row['title'],
+				'status' => (string) $row['status'],
+			);
+		}
+		return $out;
+	}
+
+	/**
 	 * Count forms grouped by status, excluding nothing.
 	 *
 	 * Used by the All Forms tab bar to show All / Published / Draft / Trash
