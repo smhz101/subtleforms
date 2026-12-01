@@ -155,3 +155,13 @@ test('the server limit lowers the field limit', () => {
   unmount();
   delete window.subtleformsFrontend;
 });
+
+test('an empty max size uses the server limit', () => {
+  window.subtleformsFrontend = { maxUploadSize: 64 * 1024 * 1024 };
+  const { container, unmount } = mount({ field: { type: 'image_upload', key: 'pic' }, config: { key: 'pic', maxSize: '' } });
+  expect(container.textContent).toContain('up to 64.0 MB');
+  drop(container, [file('big.png', 30 * 1024 * 1024, 'image/png')]);
+  expect(container.querySelectorAll('.subtleforms-upload__item')).toHaveLength(1);
+  unmount();
+  delete window.subtleformsFrontend;
+});

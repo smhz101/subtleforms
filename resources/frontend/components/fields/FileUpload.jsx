@@ -35,12 +35,12 @@ export function allowedExtensions(type, config) {
   return list.filter((e) => !BLOCKED.includes(e));
 }
 
-function maxBytes(type, config) {
+function maxBytes(config) {
   const set = Number(config.maxSize) || 0;
-  const field = set > 0 ? set : type === 'image_upload' ? 5 * 1024 * 1024 : 10 * 1024 * 1024;
-  // The server limit wins when it is lower (sent with the page scripts).
+  // The server limit is sent with the page scripts. Empty means that limit.
   const server = Number(window.subtleformsFrontend?.maxUploadSize) || 0;
-  return server > 0 ? Math.min(field, server) : field;
+  if (set > 0) return server > 0 ? Math.min(set, server) : set;
+  return server > 0 ? server : 10 * 1024 * 1024;
 }
 
 export function formatBytes(bytes) {
@@ -149,7 +149,7 @@ export default function FileUpload({ field, config, value, onChange, inputId, er
   const type = field.type;
   const fieldKey = config.key || field.key;
   const exts = allowedExtensions(type, config);
-  const max = maxBytes(type, config);
+  const max = maxBytes(config);
   const files = asList(value);
   latest.current = files;
 
