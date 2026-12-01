@@ -633,6 +633,7 @@ final class SubmissionsApi {
 		);
 
 		$submissions = array_map( array( $this, 'listItem' ), $this->submissionsRepo->findAll( $args ) );
+		$submissions = $this->filterListItems( $submissions, $request );
 		$total       = $this->submissionsRepo->count( $args );
 
 		// Bulk fetch form titles to avoid N+1
