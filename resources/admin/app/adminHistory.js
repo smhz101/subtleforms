@@ -26,10 +26,12 @@ export function adminUrlToRoute(href) {
 	const subId = url.searchParams.get('submission_id');
 	const tab = url.searchParams.get('tab');
 	const search = url.searchParams.get('search');
+	const view = url.searchParams.get('view');
 	const params = new URLSearchParams();
 	if (formId) params.set('form_id', formId);
 	if (tab && tab !== 'all') params.set('tab', tab);
 	if (search) params.set('search', search);
+	if (view) params.set('view', view);
 	if (page === 'subtleforms-submissions') {
 		if (subId && (window.subtleformsAdmin?.submissionsView?.reading_pane ?? 'right') === 'off') {
 			return `/submissions/${subId}${params.toString() ? `?${params}` : ''}`;

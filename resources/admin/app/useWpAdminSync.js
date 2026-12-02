@@ -57,6 +57,10 @@ export function routeToAdminQuery(pathname, search = '') {
 		if (search) {
 			params.search = search;
 		}
+		const view = query.get('view');
+		if (view) {
+			params.view = view;
+		}
 		if (query.get('unread') === '1') {
 			params.tab = 'unread';
 		}

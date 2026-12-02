@@ -87,11 +87,28 @@ describe('form extension points (2.14.0)', () => {
     expect(onChange).not.toHaveBeenCalled();
     await advance(200);
     expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange).toHaveBeenCalledWith({ formId: 61, instanceId: 1, values: { first: 'Ann' }, step: 0, stepCount: 2 });
+    expect(onChange).toHaveBeenCalledWith({ formId: 61, instanceId: 1, values: { first: 'Ann' }, step: 0, stepCount: 2, reason: 'change' });
     await click(container.querySelector('.subtleforms-button-next'));
     await advance(1500);
     expect(onChange).toHaveBeenCalledTimes(2);
-    expect(onChange.mock.calls[1][0]).toMatchObject({ step: 1, values: { first: 'Ann' } });
+    expect(onChange.mock.calls[1][0]).toMatchObject({ step: 1, values: { first: 'Ann' }, reason: 'step' });
+  });
+
+  it('hands over a pending change at once when the visitor leaves', async () => {
+    const onChange = jest.fn();
+    registerFormListener('t', { onChange });
+    const { container } = await mountForm();
+    await type(input(container, 'first'), 'Ann');
+    await type(input(container, 'secret'), 'hunter2');
+    await advance(300);
+    expect(onChange).not.toHaveBeenCalled();
+    await act(async () => { window.dispatchEvent(new Event('pagehide')); });
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ values: { first: 'Ann' }, reason: 'pagehide' }));
+    await advance(2000);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    await act(async () => { window.dispatchEvent(new Event('pagehide')); });
+    expect(onChange).toHaveBeenCalledTimes(1);
   });
 
   it('tells a listener the entry id after a send, and sends no change after it', async () => {

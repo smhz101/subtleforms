@@ -453,15 +453,17 @@ export default function SubmissionsPage({ formId }) {
       noScroll={split}
       actions={
         <>
-          <Button
-            variant='secondary'
-            onClick={exportSubmissions}
-            disabled={exporting}
-            icon={<Icon.DownloadCloud size={16} />}>
-            {exporting
-              ? __('Exporting…', 'subtleforms')
-              : __('Export CSV', 'subtleforms')}
-          </Button>
+          {!activeView && (
+            <Button
+              variant='secondary'
+              onClick={exportSubmissions}
+              disabled={exporting}
+              icon={<Icon.DownloadCloud size={16} />}>
+              {exporting
+                ? __('Exporting…', 'subtleforms')
+                : __('Export CSV', 'subtleforms')}
+            </Button>
+          )}
           <div className='sf-sub-gear' ref={gearRef}>
             <Button
               variant='secondary'
@@ -562,6 +564,7 @@ export default function SubmissionsPage({ formId }) {
         />
       }
       actionBarRight={
+        activeView ? null : (
         <div className='sf-submissions-actions'>
           <div ref={colPickerRef} className='sf-col-picker'>
             <Button
@@ -609,9 +612,10 @@ export default function SubmissionsPage({ formId }) {
             size='compact'
           />
         </div>
+        )
       }>
       {/* Filter Bar */}
-      {!formId && showFilters && (
+      {!formId && !activeView && showFilters && (
         <div className='sf-filter-bar'>
           <SubmissionsFormFilter forms={forms} value={selectedFormId} onChange={setSelectedFormId} />
           <SelectControl

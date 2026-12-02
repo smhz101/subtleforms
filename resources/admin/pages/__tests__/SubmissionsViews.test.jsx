@@ -16,7 +16,7 @@ jest.mock('react-router-dom', () => ({
 }));
 jest.mock('../../components/AdminShell', () => ({
   __esModule: true,
-  default: ({ children, actionBarLeft }) => <div><div>{ actionBarLeft }</div>{ children }</div>,
+  default: ({ children, actionBarLeft, actionBarRight, actions }) => <div><div>{ actions }</div><div>{ actionBarLeft }</div><div className='bar-right'>{ actionBarRight }</div>{ children }</div>,
 }));
 jest.mock('../../components/SubmissionsTable', () => ({
   __esModule: true,
@@ -83,6 +83,19 @@ test('view=<id> in the address draws the component instead of the list', async (
   expect(host.querySelector('.view-probe').textContent).toBe('Unfinished list');
   expect(host.querySelector('.list-probe')).toBeNull();
   expect(host.querySelector('[role="tab"][aria-selected="true"]').textContent).toBe('Unfinished');
+});
+
+test('the list toolbar and Export CSV are shown on the list and hidden on a view', async () => {
+  registerSlotItem('submissions.views', 'unfinished', { label: 'Unfinished', component: () => <div /> });
+  let { host } = await mount();
+  expect(host.textContent).toMatch(/Export CSV/);
+  expect(host.querySelector('.sf-submissions-actions')).not.toBeNull();
+  document.body.innerHTML = '';
+  mockParams = new URLSearchParams('view=unfinished');
+  ({ host } = await mount());
+  expect(host.textContent).not.toMatch(/Export CSV/);
+  expect(host.querySelector('.sf-submissions-actions')).toBeNull();
+  expect(host.querySelector('input[type="search"]')).toBeNull();
 });
 
 test('a crashing view does not take the screen down', async () => {

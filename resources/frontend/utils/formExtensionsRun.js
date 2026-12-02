@@ -67,16 +67,38 @@ export function runInitializers(context, schema, stepCount, apply) {
  */
 export function FormListeners({ formId, instance, schema, values, step, stepCount }) {
   const started = useRef(false);
+  const lastStep = useRef(step);
+  const pending = useRef(null);
   useEffect(() => {
     if (!started.current) {
       started.current = true;
       return undefined;
     }
-    const timer = setTimeout(() => {
-      callListeners('onChange', { formId, instanceId: instance, values: allowed(values, schema), step, stepCount });
-    }, CHANGE_DELAY);
+    const reason = step !== lastStep.current ? 'step' : 'change';
+    lastStep.current = step;
+    const send = (why) => {
+      pending.current = null;
+      callListeners('onChange', { formId, instanceId: instance, values: allowed(values, schema), step, stepCount, reason: why });
+    };
+    const timer = setTimeout(() => send(reason), CHANGE_DELAY);
+    pending.current = () => {
+      clearTimeout(timer);
+      send('pagehide');
+    };
     return () => clearTimeout(timer);
   }, [schema, values, step, stepCount, formId, instance]);
+  // Leaving within the quiet time: hand over the last change at once, so an
+  // add-on can send it with sendBeacon.
+  useEffect(() => {
+    const flush = () => pending.current && pending.current();
+    const hidden = () => document.visibilityState === 'hidden' && flush();
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', hidden);
+    };
+  }, []);
   return null;
 }
 
