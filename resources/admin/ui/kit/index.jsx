@@ -178,27 +178,27 @@ export function PanelActions({
               onClick={onClose}
             />
           )}
-          {(onPrev || onNext) && (
-            <>
-              <Button
-                size='compact'
-                icon={<Icon.ChevronLeft size={16} />}
-                label={prevLabel}
-                showTooltip
-                disabled={!canPrev}
-                accessibleWhenDisabled
-                onClick={onPrev}
-              />
-              <Button
-                size='compact'
-                icon={<Icon.ChevronRight size={16} />}
-                label={nextLabel}
-                showTooltip
-                disabled={!canNext}
-                accessibleWhenDisabled
-                onClick={onNext}
-              />
-            </>
+          {onPrev && (
+            <Button
+              size='compact'
+              icon={<Icon.ChevronLeft size={16} />}
+              label={prevLabel}
+              showTooltip
+              disabled={!canPrev}
+              accessibleWhenDisabled
+              onClick={onPrev}
+            />
+          )}
+          {onNext && (
+            <Button
+              size='compact'
+              icon={<Icon.ChevronRight size={16} />}
+              label={nextLabel}
+              showTooltip
+              disabled={!canNext}
+              accessibleWhenDisabled
+              onClick={onNext}
+            />
           )}
         </div>
       )}

@@ -221,6 +221,12 @@ describe('PanelHeader and PanelActions', () => {
     expect(host.querySelector('button.is-destructive')).not.toBeNull();
   });
 
+  test('PanelActions draws only the navigation buttons that have a callback', () => {
+    draw(createElement(kit.PanelActions, { onNext() {} }));
+    expect(host.querySelector('button[aria-label="Previous"]')).toBeNull();
+    expect(host.querySelector('button[aria-label="Next"]')).not.toBeNull();
+  });
+
   test('SplitPanel renders meta and toolbar in the heading bar', () => {
     draw(
       createElement(kit.SplitPanel, {
