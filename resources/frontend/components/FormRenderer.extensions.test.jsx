@@ -212,7 +212,7 @@ describe('form extension points (2.14.0)', () => {
     expect(container.querySelector('.subtleforms-error').textContent).toBe('Failed to load form.');
   });
 
-  it('draws form.actions items next to Next and Submit with their props', async () => {
+  it('draws form.actions items before Next and Submit with their props', async () => {
     const seen = [];
     registerSlotItem('form.actions', 't', {
       component: (props) => {
@@ -222,7 +222,7 @@ describe('form extension points (2.14.0)', () => {
     });
     const { container } = await mountForm();
     const buttons = container.querySelector('.subtleforms-buttons');
-    expect(buttons.querySelector('.subtleforms-button-next + .probe').textContent).toBe('1/2');
+    expect(buttons.querySelector('.probe + .subtleforms-button-next').previousElementSibling.textContent).toBe('1/2');
     const props = seen[0];
     expect(props).toMatchObject({ formId: 61, instanceId: 1, step: 0, stepCount: 2 });
     await type(input(container, 'first'), 'Ann');
@@ -231,7 +231,7 @@ describe('form extension points (2.14.0)', () => {
     await act(async () => seen[seen.length - 1].setNotice('Saved'));
     expect(container.querySelector('.subtleforms-notice').textContent).toBe('Saved');
     await click(container.querySelector('.subtleforms-button-next'));
-    expect(buttons.querySelector('button[type="submit"] + .probe').textContent).toBe('2/2');
+    expect(buttons.querySelector('.probe + button[type="submit"]').previousElementSibling.textContent).toBe('2/2');
   });
 
   it('a crashing form.actions item does not break the form', async () => {

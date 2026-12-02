@@ -1448,6 +1448,14 @@ export default function FormRenderer({
             </button>
           )}
 
+          {getSlotItems('form.actions').length > 0 && (
+          <FormActions
+            {...actionProps}
+            buttonClass={buttonClass('prev')}
+            primaryButtonClass={buttonClass('submit')}
+          />
+          )}
+
           {hasSteps && !isLastStep ? (
             // Multi-step: Show Next button (does NOT submit)
             <button
@@ -1469,13 +1477,6 @@ export default function FormRenderer({
                   wrapperSubmitLabel ||
                   __('Submit', 'subtleforms')}
             </button>
-          )}
-          {getSlotItems('form.actions').length > 0 && (
-          <FormActions
-            {...actionProps}
-            buttonClass={buttonClass('prev')}
-            primaryButtonClass={buttonClass('submit')}
-          />
           )}
         </div>
         {getSlotItems('form.actions.after').length > 0 && (
