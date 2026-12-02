@@ -181,6 +181,11 @@
 	margin-top: var(--subtleforms-spacing-lg);
 }
 
+/* Notices and panels an add-on puts below the buttons (slot form.actions.after). */
+.subtleforms-actions-after {
+	margin-top: var(--subtleforms-spacing-sm);
+}
+
 .subtleforms-button {
 	font-family: inherit;
 	font-size: var(--subtleforms-font-size-base);

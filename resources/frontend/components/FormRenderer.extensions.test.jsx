@@ -73,6 +73,7 @@ describe('form extension points (2.14.0)', () => {
     store.formListeners = {};
     store.formInitializers = {};
     delete store.slots['form.actions'];
+    delete store.slots['form.actions.after'];
     jest.useRealTimers();
   });
 
@@ -211,7 +212,7 @@ describe('form extension points (2.14.0)', () => {
     expect(container.querySelector('.subtleforms-error').textContent).toBe('Failed to load form.');
   });
 
-  it('draws form.actions items next to Next and Submit with their props', async () => {
+  it('draws form.actions items before Next and Submit with their props', async () => {
     const seen = [];
     registerSlotItem('form.actions', 't', {
       component: (props) => {
@@ -221,7 +222,7 @@ describe('form extension points (2.14.0)', () => {
     });
     const { container } = await mountForm();
     const buttons = container.querySelector('.subtleforms-buttons');
-    expect(buttons.querySelector('.subtleforms-button-next + .probe').textContent).toBe('1/2');
+    expect(buttons.querySelector('.probe + .subtleforms-button-next').previousElementSibling.textContent).toBe('1/2');
     const props = seen[0];
     expect(props).toMatchObject({ formId: 61, instanceId: 1, step: 0, stepCount: 2 });
     await type(input(container, 'first'), 'Ann');
@@ -230,12 +231,50 @@ describe('form extension points (2.14.0)', () => {
     await act(async () => seen[seen.length - 1].setNotice('Saved'));
     expect(container.querySelector('.subtleforms-notice').textContent).toBe('Saved');
     await click(container.querySelector('.subtleforms-button-next'));
-    expect(buttons.querySelector('button[type="submit"] + .probe').textContent).toBe('2/2');
+    expect(buttons.querySelector('.probe + button[type="submit"]').previousElementSibling.textContent).toBe('2/2');
   });
 
   it('a crashing form.actions item does not break the form', async () => {
     const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
     registerSlotItem('form.actions', 'bad', { component: () => { throw new Error('boom'); } });
+    const { container } = await mountForm();
+    expect(container.querySelector('.subtleforms-button-next')).not.toBeNull();
+    await type(input(container, 'first'), 'Ann');
+    expect(input(container, 'first').value).toBe('Ann');
+    spy.mockRestore();
+  });
+
+  it('draws form.actions.after below the buttons row, outside it, with theme classes', async () => {
+    const seen = [];
+    registerSlotItem('form.actions.after', 't', {
+      component: (props) => {
+        seen.push(props);
+        return <p className='probe-after'>panel</p>;
+      },
+    });
+    registerSlotItem('form.actions', 'b', { component: (props) => <b className='probe-btn' data-c={props.buttonClass} /> });
+    const { container } = await mountForm();
+    const row = container.querySelector('.subtleforms-buttons');
+    const after = container.querySelector('.subtleforms-actions-after');
+    expect(row.querySelector('.probe-after')).toBeNull();
+    expect(after.querySelector('.probe-after')).not.toBeNull();
+    expect(row.nextElementSibling).toBe(after);
+    expect(seen[0]).toMatchObject({ formId: 61, instanceId: 1, step: 0, stepCount: 2, inputClass: 'subtleforms-input' });
+    expect(seen[0].buttonClass).toContain('subtleforms-button-prev');
+    expect(seen[0].primaryButtonClass).toContain('subtleforms-button-submit');
+    expect(typeof seen[0].getValues).toBe('function');
+    expect(typeof seen[0].setNotice).toBe('function');
+    expect(row.querySelector('.probe-btn').dataset.c).toContain('subtleforms-button-prev');
+  });
+
+  it('draws no after block when nothing is registered', async () => {
+    const { container } = await mountForm();
+    expect(container.querySelector('.subtleforms-actions-after')).toBeNull();
+  });
+
+  it('a crashing form.actions.after item does not break the form', async () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    registerSlotItem('form.actions.after', 'bad', { component: () => { throw new Error('boom'); } });
     const { container } = await mountForm();
     expect(container.querySelector('.subtleforms-button-next')).not.toBeNull();
     await type(input(container, 'first'), 'Ann');
