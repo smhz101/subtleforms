@@ -312,6 +312,27 @@ describe('form extension points (2.14.0)', () => {
       expect(sentValues({ a: 1, b: 2, c: { x: 1 } }, { a: 1, 'c.x': 1 })).toEqual({ a: 1, c: { x: 1 } });
     });
 
+    it('walks containers and repeater rows, dropping what was not sent', () => {
+      const values = { g: { a: 1, b: 2 }, rows: [{ x: 1, y: 2 }, { x: 3, y: 4 }] };
+      const payload = { 'g.a': 1, rows: [{ x: 1 }, { x: 3 }] };
+      expect(sentValues(values, payload)).toEqual({ g: { a: 1 }, rows: [{ x: 1 }, { x: 3 }] });
+    });
+
+    it('draws on the conversational end screen', async () => {
+      const seen = [];
+      registerSlotItem('form.confirmation.after', 't', { component: (props) => { seen.push(props); return <p className='probe-conf'>poll</p>; } });
+      const conv = { metadata: { type: 'conversational' }, fields: [{ id: 'a', key: 'first', type: 'text', label: 'First' }] };
+      const { container } = await mount(ConversationalFormRenderer, { schema: conv, spamToken: 't1.1700000000.61.ticket' });
+      await type(input(container, 'first'), 'Ann');
+      await advance(2000);
+      await click(container.querySelector('.subtleforms-button-next'));
+      await advance(2000);
+      await click(container.querySelector('.subtleforms-button-next'));
+      await advance(10000);
+      expect(container.querySelector('.subtleforms-conversational-success .probe-conf')).not.toBeNull();
+      expect(seen[0]).toEqual({ formId: 61, instanceId: 1, entryId: 9, values: { first: 'Ann' } });
+    });
+
     it('draws nothing when nothing is registered', async () => {
       const { container } = await mountForm();
       await submit(container);

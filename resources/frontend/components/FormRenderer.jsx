@@ -24,7 +24,6 @@ import { draftKeeper, clearDraft } from '../utils/useFormDraft';
 import { revealField } from '../utils/revealField';
 import { useFormListeners, notifySubmitted, runInitializers, hasInitializers, formListeners } from '../utils/formExtensions';
 import { getFormWrappers, getSlotItems } from '../../shared/extend';
-import ConfirmationAfter, { sentValues } from './ConfirmationAfter';
 import { lazyField, loadFieldsFor, fieldsReadyFor } from './fields/lazyFields';
 import { readInlineFormData } from '../utils/inlineData';
 import {
@@ -70,6 +69,9 @@ function ConversationalLoading() {
 // One question at a time is its own download (2.6.0).
 // Items add-ons put next to Submit and Next: its own download, fetched only when one is registered (2.14.0).
 const FormActions = lazyField('actions', 'default', () => null);
+// Items under the confirmation message: fetched only when one is registered (2.15.0).
+const ConfirmationAfter = lazyField('confirmation', 'default', () => null);
+const hasConfirmationItems = () => getSlotItems('form.confirmation.after').length > 0;
 const ConversationalFormRenderer = lazyField('conversational', 'default', ConversationalLoading);
 
 export default function FormRenderer({
@@ -1023,7 +1025,7 @@ export default function FormRenderer({
             allowAnother: !!conf.allowAnother,
           });
           clearDraft(formId, instance);
-          setSent(redirectTo ? null : { entryId: result.data.submission_id || '', values: sentValues(values, payload) });
+          setSent(redirectTo ? null : { entryId: result.data.submission_id || '', values, payload });
           setSubmitSuccess(true);
           setSubmitCount((n) => n + 1);
           setValues({ ...defaultValues });
@@ -1232,7 +1234,7 @@ export default function FormRenderer({
             </button>
           )}
         </div>
-        <ConfirmationAfter sent={sent} schema={schema} formId={formId} instanceId={instance} />
+        {sent && hasConfirmationItems() && <ConfirmationAfter sent={sent} schema={schema} formId={formId} instanceId={instance} />}
       </div>
     );
   }

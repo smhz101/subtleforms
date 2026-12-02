@@ -2,12 +2,22 @@ import { getSlotItems } from '../../shared/extend';
 import { allowed } from '../utils/sensitiveFields';
 import SlotItemBoundary from '../../shared/SlotItemBoundary';
 
-/** The answers that were really sent: drops top-level answers whose fields were hidden and so left out of the payload. */
-export function sentValues(values, payload) {
-  const keys = Object.keys(payload || {});
-  const out = {};
+/**
+ * The answers that were really sent. A path in the payload wins (it is already
+ * pruned of hidden fields); containers and repeater rows are walked.
+ */
+export function sentValues(values, payload, prefix = '') {
+  if (!payload) return values || {};
+  const has = (path) => Object.keys(payload || {}).some((p) => p === path || p.startsWith(`${path}.`));
+  const isArr = Array.isArray(values);
+  const out = isArr ? [] : {};
   Object.keys(values || {}).forEach((k) => {
-    if (keys.some((p) => p === k || p.startsWith(`${k}.`))) out[k] = values[k];
+    const path = `${prefix}${k}`;
+    const v = values[k];
+    if (!has(path)) return;
+    if (payload && Object.prototype.hasOwnProperty.call(payload, path)) out[k] = payload[path];
+    else if (v && typeof v === 'object') out[k] = sentValues(v, payload, `${path}.`);
+    else out[k] = v;
   });
   return out;
 }
@@ -18,9 +28,9 @@ export function sentValues(values, payload) {
  * Each item sits in an error boundary. `values` has no sensitive answers.
  */
 export default function ConfirmationAfter({ sent, schema, formId, instanceId }) {
-  const items = sent ? getSlotItems('form.confirmation.after') : [];
+  const items = getSlotItems('form.confirmation.after');
   if (!items.length) return null;
-  const props = { formId, instanceId, entryId: sent.entryId, values: allowed(sent.values, schema) };
+  const props = { formId, instanceId, entryId: sent.entryId, values: allowed(sentValues(sent.values, sent.payload), schema) };
   return (
     <div className='subtleforms-confirmation-after'>
       {items.map((item) => {

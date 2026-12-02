@@ -25,9 +25,12 @@ import { restFetch } from '../utils/restFetch';
 import { announceSubmitted } from '../utils/submitted';
 import { draftKeeper, clearDraft } from '../utils/useFormDraft';
 import { formListeners, notifySubmitted } from '../utils/formExtensions';
+import { lazyField } from './fields/lazyFields';
+import { getSlotItems } from '../../shared/extend';
+
+const ConfirmationAfter = lazyField('confirmation', 'default', () => null);
 import { messageParagraphs } from '../../shared/safeLinks';
 import ConfirmationText from './ConfirmationText';
-import ConfirmationAfter, { sentValues } from './ConfirmationAfter';
 
 /**
  * ConversationalFormRenderer - Renders form one question at a time
@@ -407,7 +410,7 @@ export default function ConversationalFormRenderer({
               : null
           );
           clearDraft(formId, instance);
-          setSent({ entryId: result.data.submission_id || '', values: sentValues(values, payload) });
+          setSent({ entryId: result.data.submission_id || '', values, payload });
           setSubmitSuccess(true);
           setValues({});
           setCurrentIndex(0);
@@ -464,7 +467,7 @@ export default function ConversationalFormRenderer({
                 )}
             </p>
           )}
-          <ConfirmationAfter sent={sent} schema={schema} formId={formId} instanceId={instance} />
+          {sent && getSlotItems('form.confirmation.after').length > 0 && <ConfirmationAfter sent={sent} schema={schema} formId={formId} instanceId={instance} />}
         </div>
       </div>
     );
