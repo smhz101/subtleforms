@@ -4,7 +4,7 @@ Tags: form builder, contact form, conversational form, multi-step form, conditio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.14.0
+Stable tag: 2.15.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -198,6 +198,11 @@ Each entry is sent as JSON only to the URL the administrator enters.
 6. The form preview with appearance presets.
 
 == Changelog ==
+
+= 2.15.0 - 2026-12-03 =
+* New: Add-on views can draw the same list as Submissions: the table, toolbar, footer, selection bar, entry panel, avatar, status chip, relative time and empty state are on `window.SubtleFormsExtend.ui`, and the Submissions list uses them too.
+* New: The add-on UI kit has PanelHeader and PanelActions, the heading and action bar of the Submissions entry panel, and SplitPanel takes `meta` and `toolbar`. SearchInput is as wide as the Submissions search box.
+* New: Add-ons can add a block under the confirmation message after a form is sent, with the form, the entry and the answers (without sensitive fields).
 
 = 2.14.0 - 2026-12-02 =
 * New: Add-ons can listen to a published form, prefill it before it is drawn, add buttons beside Submit and Next, add a notice or panel below them, and add a tab to the Submissions screen.
