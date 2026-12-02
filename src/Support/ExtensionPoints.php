@@ -67,6 +67,13 @@ final class ExtensionPoints {
 	public const ADDRESS_FLAGS = 'address_flags';
 
 	/**
+	 * Listeners and initializers on a published form, and the `form.actions`
+	 * and `submissions.views` slots (2.14.0). Free provides all of it; an
+	 * add-on checks the name before it registers.
+	 */
+	public const FORM_LISTENERS = 'form_listeners';
+
+	/**
 	 * Every extension point this version provides.
 	 *
 	 * @return string[]
@@ -78,6 +85,7 @@ final class ExtensionPoints {
 			self::ADVANCED_LOGIC,
 			self::ANALYTICS,
 			self::ADDRESS_FLAGS,
+			self::FORM_LISTENERS,
 		);
 	}
 

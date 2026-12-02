@@ -24,6 +24,7 @@ import { validateFields } from '../utils/fieldValidation';
 import { restFetch } from '../utils/restFetch';
 import { announceSubmitted } from '../utils/submitted';
 import { draftKeeper, clearDraft } from '../utils/useFormDraft';
+import { formListeners, notifySubmitted } from '../utils/formExtensions';
 import { messageParagraphs } from '../../shared/safeLinks';
 import ConfirmationText from './ConfirmationText';
 
@@ -376,6 +377,7 @@ export default function ConversationalFormRenderer({
         const result = await response.json();
 
         if (response.ok && result?.data?.success) {
+          if (!preview) notifySubmitted(formId, instance, result.data.submission_id);
           const conf = result.data.confirmation || null;
           const fill = (text, encode = false) =>
             String(text || '').replace(/\{([\w.-]+)\}/g, (m, key) => {
@@ -578,6 +580,15 @@ export default function ConversationalFormRenderer({
     <div className={formClassNames} style={appearanceStyle} onFocusCapture={primeSpamToken} onInputCapture={primeSpamToken}>
       {trackingInputs}
       {draftKeeper(draft)}
+      {formListeners({
+        enabled: !preview && !submitSuccess,
+        formId,
+        instance,
+        schema,
+        values,
+        step: currentIndex,
+        stepCount: allFields.length,
+      })}
       {/* Progress Bar */}
       <div className='subtleforms-progress'>
         <div className='subtleforms-progress-bar'>

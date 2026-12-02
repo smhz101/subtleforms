@@ -33,6 +33,8 @@ const LOADERS = {
   password: () => import(/* webpackChunkName: "field-password" */ './PasswordHints'),
   mask: () => import(/* webpackChunkName: "field-mask" */ './maskField'),
   draft: () => import(/* webpackChunkName: "form-draft" */ '../../utils/formDraft'),
+  extensions: () => import(/* webpackChunkName: "form-extensions" */ '../../utils/formExtensionsRun'),
+  actions: () => import(/* webpackChunkName: "form-actions" */ '../FormActions'),
   conversational: () =>
     import(/* webpackChunkName: "form-conversational" */ '../ConversationalFormRenderer'),
 };

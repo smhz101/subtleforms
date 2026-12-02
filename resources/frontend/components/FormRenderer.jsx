@@ -22,7 +22,8 @@ import { FormContext } from './fields/contexts';
 import { claimInstance, releaseInstance } from '../utils/formInstance';
 import { draftKeeper, clearDraft } from '../utils/useFormDraft';
 import { revealField } from '../utils/revealField';
-import { getFormWrappers } from '../../shared/extend';
+import { useFormListeners, notifySubmitted, runInitializers, hasInitializers, formListeners } from '../utils/formExtensions';
+import { getFormWrappers, getSlotItems } from '../../shared/extend';
 import { lazyField, loadFieldsFor, fieldsReadyFor } from './fields/lazyFields';
 import { readInlineFormData } from '../utils/inlineData';
 import {
@@ -66,6 +67,8 @@ function ConversationalLoading() {
 }
 
 // One question at a time is its own download (2.6.0).
+// Items add-ons put next to Submit and Next: its own download, fetched only when one is registered (2.14.0).
+const FormActions = lazyField('actions', 'default', () => null);
 const ConversationalFormRenderer = lazyField('conversational', 'default', ConversationalLoading);
 
 export default function FormRenderer({
@@ -103,6 +106,10 @@ export default function FormRenderer({
   // What the visitor sees after submitting (2.0 per-form confirmation).
   const [confirmationView, setConfirmationView] = useState(null);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  // A plain-text notice above the form: from an initializer or a form.actions item (2.14.0).
+  const [notice, setNotice] = useState('');
+  // True while add-on initializers (registerFormInitializer) may still prefill the form.
+  const [initPending, setInitPending] = useState(() => !preview && hasInitializers());
   const [validationErrors, setValidationErrors] = useState({});
   // "Please fix the N highlighted fields." shown above the form while any
   // field (client or server checked) has an error (bug 2).
@@ -132,10 +139,13 @@ export default function FormRenderer({
   // of the same form gets 1 again. The builder canvas and Preview show one copy
   // and are drawn again on edits, so they never claim a number (formInstance.js).
   const [instance, setInstance] = useState(1);
+  // True once the number above is the real one (initializers need it).
+  const [claimed, setClaimed] = useState(false);
   useLayoutEffect(() => {
     if (preview) return undefined;
     const n = claimInstance(formId);
     setInstance(n);
+    setClaimed(true);
     return () => releaseInstance(formId, n);
   }, [formId, preview]);
   const honeypotId = `subtleforms-hp-${formId}-${honeypotSuffix}`;
@@ -300,6 +310,31 @@ export default function FormRenderer({
     setValues,
     setStep: setCurrentStepIndex,
   };
+
+  // Add-ons can prefill the form before it is first drawn (2.14.0).
+  useEffect(() => {
+    if (!initPending || loading || !schema || !claimed) return undefined;
+    if (isConversational) {
+      setInitPending(false);
+      return undefined;
+    }
+    let active = true;
+    const on = (set) => (v) => active && set(v);
+    runInitializers(
+      { formId, instanceId: instance, url: window.location.href },
+      schema,
+      steps.length,
+      { setValues: on(setValues), setStep: on(setCurrentStepIndex), setNotice: on(setNotice) }
+    ).then(() => active && setInitPending(false));
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initPending, loading, schema, claimed]);
+
+  const valuesRef = useRef(values);
+  valuesRef.current = values;
+  const rawValues = useCallback(() => valuesRef.current, []);
 
   // Get fields to render
   const fieldsToRender = useMemo(() => {
@@ -925,6 +960,7 @@ export default function FormRenderer({
         }
 
         if (response.ok && result?.data?.success && result.data.redirect && !preview) {
+          notifySubmitted(formId, instance, result.data.submission_id);
           // An add-on takes the visitor to another page.
           if (customOnSubmit) customOnSubmit(result.data);
           window.location.assign(result.data.redirect);
@@ -932,6 +968,7 @@ export default function FormRenderer({
         }
 
         if (response.ok && result?.data?.success) {
+          if (!preview) notifySubmitted(formId, instance, result.data.submission_id);
           // The server picks the confirmation (first conditional one that
           // matches, else the default); the same evaluator runs here as a
           // fallback for older servers.
@@ -1096,6 +1133,7 @@ export default function FormRenderer({
       return;
     }
     if (outcome.ok) {
+      notifySubmitted(formId, instance, outcome.submissionId);
       const conf = outcome.confirmation || {};
       const merge = (text, encode = false) =>
         fillConfirmation(text, {
@@ -1133,7 +1171,7 @@ export default function FormRenderer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [schema]);
 
-  if (loading) {
+  if (loading || (initPending && !error)) {
     // Keep the server outline (or an empty container) instead of flashing
     // a loading line over a wiped mount.
     return null;
@@ -1263,6 +1301,21 @@ export default function FormRenderer({
         {liveMessage}
       </div>
       {draftKeeper(draft)}
+      {formListeners({
+        enabled: !preview && !isConversational && !submitSuccess && !initPending,
+        formId,
+        instance,
+        schema,
+        values,
+        step: currentStepIndex,
+        stepCount: Math.max(1, steps.length),
+      })}
+
+      {notice && (
+        <p role='status' aria-live='polite' className='subtleforms-notice'>
+          {notice}
+        </p>
+      )}
 
       {showTitle && schema.metadata?.title && (
         <h2 className='subtleforms-form-title'>{schema.metadata.title}</h2>
@@ -1406,6 +1459,17 @@ export default function FormRenderer({
                   wrapperSubmitLabel ||
                   __('Submit', 'subtleforms')}
             </button>
+          )}
+          {getSlotItems('form.actions').length > 0 && (
+          <FormActions
+            formId={formId}
+            instanceId={instance}
+            rawValues={rawValues}
+            schema={schema}
+            step={currentStepIndex}
+            stepCount={Math.max(1, steps.length)}
+            setNotice={setNotice}
+          />
           )}
         </div>
       </form>

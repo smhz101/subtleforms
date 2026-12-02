@@ -16,6 +16,8 @@ import { deletesPermanently } from '../utils/deleteBehavior';
 import { tabsFor } from '../utils/tabCounts';
 import { isOn } from '../utils/isOn';
 import { buildInboxTabs, tabFromParams } from '../utils/inboxTabs';
+import { getSlotItems } from '../../shared/extend';
+import { SlotItemBoundary } from '../components/ExtensionSlot';
 import lazyWithRetry from '../utils/lazyWithRetry';
 import { noticeDialog } from '../utils/confirmDialog';
 import { startCsvDownload } from '../utils/csvExport';
@@ -356,7 +358,13 @@ export default function SubmissionsPage({ formId }) {
     flagged: __('Flagged', 'subtleforms'),
     trash: __('Trash', 'subtleforms'),
   };
-  const tabs = buildInboxTabs(counts, (key) => tabLabels[key]);
+  // Tabs add-ons add after Trash (slot submissions.views); #view=<id> opens one.
+  const extViews = getSlotItems('submissions.views');
+  const activeView = extViews.find((item) => item.id === searchParams.get('view')) || null;
+  const tabs = [
+    ...buildInboxTabs(counts, (key) => tabLabels[key]),
+    ...extViews.map((item) => ({ key: `view:${item.id}`, label: item.label || item.id, count: item.count > 0 ? item.count : undefined })),
+  ];
 
   const dateRangeOptions = [
     { label: __('All time', 'subtleforms'), value: 'all' },
@@ -445,15 +453,17 @@ export default function SubmissionsPage({ formId }) {
       noScroll={split}
       actions={
         <>
-          <Button
-            variant='secondary'
-            onClick={exportSubmissions}
-            disabled={exporting}
-            icon={<Icon.DownloadCloud size={16} />}>
-            {exporting
-              ? __('Exporting…', 'subtleforms')
-              : __('Export CSV', 'subtleforms')}
-          </Button>
+          {!activeView && (
+            <Button
+              variant='secondary'
+              onClick={exportSubmissions}
+              disabled={exporting}
+              icon={<Icon.DownloadCloud size={16} />}>
+              {exporting
+                ? __('Exporting…', 'subtleforms')
+                : __('Export CSV', 'subtleforms')}
+            </Button>
+          )}
           <div className='sf-sub-gear' ref={gearRef}>
             <Button
               variant='secondary'
@@ -532,12 +542,18 @@ export default function SubmissionsPage({ formId }) {
       actionBarLeft={
         <TabBar
           tabs={tabs}
-          activeTab={statusFilter}
+          activeTab={activeView ? `view:${activeView.id}` : statusFilter}
           onTabChange={(key) => {
-            setStatusFilter(key);
+            const viewId = key.startsWith('view:') ? key.slice(5) : '';
+            if (!viewId) setStatusFilter(key);
             setSearchParams((current) => {
               const params = new URLSearchParams(current);
-              if (!key || key === 'all') {
+              params.delete('view');
+              if (viewId) {
+                params.set('view', viewId);
+                params.delete('tab');
+                params.delete('submission_id');
+              } else if (!key || key === 'all') {
                 params.delete('tab');
               } else {
                 params.set('tab', key);
@@ -548,6 +564,7 @@ export default function SubmissionsPage({ formId }) {
         />
       }
       actionBarRight={
+        activeView ? null : (
         <div className='sf-submissions-actions'>
           <div ref={colPickerRef} className='sf-col-picker'>
             <Button
@@ -595,9 +612,10 @@ export default function SubmissionsPage({ formId }) {
             size='compact'
           />
         </div>
+        )
       }>
       {/* Filter Bar */}
-      {!formId && showFilters && (
+      {!formId && !activeView && showFilters && (
         <div className='sf-filter-bar'>
           <SubmissionsFormFilter forms={forms} value={selectedFormId} onChange={setSelectedFormId} />
           <SelectControl
@@ -650,6 +668,11 @@ export default function SubmissionsPage({ formId }) {
         </div>
       )}
 
+      {activeView ? (
+        <SlotItemBoundary>
+          <activeView.component />
+        </SlotItemBoundary>
+      ) : (
       <div className={`sf-inbox sf-inbox--${view.reading_pane}${openId ? ' is-open' : ''}`}>
         <div className='sf-inbox__list'>
           <SubmissionsTable
@@ -706,8 +729,7 @@ export default function SubmissionsPage({ formId }) {
           </aside>
         )}
       </div>
-
-
+      )}
     </AdminShell>
   );
 }
