@@ -22,6 +22,9 @@ import { FormContext } from './fields/contexts';
 import { claimInstance, releaseInstance } from '../utils/formInstance';
 import { draftKeeper, clearDraft } from '../utils/useFormDraft';
 import { revealField } from '../utils/revealField';
+import { useFormListeners, notifySubmitted, runInitializers, hasInitializers } from '../utils/formExtensions';
+import { allowed } from '../utils/sensitiveFields';
+import FormActions from './FormActions';
 import { getFormWrappers } from '../../shared/extend';
 import { lazyField, loadFieldsFor, fieldsReadyFor } from './fields/lazyFields';
 import { readInlineFormData } from '../utils/inlineData';
@@ -103,6 +106,10 @@ export default function FormRenderer({
   // What the visitor sees after submitting (2.0 per-form confirmation).
   const [confirmationView, setConfirmationView] = useState(null);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  // A plain-text notice above the form: from an initializer or a form.actions item (2.14.0).
+  const [notice, setNotice] = useState('');
+  // True while add-on initializers (registerFormInitializer) may still prefill the form.
+  const [initPending, setInitPending] = useState(() => !preview && hasInitializers());
   const [validationErrors, setValidationErrors] = useState({});
   // "Please fix the N highlighted fields." shown above the form while any
   // field (client or server checked) has an error (bug 2).
@@ -300,6 +307,43 @@ export default function FormRenderer({
     setValues,
     setStep: setCurrentStepIndex,
   };
+
+  // Add-ons can prefill the form before it is first drawn (2.14.0).
+  useEffect(() => {
+    if (!initPending || loading || !schema) return undefined;
+    if (isConversational) {
+      setInitPending(false);
+      return undefined;
+    }
+    let active = true;
+    runInitializers({ formId, instanceId: instance, url: window.location.href }, schema, steps.length).then((init) => {
+      if (!active) return;
+      if (init) {
+        if (Object.keys(init.values).length) setValues((prev) => ({ ...prev, ...init.values }));
+        if (init.step !== null) setCurrentStepIndex(init.step);
+        if (init.message) setNotice(init.message);
+      }
+      setInitPending(false);
+    });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initPending, loading, schema, instance]);
+
+  // Add-ons hear about changes and the step (2.14.0).
+  useFormListeners({
+    enabled: !preview && !isConversational && !submitSuccess && !initPending,
+    formId,
+    instance,
+    schema,
+    values,
+    step: currentStepIndex,
+    stepCount: Math.max(1, steps.length),
+  });
+  const valuesRef = useRef(values);
+  valuesRef.current = values;
+  const getValues = useCallback(() => allowed(valuesRef.current, schema), [schema]);
 
   // Get fields to render
   const fieldsToRender = useMemo(() => {
@@ -925,6 +969,7 @@ export default function FormRenderer({
         }
 
         if (response.ok && result?.data?.success && result.data.redirect && !preview) {
+          notifySubmitted(formId, instance, result.data.submission_id);
           // An add-on takes the visitor to another page.
           if (customOnSubmit) customOnSubmit(result.data);
           window.location.assign(result.data.redirect);
@@ -932,6 +977,7 @@ export default function FormRenderer({
         }
 
         if (response.ok && result?.data?.success) {
+          if (!preview) notifySubmitted(formId, instance, result.data.submission_id);
           // The server picks the confirmation (first conditional one that
           // matches, else the default); the same evaluator runs here as a
           // fallback for older servers.
@@ -1096,6 +1142,7 @@ export default function FormRenderer({
       return;
     }
     if (outcome.ok) {
+      notifySubmitted(formId, instance, outcome.submissionId);
       const conf = outcome.confirmation || {};
       const merge = (text, encode = false) =>
         fillConfirmation(text, {
@@ -1133,7 +1180,7 @@ export default function FormRenderer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [schema]);
 
-  if (loading) {
+  if (loading || initPending) {
     // Keep the server outline (or an empty container) instead of flashing
     // a loading line over a wiped mount.
     return null;
@@ -1263,6 +1310,12 @@ export default function FormRenderer({
         {liveMessage}
       </div>
       {draftKeeper(draft)}
+
+      {notice && (
+        <p role='status' aria-live='polite' className='subtleforms-notice'>
+          {notice}
+        </p>
+      )}
 
       {showTitle && schema.metadata?.title && (
         <h2 className='subtleforms-form-title'>{schema.metadata.title}</h2>
@@ -1407,6 +1460,14 @@ export default function FormRenderer({
                   __('Submit', 'subtleforms')}
             </button>
           )}
+          <FormActions
+            formId={formId}
+            instanceId={instance}
+            getValues={getValues}
+            step={currentStepIndex}
+            stepCount={Math.max(1, steps.length)}
+            setNotice={setNotice}
+          />
         </div>
       </form>
       ))}

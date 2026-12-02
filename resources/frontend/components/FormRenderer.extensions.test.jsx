@@ -1,0 +1,205 @@
+/**
+ * Add-on extension points on the published form (2.14.0): listeners,
+ * initializers and the form.actions slot.
+ */
+import { createRoot } from '@wordpress/element';
+import { act } from 'react';
+import FormRenderer from './FormRenderer';
+import ConversationalFormRenderer from './ConversationalFormRenderer';
+import {
+  registerFormListener,
+  registerFormInitializer,
+  registerSlotItem,
+} from '../../shared/extend';
+
+global.IS_REACT_ACT_ENVIRONMENT = true;
+
+const reply = (status, body) => ({ status, ok: status < 400, json: async () => body, clone() { return this; } });
+
+const schema = {
+  metadata: { type: 'multi-step' },
+  fields: [
+    {
+      id: 's1',
+      type: 'step',
+      config: { label: 'One' },
+      children: [
+        { id: 'a', key: 'first', type: 'text', label: 'First' },
+        { id: 'p', key: 'secret', type: 'password', label: 'Secret' },
+      ],
+    },
+    { id: 's2', type: 'step', config: { label: 'Two' }, children: [{ id: 'b', key: 'second', type: 'text', label: 'Second' }] },
+  ],
+};
+
+const advance = (ms) => act(async () => { await jest.advanceTimersByTimeAsync(ms); });
+const click = (el) => act(async () => { el.click(); });
+const input = (c, key) => c.querySelector(`#subtleforms-field-${key}`);
+async function type(el, value) {
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, value);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
+const roots = [];
+async function mount(Component = FormRenderer, props = {}) {
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  await act(async () => {
+    root.render(<Component formId={61} preloadedSpamToken="t1.1700000000.61.ticket" {...props} />);
+  });
+  await advance(50);
+  roots.push(root);
+  return { container, root };
+}
+const mountForm = () => mount(FormRenderer, { preloadedSchema: schema });
+
+describe('form extension points (2.14.0)', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    window.sessionStorage.clear();
+    global.fetch = jest.fn(async (url) =>
+      String(url).includes('/submit')
+        ? reply(200, { data: { success: true, submission_id: 9 } })
+        : reply(200, { data: { spam_token: 't1.1700000000.61.x' } })
+    );
+  });
+  afterEach(async () => {
+    await act(async () => roots.splice(0).forEach((r) => r.unmount()));
+    document.body.innerHTML = '';
+    const store = window.__subtleformsExtend;
+    store.formListeners = {};
+    store.formInitializers = {};
+    delete store.slots['form.actions'];
+    jest.useRealTimers();
+  });
+
+  it('gives a listener stripped values, debounced, and again on a step change', async () => {
+    const onChange = jest.fn();
+    registerFormListener('t', { onChange });
+    const { container } = await mountForm();
+    expect(onChange).not.toHaveBeenCalled();
+    await type(input(container, 'first'), 'Ann');
+    await type(input(container, 'secret'), 'hunter2');
+    await advance(1400);
+    expect(onChange).not.toHaveBeenCalled();
+    await advance(200);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith({ formId: 61, instanceId: 1, values: { first: 'Ann' }, step: 0, stepCount: 2 });
+    await click(container.querySelector('.subtleforms-button-next'));
+    await advance(1500);
+    expect(onChange).toHaveBeenCalledTimes(2);
+    expect(onChange.mock.calls[1][0]).toMatchObject({ step: 1, values: { first: 'Ann' } });
+  });
+
+  it('tells a listener the entry id after a send, and sends no change after it', async () => {
+    const onChange = jest.fn();
+    const onSubmitted = jest.fn();
+    registerFormListener('t', { onChange, onSubmitted });
+    const { container } = await mountForm();
+    await type(input(container, 'first'), 'Ann');
+    await click(container.querySelector('.subtleforms-button-next'));
+    await type(input(container, 'second'), 'Par');
+    await advance(1500);
+    onChange.mockClear();
+    await advance(500);
+    await click(container.querySelector('button[type="submit"]'));
+    await click(container.querySelector('button[type="submit"]'));
+    await advance(10000);
+    expect(onSubmitted).toHaveBeenCalledWith({ formId: 61, instanceId: 1, entryId: 9 });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('runs listeners for the conversational layout', async () => {
+    const onChange = jest.fn();
+    registerFormListener('t', { onChange });
+    const conv = { metadata: { type: 'conversational' }, fields: [{ id: 'a', key: 'first', type: 'text', label: 'First' }] };
+    const { container } = await mount(ConversationalFormRenderer, { schema: conv, spamToken: 't1.1700000000.61.ticket' });
+    await type(input(container, 'first'), 'Ann');
+    await advance(1500);
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ formId: 61, values: { first: 'Ann' }, step: 0, stepCount: 1 }));
+  });
+
+  it('a throwing listener does not break the form', async () => {
+    registerFormListener('t', { onChange: () => { throw new Error('x'); } });
+    const { container } = await mountForm();
+    await type(input(container, 'first'), 'Ann');
+    await advance(1500);
+    expect(input(container, 'first').value).toBe('Ann');
+  });
+
+  it('an initializer prefills known, safe fields, moves to the step and shows the message', async () => {
+    const init = jest.fn(async () => ({ values: { first: 'Pre', second: 'Two', secret: 'x', ghost: 'y' }, step: 1, message: 'Welcome back' }));
+    registerFormInitializer('t', init);
+    const { container } = await mountForm();
+    expect(init).toHaveBeenCalledWith(expect.objectContaining({ formId: 61, instanceId: 1, url: window.location.href }));
+    const notice = container.querySelector('.subtleforms-notice');
+    expect(notice.textContent).toBe('Welcome back');
+    expect(notice.getAttribute('role')).toBe('status');
+    expect(input(container, 'second').value).toBe('Two');
+    await click(container.querySelector('.subtleforms-button-prev'));
+    expect(input(container, 'first').value).toBe('Pre');
+    expect(input(container, 'secret').value).toBe('');
+  });
+
+  it('draws nothing until the initializers are done', async () => {
+    let finish;
+    registerFormInitializer('t', () => new Promise((r) => { finish = r; }));
+    const { container } = await mountForm();
+    expect(container.querySelector('form')).toBeNull();
+    await act(async () => finish({ values: { first: 'Late' } }));
+    expect(input(container, 'first').value).toBe('Late');
+  });
+
+  it('ignores an initializer that is too slow', async () => {
+    registerFormInitializer('t', () => new Promise(() => {}));
+    const { container } = await mountForm();
+    expect(container.querySelector('form')).toBeNull();
+    await advance(4000);
+    expect(container.querySelector('form')).not.toBeNull();
+    expect(container.querySelector('.subtleforms-notice')).toBeNull();
+  });
+
+  it('ignores a failing initializer, an invalid step and uses the first non-null result', async () => {
+    registerFormInitializer('a', async () => { throw new Error('x'); });
+    registerFormInitializer('b', async () => null);
+    registerFormInitializer('c', async () => ({ values: { first: 'C' }, step: 7 }));
+    registerFormInitializer('d', async () => ({ values: { first: 'D' } }));
+    const { container } = await mountForm();
+    expect(input(container, 'first').value).toBe('C');
+  });
+
+  it('draws form.actions items next to Next and Submit with their props', async () => {
+    const seen = [];
+    registerSlotItem('form.actions', 't', {
+      component: (props) => {
+        seen.push(props);
+        return <span className='probe'>{props.step + 1}/{props.stepCount}</span>;
+      },
+    });
+    const { container } = await mountForm();
+    const buttons = container.querySelector('.subtleforms-buttons');
+    expect(buttons.querySelector('.subtleforms-button-next + .probe').textContent).toBe('1/2');
+    const props = seen[0];
+    expect(props).toMatchObject({ formId: 61, instanceId: 1, step: 0, stepCount: 2 });
+    await type(input(container, 'first'), 'Ann');
+    await type(input(container, 'secret'), 'nope');
+    expect(seen[seen.length - 1].getValues()).toEqual({ first: 'Ann' });
+    await act(async () => seen[seen.length - 1].setNotice('Saved'));
+    expect(container.querySelector('.subtleforms-notice').textContent).toBe('Saved');
+    await click(container.querySelector('.subtleforms-button-next'));
+    expect(buttons.querySelector('button[type="submit"] + .probe').textContent).toBe('2/2');
+  });
+
+  it('a crashing form.actions item does not break the form', async () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    registerSlotItem('form.actions', 'bad', { component: () => { throw new Error('boom'); } });
+    const { container } = await mountForm();
+    expect(container.querySelector('.subtleforms-button-next')).not.toBeNull();
+    await type(input(container, 'first'), 'Ann');
+    expect(input(container, 'first').value).toBe('Ann');
+    spy.mockRestore();
+  });
+});

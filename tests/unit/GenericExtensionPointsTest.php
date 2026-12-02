@@ -77,4 +77,10 @@ final class GenericExtensionPointsTest extends TestCase {
 		$this->assertStringNotContainsString( 'meta.payment', $detail );
 		$this->assertFileDoesNotExist( $root . '/src/Fields/AddonFieldTypes.php' );
 	}
+
+	public function test_free_provides_form_listeners(): void {
+		$this->assertTrue( \SubtleForms\Support\ExtensionPoints::has( 'form_listeners' ) );
+		$this->assertContains( \SubtleForms\Support\ExtensionPoints::FORM_LISTENERS, \SubtleForms\Support\ExtensionPoints::all() );
+		$this->assertSame( 3, \SubtleForms\Support\ExtensionPoints::LEVEL );
+	}
 }

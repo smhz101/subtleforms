@@ -39,6 +39,8 @@ store.crm = store.crm || {};
 store.settingsRedirects = store.settingsRedirects || [];
 store.adminPages = store.adminPages || {};
 store.compositeParts = store.compositeParts || {};
+store.formListeners = store.formListeners || {};
+store.formInitializers = store.formInitializers || {};
 
 /**
  * Register a public field renderer.
@@ -652,6 +654,43 @@ export function getCrmService(slug) {
   return store.crm[slug] || null;
 }
 
+/**
+ * Listen to a published form (2.14.0). Feature-detect it: `typeof
+ * SubtleFormsExtend.registerFormListener === 'function'`.
+ *
+ * @param {string} id  Your add-on's id. Registering again replaces it.
+ * @param {Object} def { onChange({ formId, instanceId, values, step, stepCount }),
+ *                     onSubmitted({ formId, instanceId, entryId }) }. onChange is
+ *                     debounced 1500 ms and gets values without sensitive fields.
+ */
+export function registerFormListener(id, def) {
+  if (id && def && (typeof def.onChange === 'function' || typeof def.onSubmitted === 'function')) {
+    store.formListeners[id] = def;
+  }
+}
+
+/** Registered form listeners, in registration order. */
+export function getFormListeners() {
+  return Object.keys(store.formListeners).map((id) => store.formListeners[id]);
+}
+
+/**
+ * Prefill a published form before it is first drawn (2.14.0).
+ *
+ * @param {string}   id Your add-on's id. Registering again replaces it.
+ * @param {Function} fn async ({ formId, instanceId, url }) => ({ values, step, message } | null)
+ */
+export function registerFormInitializer(id, fn) {
+  if (id && typeof fn === 'function') {
+    store.formInitializers[id] = fn;
+  }
+}
+
+/** Registered form initializers, in registration order. */
+export function getFormInitializers() {
+  return Object.keys(store.formInitializers).map((id) => store.formInitializers[id]);
+}
+
 root.SubtleFormsExtend = Object.assign(root.SubtleFormsExtend || {}, {
   registerFieldType,
   registerValueComputer,
@@ -669,6 +708,8 @@ root.SubtleFormsExtend = Object.assign(root.SubtleFormsExtend || {}, {
   registerFormMountHook,
   registerFormIntegration,
   registerFormWrapper,
+  registerFormListener,
+  registerFormInitializer,
   registerChoiceType,
   registerFieldIcon,
   registerFieldCategory,

@@ -125,6 +125,17 @@
 	margin-bottom: var(--subtleforms-spacing-md);
 }
 
+/* A short notice above the form, set by an add-on (initializer or form.actions item). */
+.subtleforms-notice {
+	background: var(--subtleforms-color-bg-subtle);
+	border: 1px solid var(--subtleforms-color-border);
+	border-radius: var(--subtleforms-radius-sm);
+	color: var(--subtleforms-color-text);
+	font-size: var(--subtleforms-font-size-sm);
+	margin: 0 0 var(--subtleforms-spacing-md);
+	padding: var(--subtleforms-spacing-xs) var(--subtleforms-spacing-sm);
+}
+
 /* Field errors have their own element. Give them the error colour explicitly
    so a theme colour or a light token cannot fail contrast on a white page. */
 .subtleforms-field-error {
