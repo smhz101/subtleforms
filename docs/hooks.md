@@ -244,15 +244,18 @@ A view an add-on adds to SubtleForms > Submissions (slot `submissions.views`) sh
 | `ListTable` | `columns` (`[ { key, label, sortable, width, render( value, row ) } ]`), `rows`, `rowKey` (a key name or a function, default `'id'`; with another key each row is passed on with `id` set to it), `selected` (array of keys), `onSelect( keys )` (set it to show the checkbox column and the selection bar), `sort` (`{ key, direction }` with `asc` or `desc`), `onSort( key, direction )`, `onRowClick( row )`, `activeRowKey` (the open row), `loading`, `empty` (a node, usually `EmptyState`), `bulkActions` (see `BulkBar`), `footer` (a node under the rows, usually `Pagination`), `density` (`comfortable`, `default` or `compact`). |
 | `ListToolbar` | `left`, `right`: the toolbar row under the tabs. Put `FilterSelect` and `SearchInput` in it. |
 | `FilterSelect` | The props of `SelectControl` (`label`, `value`, `options`, `onChange`) and `minWidth` (default 200). |
-| `SearchInput` | `value`, `onChange( text )`, `placeholder`. Debounce it yourself. |
+| `SearchInput` | `value`, `onChange( text )`, `placeholder`. 240 px wide like the Submissions search box. Debounce it yourself. |
 | `IconButton` | `label` (also the tooltip), `icon` (default: the gear of Display options), `onClick`, `expanded`. Wrap it in `<div className="sf-sub-gear">` when it opens a popover. |
 | `BulkBar` | `count`, `actions` (`[ { key, label, icon, onClick( selected ), isDestructive, busy, inMenu } ]`), `selectedItems`, `onClear`. `ListTable` draws it when rows are checked; use it alone only for a custom list. |
 | `Pagination` | `page` (from 1), `perPage`, `total`, `onChange( page )`, `onPerPage( n )`. The footer: "1-20 of N", rows per page, "Page x of y". |
-| `SplitPanel` | `list` (the left side, usually the table), `open`, `title`, `subtitle`, `onClose`, `actions` (nodes in the panel header), `children` (the panel body), `position` (`right`, `below` or `off`, default `right`). Below 960 px the panel covers the list, as in Submissions. |
+| `SplitPanel` | `list` (the left side, usually the table), `open`, `title`, `meta` (the line under the title; `subtitle` is the old name), `toolbar` (a `PanelActions` in the heading bar), `onClose` and `actions` (a shortcut when there is no `toolbar`: a close button and extra nodes), `children` (the panel body), `position` (`right`, `below` or `off`, default `right`). Below 960 px the panel covers the list, as in Submissions. |
+| `PanelHeader` | `title`, `meta`: the title and the grey line under it ("Received 2 Dec 2026, 08:38 · 7h ago"). `SplitPanel` draws it; use it alone for a custom panel. |
+| `PanelActions` | `onClose`, `onPrev`, `onNext` (with `canPrev`, `canNext`, `prevLabel`, `nextLabel`), `actions` (`[ { key, label, icon, onClick, tone: 'danger', pressed, disabled, busy, variant } ]`, drawn as separated compact buttons), `onDelete` and `deleteLabel` (the red trash button), `children` (extra nodes before the actions). The action bar of the entry panel; pass it as `SplitPanel`'s `toolbar`. |
 | `Avatar` | `name`: draws its first letter in a circle. |
 | `StatusChip` | `tone` (`success`, `neutral`, `warning`, `danger` or `info`), `label`, `title`. |
 | `RelativeTime` | `date` (`YYYY-MM-DD HH:MM:SS` in UTC, or ISO): "7 hours ago", the full date in the tooltip. |
 | `EmptyState` | `title`, `text`, `action` (a node), `icon`. |
+| `IconAction` | `label` (accessible name and tooltip), `icon`, `onClick`, `pressed`, `isDestructive` (red on hover), `disabled`, `className`. The icon-only button of a list row (view, star, trash). |
 
 ```js
 const { ListToolbar, SearchInput, ListTable, Pagination, SplitPanel, Avatar, StatusChip, RelativeTime, EmptyState } =

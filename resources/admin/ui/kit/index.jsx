@@ -10,11 +10,12 @@ import { Button, SelectControl, SearchControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import clsx from 'clsx';
 import DataTable, { BulkBar, FullPagination } from '../../components/DataTable';
+import IconAction from '../../components/IconAction';
 import ActionBar from '../../components/ActionBar';
 import Icon from '../Icon';
 import { timeAgo, siteDateTitle } from '../../utils/formatDate';
 
-export { BulkBar };
+export { BulkBar, IconAction };
 
 /** The toolbar row under the tabs: `left` and `right` content. */
 export const ListToolbar = ActionBar;
@@ -93,6 +94,7 @@ export function FilterSelect({ minWidth = 200, ...props }) {
 export function SearchInput({ value, onChange, placeholder }) {
   return (
     <SearchControl
+      className='sf-search-input'
       value={value}
       onChange={onChange}
       placeholder={placeholder}
@@ -131,15 +133,115 @@ export function Pagination({ page = 1, perPage = 20, total = 0, onChange, onPerP
   );
 }
 
+/** Title and the meta line under it (the entry panel heading). */
+export function PanelHeader({ title, meta }) {
+  return (
+    <div className='sf-inbox-entry__heading'>
+      <h2>{title}</h2>
+      {meta ? <p>{meta}</p> : null}
+    </div>
+  );
+}
+
+/**
+ * The action bar of the entry panel: close and previous/next on the left, then
+ * the action buttons, then a red trash button. `children` are extra nodes at the
+ * start of the actions. An action is { key, label, icon, onClick, tone
+ * ('danger'), pressed, disabled, busy, variant }.
+ */
+export function PanelActions({
+  onClose,
+  onPrev,
+  onNext,
+  canPrev = true,
+  canNext = true,
+  prevLabel = __('Previous', 'subtleforms'),
+  nextLabel = __('Next', 'subtleforms'),
+  browseLabel = __('Browse entries', 'subtleforms'),
+  actions = [],
+  actionsLabel = __('Entry actions', 'subtleforms'),
+  onDelete,
+  deleteLabel = __('Delete', 'subtleforms'),
+  deleteDisabled = false,
+  children = null,
+}) {
+  const browse = onClose || onPrev || onNext;
+  return (
+    <div className='sf-sub-toolbar'>
+      {browse && (
+        <div className='sf-sub-toolbar__group' role='group' aria-label={browseLabel}>
+          {onClose && (
+            <Button
+              size='compact'
+              icon={<Icon.Close size={16} />}
+              label={__('Close', 'subtleforms')}
+              showTooltip
+              onClick={onClose}
+            />
+          )}
+          {onPrev && (
+            <Button
+              size='compact'
+              icon={<Icon.ChevronLeft size={16} />}
+              label={prevLabel}
+              showTooltip
+              disabled={!canPrev}
+              accessibleWhenDisabled
+              onClick={onPrev}
+            />
+          )}
+          {onNext && (
+            <Button
+              size='compact'
+              icon={<Icon.ChevronRight size={16} />}
+              label={nextLabel}
+              showTooltip
+              disabled={!canNext}
+              accessibleWhenDisabled
+              onClick={onNext}
+            />
+          )}
+        </div>
+      )}
+      <div className='sf-sub-toolbar__group' role='group' aria-label={actionsLabel}>
+        {children}
+        {actions.map((action, index) => (
+          <Button
+            key={action.key || index}
+            size='compact'
+            variant={action.variant}
+            isDestructive={action.tone === 'danger'}
+            icon={action.icon}
+            isPressed={action.pressed}
+            aria-pressed={action.pressed}
+            disabled={action.disabled}
+            isBusy={action.busy}
+            onClick={action.onClick}>
+            {action.label}
+          </Button>
+        ))}
+        {onDelete && (
+          <Button
+            size='compact'
+            isDestructive
+            icon={<Icon.Trash size={16} />}
+            label={deleteLabel}
+            showTooltip
+            disabled={deleteDisabled}
+            onClick={onDelete}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** Heading bar plus scrolling body of the right-hand entry panel. */
-export function EntryShell({ title, subtitle, actions, children }) {
+export function EntryShell({ title, meta, actions, children }) {
   return (
     <div className='sf-inbox-entry'>
       <header className='sf-inbox-entry__bar'>
-        <div className='sf-inbox-entry__heading'>
-          <h2>{title}</h2>
-          {subtitle ? <p>{subtitle}</p> : null}
-        </div>
+        <PanelHeader title={title} meta={meta} />
         {actions}
       </header>
       <div className='sf-inbox-entry__body'>{children}</div>
@@ -149,27 +251,13 @@ export function EntryShell({ title, subtitle, actions, children }) {
 
 /**
  * The list with the entry panel beside it. With a `title` the panel gets the
- * heading bar (EntryShell, plus a close button when `onClose` is set); without
- * one, `children` draw their own. `position` is right, below or off.
+ * heading bar (PanelHeader with `meta`, then `toolbar`, a PanelActions; or, when
+ * `onClose` or `actions` are set instead, a bar with a close button and those
+ * nodes); without a title, `children` draw their own. `position` is right,
+ * below or off. `subtitle` is the old name of `meta`.
  */
-export function SplitPanel({ open = false, position = 'right', list, title, subtitle, onClose, actions, children }) {
-  const bar =
-    onClose || actions ? (
-      <div className='sf-sub-toolbar'>
-        {onClose && (
-          <div className='sf-sub-toolbar__group'>
-            <Button
-              size='compact'
-              icon={<Icon.Close size={16} />}
-              label={__('Close', 'subtleforms')}
-              showTooltip
-              onClick={onClose}
-            />
-          </div>
-        )}
-        {actions && <div className='sf-sub-toolbar__group'>{actions}</div>}
-      </div>
-    ) : null;
+export function SplitPanel({ open = false, position = 'right', list, title, meta, subtitle, onClose, actions, toolbar, children }) {
+  const bar = toolbar || (onClose || actions ? <PanelActions onClose={onClose}>{actions}</PanelActions> : null);
   return (
     <div className={`sf-inbox sf-inbox--${position}${open ? ' is-open' : ''}`}>
       <div className='sf-inbox__list'>{list}</div>
@@ -179,7 +267,7 @@ export function SplitPanel({ open = false, position = 'right', list, title, subt
             title === undefined ? (
               children
             ) : (
-              <EntryShell title={title} subtitle={subtitle} actions={bar}>
+              <EntryShell title={title} meta={meta ?? subtitle} actions={bar}>
                 {children}
               </EntryShell>
             )
