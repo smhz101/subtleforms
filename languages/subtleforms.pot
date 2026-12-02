@@ -8,10 +8,10 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Project-Id-Version: SubtleForms 2.13.0\n"
+"Project-Id-Version: SubtleForms 2.14.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/subtleforms\n"
 "X-Domain: subtleforms\n"
-"X-Generator: WP-CLI 3.0.0\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
 #. Author of the plugin
@@ -73,7 +73,7 @@ msgstr[1] ""
 #: resources/admin/components/AppNav.jsx:36
 #: resources/admin/components/TrendChart.jsx:43
 #: resources/admin/pages/SubmissionDetailPage.jsx:1251
-#: resources/admin/pages/SubmissionsPage.jsx:348
+#: resources/admin/pages/SubmissionsPage.jsx:350
 #: resources/admin/pages/ToolsPage.jsx:308
 msgid "Submissions"
 msgstr ""
@@ -804,7 +804,7 @@ msgid "The export link expired. Reload the page and try again."
 msgstr ""
 
 #: src/Api/SubmissionsApi.php:1457
-#: resources/admin/pages/SubmissionsPage.jsx:431
+#: resources/admin/pages/SubmissionsPage.jsx:439
 #: resources/admin/utils/csvExport.js:199
 msgid "Nothing to export for these filters."
 msgstr ""
@@ -1236,7 +1236,7 @@ msgid "Sent without checking its conditions: SubtleForms Pro, which checks them,
 msgstr ""
 
 #: src/Engine/SpamProtection.php:460
-#: resources/frontend/components/FormRenderer.jsx:1311
+#: resources/frontend/components/FormRenderer.jsx:1374
 msgid "Leave this field empty"
 msgstr ""
 
@@ -1965,7 +1965,7 @@ msgstr ""
 #: src/Fields/CoreFields.php:919
 #: resources/admin/components/TrendChart.jsx:152
 #: resources/admin/pages/ReportsPage.jsx:27
-#: resources/admin/pages/SubmissionsPage.jsx:363
+#: resources/admin/pages/SubmissionsPage.jsx:371
 #: resources/frontend/components/fields/DateTimeField.jsx:989
 msgid "Today"
 msgstr ""
@@ -2298,7 +2298,7 @@ msgstr ""
 #: src/Fields/CoreFields.php:1736
 #: resources/admin/pages/ExtensionsPage.jsx:154
 #: resources/admin/pages/FormsPage.jsx:125
-#: resources/admin/pages/SubmissionsPage.jsx:351
+#: resources/admin/pages/SubmissionsPage.jsx:353
 msgid "All"
 msgstr ""
 
@@ -4687,8 +4687,8 @@ msgid "CAPTCHA provider not found."
 msgstr ""
 
 #: src/Support/Captcha/CaptchaManager.php:313
-#: resources/frontend/components/ConversationalFormRenderer.jsx:318
-#: resources/frontend/components/FormRenderer.jsx:759
+#: resources/frontend/components/ConversationalFormRenderer.jsx:319
+#: resources/frontend/components/FormRenderer.jsx:794
 msgid "CAPTCHA verification failed. Please try again."
 msgstr ""
 
@@ -4718,9 +4718,9 @@ msgid "CAPTCHA verification request failed."
 msgstr ""
 
 #: src/Support/DefaultTexts.php:53
-#: resources/frontend/components/FormRenderer.jsx:976
-#: resources/frontend/components/FormRenderer.jsx:1112
-#: resources/frontend/components/FormRenderer.jsx:1164
+#: resources/frontend/components/FormRenderer.jsx:1013
+#: resources/frontend/components/FormRenderer.jsx:1150
+#: resources/frontend/components/FormRenderer.jsx:1202
 msgid "Thank you! Your submission has been received."
 msgstr ""
 
@@ -6274,7 +6274,7 @@ msgstr ""
 #: resources/admin/components/integrations/emailMarketing/ServiceDetail.jsx:75
 #: resources/admin/components/RouteTransition.jsx:23
 #: resources/admin/pages/SettingsPage.jsx:293
-#: resources/frontend/components/fields/lazyFields.jsx:231
+#: resources/frontend/components/fields/lazyFields.jsx:233
 msgid "Loading…"
 msgstr ""
 
@@ -6589,7 +6589,7 @@ msgstr ""
 #: resources/admin/pages/ToolsPage.jsx:318
 #: resources/blocks/form/FormPicker.jsx:80
 #: resources/blocks/form/FormPicker.jsx:90
-#: resources/frontend/components/FormRenderer.jsx:1298
+#: resources/frontend/components/FormRenderer.jsx:1361
 msgid "Form"
 msgstr ""
 
@@ -6637,7 +6637,7 @@ msgstr ""
 #: resources/admin/components/builder/appearance/AppearanceControls.jsx:225
 #: resources/admin/components/builder/appearance/FormAppearancePanel.jsx:253
 #: resources/admin/components/settings/GeneralSettings.jsx:124
-#: resources/admin/pages/SubmissionsPage.jsx:475
+#: resources/admin/pages/SubmissionsPage.jsx:485
 msgid "Default"
 msgstr ""
 
@@ -6789,13 +6789,13 @@ msgstr ""
 #: resources/admin/components/builder/appearance/FormAppearancePanel.jsx:409
 #: resources/admin/components/builder/appearance/labels.js:114
 #: resources/admin/components/settings/GeneralSettings.jsx:125
-#: resources/admin/pages/SubmissionsPage.jsx:476
+#: resources/admin/pages/SubmissionsPage.jsx:486
 msgid "Compact"
 msgstr ""
 
 #: resources/admin/components/builder/appearance/FormAppearancePanel.jsx:410
 #: resources/admin/components/settings/GeneralSettings.jsx:123
-#: resources/admin/pages/SubmissionsPage.jsx:474
+#: resources/admin/pages/SubmissionsPage.jsx:484
 msgid "Comfortable"
 msgstr ""
 
@@ -7581,7 +7581,7 @@ msgstr ""
 
 #. translators: 1: question number, 2: number of questions
 #: resources/admin/components/builder/ConversationalCanvas.jsx:178
-#: resources/frontend/components/ConversationalFormRenderer.jsx:609
+#: resources/frontend/components/ConversationalFormRenderer.jsx:620
 #, js-format
 msgid "Question %1$d of %2$d"
 msgstr ""
@@ -7618,13 +7618,13 @@ msgstr ""
 
 #: resources/admin/components/builder/ConversationalCanvas.jsx:239
 #: resources/admin/components/logs/Pager.jsx:9
-#: resources/frontend/components/FormRenderer.jsx:1384
+#: resources/frontend/components/FormRenderer.jsx:1447
 msgid "Previous"
 msgstr ""
 
 #. translators: %d: question number
 #: resources/admin/components/builder/ConversationalCanvas.jsx:252
-#: resources/frontend/components/ConversationalFormRenderer.jsx:687
+#: resources/frontend/components/ConversationalFormRenderer.jsx:698
 #, js-format
 msgid "Question %d"
 msgstr ""
@@ -7638,8 +7638,8 @@ msgstr ""
 #: resources/admin/components/CreateFormWizard.jsx:54
 #: resources/admin/components/logs/Pager.jsx:20
 #: resources/admin/components/OnboardingWizard.jsx:580
-#: resources/frontend/components/ConversationalFormRenderer.jsx:652
-#: resources/frontend/components/FormRenderer.jsx:1394
+#: resources/frontend/components/ConversationalFormRenderer.jsx:663
+#: resources/frontend/components/FormRenderer.jsx:1465
 msgid "Next"
 msgstr ""
 
@@ -8154,7 +8154,7 @@ msgid "Heading"
 msgstr ""
 
 #: resources/admin/components/builder/FormBehaviorPanels.jsx:61
-#: resources/frontend/components/ConversationalFormRenderer.jsx:450
+#: resources/frontend/components/ConversationalFormRenderer.jsx:452
 msgid "Thank you!"
 msgstr ""
 
@@ -8194,8 +8194,8 @@ msgid "Submit button text"
 msgstr ""
 
 #: resources/admin/components/builder/FormBehaviorPanels.jsx:116
-#: resources/frontend/components/ConversationalFormRenderer.jsx:566
-#: resources/frontend/components/FormRenderer.jsx:1407
+#: resources/frontend/components/ConversationalFormRenderer.jsx:568
+#: resources/frontend/components/FormRenderer.jsx:1478
 msgid "Submit"
 msgstr ""
 
@@ -8268,8 +8268,8 @@ msgid "Test validation"
 msgstr ""
 
 #: resources/admin/components/builder/FormBuilder.jsx:770
-#: resources/frontend/components/ConversationalFormRenderer.jsx:600
-#: resources/frontend/components/FormRenderer.jsx:1351
+#: resources/frontend/components/ConversationalFormRenderer.jsx:611
+#: resources/frontend/components/FormRenderer.jsx:1414
 msgid "indicates required fields"
 msgstr ""
 
@@ -9984,8 +9984,8 @@ msgstr ""
 #: resources/admin/components/integrations/serviceTiles/ServiceDetailHeader.jsx:33
 #: resources/admin/components/OnboardingWizard.jsx:569
 #: resources/admin/pages/CreateFormPage.jsx:433
-#: resources/frontend/components/ConversationalFormRenderer.jsx:558
-#: resources/frontend/components/ConversationalFormRenderer.jsx:641
+#: resources/frontend/components/ConversationalFormRenderer.jsx:560
+#: resources/frontend/components/ConversationalFormRenderer.jsx:652
 msgid "Back"
 msgstr ""
 
@@ -10381,7 +10381,7 @@ msgid "%d new"
 msgstr ""
 
 #: resources/admin/components/FormsList.jsx:400
-#: resources/frontend/components/ConversationalFormRenderer.jsx:545
+#: resources/frontend/components/ConversationalFormRenderer.jsx:547
 msgid "Edit"
 msgstr ""
 
@@ -12411,22 +12411,22 @@ msgid "Row padding on the submissions list. An admin who chooses on that page ke
 msgstr ""
 
 #: resources/admin/components/settings/GeneralSettings.jsx:137
-#: resources/admin/pages/SubmissionsPage.jsx:491
+#: resources/admin/pages/SubmissionsPage.jsx:501
 msgid "Reading pane"
 msgstr ""
 
 #: resources/admin/components/settings/GeneralSettings.jsx:140
-#: resources/admin/pages/SubmissionsPage.jsx:495
+#: resources/admin/pages/SubmissionsPage.jsx:505
 msgid "Right of inbox"
 msgstr ""
 
 #: resources/admin/components/settings/GeneralSettings.jsx:141
-#: resources/admin/pages/SubmissionsPage.jsx:496
+#: resources/admin/pages/SubmissionsPage.jsx:506
 msgid "Below inbox"
 msgstr ""
 
 #: resources/admin/components/settings/GeneralSettings.jsx:142
-#: resources/admin/pages/SubmissionsPage.jsx:497
+#: resources/admin/pages/SubmissionsPage.jsx:507
 msgid "No split"
 msgstr ""
 
@@ -12467,7 +12467,7 @@ msgstr ""
 
 #: resources/admin/components/SpamBlockedCard.jsx:48
 #: resources/admin/pages/ReportsPage.jsx:29
-#: resources/admin/pages/SubmissionsPage.jsx:365
+#: resources/admin/pages/SubmissionsPage.jsx:373
 msgid "Last 30 days"
 msgstr ""
 
@@ -12544,7 +12544,7 @@ msgstr ""
 
 #: resources/admin/components/SubmissionRowActions.jsx:33
 #: resources/admin/pages/FormsPage.jsx:171
-#: resources/admin/pages/SubmissionsPage.jsx:559
+#: resources/admin/pages/SubmissionsPage.jsx:576
 msgid "View"
 msgstr ""
 
@@ -12667,7 +12667,7 @@ msgstr ""
 #: resources/admin/components/SubmissionsTable.jsx:621
 #: resources/admin/components/SubmissionsTable.jsx:653
 #: resources/admin/components/SubmissionsTable.jsx:656
-#: resources/admin/pages/SubmissionsPage.jsx:434
+#: resources/admin/pages/SubmissionsPage.jsx:442
 msgid "Failed to export submissions"
 msgstr ""
 
@@ -12685,7 +12685,7 @@ msgstr ""
 #: resources/admin/components/SubmissionsTable.jsx:760
 #: resources/admin/components/SubmissionsTable.jsx:762
 #: resources/admin/pages/SubmissionDetailPage.jsx:837
-#: resources/admin/pages/SubmissionsPage.jsx:355
+#: resources/admin/pages/SubmissionsPage.jsx:357
 msgid "Starred"
 msgstr ""
 
@@ -13439,7 +13439,7 @@ msgstr ""
 #: resources/admin/pages/ReportsPage.jsx:290
 #: resources/admin/pages/ReportsPage.jsx:351
 #: resources/admin/pages/SubmissionDetailPage.jsx:1157
-#: resources/admin/pages/SubmissionsPage.jsx:352
+#: resources/admin/pages/SubmissionsPage.jsx:354
 msgid "Unread"
 msgstr ""
 
@@ -13696,7 +13696,7 @@ msgid "The form could not be created. Try again."
 msgstr ""
 
 #: resources/admin/pages/FormsPage.jsx:128
-#: resources/admin/pages/SubmissionsPage.jsx:357
+#: resources/admin/pages/SubmissionsPage.jsx:359
 msgid "Trash"
 msgstr ""
 
@@ -13705,7 +13705,7 @@ msgid "Build, publish and manage every form on your site."
 msgstr ""
 
 #: resources/admin/pages/FormsPage.jsx:169
-#: resources/admin/pages/SubmissionsPage.jsx:557
+#: resources/admin/pages/SubmissionsPage.jsx:574
 msgid "Show/hide columns"
 msgstr ""
 
@@ -13714,7 +13714,7 @@ msgid "Search forms"
 msgstr ""
 
 #: resources/admin/pages/ReportsPage.jsx:28
-#: resources/admin/pages/SubmissionsPage.jsx:364
+#: resources/admin/pages/SubmissionsPage.jsx:372
 msgid "Last 7 days"
 msgstr ""
 
@@ -13767,8 +13767,8 @@ msgid "Date range"
 msgstr ""
 
 #: resources/admin/pages/ReportsPage.jsx:268
-#: resources/admin/pages/SubmissionsPage.jsx:430
-#: resources/admin/pages/SubmissionsPage.jsx:455
+#: resources/admin/pages/SubmissionsPage.jsx:438
+#: resources/admin/pages/SubmissionsPage.jsx:464
 #: resources/admin/pages/ToolsPage.jsx:333
 msgid "Export CSV"
 msgstr ""
@@ -13957,7 +13957,7 @@ msgstr ""
 
 #: resources/admin/pages/SubmissionDetailPage.jsx:88
 #: resources/admin/pages/SubmissionDetailPage.jsx:92
-#: resources/admin/pages/SubmissionsPage.jsx:617
+#: resources/admin/pages/SubmissionsPage.jsx:635
 #: resources/admin/utils/submissionStatus.js:12
 msgid "Failed"
 msgstr ""
@@ -13971,7 +13971,7 @@ msgid "Started"
 msgstr ""
 
 #: resources/admin/pages/SubmissionDetailPage.jsx:91
-#: resources/admin/pages/SubmissionsPage.jsx:616
+#: resources/admin/pages/SubmissionsPage.jsx:634
 #: resources/admin/utils/submissionStatus.js:9
 msgid "Completed"
 msgstr ""
@@ -14026,7 +14026,7 @@ msgstr ""
 
 #: resources/admin/pages/SubmissionDetailPage.jsx:648
 #: resources/admin/pages/SubmissionDetailPage.jsx:666
-#: resources/admin/pages/SubmissionsPage.jsx:686
+#: resources/admin/pages/SubmissionsPage.jsx:709
 msgid "Loading submission…"
 msgstr ""
 
@@ -14106,7 +14106,7 @@ msgid "Resend notifications"
 msgstr ""
 
 #: resources/admin/pages/SubmissionDetailPage.jsx:856
-#: resources/admin/pages/SubmissionsPage.jsx:356
+#: resources/admin/pages/SubmissionsPage.jsx:358
 #: resources/admin/utils/submissionStatus.js:16
 msgid "Flagged"
 msgstr ""
@@ -14230,106 +14230,106 @@ msgstr ""
 msgid "Received %1$s · %2$s"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:204
-#: resources/admin/pages/SubmissionsPage.jsx:216
+#: resources/admin/pages/SubmissionsPage.jsx:206
+#: resources/admin/pages/SubmissionsPage.jsx:218
 msgid "The display options could not be saved."
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:347
+#: resources/admin/pages/SubmissionsPage.jsx:349
 msgid "Form submissions"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:353
+#: resources/admin/pages/SubmissionsPage.jsx:355
 msgid "Read"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:354
+#: resources/admin/pages/SubmissionsPage.jsx:356
 #: resources/admin/utils/submissionStatus.js:15
 msgid "Spam"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:362
+#: resources/admin/pages/SubmissionsPage.jsx:370
 msgid "All time"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:366
+#: resources/admin/pages/SubmissionsPage.jsx:374
 msgid "Last 3 months"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:441
+#: resources/admin/pages/SubmissionsPage.jsx:449
 msgid "Every entry from every form. Open one to read it, reply, or see what happened after it was sent."
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:454
+#: resources/admin/pages/SubmissionsPage.jsx:463
 msgid "Exporting…"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:462
+#: resources/admin/pages/SubmissionsPage.jsx:472
 msgid "Display options"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:470
+#: resources/admin/pages/SubmissionsPage.jsx:480
 msgid "Density"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:518
+#: resources/admin/pages/SubmissionsPage.jsx:528
 msgid "Use site default"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:523
+#: resources/admin/pages/SubmissionsPage.jsx:533
 msgid "Saved for your account. Site defaults are in Settings → General."
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:524
+#: resources/admin/pages/SubmissionsPage.jsx:534
 msgid "Using the site default. A choice here is saved for your account."
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:586
+#: resources/admin/pages/SubmissionsPage.jsx:603
 msgid "Filters"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:593
+#: resources/admin/pages/SubmissionsPage.jsx:610
 msgid "Search submissions"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:604
+#: resources/admin/pages/SubmissionsPage.jsx:622
 msgid "Date Range"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:612
+#: resources/admin/pages/SubmissionsPage.jsx:630
 msgid "Result"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:615
+#: resources/admin/pages/SubmissionsPage.jsx:633
 msgid "All results"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:618
+#: resources/admin/pages/SubmissionsPage.jsx:636
 msgid "Awaiting Payment"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:619
+#: resources/admin/pages/SubmissionsPage.jsx:637
 #: resources/admin/utils/submissionStatus.js:11
 msgid "Processing"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:620
+#: resources/admin/pages/SubmissionsPage.jsx:638
 msgid "Preview (test entries)"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:632
+#: resources/admin/pages/SubmissionsPage.jsx:650
 msgid "Clear all filters"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:638
+#: resources/admin/pages/SubmissionsPage.jsx:656
 msgid "Search responses"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:643
+#: resources/admin/pages/SubmissionsPage.jsx:661
 msgid "Filter by field value"
 msgstr ""
 
-#: resources/admin/pages/SubmissionsPage.jsx:646
+#: resources/admin/pages/SubmissionsPage.jsx:664
 msgid "e.g. john@example.com"
 msgstr ""
 
@@ -15048,48 +15048,48 @@ msgctxt "block description"
 msgid "Embed a SubtleForms form"
 msgstr ""
 
-#: resources/frontend/components/ConversationalFormRenderer.jsx:280
-#: resources/frontend/components/FormRenderer.jsx:716
+#: resources/frontend/components/ConversationalFormRenderer.jsx:281
+#: resources/frontend/components/FormRenderer.jsx:751
 msgid "Save the form first, then submit the preview."
 msgstr ""
 
-#: resources/frontend/components/ConversationalFormRenderer.jsx:416
-#: resources/frontend/components/FormRenderer.jsx:867
-#: resources/frontend/components/FormRenderer.jsx:1006
+#: resources/frontend/components/ConversationalFormRenderer.jsx:418
+#: resources/frontend/components/FormRenderer.jsx:902
+#: resources/frontend/components/FormRenderer.jsx:1043
 #: resources/frontend/utils/classicResult.js:58
 msgid "Submission failed."
 msgstr ""
 
-#: resources/frontend/components/ConversationalFormRenderer.jsx:420
-#: resources/frontend/components/FormRenderer.jsx:1011
+#: resources/frontend/components/ConversationalFormRenderer.jsx:422
+#: resources/frontend/components/FormRenderer.jsx:1048
 msgid "Network error. Please try again."
 msgstr ""
 
-#: resources/frontend/components/ConversationalFormRenderer.jsx:456
+#: resources/frontend/components/ConversationalFormRenderer.jsx:458
 msgid "Your response has been submitted successfully."
 msgstr ""
 
-#: resources/frontend/components/ConversationalFormRenderer.jsx:488
+#: resources/frontend/components/ConversationalFormRenderer.jsx:490
 msgid "This form has no questions."
 msgstr ""
 
-#: resources/frontend/components/ConversationalFormRenderer.jsx:511
+#: resources/frontend/components/ConversationalFormRenderer.jsx:513
 msgid "Review Your Answers"
 msgstr ""
 
-#: resources/frontend/components/ConversationalFormRenderer.jsx:517
+#: resources/frontend/components/ConversationalFormRenderer.jsx:519
 msgid "Please review your answers"
 msgstr ""
 
-#: resources/frontend/components/ConversationalFormRenderer.jsx:590
+#: resources/frontend/components/ConversationalFormRenderer.jsx:601
 msgid "Complete"
 msgstr ""
 
-#: resources/frontend/components/ConversationalFormRenderer.jsx:651
+#: resources/frontend/components/ConversationalFormRenderer.jsx:662
 msgid "Review"
 msgstr ""
 
-#: resources/frontend/components/ConversationalFormRenderer.jsx:659
+#: resources/frontend/components/ConversationalFormRenderer.jsx:670
 msgid "Press Enter ↵"
 msgstr ""
 
@@ -15436,27 +15436,27 @@ msgstr ""
 msgid "This form couldn’t load. Please refresh the page and try again."
 msgstr ""
 
-#: resources/frontend/components/FormRenderer.jsx:187
-#: resources/frontend/components/FormRenderer.jsx:196
+#: resources/frontend/components/FormRenderer.jsx:197
+#: resources/frontend/components/FormRenderer.jsx:206
 msgid "Failed to load form."
 msgstr ""
 
-#: resources/frontend/components/FormRenderer.jsx:564
-#: resources/frontend/components/FormRenderer.jsx:692
+#: resources/frontend/components/FormRenderer.jsx:599
+#: resources/frontend/components/FormRenderer.jsx:727
 msgid "Wait for your files to finish uploading."
 msgstr ""
 
 #. translators: %s: URL
-#: resources/frontend/components/FormRenderer.jsx:972
+#: resources/frontend/components/FormRenderer.jsx:1009
 #, js-format
 msgid "Visitors will be sent to %s."
 msgstr ""
 
-#: resources/frontend/components/FormRenderer.jsx:1188
+#: resources/frontend/components/FormRenderer.jsx:1226
 msgid "Submit another response"
 msgstr ""
 
-#: resources/frontend/components/FormRenderer.jsx:1404
+#: resources/frontend/components/FormRenderer.jsx:1475
 msgid "Submitting…"
 msgstr ""
 
