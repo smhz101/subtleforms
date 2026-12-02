@@ -1282,6 +1282,16 @@ export default function FormRenderer({
       .filter(Boolean)
       .join(' ');
 
+  const actionProps = {
+    formId,
+    instanceId: instance,
+    rawValues,
+    schema,
+    step: currentStepIndex,
+    stepCount: Math.max(1, steps.length),
+    setNotice,
+  };
+
   return (
     <div
       ref={formRootRef}
@@ -1462,16 +1472,23 @@ export default function FormRenderer({
           )}
           {getSlotItems('form.actions').length > 0 && (
           <FormActions
-            formId={formId}
-            instanceId={instance}
-            rawValues={rawValues}
-            schema={schema}
-            step={currentStepIndex}
-            stepCount={Math.max(1, steps.length)}
-            setNotice={setNotice}
+            {...actionProps}
+            buttonClass={buttonClass('prev')}
+            primaryButtonClass={buttonClass('submit')}
           />
           )}
         </div>
+        {getSlotItems('form.actions.after').length > 0 && (
+          <div className='subtleforms-actions-after'>
+            <FormActions
+              slot='form.actions.after'
+              {...actionProps}
+              buttonClass={buttonClass('prev')}
+              primaryButtonClass={buttonClass('submit')}
+              inputClass='subtleforms-input'
+            />
+          </div>
+        )}
       </form>
       ))}
       </FormContext.Provider>
