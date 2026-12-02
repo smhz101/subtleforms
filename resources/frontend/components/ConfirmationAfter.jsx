@@ -2,6 +2,16 @@ import { getSlotItems } from '../../shared/extend';
 import { allowed } from '../utils/sensitiveFields';
 import SlotItemBoundary from '../../shared/SlotItemBoundary';
 
+/** The answers that were really sent: drops top-level answers whose fields were hidden and so left out of the payload. */
+export function sentValues(values, payload) {
+  const keys = Object.keys(payload || {});
+  const out = {};
+  Object.keys(values || {}).forEach((k) => {
+    if (keys.some((p) => p === k || p.startsWith(`${k}.`))) out[k] = values[k];
+  });
+  return out;
+}
+
 /**
  * Items add-ons put under the inline confirmation message (slot
  * `form.confirmation.after`, 2.15.0). Draws nothing when none is registered.

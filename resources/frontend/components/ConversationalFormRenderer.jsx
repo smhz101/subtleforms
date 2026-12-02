@@ -27,7 +27,7 @@ import { draftKeeper, clearDraft } from '../utils/useFormDraft';
 import { formListeners, notifySubmitted } from '../utils/formExtensions';
 import { messageParagraphs } from '../../shared/safeLinks';
 import ConfirmationText from './ConfirmationText';
-import ConfirmationAfter from './ConfirmationAfter';
+import ConfirmationAfter, { sentValues } from './ConfirmationAfter';
 
 /**
  * ConversationalFormRenderer - Renders form one question at a time
@@ -407,7 +407,7 @@ export default function ConversationalFormRenderer({
               : null
           );
           clearDraft(formId, instance);
-          setSent({ entryId: result.data.submission_id || '', values: { ...values } });
+          setSent({ entryId: result.data.submission_id || '', values: sentValues(values, payload) });
           setSubmitSuccess(true);
           setValues({});
           setCurrentIndex(0);

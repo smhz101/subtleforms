@@ -24,7 +24,7 @@ import { draftKeeper, clearDraft } from '../utils/useFormDraft';
 import { revealField } from '../utils/revealField';
 import { useFormListeners, notifySubmitted, runInitializers, hasInitializers, formListeners } from '../utils/formExtensions';
 import { getFormWrappers, getSlotItems } from '../../shared/extend';
-import ConfirmationAfter from './ConfirmationAfter';
+import ConfirmationAfter, { sentValues } from './ConfirmationAfter';
 import { lazyField, loadFieldsFor, fieldsReadyFor } from './fields/lazyFields';
 import { readInlineFormData } from '../utils/inlineData';
 import {
@@ -1023,7 +1023,7 @@ export default function FormRenderer({
             allowAnother: !!conf.allowAnother,
           });
           clearDraft(formId, instance);
-          setSent(redirectTo ? null : { entryId: result.data.submission_id || '', values: { ...values } });
+          setSent(redirectTo ? null : { entryId: result.data.submission_id || '', values: sentValues(values, payload) });
           setSubmitSuccess(true);
           setSubmitCount((n) => n + 1);
           setValues({ ...defaultValues });

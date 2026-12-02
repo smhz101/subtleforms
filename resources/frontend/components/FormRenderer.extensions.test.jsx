@@ -4,6 +4,7 @@
  */
 import { createRoot } from '@wordpress/element';
 import { act } from 'react';
+import { sentValues } from './ConfirmationAfter';
 import FormRenderer from './FormRenderer';
 import ConversationalFormRenderer from './ConversationalFormRenderer';
 import {
@@ -305,6 +306,10 @@ describe('form extension points (2.14.0)', () => {
       const msg = container.querySelector('.subtleforms-success-message');
       expect(msg.nextElementSibling.querySelector('.probe-conf')).not.toBeNull();
       expect(seen[0]).toEqual({ formId: 61, instanceId: 1, entryId: 9, values: { first: 'Ann', second: 'Bo' } });
+    });
+
+    it('keeps out answers that were not sent', () => {
+      expect(sentValues({ a: 1, b: 2, c: { x: 1 } }, { a: 1, 'c.x': 1 })).toEqual({ a: 1, c: { x: 1 } });
     });
 
     it('draws nothing when nothing is registered', async () => {
