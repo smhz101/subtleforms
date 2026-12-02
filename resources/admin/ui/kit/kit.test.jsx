@@ -80,6 +80,7 @@ describe('small pieces', () => {
     );
     expect(host.querySelector('.sf-filter-control')).not.toBeNull();
     expect(host.querySelector('.components-search-control')).not.toBeNull();
+    expect(host.querySelector('.components-search-control.sf-search-input')).not.toBeNull();
     expect(host.querySelector('button.sf-sub-gear__toggle').getAttribute('aria-label')).toBe('Settings');
   });
 });
@@ -190,13 +191,55 @@ describe('SplitPanel', () => {
   });
 });
 
+describe('PanelHeader and PanelActions', () => {
+  test('PanelHeader draws the title and the meta line', () => {
+    draw(createElement(kit.PanelHeader, { title: 'Ann', meta: 'Received today' }));
+    expect(host.querySelector('.sf-inbox-entry__heading h2').textContent).toBe('Ann');
+    expect(host.querySelector('.sf-inbox-entry__heading p').textContent).toBe('Received today');
+  });
+
+  test('PanelActions draws browse buttons, actions and the trash button', () => {
+    const calls = [];
+    draw(
+      createElement(kit.PanelActions, {
+        onClose: () => calls.push('close'),
+        onPrev: () => calls.push('prev'),
+        onNext: () => calls.push('next'),
+        canNext: false,
+        actions: [{ key: 'a', label: 'Star', pressed: true, onClick: () => calls.push('star') }],
+        onDelete: () => calls.push('del'),
+        deleteLabel: 'Move to Trash',
+      })
+    );
+    expect(host.querySelectorAll('.sf-sub-toolbar__group')).toHaveLength(2);
+    fireEvent.click(host.querySelector('button[aria-label="Close"]'));
+    fireEvent.click(host.querySelector('button[aria-label="Previous"]'));
+    fireEvent.click(host.querySelector('button[aria-label="Next"]'));
+    fireEvent.click(host.querySelector('button[aria-pressed="true"]'));
+    fireEvent.click(host.querySelector('button[aria-label="Move to Trash"]'));
+    expect(calls).toEqual(['close', 'prev', 'star', 'del']);
+    expect(host.querySelector('button.is-destructive')).not.toBeNull();
+  });
+
+  test('SplitPanel renders meta and toolbar in the heading bar', () => {
+    draw(
+      createElement(kit.SplitPanel, {
+        open: true, list: 'L', title: 'Ann', meta: 'Received today',
+        toolbar: createElement(kit.PanelActions, { onClose() {}, onDelete() {} }),
+      }, 'BODY')
+    );
+    expect(host.querySelector('.sf-inbox-entry__heading p').textContent).toBe('Received today');
+    expect(host.querySelector('.sf-inbox-entry__bar .sf-sub-toolbar')).not.toBeNull();
+  });
+});
+
 describe('window.SubtleFormsExtend.ui', () => {
   test('hands out the kit components, not copies', () => {
     const target = exposeUi({});
-    ['ListTable', 'ListToolbar', 'FilterSelect', 'SearchInput', 'IconButton', 'BulkBar', 'Pagination', 'SplitPanel', 'Avatar', 'StatusChip', 'RelativeTime', 'EmptyState'].forEach((name) => {
+    ['ListTable', 'ListToolbar', 'FilterSelect', 'SearchInput', 'IconButton', 'BulkBar', 'Pagination', 'SplitPanel', 'Avatar', 'StatusChip', 'RelativeTime', 'EmptyState', 'PanelHeader', 'PanelActions'].forEach((name) => {
       expect(target.ui[name]).toBe(kit[name]);
     });
-    expect(Object.keys(target.ui)).toHaveLength(12);
+    expect(Object.keys(target.ui)).toHaveLength(14);
     expect(window.SubtleFormsExtend.ui.ListTable).toBe(kit.ListTable);
   });
 });

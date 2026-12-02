@@ -24,7 +24,7 @@ import EmailActionDetails from '../components/EmailActionDetails';
 import ExtensionSlot from '../components/ExtensionSlot';
 import { getSlotItems } from '../../shared/extend';
 import { formatSiteDateTime, siteDateTitle } from '../utils/formatDate';
-import { EntryShell } from '../ui/kit';
+import { EntryShell, PanelActions } from '../ui/kit';
 import './SubmissionDetailPage.scss';
 
 // ─── Pipeline timeline helpers ──────────────────────────────────────────────
@@ -788,106 +788,71 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
   const pipeline = submissionStatus( submission.status );
 
   const actions = (
-    <div className='sf-sub-toolbar'>
-      <div className='sf-sub-toolbar__group' role='group' aria-label={ __( 'Browse submissions', 'subtleforms' ) }>
-        { embedded && (
-          <Button
-            size='compact'
-            icon={ <Icon.Close size={ 16 } /> }
-            label={ __( 'Close', 'subtleforms' ) }
-            showTooltip
-            onClick={ onBack }
-          />
-        ) }
-        <Button
-          size='compact'
-          icon={ <Icon.ChevronLeft size={ 16 } /> }
-          label={ __( 'Newer submission', 'subtleforms' ) }
-          showTooltip
-          disabled={ ! canPrev }
-          accessibleWhenDisabled
-          onClick={ () => navigate( 'prev' ) }
-        />
-        <Button
-          size='compact'
-          icon={ <Icon.ChevronRight size={ 16 } /> }
-          label={ __( 'Older submission', 'subtleforms' ) }
-          showTooltip
-          disabled={ ! canNext }
-          accessibleWhenDisabled
-          onClick={ () => navigate( 'next' ) }
-        />
-      </div>
-      <div className='sf-sub-toolbar__group' role='group' aria-label={ __( 'Submission actions', 'subtleforms' ) }>
-        {/* Buttons from add-ons (submission.actions slot). */}
-        <ExtensionSlot name='submission.actions' submission={ submission } />
-        <Button
-          size='compact'
-          icon={ isUnread ? <Icon.Eye size={ 16 } /> : <Icon.EyeOff size={ 16 } /> }
-          onClick={ handleReadToggle }
-          disabled={ updating }>
-          { isUnread ? __( 'Mark read', 'subtleforms' ) : __( 'Mark unread', 'subtleforms' ) }
-        </Button>
-        <Button
-          size='compact'
-          icon={ <Icon.Star size={ 16 } fill={ isStarred ? 'currentColor' : 'none' } /> }
-          isPressed={ isStarred }
-          aria-pressed={ isStarred }
-          disabled={ updating }
-          onClick={ handleStarToggle }>
-          { isStarred ? __( 'Starred', 'subtleforms' ) : __( 'Star', 'subtleforms' ) }
-        </Button>
-        { ! isTrashed && (
-          <Button
-            size='compact'
-            icon={ <Icon.Mail size={ 16 } /> }
-            disabled={ updating || resend.busy }
-            isBusy={ resend.busy }
-            onClick={ () => setConfirmResend( true ) }>
-            { __( 'Resend notifications', 'subtleforms' ) }
-          </Button>
-        ) }
-        { ! isTrashed && (
-          <Button
-            size='compact'
-            icon={ <Icon.AlertCircle size={ 16 } /> }
-            isPressed={ isFlagged }
-            disabled={ updating }
-            onClick={ () => handleStatusChange( nextReviewStatus( isFlagged ) ) }>
-            { isFlagged ? __( 'Flagged', 'subtleforms' ) : __( 'Flag', 'subtleforms' ) }
-          </Button>
-        ) }
-        { isTrashed && (
-          <Button
-            size='compact'
-            variant='secondary'
-            icon={ <Icon.Undo size={ 16 } /> }
-            disabled={ updating }
-            onClick={ handleRestore }>
-            { __( 'Restore', 'subtleforms' ) }
-          </Button>
-        ) }
-        { submission.status === 'spam' && (
-          <Button
-            size='compact'
-            variant='secondary'
-            icon={ <Icon.Undo size={ 16 } /> }
-            disabled={ updating }
-            onClick={ handleNotSpam }>
-            { __( 'Not spam', 'subtleforms' ) }
-          </Button>
-        ) }
-        <Button
-          size='compact'
-          isDestructive
-          icon={ <Icon.Trash size={ 16 } /> }
-          label={ isTrashed ? __( 'Delete permanently', 'subtleforms' ) : __( 'Move to Trash', 'subtleforms' ) }
-          showTooltip
-          disabled={ updating }
-          onClick={ () => ( isTrashed ? setConfirmDelete( true ) : handleDelete() ) }
-        />
-      </div>
-    </div>
+    <PanelActions
+      onClose={ embedded ? onBack : undefined }
+      onPrev={ () => navigate( 'prev' ) }
+      onNext={ () => navigate( 'next' ) }
+      canPrev={ canPrev }
+      canNext={ canNext }
+      prevLabel={ __( 'Newer submission', 'subtleforms' ) }
+      nextLabel={ __( 'Older submission', 'subtleforms' ) }
+      browseLabel={ __( 'Browse submissions', 'subtleforms' ) }
+      actionsLabel={ __( 'Submission actions', 'subtleforms' ) }
+      actions={ [
+        {
+          key: 'read',
+          label: isUnread ? __( 'Mark read', 'subtleforms' ) : __( 'Mark unread', 'subtleforms' ),
+          icon: isUnread ? <Icon.Eye size={ 16 } /> : <Icon.EyeOff size={ 16 } />,
+          onClick: handleReadToggle,
+          disabled: updating,
+        },
+        {
+          key: 'star',
+          label: isStarred ? __( 'Starred', 'subtleforms' ) : __( 'Star', 'subtleforms' ),
+          icon: <Icon.Star size={ 16 } fill={ isStarred ? 'currentColor' : 'none' } />,
+          pressed: isStarred,
+          disabled: updating,
+          onClick: handleStarToggle,
+        },
+        ! isTrashed && {
+          key: 'resend',
+          label: __( 'Resend notifications', 'subtleforms' ),
+          icon: <Icon.Mail size={ 16 } />,
+          disabled: updating || resend.busy,
+          busy: resend.busy,
+          onClick: () => setConfirmResend( true ),
+        },
+        ! isTrashed && {
+          key: 'flag',
+          label: isFlagged ? __( 'Flagged', 'subtleforms' ) : __( 'Flag', 'subtleforms' ),
+          icon: <Icon.AlertCircle size={ 16 } />,
+          pressed: isFlagged,
+          disabled: updating,
+          onClick: () => handleStatusChange( nextReviewStatus( isFlagged ) ),
+        },
+        isTrashed && {
+          key: 'restore',
+          label: __( 'Restore', 'subtleforms' ),
+          icon: <Icon.Undo size={ 16 } />,
+          variant: 'secondary',
+          disabled: updating,
+          onClick: handleRestore,
+        },
+        submission.status === 'spam' && {
+          key: 'not-spam',
+          label: __( 'Not spam', 'subtleforms' ),
+          icon: <Icon.Undo size={ 16 } />,
+          variant: 'secondary',
+          disabled: updating,
+          onClick: handleNotSpam,
+        },
+      ].filter( Boolean ) }
+      onDelete={ () => ( isTrashed ? setConfirmDelete( true ) : handleDelete() ) }
+      deleteLabel={ isTrashed ? __( 'Delete permanently', 'subtleforms' ) : __( 'Move to Trash', 'subtleforms' ) }
+      deleteDisabled={ updating }>
+      {/* Buttons from add-ons (submission.actions slot). */}
+      <ExtensionSlot name='submission.actions' submission={ submission } />
+    </PanelActions>
   );
 
   const answers = Object.entries( filteredPayload );
@@ -1226,7 +1191,7 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
     return (
       <EntryShell
         title={ heading }
-        subtitle={ sprintf(
+        meta={ sprintf(
           /* translators: 1: absolute date, 2: relative time */
           __( 'Received %1$s · %2$s', 'subtleforms' ),
           absDate,

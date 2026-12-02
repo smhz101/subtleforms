@@ -56,3 +56,19 @@
 		}
 	}
 }
+
+// The same search field outside the bar (add-on views).
+.components-search-control.sf-search-input {
+	min-width: 240px;
+
+	input[type='search'].components-search-control__input,
+	.components-input-control__input {
+		height: 32px;
+		min-height: 32px;
+	}
+
+	@media (max-width: 782px) {
+		min-width: 0;
+		width: 100%;
+	}
+}
