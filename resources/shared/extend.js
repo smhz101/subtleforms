@@ -664,14 +664,12 @@ export function getCrmService(slug) {
  *                     debounced 1500 ms and gets values without sensitive fields.
  */
 export function registerFormListener(id, def) {
-  if (id && def && (typeof def.onChange === 'function' || typeof def.onSubmitted === 'function')) {
-    store.formListeners[id] = def;
-  }
+  if (id && def) store.formListeners[id] = def;
 }
 
 /** Registered form listeners, in registration order. */
 export function getFormListeners() {
-  return Object.keys(store.formListeners).map((id) => store.formListeners[id]);
+  return Object.values(store.formListeners);
 }
 
 /**
@@ -681,14 +679,12 @@ export function getFormListeners() {
  * @param {Function} fn async ({ formId, instanceId, url }) => ({ values, step, message } | null)
  */
 export function registerFormInitializer(id, fn) {
-  if (id && typeof fn === 'function') {
-    store.formInitializers[id] = fn;
-  }
+  if (id && typeof fn === 'function') store.formInitializers[id] = fn;
 }
 
 /** Registered form initializers, in registration order. */
 export function getFormInitializers() {
-  return Object.keys(store.formInitializers).map((id) => store.formInitializers[id]);
+  return Object.values(store.formInitializers);
 }
 
 root.SubtleFormsExtend = Object.assign(root.SubtleFormsExtend || {}, {

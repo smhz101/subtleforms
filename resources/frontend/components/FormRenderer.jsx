@@ -22,10 +22,8 @@ import { FormContext } from './fields/contexts';
 import { claimInstance, releaseInstance } from '../utils/formInstance';
 import { draftKeeper, clearDraft } from '../utils/useFormDraft';
 import { revealField } from '../utils/revealField';
-import { useFormListeners, notifySubmitted, runInitializers, hasInitializers } from '../utils/formExtensions';
-import { allowed } from '../utils/sensitiveFields';
-import FormActions from './FormActions';
-import { getFormWrappers } from '../../shared/extend';
+import { useFormListeners, notifySubmitted, runInitializers, hasInitializers, formListeners } from '../utils/formExtensions';
+import { getFormWrappers, getSlotItems } from '../../shared/extend';
 import { lazyField, loadFieldsFor, fieldsReadyFor } from './fields/lazyFields';
 import { readInlineFormData } from '../utils/inlineData';
 import {
@@ -69,6 +67,8 @@ function ConversationalLoading() {
 }
 
 // One question at a time is its own download (2.6.0).
+// Items add-ons put next to Submit and Next: its own download, fetched only when one is registered (2.14.0).
+const FormActions = lazyField('actions', 'default', () => null);
 const ConversationalFormRenderer = lazyField('conversational', 'default', ConversationalLoading);
 
 export default function FormRenderer({
@@ -139,10 +139,13 @@ export default function FormRenderer({
   // of the same form gets 1 again. The builder canvas and Preview show one copy
   // and are drawn again on edits, so they never claim a number (formInstance.js).
   const [instance, setInstance] = useState(1);
+  // True once the number above is the real one (initializers need it).
+  const [claimed, setClaimed] = useState(false);
   useLayoutEffect(() => {
     if (preview) return undefined;
     const n = claimInstance(formId);
     setInstance(n);
+    setClaimed(true);
     return () => releaseInstance(formId, n);
   }, [formId, preview]);
   const honeypotId = `subtleforms-hp-${formId}-${honeypotSuffix}`;
@@ -310,40 +313,28 @@ export default function FormRenderer({
 
   // Add-ons can prefill the form before it is first drawn (2.14.0).
   useEffect(() => {
-    if (!initPending || loading || !schema) return undefined;
+    if (!initPending || loading || !schema || !claimed) return undefined;
     if (isConversational) {
       setInitPending(false);
       return undefined;
     }
     let active = true;
-    runInitializers({ formId, instanceId: instance, url: window.location.href }, schema, steps.length).then((init) => {
-      if (!active) return;
-      if (init) {
-        if (Object.keys(init.values).length) setValues((prev) => ({ ...prev, ...init.values }));
-        if (init.step !== null) setCurrentStepIndex(init.step);
-        if (init.message) setNotice(init.message);
-      }
-      setInitPending(false);
-    });
+    const on = (set) => (v) => active && set(v);
+    runInitializers(
+      { formId, instanceId: instance, url: window.location.href },
+      schema,
+      steps.length,
+      { setValues: on(setValues), setStep: on(setCurrentStepIndex), setNotice: on(setNotice) }
+    ).then(() => active && setInitPending(false));
     return () => {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initPending, loading, schema, instance]);
+  }, [initPending, loading, schema, claimed]);
 
-  // Add-ons hear about changes and the step (2.14.0).
-  useFormListeners({
-    enabled: !preview && !isConversational && !submitSuccess && !initPending,
-    formId,
-    instance,
-    schema,
-    values,
-    step: currentStepIndex,
-    stepCount: Math.max(1, steps.length),
-  });
   const valuesRef = useRef(values);
   valuesRef.current = values;
-  const getValues = useCallback(() => allowed(valuesRef.current, schema), [schema]);
+  const rawValues = useCallback(() => valuesRef.current, []);
 
   // Get fields to render
   const fieldsToRender = useMemo(() => {
@@ -1310,6 +1301,15 @@ export default function FormRenderer({
         {liveMessage}
       </div>
       {draftKeeper(draft)}
+      {formListeners({
+        enabled: !preview && !isConversational && !submitSuccess && !initPending,
+        formId,
+        instance,
+        schema,
+        values,
+        step: currentStepIndex,
+        stepCount: Math.max(1, steps.length),
+      })}
 
       {notice && (
         <p role='status' aria-live='polite' className='subtleforms-notice'>
@@ -1460,14 +1460,17 @@ export default function FormRenderer({
                   __('Submit', 'subtleforms')}
             </button>
           )}
+          {getSlotItems('form.actions').length > 0 && (
           <FormActions
             formId={formId}
             instanceId={instance}
-            getValues={getValues}
+            rawValues={rawValues}
+            schema={schema}
             step={currentStepIndex}
             stepCount={Math.max(1, steps.length)}
             setNotice={setNotice}
           />
+          )}
         </div>
       </form>
       ))}

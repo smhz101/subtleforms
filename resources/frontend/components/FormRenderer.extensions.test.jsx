@@ -144,6 +144,14 @@ describe('form extension points (2.14.0)', () => {
     expect(input(container, 'secret').value).toBe('');
   });
 
+  it('runs initializers once per copy of a form, with the copy number', async () => {
+    const init = jest.fn(async () => null);
+    registerFormInitializer('t', init);
+    await mountForm();
+    await mountForm();
+    expect(init.mock.calls.map(([c]) => c.instanceId)).toEqual([1, 2]);
+  });
+
   it('draws nothing until the initializers are done', async () => {
     let finish;
     registerFormInitializer('t', () => new Promise((r) => { finish = r; }));
