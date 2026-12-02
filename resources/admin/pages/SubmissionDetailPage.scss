@@ -729,7 +729,10 @@ $pipe-status-colors: (
 		border-bottom: 1px solid var(--sf-border);
 	}
 
+	// The heading takes its own row, so the action bar sits under it however
+	// few buttons it has.
 	&__heading {
+		flex: 1 1 100%;
 		min-width: 0;
 
 		h2 {

@@ -239,13 +239,21 @@ describe('PanelHeader and PanelActions', () => {
   });
 });
 
+describe('IconAction', () => {
+  test('is the row icon button', () => {
+    draw(createElement(kit.IconAction, { label: 'Delete', icon: null, isDestructive: true, onClick() {} }));
+    const button = host.querySelector('button.sf-icon-action.is-destructive');
+    expect(button.getAttribute('aria-label')).toBe('Delete');
+  });
+});
+
 describe('window.SubtleFormsExtend.ui', () => {
   test('hands out the kit components, not copies', () => {
     const target = exposeUi({});
-    ['ListTable', 'ListToolbar', 'FilterSelect', 'SearchInput', 'IconButton', 'BulkBar', 'Pagination', 'SplitPanel', 'Avatar', 'StatusChip', 'RelativeTime', 'EmptyState', 'PanelHeader', 'PanelActions'].forEach((name) => {
+    ['ListTable', 'ListToolbar', 'FilterSelect', 'SearchInput', 'IconButton', 'BulkBar', 'Pagination', 'SplitPanel', 'Avatar', 'StatusChip', 'RelativeTime', 'EmptyState', 'PanelHeader', 'PanelActions', 'IconAction'].forEach((name) => {
       expect(target.ui[name]).toBe(kit[name]);
     });
-    expect(Object.keys(target.ui)).toHaveLength(14);
+    expect(Object.keys(target.ui)).toHaveLength(15);
     expect(window.SubtleFormsExtend.ui.ListTable).toBe(kit.ListTable);
   });
 });

@@ -255,6 +255,7 @@ A view an add-on adds to SubtleForms > Submissions (slot `submissions.views`) sh
 | `StatusChip` | `tone` (`success`, `neutral`, `warning`, `danger` or `info`), `label`, `title`. |
 | `RelativeTime` | `date` (`YYYY-MM-DD HH:MM:SS` in UTC, or ISO): "7 hours ago", the full date in the tooltip. |
 | `EmptyState` | `title`, `text`, `action` (a node), `icon`. |
+| `IconAction` | `label` (accessible name and tooltip), `icon`, `onClick`, `pressed`, `isDestructive` (red on hover), `disabled`, `className`. The icon-only button of a list row (view, star, trash). |
 
 ```js
 const { ListToolbar, SearchInput, ListTable, Pagination, SplitPanel, Avatar, StatusChip, RelativeTime, EmptyState } =

@@ -10,11 +10,12 @@ import { Button, SelectControl, SearchControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import clsx from 'clsx';
 import DataTable, { BulkBar, FullPagination } from '../../components/DataTable';
+import IconAction from '../../components/IconAction';
 import ActionBar from '../../components/ActionBar';
 import Icon from '../Icon';
 import { timeAgo, siteDateTitle } from '../../utils/formatDate';
 
-export { BulkBar };
+export { BulkBar, IconAction };
 
 /** The toolbar row under the tabs: `left` and `right` content. */
 export const ListToolbar = ActionBar;
