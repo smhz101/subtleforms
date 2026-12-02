@@ -74,6 +74,7 @@ describe('form extension points (2.14.0)', () => {
     store.formInitializers = {};
     delete store.slots['form.actions'];
     delete store.slots['form.actions.after'];
+    delete store.slots['form.confirmation.after'];
     jest.useRealTimers();
   });
 
@@ -280,5 +281,60 @@ describe('form extension points (2.14.0)', () => {
     await type(input(container, 'first'), 'Ann');
     expect(input(container, 'first').value).toBe('Ann');
     spy.mockRestore();
+  });
+  describe('form.confirmation.after (2.15.0)', () => {
+    const submit = async (container) => {
+      await type(input(container, 'first'), 'Ann');
+      await type(input(container, 'secret'), 'hunter2');
+      await click(container.querySelector('.subtleforms-button-next'));
+      await type(input(container, 'second'), 'Bo');
+      await advance(2000);
+      await click(container.querySelector('button[type="submit"]'));
+      await click(container.querySelector('button[type="submit"]'));
+      await advance(10000);
+    };
+
+    it('draws under the message after submit with stripped values', async () => {
+      const seen = [];
+      registerSlotItem('form.confirmation.after', 't', {
+        component: (props) => { seen.push(props); return <p className='probe-conf'>poll</p>; },
+      });
+      const { container } = await mountForm();
+      expect(container.querySelector('.probe-conf')).toBeNull();
+      await submit(container);
+      const msg = container.querySelector('.subtleforms-success-message');
+      expect(msg.nextElementSibling.querySelector('.probe-conf')).not.toBeNull();
+      expect(seen[0]).toEqual({ formId: 61, instanceId: 1, entryId: 9, values: { first: 'Ann', second: 'Bo' } });
+    });
+
+    it('draws nothing when nothing is registered', async () => {
+      const { container } = await mountForm();
+      await submit(container);
+      expect(container.querySelector('.subtleforms-success')).not.toBeNull();
+      expect(container.querySelector('.subtleforms-confirmation-after')).toBeNull();
+    });
+
+    it('is not drawn for a redirect confirmation', async () => {
+      global.fetch = jest.fn(async (url) =>
+        String(url).includes('/submit')
+          ? reply(200, { data: { success: true, submission_id: 9, confirmation: { type: 'redirect', redirectUrl: 'https://example.test/' } } })
+          : reply(200, { data: { spam_token: 't1.1700000000.61.x' } })
+      );
+      registerSlotItem('form.confirmation.after', 't', { component: () => <p className='probe-conf'>poll</p> });
+      const { container } = await mountForm();
+      await submit(container);
+      expect(container.querySelector('.probe-conf')).toBeNull();
+    });
+
+    it('a crashing item does not remove the message', async () => {
+      const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      registerSlotItem('form.confirmation.after', 'bad', { component: () => { throw new Error('boom'); } });
+      registerSlotItem('form.confirmation.after', 'ok', { component: () => <p className='probe-conf'>ok</p> });
+      const { container } = await mountForm();
+      await submit(container);
+      expect(container.querySelector('.subtleforms-success-message')).not.toBeNull();
+      expect(container.querySelector('.probe-conf')).not.toBeNull();
+      spy.mockRestore();
+    });
   });
 });

@@ -27,6 +27,7 @@ import { draftKeeper, clearDraft } from '../utils/useFormDraft';
 import { formListeners, notifySubmitted } from '../utils/formExtensions';
 import { messageParagraphs } from '../../shared/safeLinks';
 import ConfirmationText from './ConfirmationText';
+import ConfirmationAfter from './ConfirmationAfter';
 
 /**
  * ConversationalFormRenderer - Renders form one question at a time
@@ -59,6 +60,7 @@ export default function ConversationalFormRenderer({
   const [submitError, setSubmitError] = useState(null);
   // Confirmation chosen by the server (2.1: conditional confirmations).
   const [confirmation, setConfirmation] = useState(null);
+  const [sent, setSent] = useState(null);
 
   // Tell the page the form was sent (add-ons listen for it).
   useEffect(() => {
@@ -405,6 +407,7 @@ export default function ConversationalFormRenderer({
               : null
           );
           clearDraft(formId, instance);
+          setSent({ entryId: result.data.submission_id || '', values: { ...values } });
           setSubmitSuccess(true);
           setValues({});
           setCurrentIndex(0);
@@ -461,6 +464,7 @@ export default function ConversationalFormRenderer({
                 )}
             </p>
           )}
+          <ConfirmationAfter sent={sent} schema={schema} formId={formId} instanceId={instance} />
         </div>
       </div>
     );

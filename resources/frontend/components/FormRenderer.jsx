@@ -24,6 +24,7 @@ import { draftKeeper, clearDraft } from '../utils/useFormDraft';
 import { revealField } from '../utils/revealField';
 import { useFormListeners, notifySubmitted, runInitializers, hasInitializers, formListeners } from '../utils/formExtensions';
 import { getFormWrappers, getSlotItems } from '../../shared/extend';
+import ConfirmationAfter from './ConfirmationAfter';
 import { lazyField, loadFieldsFor, fieldsReadyFor } from './fields/lazyFields';
 import { readInlineFormData } from '../utils/inlineData';
 import {
@@ -103,6 +104,8 @@ export default function FormRenderer({
   const classicPostedRef = useRef(false);
   const [submitError, setSubmitError] = useState(null);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  // Entry id and answers of the last inline confirmation, for form.confirmation.after.
+  const [sent, setSent] = useState(null);
   // What the visitor sees after submitting (2.0 per-form confirmation).
   const [confirmationView, setConfirmationView] = useState(null);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
@@ -1020,6 +1023,7 @@ export default function FormRenderer({
             allowAnother: !!conf.allowAnother,
           });
           clearDraft(formId, instance);
+          setSent(redirectTo ? null : { entryId: result.data.submission_id || '', values: { ...values } });
           setSubmitSuccess(true);
           setSubmitCount((n) => n + 1);
           setValues({ ...defaultValues });
@@ -1155,6 +1159,7 @@ export default function FormRenderer({
         allowAnother: !!conf.allowAnother,
       });
       clearDraft(formId, instance);
+      setSent({ entryId: outcome.submissionId || '', values: outcome.values || {} });
       setSubmitSuccess(true);
       return;
     }
@@ -1227,6 +1232,7 @@ export default function FormRenderer({
             </button>
           )}
         </div>
+        <ConfirmationAfter sent={sent} schema={schema} formId={formId} instanceId={instance} />
       </div>
     );
   }
