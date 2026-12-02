@@ -9,6 +9,7 @@ import './components/integrations/serviceTiles/expose';
 import './components/integrations/connectionStepsExpose';
 import './components/integrations/emailMarketing/expose';
 import './components/sectionPanel/expose';
+import './ui/kit/expose';
 import './components/pageHeader/expose';
 // The shared query client and hooks, for add-ons (since 2.8.0, add-ons feature-detect it).
 import './data/expose';

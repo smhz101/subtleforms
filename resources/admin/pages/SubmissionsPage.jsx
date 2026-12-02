@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect, useCallback, Suspense } from '@wordpress/element';
-import { SearchControl, SelectControl } from '@wordpress/components';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '../components/navigation';
 import { __ } from '@wordpress/i18n';
@@ -9,6 +8,7 @@ import { extColumns, isExtKey, withExtVisible, readHiddenExt, saveHiddenExt } fr
 import SubmissionsTable, { ALL_COLUMNS, DEFAULT_VISIBLE, COLUMN_LABELS } from '../components/SubmissionsTable';
 import useRealTimeUpdates from '../hooks/useRealTimeUpdates';
 import { Icon } from '../ui';
+import { SplitPanel, FilterSelect, SearchInput, IconButton } from '../ui/kit';
 import { apiPost } from '../utils/api';
 import { useFormTitles, useSettings } from '../data';
 import SubmissionsFormFilter from '../components/SubmissionsFormFilter';
@@ -465,13 +465,9 @@ export default function SubmissionsPage({ formId }) {
             </Button>
           )}
           <div className='sf-sub-gear' ref={gearRef}>
-            <Button
-              variant='secondary'
-              className='sf-sub-gear__toggle'
-              icon={<Icon.Settings size={16} />}
+            <IconButton
               label={__('Display options', 'subtleforms')}
-              showTooltip
-              aria-expanded={gearOpen}
+              expanded={gearOpen}
               onClick={() => setGearOpen((open) => !open)}
             />
             {gearOpen && (
@@ -604,12 +600,10 @@ export default function SubmissionsPage({ formId }) {
               {hasActiveFilters && <span className='sf-filter-dot' aria-hidden='true' />}
             </Button>
           )}
-          <SearchControl
+          <SearchInput
             value={search}
             onChange={handleSearchChange}
             placeholder={__('Search submissions', 'subtleforms')}
-            __nextHasNoMarginBottom
-            size='compact'
           />
         </div>
         )
@@ -618,15 +612,14 @@ export default function SubmissionsPage({ formId }) {
       {!formId && !activeView && showFilters && (
         <div className='sf-filter-bar'>
           <SubmissionsFormFilter forms={forms} value={selectedFormId} onChange={setSelectedFormId} />
-          <SelectControl
+          <FilterSelect
             label={__('Date Range', 'subtleforms')}
             value={dateRange}
             options={dateRangeOptions}
             onChange={changeDateRange}
-            className='sf-filter-control'
-            style={{ minWidth: '200px' }}
+            minWidth={200}
           />
-          <SelectControl
+          <FilterSelect
             label={__('Result', 'subtleforms')}
             value={processingStatus}
             options={[
@@ -638,8 +631,7 @@ export default function SubmissionsPage({ formId }) {
               { label: __('Preview (test entries)', 'subtleforms'), value: 'preview' },
             ]}
             onChange={setProcessingStatus}
-            className='sf-filter-control'
-            style={{ minWidth: '180px' }}
+            minWidth={180}
           />
           {hasActiveFilters && (
             <Button
@@ -673,8 +665,10 @@ export default function SubmissionsPage({ formId }) {
           <activeView.component />
         </SlotItemBoundary>
       ) : (
-      <div className={`sf-inbox sf-inbox--${view.reading_pane}${openId ? ' is-open' : ''}`}>
-        <div className='sf-inbox__list'>
+      <SplitPanel
+        position={view.reading_pane}
+        open={!!openId}
+        list={
           <SubmissionsTable
             ref={submissionsTableRef}
             formId={selectedFormId !== 'all' ? parseInt(selectedFormId) : formId}
@@ -699,36 +693,30 @@ export default function SubmissionsPage({ formId }) {
               selectEntry(submission.id);
             }}
           />
-        </div>
-        {split && (
-          <aside className='sf-inbox__pane' aria-hidden={!openId}>
-            {openId ? (
-              <Suspense
-                fallback={
-                  <div className='sf-inbox-entry sf-inbox-entry--state' role='status'>
-                    {__('Loading submission…', 'subtleforms')}
-                  </div>
-                }>
-                <SubmissionDetailPage
-                  embedded
-                  submissionId={openId}
-                  formId={selectedFormId !== 'all' ? parseInt(selectedFormId, 10) : formId}
-                  onBack={closePane}
-                  onEntryChanged={() => submissionsTableRef.current?.removeEntry?.(openId)}
-                  onEntryUpdated={entryUpdated}
-                  listPatch={listPatch}
-                  onBrowse={{
-                    hasPrev: neighbors.hasPrev,
-                    hasNext: neighbors.hasNext,
-                    onPrev: () => browseEntry('prev'),
-                    onNext: () => browseEntry('next'),
-                  }}
-                />
-              </Suspense>
-            ) : null}
-          </aside>
-        )}
-      </div>
+        }>
+        <Suspense
+          fallback={
+            <div className='sf-inbox-entry sf-inbox-entry--state' role='status'>
+              {__('Loading submission…', 'subtleforms')}
+            </div>
+          }>
+          <SubmissionDetailPage
+            embedded
+            submissionId={openId}
+            formId={selectedFormId !== 'all' ? parseInt(selectedFormId, 10) : formId}
+            onBack={closePane}
+            onEntryChanged={() => submissionsTableRef.current?.removeEntry?.(openId)}
+            onEntryUpdated={entryUpdated}
+            listPatch={listPatch}
+            onBrowse={{
+              hasPrev: neighbors.hasPrev,
+              hasNext: neighbors.hasNext,
+              onPrev: () => browseEntry('prev'),
+              onNext: () => browseEntry('next'),
+            }}
+          />
+        </Suspense>
+      </SplitPanel>
       )}
     </AdminShell>
   );

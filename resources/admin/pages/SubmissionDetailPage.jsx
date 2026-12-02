@@ -24,6 +24,7 @@ import EmailActionDetails from '../components/EmailActionDetails';
 import ExtensionSlot from '../components/ExtensionSlot';
 import { getSlotItems } from '../../shared/extend';
 import { formatSiteDateTime, siteDateTitle } from '../utils/formatDate';
+import { EntryShell } from '../ui/kit';
 import './SubmissionDetailPage.scss';
 
 // ─── Pipeline timeline helpers ──────────────────────────────────────────────
@@ -1223,23 +1224,17 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
 
   if (embedded) {
     return (
-      <div className='sf-inbox-entry'>
-        <header className='sf-inbox-entry__bar'>
-          <div className='sf-inbox-entry__heading'>
-            <h2>{ heading }</h2>
-            <p>
-              { sprintf(
-                /* translators: 1: absolute date, 2: relative time */
-                __( 'Received %1$s · %2$s', 'subtleforms' ),
-                absDate,
-                relDate
-              ) }
-            </p>
-          </div>
-          { actions }
-        </header>
-        <div className='sf-inbox-entry__body'>{ entry }</div>
-      </div>
+      <EntryShell
+        title={ heading }
+        subtitle={ sprintf(
+          /* translators: 1: absolute date, 2: relative time */
+          __( 'Received %1$s · %2$s', 'subtleforms' ),
+          absDate,
+          relDate
+        ) }
+        actions={ actions }>
+        { entry }
+      </EntryShell>
     );
   }
 

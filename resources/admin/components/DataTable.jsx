@@ -91,7 +91,7 @@ const PER_PAGE_OPTIONS = [10, 20, 50, 100];
  * icon are icon-only ghost buttons with tooltips; the rest sit in a More menu.
  * The bar wraps instead of scrolling.
  */
-function BulkBar({ count, actions, selectedItems, onClear, children }) {
+export function BulkBar({ count, actions, selectedItems, onClear, children }) {
   const inline = actions.filter((action) => !action.inMenu);
   const menu = actions.filter((action) => action.inMenu);
   return (
@@ -243,7 +243,7 @@ function CompactPagination({ currentPage, totalPages, perPage, totalItems, onPag
  * Full footer: "1–20 of 739" with the rows-per-page select, then previous,
  * "Page 1 of 37" and next.
  */
-function FullPagination({ currentPage, totalPages, perPage, totalItems, onPageChange, onPerPageChange }) {
+export function FullPagination({ currentPage, totalPages, perPage, totalItems, onPageChange, onPerPageChange }) {
   return (
     <div className='sf-data-table__pagination'>
       <div className='sf-data-table__pagination-info'>
