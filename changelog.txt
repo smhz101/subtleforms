@@ -4,6 +4,9 @@ This file keeps the full release history. readme.txt lists only the latest versi
 
 == Changelog ==
 
+= 2.14.0 - 2026-12-02 =
+* New: Add-ons can listen to a published form, prefill it before it is drawn, add buttons beside Submit and Next, add a notice or panel below them, and add a tab to the Submissions screen.
+
 = 2.13.0 - 2026-12-01 =
 * New: SubtleForms now ships a Loco Translate bundle config, and the admin app and block editor texts are translated from the site .mo file (for example one made with Loco Translate) when no JavaScript translation file exists.
 * New: The visitor's receipt is sent in the language the form was submitted in, also when the email is queued and sent later. The entry keeps the language when it differs from the site language, and the entry detail shows it.
