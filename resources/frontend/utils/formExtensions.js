@@ -75,14 +75,20 @@ export const hasInitializers = () => getFormInitializers().length > 0;
 export function runInitializers(context, schema, stepCount) {
   const fns = getFormInitializers();
   if (!fns.length) return Promise.resolve(null);
-  return Promise.all(fns.map((fn) => runOne(fn, context))).then((results) => {
-    const first = results.find((r) => r && typeof r === 'object');
-    if (!first) return null;
-    const n = Number(first.step);
-    return {
-      values: first.values && typeof first.values === 'object' ? allowed(first.values, schema) : {},
-      step: Number.isInteger(n) && n >= 0 && n < stepCount ? n : null,
-      message: typeof first.message === 'string' ? first.message.trim() : '',
-    };
-  });
+  const runs = fns.map((fn) => runOne(fn, context));
+  // In registration order, so a later slow initializer is not waited for once an earlier one answered.
+  return (async () => {
+    for (const run of runs) {
+      const first = await run;
+      if (first && typeof first === 'object') {
+        const n = Number(first.step);
+        return {
+          values: first.values && typeof first.values === 'object' ? allowed(first.values, schema) : {},
+          step: Number.isInteger(n) && n >= 0 && n < stepCount ? n : null,
+          message: typeof first.message === 'string' ? first.message.trim() : '',
+        };
+      }
+    }
+    return null;
+  })();
 }

@@ -171,6 +171,21 @@ describe('form extension points (2.14.0)', () => {
     expect(input(container, 'first').value).toBe('C');
   });
 
+  it('does not wait for a later initializer once an earlier one answered', async () => {
+    registerFormInitializer('a', async () => ({ values: { first: 'A' } }));
+    registerFormInitializer('b', () => new Promise(() => {}));
+    const { container } = await mountForm();
+    expect(input(container, 'first').value).toBe('A');
+  });
+
+  it('shows the load error, not a blank form, when the schema fails with an initializer registered', async () => {
+    registerFormInitializer('t', async () => null);
+    global.fetch = jest.fn(async () => reply(500, {}));
+    const { container } = await mount(FormRenderer, {});
+    await advance(100);
+    expect(container.querySelector('.subtleforms-error').textContent).toBe('Failed to load form.');
+  });
+
   it('draws form.actions items next to Next and Submit with their props', async () => {
     const seen = [];
     registerSlotItem('form.actions', 't', {

@@ -1180,7 +1180,7 @@ export default function FormRenderer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [schema]);
 
-  if (loading || initPending) {
+  if (loading || (initPending && !error)) {
     // Keep the server outline (or an empty container) instead of flashing
     // a loading line over a wiped mount.
     return null;
