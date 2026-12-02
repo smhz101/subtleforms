@@ -20,7 +20,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { useDispatch } from '@wordpress/data';
 import { store as noticesStore } from '@wordpress/notices';
 import clsx from 'clsx';
-import DataTable from './DataTable';
+import { ListTable, Avatar, StatusChip, RelativeTime, EmptyState } from '../ui/kit';
 import { ConfirmModal } from '../modals';
 import { apiGet } from '../utils/api';
 import { apiClient, useSettings } from '../data';
@@ -30,7 +30,6 @@ import { Icon } from '../ui';
 import { keepRowsAfterFailedLoad, listQueryKey } from '../utils/failedLoad';
 import { startCsvDownload, startCsvDownloadOfIds } from '../utils/csvExport';
 import { entrySender } from '../utils/entrySender';
-import { timeAgo, siteDateTitle } from '../utils/formatDate';
 import { matchFilters, matchBulkBody, MATCH_ACTIONS, MATCH_DESTRUCTIVE } from '../utils/bulkMatch';
 import { entryAfter } from '../utils/tabCounts';
 import useElementWidth from '../hooks/useElementWidth';
@@ -741,9 +740,7 @@ const SubmissionsTable = forwardRef(
         <div className={clsx('sf-sub-compact', { 'is-unread': isUnread })}>
           <div className='sf-sub-compact__line'>
             <span className='sf-sub-entry__dot' aria-hidden='true' />
-            <span className='sf-sub-entry__avatar' aria-hidden='true' title={sender}>
-              {sender.trim().charAt(0).toUpperCase()}
-            </span>
+            <Avatar name={sender} title={sender} />
             <span className='sf-sub-compact__text'>
               <span className='sf-sub-compact__title' title={title}>
                 {title}
@@ -765,10 +762,8 @@ const SubmissionsTable = forwardRef(
             <span className='sf-sub-entry__id'>#{submission.id}</span>
           </div>
           <div className='sf-sub-compact__meta'>
-            <span className={clsx('sf-pill', 'sf-pill--dot', config.cls)}>{config.label}</span>
-            <time className='sf-sub-time' title={siteDateTitle(submission.created_at)} dateTime={submission.created_at}>
-              {timeAgo(submission.created_at)}
-            </time>
+            <StatusChip className={config.cls} label={config.label} />
+            <RelativeTime date={submission.created_at} />
             {renderActions(submission)}
           </div>
         </div>
@@ -788,9 +783,7 @@ const SubmissionsTable = forwardRef(
             <span
               className={clsx('sf-sub-entry', { 'is-unread': isUnread })}>
               <span className='sf-sub-entry__dot' aria-hidden='true' />
-              <span className='sf-sub-entry__avatar' aria-hidden='true'>
-                {(name || email || __('Anonymous', 'subtleforms')).trim().charAt(0).toUpperCase()}
-              </span>
+              <Avatar name={name || email} />
               <span className='sf-sub-entry__text'>
                 <span className='sf-sub-entry__name'>
                   {name || email || __('Anonymous', 'subtleforms')}
@@ -831,11 +824,7 @@ const SubmissionsTable = forwardRef(
         sortable: true,
         render: (status) => {
           const config = submissionStatus(status);
-          return (
-            <span className={clsx('sf-pill', 'sf-pill--dot', config.cls)}>
-              {config.label}
-            </span>
-          );
+          return <StatusChip className={config.cls} label={config.label} />;
         },
       },
       ...extColumns().map(({ key, title, component: Cell }) => ({
@@ -865,11 +854,7 @@ const SubmissionsTable = forwardRef(
         key: 'created_at',
         title: __('Received', 'subtleforms'),
         sortable: true,
-        render: (createdAt) => (
-          <time className='sf-sub-time' title={siteDateTitle(createdAt)} dateTime={createdAt}>
-            {timeAgo(createdAt)}
-          </time>
-        ),
+        render: (createdAt) => <RelativeTime date={createdAt} />,
       },
       {
         key: 'actions',
@@ -908,187 +893,180 @@ const SubmissionsTable = forwardRef(
     );
 
     return (
-      <div
-        ref={rootRef}
-        className={`sf-submissions-table${
-          density === 'comfortable' || density === 'compact' ? ` sf-submissions-table--${density}` : ''
-        }${compact ? ' is-compact' : ''}${narrow ? ' is-narrow' : ''}`}>
-        {error && buffer.length > 0 && (
-          <Notice status='error' isDismissible={false}>
-            {error}{' '}
-            <Button variant='link' onClick={loadFresh}>
-              {__('Retry', 'subtleforms')}
-            </Button>
-          </Notice>
+      <ListTable
+        wrapperRef={rootRef}
+        density={density}
+        narrow={narrow}
+        notice={
+          error && buffer.length > 0 ? (
+            <Notice status='error' isDismissible={false}>
+              {error}{' '}
+              <Button variant='link' onClick={loadFresh}>
+                {__('Retry', 'subtleforms')}
+              </Button>
+            </Notice>
+          ) : null
+        }
+        columns={columns}
+        rows={displayedRows}
+        totalItems={totalItems}
+        currentPage={currentPage}
+        perPage={perPage}
+        sort={{ key: sortBy, direction: sortDirection }}
+        activeRowKey={readingId}
+        onSort={handleSort}
+        onPageChange={handlePageChange}
+        onPerPageChange={handlePerPageChange}
+        loading={loading}
+        empty={
+          <EmptyState
+            title={formId ? __('No entries yet', 'subtleforms') : __('No submissions here', 'subtleforms')}
+            text={
+              formId
+                ? __('Publish the form and add it to a page with the SubtleForms block or its shortcode. Entries appear here as they arrive.', 'subtleforms')
+                : __('Entries show up the moment a visitor sends one of your forms. Try another tab or clear the filters.', 'subtleforms')
+            }
+          />
+        }
+        onRowClick={handleRowClick}
+        rowClassName={getRowClassName}
+        compact={compact}
+        alwaysShowPagination
+        virtualize={false}
+        renderCompactRow={renderCompactRow}
+        selected={selectedSubmissions}
+        onSelect={(ids) => {
+          setAllMatching(false);
+          setSelectedSubmissions(ids);
+        }}
+        allMatching={allMatching}
+        onSelectAllMatching={() => setAllMatching(true)}
+        onClearAllMatching={() => setAllMatching(false)}
+        bulkActions={withMatching(
+          inTrash
+            ? [
+                {
+                  key: 'restore',
+                  label: __('Restore', 'subtleforms'),
+                  icon: <Icon.Undo size={16} />,
+                  onClick: restoreEntries,
+                },
+                {
+                  key: 'delete',
+                  label: __('Delete permanently', 'subtleforms'),
+                  icon: <Icon.Trash size={16} />,
+                  onClick: handleBulkDelete,
+                  busy: noticesBusy === 'bulk',
+                  isDestructive: true,
+                },
+              ]
+            : [
+                {
+                  key: 'read',
+                  label: __('Mark read', 'subtleforms'),
+                  icon: <Icon.MailOpen size={16} />,
+                  onClick: (ids) => handleBulkMarkStatus(ids, 'read'),
+                },
+                {
+                  key: 'unread',
+                  label: __('Mark unread', 'subtleforms'),
+                  icon: <Icon.Mail size={16} />,
+                  onClick: (ids) => handleBulkMarkStatus(ids, 'unread'),
+                },
+                {
+                  key: 'star',
+                  label: __('Star', 'subtleforms'),
+                  icon: <Icon.Star size={16} />,
+                  onClick: (ids) => handleBulkMarkStatus(ids, 'star'),
+                },
+                {
+                  key: 'unstar',
+                  label: __('Remove star', 'subtleforms'),
+                  icon: <Icon.StarOff size={16} />,
+                  onClick: (ids) => handleBulkMarkStatus(ids, 'unstar'),
+                },
+                statusFilter === 'spam'
+                  ? {
+                      key: 'not-spam',
+                      label: __('Not spam', 'subtleforms'),
+                      icon: <Icon.Undo size={16} />,
+                      onClick: (ids) => handleBulkMarkStatus(ids, 'restore'),
+                    }
+                  : {
+                      key: 'spam',
+                      label: __('Mark as spam', 'subtleforms'),
+                      icon: <Icon.ShieldAlert size={16} />,
+                      onClick: (ids) => handleBulkMarkStatus(ids, 'spam'),
+                    },
+                {
+                  key: 'export',
+                  label: __('Export selected (CSV)', 'subtleforms'),
+                  icon: <Icon.Download size={16} />,
+                  onClick: handleExportSelected,
+                },
+                {
+                  key: 'trash',
+                  label: hardDelete ? __('Delete permanently', 'subtleforms') : __('Move to Trash', 'subtleforms'),
+                  icon: <Icon.Trash size={16} />,
+                  onClick: hardDelete ? handleBulkDelete : trashEntries,
+                  busy: hardDelete && noticesBusy === 'bulk',
+                  isDestructive: true,
+                },
+                {
+                  key: 'flagged',
+                  label: __('Mark as flagged', 'subtleforms'),
+                  inMenu: true,
+                  onClick: (ids) => handleBulkMarkStatus(ids, 'flagged'),
+                },
+              ]
+        )}>
+      <ConfirmModal
+        isOpen={!!matchConfirm}
+        onClose={() => setMatchConfirm(null)}
+        notices={matchConfirm === 'delete' ? deleteNotices : []}
+        title={__('Apply to all matching entries', 'subtleforms')}
+        message={sprintf(
+          /* translators: %s: number of entries, with thousands separators */
+          __('Apply this to %s entries?', 'subtleforms'),
+          Number(totalItems).toLocaleString()
         )}
-        <DataTable
-          columns={columns}
-          data={displayedRows}
-          totalItems={totalItems}
-          currentPage={currentPage}
-          perPage={perPage}
-          sortBy={sortBy}
-          sortDirection={sortDirection}
-          onSort={handleSort}
-          onPageChange={handlePageChange}
-          onPerPageChange={handlePerPageChange}
-          loading={loading}
-          emptyMessage={
-            <div className='sf-empty'>
-              <span className='sf-empty__icon'>
-                <Icon.Inbox size={20} />
-              </span>
-              <p className='sf-empty__title'>
-                {formId ? __('No entries yet', 'subtleforms') : __('No submissions here', 'subtleforms')}
-              </p>
-              <p className='sf-empty__text'>
-                {formId
-                  ? __('Publish the form and add it to a page with the SubtleForms block or its shortcode. Entries appear here as they arrive.', 'subtleforms')
-                  : __('Entries show up the moment a visitor sends one of your forms. Try another tab or clear the filters.', 'subtleforms')}
-              </p>
-            </div>
-          }
-          onRowClick={handleRowClick}
-          rowClassName={getRowClassName}
-          compact={compact}
-          alwaysShowPagination
-          virtualize={false}
-          renderCompactRow={renderCompactRow}
-          selectable={true}
-          selectedItems={selectedSubmissions}
-          onSelectionChange={(ids) => {
-            setAllMatching(false);
-            setSelectedSubmissions(ids);
-          }}
-          allMatching={allMatching}
-          onSelectAllMatching={() => setAllMatching(true)}
-          onClearAllMatching={() => setAllMatching(false)}
-          bulkActions={withMatching(
-            inTrash
-              ? [
-                  {
-                    key: 'restore',
-                    label: __('Restore', 'subtleforms'),
-                    icon: <Icon.Undo size={16} />,
-                    onClick: restoreEntries,
-                  },
-                  {
-                    key: 'delete',
-                    label: __('Delete permanently', 'subtleforms'),
-                    icon: <Icon.Trash size={16} />,
-                    onClick: handleBulkDelete,
-                    busy: noticesBusy === 'bulk',
-                    isDestructive: true,
-                  },
-                ]
-              : [
-                  {
-                    key: 'read',
-                    label: __('Mark read', 'subtleforms'),
-                    icon: <Icon.MailOpen size={16} />,
-                    onClick: (ids) => handleBulkMarkStatus(ids, 'read'),
-                  },
-                  {
-                    key: 'unread',
-                    label: __('Mark unread', 'subtleforms'),
-                    icon: <Icon.Mail size={16} />,
-                    onClick: (ids) => handleBulkMarkStatus(ids, 'unread'),
-                  },
-                  {
-                    key: 'star',
-                    label: __('Star', 'subtleforms'),
-                    icon: <Icon.Star size={16} />,
-                    onClick: (ids) => handleBulkMarkStatus(ids, 'star'),
-                  },
-                  {
-                    key: 'unstar',
-                    label: __('Remove star', 'subtleforms'),
-                    icon: <Icon.StarOff size={16} />,
-                    onClick: (ids) => handleBulkMarkStatus(ids, 'unstar'),
-                  },
-                  statusFilter === 'spam'
-                    ? {
-                        key: 'not-spam',
-                        label: __('Not spam', 'subtleforms'),
-                        icon: <Icon.Undo size={16} />,
-                        onClick: (ids) => handleBulkMarkStatus(ids, 'restore'),
-                      }
-                    : {
-                        key: 'spam',
-                        label: __('Mark as spam', 'subtleforms'),
-                        icon: <Icon.ShieldAlert size={16} />,
-                        onClick: (ids) => handleBulkMarkStatus(ids, 'spam'),
-                      },
-                  {
-                    key: 'export',
-                    label: __('Export selected (CSV)', 'subtleforms'),
-                    icon: <Icon.Download size={16} />,
-                    onClick: handleExportSelected,
-                  },
-                  {
-                    key: 'trash',
-                    label: hardDelete ? __('Delete permanently', 'subtleforms') : __('Move to Trash', 'subtleforms'),
-                    icon: <Icon.Trash size={16} />,
-                    onClick: hardDelete ? handleBulkDelete : trashEntries,
-                    busy: hardDelete && noticesBusy === 'bulk',
-                    isDestructive: true,
-                  },
-                  {
-                    key: 'flagged',
-                    label: __('Mark as flagged', 'subtleforms'),
-                    inMenu: true,
-                    onClick: (ids) => handleBulkMarkStatus(ids, 'flagged'),
-                  },
-                ]
-          )}
-        />
-        <ConfirmModal
-          isOpen={!!matchConfirm}
-          onClose={() => setMatchConfirm(null)}
-          notices={matchConfirm === 'delete' ? deleteNotices : []}
-          title={__('Apply to all matching entries', 'subtleforms')}
-          message={sprintf(
-            /* translators: %s: number of entries, with thousands separators */
-            __('Apply this to %s entries?', 'subtleforms'),
-            Number(totalItems).toLocaleString()
-          )}
-          onConfirm={() => runMatch(matchConfirm)}
-          confirmText={__('Apply', 'subtleforms')}
-          confirmVariant='destructive'
-        />
-        <ConfirmModal
-          isOpen={!!bulkDelete}
-          onClose={() => setBulkDelete(null)}
-          notices={deleteNotices}
-          title={__('Delete entries permanently', 'subtleforms')}
-          message={sprintf(
-            /* translators: %d: number of entries */
-            _n(
-              'Delete %d entry permanently? Its uploaded files are deleted too. This cannot be undone.',
-              'Delete %d entries permanently? Their uploaded files are deleted too. This cannot be undone.',
-              bulkDelete?.length || 0,
-              'subtleforms'
-            ),
-            bulkDelete?.length || 0
-          )}
-          onConfirm={confirmBulkDelete}
-          confirmText={__('Delete permanently', 'subtleforms')}
-          confirmVariant='destructive'
-        />
-        <ConfirmModal
-          isOpen={!!deleteModal}
-          onClose={() => setDeleteModal(null)}
-          notices={deleteNotices}
-          title={__('Delete entry permanently', 'subtleforms')}
-          message={__(
-            'Delete this entry permanently? Its uploaded files are deleted too. This cannot be undone.',
+        onConfirm={() => runMatch(matchConfirm)}
+        confirmText={__('Apply', 'subtleforms')}
+        confirmVariant='destructive'
+      />
+      <ConfirmModal
+        isOpen={!!bulkDelete}
+        onClose={() => setBulkDelete(null)}
+        notices={deleteNotices}
+        title={__('Delete entries permanently', 'subtleforms')}
+        message={sprintf(
+          /* translators: %d: number of entries */
+          _n(
+            'Delete %d entry permanently? Its uploaded files are deleted too. This cannot be undone.',
+            'Delete %d entries permanently? Their uploaded files are deleted too. This cannot be undone.',
+            bulkDelete?.length || 0,
             'subtleforms'
-          )}
-          onConfirm={() => handleDelete(deleteModal)}
-          confirmText={__('Delete permanently', 'subtleforms')}
-          confirmVariant='destructive'
-        />
-      </div>
+          ),
+          bulkDelete?.length || 0
+        )}
+        onConfirm={confirmBulkDelete}
+        confirmText={__('Delete permanently', 'subtleforms')}
+        confirmVariant='destructive'
+      />
+      <ConfirmModal
+        isOpen={!!deleteModal}
+        onClose={() => setDeleteModal(null)}
+        notices={deleteNotices}
+        title={__('Delete entry permanently', 'subtleforms')}
+        message={__(
+          'Delete this entry permanently? Its uploaded files are deleted too. This cannot be undone.',
+          'subtleforms'
+        )}
+        onConfirm={() => handleDelete(deleteModal)}
+        confirmText={__('Delete permanently', 'subtleforms')}
+        confirmVariant='destructive'
+      />
+      </ListTable>
     );
   }
 );

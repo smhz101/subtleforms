@@ -235,6 +235,63 @@ Responses that the server sends in the `{ data, meta }` envelope are already unw
 
 Data the server sends with the page (`subtleforms/admin/preload_paths`) is put in the cache before the first render when the plugin's own screens use it: on `subtleforms-settings` the plugin preloads `/subtleforms/v1/settings` and `/subtleforms/v1/integrations/email-marketing`. An add-on can seed its own key the same way with `queryClient.setQueryData( key, data )` at load.
 
+## Admin UI kit for add-on views (JavaScript, 2.15.0)
+
+A view an add-on adds to SubtleForms > Submissions (slot `submissions.views`) should look like the Submissions list. Since 2.15.0 `window.SubtleFormsExtend.ui` holds the real components the list is built from (the list uses them too, there are no copies), so rows, toolbar, footer and entry panel share one set of styles. They live in the admin bundle and add no front-end weight. Check `window.SubtleFormsExtend.ui` first and show a short "Update SubtleForms to 2.15.0" message when it is missing.
+
+| Export | Props |
+| --- | --- |
+| `ListTable` | `columns` (`[ { key, label, sortable, width, render( value, row ) } ]`), `rows`, `rowKey` (a key name or a function, default `'id'`; with another key each row is passed on with `id` set to it), `selected` (array of keys), `onSelect( keys )` (set it to show the checkbox column and the selection bar), `sort` (`{ key, direction }` with `asc` or `desc`), `onSort( key, direction )`, `onRowClick( row )`, `activeRowKey` (the open row), `loading`, `empty` (a node, usually `EmptyState`), `bulkActions` (see `BulkBar`), `footer` (a node under the rows, usually `Pagination`), `density` (`comfortable`, `default` or `compact`). |
+| `ListToolbar` | `left`, `right`: the toolbar row under the tabs. Put `FilterSelect` and `SearchInput` in it. |
+| `FilterSelect` | The props of `SelectControl` (`label`, `value`, `options`, `onChange`) and `minWidth` (default 200). |
+| `SearchInput` | `value`, `onChange( text )`, `placeholder`. Debounce it yourself. |
+| `IconButton` | `label` (also the tooltip), `icon` (default: the gear of Display options), `onClick`, `expanded`. Wrap it in `<div className="sf-sub-gear">` when it opens a popover. |
+| `BulkBar` | `count`, `actions` (`[ { key, label, icon, onClick( selected ), isDestructive, busy, inMenu } ]`), `selectedItems`, `onClear`. `ListTable` draws it when rows are checked; use it alone only for a custom list. |
+| `Pagination` | `page` (from 1), `perPage`, `total`, `onChange( page )`, `onPerPage( n )`. The footer: "1-20 of N", rows per page, "Page x of y". |
+| `SplitPanel` | `list` (the left side, usually the table), `open`, `title`, `subtitle`, `onClose`, `actions` (nodes in the panel header), `children` (the panel body), `position` (`right`, `below` or `off`, default `right`). Below 960 px the panel covers the list, as in Submissions. |
+| `Avatar` | `name`: draws its first letter in a circle. |
+| `StatusChip` | `tone` (`success`, `neutral`, `warning`, `danger` or `info`), `label`, `title`. |
+| `RelativeTime` | `date` (`YYYY-MM-DD HH:MM:SS` in UTC, or ISO): "7 hours ago", the full date in the tooltip. |
+| `EmptyState` | `title`, `text`, `action` (a node), `icon`. |
+
+```js
+const { ListToolbar, SearchInput, ListTable, Pagination, SplitPanel, Avatar, StatusChip, RelativeTime, EmptyState } =
+	window.SubtleFormsExtend.ui;
+
+function Visitors( { rows, total } ) {
+	const [ page, setPage ] = useState( 1 );
+	const [ search, setSearch ] = useState( '' );
+	const [ openId, setOpenId ] = useState( null );
+	const open = rows.find( ( row ) => row.id === openId );
+	return (
+		<>
+			<ListToolbar right={ <SearchInput value={ search } onChange={ setSearch } placeholder="Search by email" /> } />
+			<SplitPanel
+				open={ !! open }
+				title={ open?.email }
+				subtitle={ open?.form }
+				onClose={ () => setOpenId( null ) }
+				list={
+					<ListTable
+						rows={ rows }
+						activeRowKey={ openId }
+						onRowClick={ ( row ) => setOpenId( row.id ) }
+						empty={ <EmptyState title="Nothing here yet." /> }
+						footer={ <Pagination page={ page } perPage={ 20 } total={ total } onChange={ setPage } onPerPage={ () => {} } /> }
+						columns={ [
+							{ key: 'email', label: 'Visitor', render: ( email ) => <><Avatar name={ email } /> { email }</> },
+							{ key: 'step', label: 'Progress', render: ( step ) => <StatusChip label={ step } /> },
+							{ key: 'updated', label: 'Last change', render: ( date ) => <RelativeTime date={ date } /> },
+						] }
+					/>
+				}>
+				<p>The saved answers go here.</p>
+			</SplitPanel>
+		</>
+	);
+}
+```
+
 ## Form integration panels (JavaScript)
 
 | Function | Use |
