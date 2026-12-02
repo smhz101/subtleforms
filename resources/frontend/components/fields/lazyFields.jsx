@@ -35,6 +35,7 @@ const LOADERS = {
   draft: () => import(/* webpackChunkName: "form-draft" */ '../../utils/formDraft'),
   extensions: () => import(/* webpackChunkName: "form-extensions" */ '../../utils/formExtensionsRun'),
   actions: () => import(/* webpackChunkName: "form-actions" */ '../FormActions'),
+  confirmation: () => import(/* webpackChunkName: "form-confirmation" */ '../ConfirmationAfter'),
   conversational: () =>
     import(/* webpackChunkName: "form-conversational" */ '../ConversationalFormRenderer'),
 };

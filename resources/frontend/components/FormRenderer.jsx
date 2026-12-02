@@ -69,6 +69,9 @@ function ConversationalLoading() {
 // One question at a time is its own download (2.6.0).
 // Items add-ons put next to Submit and Next: its own download, fetched only when one is registered (2.14.0).
 const FormActions = lazyField('actions', 'default', () => null);
+// Items under the confirmation message: fetched only when one is registered (2.15.0).
+const ConfirmationAfter = lazyField('confirmation', 'default', () => null);
+const hasConfirmationItems = () => getSlotItems('form.confirmation.after').length > 0;
 const ConversationalFormRenderer = lazyField('conversational', 'default', ConversationalLoading);
 
 export default function FormRenderer({
@@ -103,6 +106,8 @@ export default function FormRenderer({
   const classicPostedRef = useRef(false);
   const [submitError, setSubmitError] = useState(null);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  // Entry id and answers of the last inline confirmation, for form.confirmation.after.
+  const [sent, setSent] = useState(null);
   // What the visitor sees after submitting (2.0 per-form confirmation).
   const [confirmationView, setConfirmationView] = useState(null);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
@@ -1020,6 +1025,7 @@ export default function FormRenderer({
             allowAnother: !!conf.allowAnother,
           });
           clearDraft(formId, instance);
+          setSent(redirectTo ? null : { entryId: result.data.submission_id || '', values, payload });
           setSubmitSuccess(true);
           setSubmitCount((n) => n + 1);
           setValues({ ...defaultValues });
@@ -1155,6 +1161,7 @@ export default function FormRenderer({
         allowAnother: !!conf.allowAnother,
       });
       clearDraft(formId, instance);
+      setSent({ entryId: outcome.submissionId || '', values: outcome.values || {} });
       setSubmitSuccess(true);
       return;
     }
@@ -1227,6 +1234,7 @@ export default function FormRenderer({
             </button>
           )}
         </div>
+        {sent && hasConfirmationItems() && <ConfirmationAfter sent={sent} schema={schema} formId={formId} instanceId={instance} />}
       </div>
     );
   }
