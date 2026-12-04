@@ -49,7 +49,7 @@ final class ScriptTranslations {
 		if ( is_string( $json ) && '' !== $json ) {
 			return;
 		}
-		translate( $domain, $domain ); // Loads the .mo just in time.
+		translate( $domain, $domain ); // phpcs:ignore WordPress.WP.I18n -- Loads the .mo just in time; the domain is the add-on's.
 		if ( '' !== $path && get_translations_for_domain( $domain ) instanceof \NOOP_Translations ) {
 			$locale = determine_locale();
 			foreach ( array( WP_LANG_DIR . '/plugins', untrailingslashit( $path ) ) as $dir ) {
