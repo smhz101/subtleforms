@@ -4,7 +4,7 @@ Tags: form builder, contact form, conversational form, multi-step form, conditio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.15.0
+Stable tag: 2.15.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -198,6 +198,9 @@ Each entry is sent as JSON only to the URL the administrator enters.
 6. The form preview with appearance presets.
 
 == Changelog ==
+
+= 2.15.1 - 2026-12-04 =
+* Fix: Add-ons can use the .mo fallback for JavaScript translations: `\SubtleForms\Support\ScriptTranslations::fallback()` adds the texts of their own text domain to a script when no JSON file exists. Free uses it for its own scripts with no change in output.
 
 = 2.15.0 - 2026-12-03 =
 * New: Add-on views can draw the same list as Submissions: the table, toolbar, footer, selection bar, entry panel, avatar, status chip, relative time and empty state are on `window.SubtleFormsExtend.ui`, and the Submissions list uses them too.
