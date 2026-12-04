@@ -571,9 +571,6 @@ final class FrontendAssets {
 	/** Field code files whose translations were added. */
 	private static $translatedChunks = array();
 
-	/** Whether the .mo fallback translations were added (2.12.1). */
-	private static $fallbackAdded = array();
-
 	/** Field code groups whose files are preloaded from the page head. */
 	private static $preloadGroups = array();
 
@@ -725,63 +722,10 @@ final class FrontendAssets {
 	 * @param string $strings Strings file, relative to the plugin folder.
 	 */
 	public static function translationFallback( string $handle = self::HANDLE, string $strings = 'build/frontend/strings.json' ): void {
-		if ( isset( self::$fallbackAdded[ $handle ] ) || 'en_US' === determine_locale() || ! wp_script_is( $handle, 'registered' ) ) {
-			return;
-		}
-		// A JSON file for the script is used as it is.
-		$json = load_script_textdomain( $handle, 'subtleforms', SUBTLEFORMS_PLUGIN_DIR . 'languages' );
-		if ( is_string( $json ) && '' !== $json ) {
-			return;
-		}
 		$list = json_decode( (string) @file_get_contents( SUBTLEFORMS_PLUGIN_DIR . $strings ), true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file that may not exist.
-		if ( ! is_array( $list ) ) {
-			return;
+		if ( is_array( $list ) && array() !== $list ) {
+			\SubtleForms\Support\ScriptTranslations::fallback( $handle, 'subtleforms', SUBTLEFORMS_PLUGIN_DIR . 'languages', $list );
 		}
-		translate( 'subtleforms', 'subtleforms' ); // Loads the .mo just in time.
-		$domain = get_translations_for_domain( 'subtleforms' );
-		if ( $domain instanceof \NOOP_Translations ) {
-			return;
-		}
-		$plural = 'nplurals=2; plural=n != 1;';
-		if ( ! empty( $domain->headers['Plural-Forms'] ) ) {
-			$plural = (string) $domain->headers['Plural-Forms'];
-		}
-		$data = array(
-			'' => array(
-				'domain'       => 'subtleforms',
-				'lang'         => determine_locale(),
-				'plural_forms' => $plural,
-			),
-		);
-		// Keyed by "context\4singular", whichever way the entries are stored.
-		$entries = array();
-		foreach ( $domain->entries as $entry ) {
-			if ( $entry instanceof \Translation_Entry ) {
-				$entries[ $entry->key() ] = $entry->translations;
-			}
-		}
-		foreach ( $list as $item ) {
-			if ( ! is_array( $item ) || ! isset( $item['msgid'] ) ) {
-				continue;
-			}
-			$key = ( isset( $item['context'] ) ? $item['context'] . "\4" : '' ) . $item['msgid'];
-			if ( isset( $data[ $key ] ) || empty( $entries[ $key ] ) ) {
-				continue;
-			}
-			$forms = array_values( $entries[ $key ] );
-			if ( '' !== implode( '', $forms ) ) {
-				$data[ $key ] = $forms;
-			}
-		}
-		if ( count( $data ) < 2 ) {
-			return;
-		}
-		self::$fallbackAdded[ $handle ] = true;
-		wp_add_inline_script(
-			$handle,
-			'wp.i18n.setLocaleData( ' . wp_json_encode( $data ) . ', "subtleforms" );',
-			'before'
-		);
 	}
 
 	/**
@@ -852,7 +796,7 @@ final class FrontendAssets {
 		self::$preloads      = array();
 		self::$preloadGroups    = array();
 		self::$translatedChunks = array();
-		self::$fallbackAdded    = array();
+		\SubtleForms\Support\ScriptTranslations::reset();
 		self::$lateScheduled    = false;
 		self::$themeFormSeen    = false;
 		self::$styledFormSeen   = false;
