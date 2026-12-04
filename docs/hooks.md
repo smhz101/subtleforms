@@ -630,6 +630,26 @@ Slots: `reports.panels` and `dashboard.panels` (props: `forms`), `forms.list.col
 
 The front end dispatches the `subtleforms:submitted` event on `document` with `detail.formId` after a successful send. Field wrappers carry `data-sf-key` and steps carry `data-sf-step`, which Pro reads for the funnel.
 
+## Script translations from a .mo file (PHP, 2.15.1)
+
+WordPress reads script translations only from JSON files named after the script file. A site that translates an add-on with a plain .mo (Loco Translate without its JSON option) gets PHP texts translated and JavaScript texts in English. `\SubtleForms\Support\ScriptTranslations::fallback( string $handle, string $domain, string $path = '', array $strings = array() ): void` reads the .mo of your text domain and adds its texts to your script as locale data, before the script runs. The extension level stays 3.
+
+| Argument | Use |
+| --- | --- |
+| `$handle` | A registered script handle. Call it after `wp_set_script_translations()`. |
+| `$domain` | Your text domain. |
+| `$path` | Your languages folder. `WP_LANG_DIR/plugins` is checked first, like `load_textdomain()`. |
+| `$strings` | Msgids to send: strings, or arrays with `msgid` and optional `context`. Empty sends every entry of the domain. A list keeps the page small, so pass the texts the script uses. |
+
+It does nothing on an en_US site, when WordPress finds a JSON file for the script, or when the domain has no .mo. A handle is served once per request. Feature-detect with `class_exists` or `is_callable`, because older versions do not have it:
+
+```php
+wp_set_script_translations( 'my-addon-admin', 'my-addon', MY_ADDON_DIR . 'languages' );
+if ( is_callable( array( '\SubtleForms\Support\ScriptTranslations', 'fallback' ) ) ) {
+	\SubtleForms\Support\ScriptTranslations::fallback( 'my-addon-admin', 'my-addon', MY_ADDON_DIR . 'languages' );
+}
+```
+
 ## Add-on boot and gate (PHP)
 
 `SubtleForms\Support\FeatureGate` is the one gate in the container. An add-on sets its own pieces on it instead of replacing the container entry, so every service that already holds the gate sees them.
