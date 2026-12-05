@@ -202,7 +202,7 @@ Each entry is sent as JSON only to the URL the administrator enters.
 = 2.16.0 - 2026-12-05 =
 * New: Add-on settings tabs can use the shared save bar, and Settings warns before leaving unsaved changes. The Settings header and section list stay in view while you scroll.
 * New: The design system shares the WordPress buttons and form controls with add-ons, so add-ons look the same as SubtleForms.
-* New: An occasional, dismissible request to rate SubtleForms on WordPress.org, shown to admins after 14 days and 10 entries, at most 3 times. A site can turn it off with the subtleforms_review_prompt_enabled filter.
+* New: A dismissible request to rate SubtleForms on WordPress.org, shown to admins on the Dashboard and Forms list after 14 days and 10 entries. It stays until they rate, say they already did or pick Maybe later, and Maybe later brings it back at most twice, 30 days apart. A site can turn it off with the subtleforms_review_prompt_enabled filter.
 * Change: Add-ons can use the same Modal, ConfirmModal, useConfirm and useNotices as SubtleForms, and the admin now has one notice system.
 * Security: Updated react-router and joi to patched versions, plus development tool updates.
 
