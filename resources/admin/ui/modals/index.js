@@ -2,5 +2,6 @@
  * Modal System
  */
 
-export { ModalProvider, useModal } from './ModalProvider';
-export { default as AccessibleModal, useFocusReturn } from './AccessibleModal';
+export { default as Modal } from './Modal';
+export { default as ConfirmModal } from './ConfirmModal';
+export { default as useConfirm } from './useConfirm';

@@ -1,7 +1,7 @@
 /**
  * Pro #111: add-on notices on the permanent delete confirm.
  */
-jest.mock('../modals/ConfirmModal.scss', () => ({}));
+jest.mock('../ui/modals/ConfirmModal.scss', () => ({}));
 jest.mock('./api', () => ({ apiPost: jest.fn() }));
 import { act } from 'react';
 import { screen, fireEvent, waitFor } from '@testing-library/dom';

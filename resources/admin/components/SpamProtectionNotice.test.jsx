@@ -13,7 +13,7 @@ jest.mock('../data', () => ({
   useSpamProtection: () => mockProtection(),
   useSpamProtectionAction: (action) => ({ mutate: mockMutate[action], isPending: false }),
 }));
-jest.mock('../modals/ConfirmModal.scss', () => ({}));
+jest.mock('../ui/modals/ConfirmModal.scss', () => ({}));
 
 global.IS_REACT_ACT_ENVIRONMENT = true;
 

@@ -10,7 +10,7 @@ import { useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { formDescriptionHelp, formDescriptionLabel, formNameHelp, formNameLabel } from '../../utils/formNameHelp';
 import { formTypeLabel } from '../../utils/formTypeChoices';
-import ConfirmModal from '../../modals/ConfirmModal';
+import ConfirmModal from '../../ui/modals/ConfirmModal';
 import {
   structuralType,
   hasSteps,
@@ -461,9 +461,9 @@ export function FormTypeControl({ schema, onChange, isReadOnly = false }) {
         <ToggleGroupControlOption value={TYPE_MULTI_STEP} label={formTypeLabel(TYPE_MULTI_STEP)} disabled={isReadOnly} />
         <ToggleGroupControlOption value={TYPE_CONVERSATIONAL} label={formTypeLabel(TYPE_CONVERSATIONAL)} disabled={isReadOnly} />
       </ToggleGroupControl>
+      {!!pending && (
       <ConfirmModal
-        isOpen={!!pending}
-        onClose={() => {
+        onCancel={() => {
           setPending(null);
           setResetCount((c) => c + 1);
         }}
@@ -483,13 +483,14 @@ export function FormTypeControl({ schema, onChange, isReadOnly = false }) {
           stepCount,
           fieldCount
         )}
-        confirmText={__('Remove steps', 'subtleforms')}
+        confirmLabel={__('Remove steps', 'subtleforms')}
         onConfirm={() => {
           const next = pending;
           setPending(null);
           apply(next);
         }}
       />
+      )}
     </div>
   );
 }

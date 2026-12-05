@@ -2,7 +2,7 @@ import { useState } from '@wordpress/element';
 import { Notice } from '@wordpress/components';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useSpamProtection, useSpamProtectionAction } from '../data';
-import ConfirmModal from '../modals/ConfirmModal';
+import ConfirmModal from '../ui/modals/ConfirmModal';
 
 /**
  * One-time offer for sites that used SubtleForms before 2.6.0: turn the
@@ -28,9 +28,17 @@ export default function SpamProtectionNotice() {
     // One request at a time: a second click while one runs does nothing.
     if (busy) return;
     setError('');
-    mutation.mutate(undefined, {
-      onSuccess: after,
-      onError: (err) => setError(err?.message || __('That did not work. Please try again.', 'subtleforms')),
+    return new Promise((resolve) => {
+      mutation.mutate(undefined, {
+        onSuccess: (...args) => {
+          after?.(...args);
+          resolve();
+        },
+        onError: (err) => {
+          setError(err?.message || __('That did not work. Please try again.', 'subtleforms'));
+          resolve();
+        },
+      });
     });
   };
 
@@ -103,18 +111,18 @@ export default function SpamProtectionNotice() {
         </p>
         {error && <p role='alert'>{error}</p>}
       </Notice>
+      {confirming && (
       <ConfirmModal
-        isOpen={confirming}
-        onClose={() => setConfirming(false)}
+        onCancel={() => setConfirming(false)}
         title={__('Turn on spam protection for all forms?', 'subtleforms')}
         message={__(
           'This turns on the hidden trap field and the too-fast check on every form, and for forms you create later. Nothing else on your forms changes. You can undo it from the next message.',
           'subtleforms'
         )}
-        confirmText={__('Turn on for all forms', 'subtleforms')}
-        isLoading={enableAll.isPending}
+        confirmLabel={__('Turn on for all forms', 'subtleforms')}
         onConfirm={() => run(enableAll, () => setConfirming(false))}
       />
+      )}
     </div>
   );
 }

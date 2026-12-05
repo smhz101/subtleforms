@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from '@wordpress/element';
 import { Modal, TextControl, TextareaControl } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import { useCreateForm } from '../data';
-import { useNotice } from '../ui/feedback';
+import { useNotices, getUserFriendlyMessage } from '../ui/feedback';
 import Icon from '../ui/Icon';
 import clsx from 'clsx';
 import TemplateSelector from '../templates/TemplateSelector';
@@ -21,7 +21,7 @@ export default function CreateFormModal({ isOpen, onClose, onFormCreated }) {
   const [selectedTemplateId, setSelectedTemplateId] = useState(null);
   const [formType, setFormType] = useState('standard');
   const [isMultiStep, setIsMultiStep] = useState(false);
-  const { error: showError } = useNotice();
+  const { error: notifyError } = useNotices();
   const createFormMutation = useCreateForm();
 
   const generateDefaultTitle = useCallback(() => {
@@ -114,7 +114,7 @@ export default function CreateFormModal({ isOpen, onClose, onFormCreated }) {
         onFormCreated(result.id);
       }
     } catch (error) {
-      showError(error);
+      notifyError(getUserFriendlyMessage(error));
     }
   };
 

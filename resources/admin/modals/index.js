@@ -5,4 +5,3 @@
  */
 
 export { default as CreateFormModal } from './CreateFormModal';
-export { default as ConfirmModal } from './ConfirmModal';

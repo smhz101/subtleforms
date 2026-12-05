@@ -2,7 +2,7 @@ import { useRef, useState } from '@wordpress/element';
 import { Button } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import Icon from '../../../../ui/Icon';
-import ConfirmModal from '../../../../modals/ConfirmModal';
+import ConfirmModal from '../../../../ui/modals/ConfirmModal';
 import {
 	CHAINED_EXAMPLE_CSV,
 	levelsFromCsv,
@@ -106,18 +106,19 @@ export default function ChainedCsvControl({ levels, fileName, onChange, disabled
 				) : null}
 			</div>
 			{error ? <p className="sf-chained-csv__error">{error}</p> : null}
+			{!!pending && (
 			<ConfirmModal
-				isOpen={!!pending}
 				title={__('Replace these dropdowns?', 'subtleforms')}
 				message={__('The lists you have now will be replaced by this file. This cannot be undone.', 'subtleforms')}
-				confirmText={__('Replace', 'subtleforms')}
-				confirmVariant="destructive"
+				confirmLabel={__('Replace', 'subtleforms')}
+				destructive
 				onConfirm={() => {
 					if (pending) onChange(pending);
 					setPending(null);
 				}}
-				onClose={() => setPending(null)}
+				onCancel={() => setPending(null)}
 			/>
+			)}
 		</div>
 	);
 }

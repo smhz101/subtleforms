@@ -18,7 +18,7 @@ import Icon from '../ui/Icon';
 import { ContextualTip } from '../ui';
 import DataTable from './DataTable';
 import { getSlotItems } from '../../shared/extend';
-import { ConfirmModal } from '../modals';
+import { ConfirmModal } from '../ui/modals';
 import { apiGet, apiPost, apiPut, apiDelete } from '../utils/api';
 import { deletesPermanently } from '../utils/deleteBehavior';
 import { useSettings } from '../data';
@@ -930,9 +930,9 @@ export default function FormsList({
         onRowClick={(form) => handleEditForm(form.id)}
       />
 
+      {!!deleteModal && (
       <ConfirmModal
-        isOpen={!!deleteModal}
-        onClose={() => setDeleteModal(null)}
+        onCancel={() => setDeleteModal(null)}
         notices={deleteNotices}
         title={
           deletesPermanently(hardDelete ? 'hard' : 'soft', buffer.find((f) => f.id === deleteModal)?.status === 'trash')
@@ -979,13 +979,14 @@ export default function FormsList({
             handleDelete(deleteModal);
           }
         }}
-        confirmText={
+        confirmLabel={
           deletesPermanently(hardDelete ? 'hard' : 'soft', buffer.find((f) => f.id === deleteModal)?.status === 'trash')
             ? __('Delete permanently', 'subtleforms')
             : __('Move to Trash', 'subtleforms')
         }
-        confirmVariant='destructive'
+        destructive
       />
+      )}
 
       {statusModal && (
         <Modal

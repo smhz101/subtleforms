@@ -15,7 +15,7 @@ jest.mock('../components/builder/FormSettings.scss', () => ({}));
 jest.mock('../components/settings/extensions/extensions.scss', () => ({}));
 jest.mock('../components/merge-tags/MergeTags.scss', () => ({}));
 jest.mock('../components/builder/LogicEditor.scss', () => ({}));
-jest.mock('../modals/ConfirmModal.scss', () => ({}));
+jest.mock('../ui/modals/ConfirmModal.scss', () => ({}));
 jest.mock('../components/builder/context/ConfigContext', () => ({ ConfigContext: require('react').createContext(null) }));
 import { FormTypeControl } from '../components/builder/FormSettings';
 

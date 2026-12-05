@@ -6,7 +6,7 @@ import { act } from 'react';
 import FormSettings from './FormSettings';
 
 jest.mock('./FormSettings.scss', () => ({}));
-jest.mock('../../modals/ConfirmModal', () => () => null);
+jest.mock('../../ui/modals/ConfirmModal', () => () => null);
 jest.mock('./ActionsPanel', () => () => null);
 jest.mock('./FormBehaviorPanels', () => ({ ConfirmationPanel: () => null, AvailabilityPanel: () => null }));
 jest.mock('./IntegrationsPanel', () => () => null);
