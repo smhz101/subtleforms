@@ -76,3 +76,45 @@ export const SearchControl = ({ value, onChange, placeholder, ...rest }) => (
 );
 
 export default {};
+
+export const __experimentalNumberControl = ({ label, value, onChange, ...rest }) => (
+  <label style={{ display: 'block' }}>
+    {label && <span>{label}</span>}
+    <input type="number" value={value ?? ''} onChange={(e) => onChange?.(e.target.value)} {...rest} />
+  </label>
+);
+
+export const ComboboxControl = ({ label, value, options = [], onChange, ...rest }) => (
+  <label style={{ display: 'block' }}>
+    {label && <span>{label}</span>}
+    <select value={value} onChange={(e) => onChange?.(e.target.value)} {...rest}>
+      {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+    </select>
+  </label>
+);
+
+export const RadioControl = ({ label, selected, options = [], onChange }) => (
+  <fieldset>
+    {label && <legend>{label}</legend>}
+    {options.map((o) => (
+      <label key={o.value} style={{ display: 'block' }}>
+        <input type="radio" checked={selected === o.value} onChange={() => onChange?.(o.value)} /> {o.label}
+      </label>
+    ))}
+  </fieldset>
+);
+
+export const ToggleControl = ({ label, checked, onChange }) => (
+  <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+    <input type="checkbox" role="switch" checked={checked ?? false} onChange={(e) => onChange?.(e.target.checked)} />
+    {label && <span>{label}</span>}
+  </label>
+);
+
+export const DateTimePicker = ({ currentDate, onChange }) => (
+  <input type="datetime-local" defaultValue={currentDate} onChange={(e) => onChange?.(e.target.value)} />
+);
+
+export const ColorPicker = ({ color, onChange }) => (
+  <input type="color" defaultValue={color} onChange={(e) => onChange?.(e.target.value)} />
+);
