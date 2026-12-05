@@ -34,9 +34,8 @@ import {
 	useSearchParams,
 	useLocation,
 } from 'react-router-dom';
-import { NoticeProvider, ErrorBoundary, useNotice } from '../ui/feedback';
+import { ErrorBoundary, useNotices } from '../ui/feedback';
 import { exportFlagNotice, readExportFlag } from '../utils/csvExport';
-import { ModalProvider } from '../ui/modals';
 import PageErrorBoundary from '../components/PageErrorBoundary';
 import { RouteLoadingFallback } from '../components/RouteTransition';
 import { CreateFormModal } from '../modals';
@@ -293,7 +292,7 @@ function FormNoticeCleaner() {
 
 function AppContent() {
 	const navigate  = useNavigate();
-	const { addNotice } = useNotice();
+	const notices = useNotices();
 
 	// The server sends the browser back here with ?sf_export=empty|expired|forbidden
 	// when it cannot serve a CSV download. Read it while rendering for the first
@@ -302,7 +301,7 @@ function AppContent() {
 	useEffect(() => {
 		const notice = exportFlagNotice(exportFlag);
 		if (notice) {
-			addNotice({ ...notice, duration: 10000 });
+			notices[notice.type](notice.message, { id: 'sf-export-flag' });
 		}
 		// Once, when the screen opens.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -442,13 +441,9 @@ export default function AdminApp() {
 	return (
 		<ErrorBoundary>
 			<QueryClientProvider client={queryClient}>
-				<NoticeProvider>
-					<ModalProvider>
-						<MemoryRouter initialEntries={[getInitialPath()]}>
-							<AppContent />
-						</MemoryRouter>
-					</ModalProvider>
-				</NoticeProvider>
+				<MemoryRouter initialEntries={[getInitialPath()]}>
+					<AppContent />
+				</MemoryRouter>
 			</QueryClientProvider>
 		</ErrorBoundary>
 	);

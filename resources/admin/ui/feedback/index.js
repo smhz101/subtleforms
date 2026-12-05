@@ -2,7 +2,7 @@
  * Feedback UI System
  */
 
-export { NoticeProvider, useNotice } from './NoticeProvider';
+export { default as useNotices } from './useNotices';
 export { ErrorBoundary } from './ErrorBoundary';
 export { ComponentErrorBoundary } from './ComponentErrorBoundary';
 export { normalizeError, getUserFriendlyMessage } from './normalizeError';
