@@ -253,7 +253,7 @@ describe('window.SubtleFormsExtend.ui', () => {
     ['ListTable', 'ListToolbar', 'FilterSelect', 'SearchInput', 'IconButton', 'BulkBar', 'Pagination', 'SplitPanel', 'Avatar', 'StatusChip', 'RelativeTime', 'EmptyState', 'PanelHeader', 'PanelActions', 'IconAction', 'Modal', 'ConfirmModal', 'useConfirm', 'useNotices', 'useSettingsSave', 'Button', 'TextControl', 'TextareaControl', 'NumberControl', 'SelectControl', 'ComboboxControl', 'CheckboxControl', 'RadioControl', 'ToggleControl', 'DateTimePicker', 'ColorPicker'].forEach((name) => {
       expect(target.ui[name]).toBe(kit[name]);
     });
-    expect(Object.keys(target.ui)).toHaveLength(31);
+    expect(Object.keys(target.ui)).toHaveLength(32);
     expect(window.SubtleFormsExtend.ui.ListTable).toBe(kit.ListTable);
   });
 });

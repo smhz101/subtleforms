@@ -653,6 +653,8 @@ class AdminMenu {
 			'addonFeatures'  => \SubtleForms\Support\ExtensionPoints::provided(),
 			// The More features card on the Dashboard (see more_features()).
 			'moreFeatures'   => self::more_features(),
+			// Whether this user is asked for a WordPress.org rating (2.16.1).
+			'reviewPrompt'   => \SubtleForms\Support\ReviewPrompt::should_show(),
 			// Cloudflare is in front of the site and the setting is off (2.8.1).
 			'cloudflareNotice' => self::cloudflare_notice(),
 			// Today in the site's time zone (Y-m-d), the end of the Reports date range.

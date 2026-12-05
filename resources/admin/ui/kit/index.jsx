@@ -20,6 +20,7 @@ export { BulkBar, IconAction };
 export * from '../controls';
 export { Modal, ConfirmModal, useConfirm } from '../modals';
 export { useNotices } from '../feedback';
+export { default as ReviewPrompt } from '../ReviewPrompt';
 export { default as useSettingsSave } from '../../pages/settingsSave';
 
 /** The toolbar row under the tabs: `left` and `right` content. */
