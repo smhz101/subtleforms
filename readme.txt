@@ -4,7 +4,7 @@ Tags: form builder, contact form, conversational form, multi-step form, conditio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.15.1
+Stable tag: 2.16.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -198,6 +198,13 @@ Each entry is sent as JSON only to the URL the administrator enters.
 6. The form preview with appearance presets.
 
 == Changelog ==
+
+= 2.16.0 - 2026-12-05 =
+* New: Add-on settings tabs can use the shared save bar, and Settings warns before leaving unsaved changes. The Settings header and section list stay in view while you scroll.
+* New: The design system shares the WordPress buttons and form controls with add-ons, so add-ons look the same as SubtleForms.
+* New: An occasional, dismissible request to rate SubtleForms on WordPress.org, shown to admins after 14 days and 10 entries, at most 3 times. A site can turn it off with the subtleforms_review_prompt_enabled filter.
+* Change: Add-ons can use the same Modal, ConfirmModal, useConfirm and useNotices as SubtleForms, and the admin now has one notice system.
+* Security: Updated react-router and joi to patched versions, plus development tool updates.
 
 = 2.15.1 - 2026-12-04 =
 * Fix: Add-ons can use the .mo fallback for JavaScript translations: `\SubtleForms\Support\ScriptTranslations::fallback()` adds the texts of their own text domain to a script when no JSON file exists. Free uses it for its own scripts with no change in output.
