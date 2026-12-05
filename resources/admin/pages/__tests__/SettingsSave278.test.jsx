@@ -175,6 +175,16 @@ test('switching tabs with changes asks first; Keep editing stays, Discard discar
   expect(setActiveTab).toHaveBeenCalledWith('plain');
 });
 
+test('a hash change to another tab with changes asks and keeps the address on the open tab', () => {
+  mount();
+  click($('.edit'));
+  window.history.replaceState(null, '', '#tab=plain');
+  act(() => { window.dispatchEvent(new HashChangeEvent('hashchange')); });
+  expect(document.body.textContent).toContain('Discard unsaved changes?');
+  expect(setActiveTab).not.toHaveBeenCalled();
+  expect(window.location.hash).toBe('#tab=addon-one');
+});
+
 test('switching tabs without changes does not ask', () => {
   mount();
   click(byText('.sf-settings__nav-item', 'Plain'));

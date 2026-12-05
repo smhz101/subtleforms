@@ -1,5 +1,5 @@
 import { Button, Notice } from '@wordpress/components';
-import { Suspense, useCallback, useEffect, useState } from '@wordpress/element';
+import { Suspense, useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import useSettingsState from '../hooks/useSettingsState';
 import AdminShell from '../components/AdminShell';
@@ -175,12 +175,19 @@ export default function Settings() {
     }
   }, [current.name]);
 
+  const dirtyRef = useRef(false);
+  const chooseTabRef = useRef(setActiveTab);
+
   // A link to an old address while Settings is open (the logs used to be in Tools).
   useEffect(() => {
     const onHash = () => {
       applySettingsRedirects();
       const match = window.location.hash.match(/[#&]tab=([\w-]+)/);
-      if (match && match[1] !== current.name) setActiveTab(match[1]);
+      if (match && match[1] !== current.name) {
+        // A dirty tab asks first, and the address goes back to the open tab meanwhile.
+        if (dirtyRef.current) window.history.replaceState(null, '', `#tab=${current.name}`);
+        chooseTabRef.current(match[1]);
+      }
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -245,6 +252,8 @@ export default function Settings() {
     if (dirty) setPendingTab(name);
     else setActiveTab(name);
   };
+  dirtyRef.current = dirty;
+  chooseTabRef.current = chooseTab;
 
   if (loading) {
     return (
