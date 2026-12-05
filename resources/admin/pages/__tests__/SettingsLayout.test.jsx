@@ -9,6 +9,10 @@ import { createRoot } from '@wordpress/element';
 import { act } from 'react';
 
 jest.mock('../SettingsPage.scss', () => ({}));
+jest.mock('../../ui/feedback', () => ({
+  ...jest.requireActual('../../ui/feedback'),
+  useNotices: () => ({ success: () => {}, error: () => {}, remove: () => {} }),
+}));
 jest.mock('../../components/AdminShell', () => function AdminShellMock({ children }) {
   return <div>{children}</div>;
 });

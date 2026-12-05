@@ -1,5 +1,5 @@
 import { Button, Notice } from '@wordpress/components';
-import { Suspense, useEffect } from '@wordpress/element';
+import { Suspense, useCallback, useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import useSettingsState from '../hooks/useSettingsState';
 import AdminShell from '../components/AdminShell';
@@ -13,6 +13,9 @@ import { applySettingsRedirects } from '../utils/settingsRedirects';
 import lazyWithRetry from '../utils/lazyWithRetry';
 import { settingsTabs, getSettingsTab } from '../../shared/extend';
 import Icon from '../ui/Icon';
+import { useNotices } from '../ui/feedback';
+import { ConfirmModal } from '../ui/modals';
+import { SettingsSaveContext } from './settingsSave';
 import './SettingsPage.scss';
 
 const ToolsPanel = lazyWithRetry(() => import(/* webpackChunkName: "page-tools" */ './ToolsPage'));
@@ -82,6 +85,10 @@ const withTabs = (groups) => groups.filter((g) => g.tabs.length > 0);
 
 export const ALL_TABS = GROUPS.flatMap((g) => g.tabs);
 
+// Scroll distance (px) after which the page header is one line.
+const COMPACT_AT = 80;
+const SAVE_ERROR_ID = 'subtleforms-settings-save';
+
 const BUILT_IN = ALL_TABS.map((t) => t.name);
 
 /**
@@ -118,9 +125,7 @@ export function resolveTab(name, tabs = getGroups().flatMap((g) => g.tabs)) {
 }
 
 // Tabs with nothing to save (they manage their own state).
-// Tabs from add-ons look after their own data too.
 const READ_ONLY_TABS = ['tools', 'logs'];
-const isReadOnly = (name) => READ_ONLY_TABS.includes(name) || !BUILT_IN.includes(name);
 
 /** Body of a tab an add-on registered. */
 function AddonTab({ name }) {
@@ -144,6 +149,14 @@ export default function Settings() {
     loadSettings,
     resetSettings,
   } = useSettingsState();
+
+  const notices = useNotices();
+  // What the open add-on tab registered through useSettingsSave.
+  const [addon, setAddon] = useState(null);
+  const [addonSaving, setAddonSaving] = useState(false);
+  const [pendingTab, setPendingTab] = useState(null);
+  // The page header shrinks once the page is scrolled.
+  const [compact, setCompact] = useState(false);
 
   const groups = getGroups();
   const current = resolveTab(activeTab, groups.flatMap((g) => g.tabs));
@@ -173,17 +186,65 @@ export default function Settings() {
     return () => window.removeEventListener('hashchange', onHash);
   }, [current.name, setActiveTab]);
 
+  const isBuiltIn = BUILT_IN.includes(current.name);
+  const canSave = isBuiltIn ? !READ_ONLY_TABS.includes(current.name) : !!addon;
+  const dirty = isBuiltIn ? hasChanges : !!addon?.hasChanges;
+  const busy = isBuiltIn ? saving : addonSaving;
+
+  const save = useCallback(async () => {
+    if (isBuiltIn) return saveSettings();
+    if (!addon) return undefined;
+    setAddonSaving(true);
+    try {
+      await addon.save();
+      notices.remove(SAVE_ERROR_ID);
+      notices.success(__('Settings saved.', 'subtleforms'));
+    } catch (e) {
+      notices.error(e?.message || __('Settings could not be saved.', 'subtleforms'), { id: SAVE_ERROR_ID });
+    } finally {
+      setAddonSaving(false);
+    }
+    return undefined;
+  }, [isBuiltIn, addon, saveSettings, notices]);
+
+  const discard = () => (isBuiltIn ? loadSettings() : addon?.discard());
+
   // Ctrl/Cmd+S saves.
   useEffect(() => {
     const onKey = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 's') {
         e.preventDefault();
-        if (hasChanges && !saving) saveSettings();
+        if (canSave && dirty && !busy) save();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [hasChanges, saving, saveSettings]);
+  }, [canSave, dirty, busy, save]);
+
+  // The browser asks before the page is left with unsaved changes.
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const onUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onUnload);
+    return () => window.removeEventListener('beforeunload', onUnload);
+  }, [dirty]);
+
+  useEffect(() => {
+    const main = document.getElementById('sf-main');
+    if (!main) return undefined;
+    const onScroll = () => setCompact((was) => (was ? main.scrollTop > COMPACT_AT / 2 : main.scrollTop > COMPACT_AT));
+    main.addEventListener('scroll', onScroll, { passive: true });
+    return () => main.removeEventListener('scroll', onScroll);
+  }, [loading]);
+
+  const chooseTab = (name) => {
+    if (name === current.name) return;
+    if (dirty) setPendingTab(name);
+    else setActiveTab(name);
+  };
 
   if (loading) {
     return (
@@ -205,8 +266,6 @@ export default function Settings() {
     );
   }
 
-  const canSave = !isReadOnly(current.name);
-
   return (
     <AdminShell
       title={__('Settings', 'subtleforms')}
@@ -215,15 +274,15 @@ export default function Settings() {
         canSave ? (
           <Button
             variant='primary'
-            onClick={saveSettings}
-            isBusy={saving}
-            disabled={saving || !hasChanges}
+            onClick={save}
+            isBusy={busy}
+            disabled={busy || !dirty}
             accessibleWhenDisabled>
-            {saving ? __('Saving…', 'subtleforms') : __('Save', 'subtleforms')}
+            {busy ? __('Saving…', 'subtleforms') : __('Save', 'subtleforms')}
           </Button>
         ) : null
       }>
-      <div className='sf-settings'>
+      <div className={`sf-settings${compact ? ' is-compact' : ''}`}>
         <nav className='sf-settings__nav' aria-label={__('Settings sections', 'subtleforms')}>
           {groups.map((group) => (
             <div key={group.key} className='sf-settings__nav-group'>
@@ -238,7 +297,7 @@ export default function Settings() {
                         type='button'
                         className={`sf-settings__nav-item ${isActive ? 'is-active' : ''}`}
                         aria-current={isActive ? 'page' : undefined}
-                        onClick={() => setActiveTab(tab.name)}>
+                        onClick={() => chooseTab(tab.name)}>
                         <TabIcon size={18} aria-hidden='true' />
                         <span>{tab.title}</span>
                       </button>
@@ -294,22 +353,42 @@ export default function Settings() {
                 <ToolsPanel />
               </Suspense>
             )}
-            {!BUILT_IN.includes(current.name) && <AddonTab name={current.name} />}
+            {!isBuiltIn && (
+              <SettingsSaveContext.Provider value={setAddon}>
+                <AddonTab name={current.name} />
+              </SettingsSaveContext.Provider>
+            )}
           </div>
         </div>
       </div>
 
-      {canSave && hasChanges && (
+      {pendingTab && (
+        <ConfirmModal
+          title={__('Discard unsaved changes?', 'subtleforms')}
+          message={__('Your changes on this tab have not been saved.', 'subtleforms')}
+          confirmLabel={__('Discard', 'subtleforms')}
+          cancelLabel={__('Keep editing', 'subtleforms')}
+          destructive
+          onConfirm={() => {
+            discard();
+            setActiveTab(pendingTab);
+            setPendingTab(null);
+          }}
+          onCancel={() => setPendingTab(null)}
+        />
+      )}
+
+      {canSave && dirty && (
         <div className='sf-savebar' role='region' aria-label={__('Unsaved changes', 'subtleforms')}>
           <span className='sf-savebar__text'>
             <span className='sf-savebar__dot' aria-hidden='true' />
             {__('You have unsaved changes', 'subtleforms')}
           </span>
           <div className='sf-savebar__actions'>
-            <Button variant='tertiary' onClick={loadSettings} disabled={saving}>
+            <Button variant='tertiary' onClick={discard} disabled={busy}>
               {__('Discard', 'subtleforms')}
             </Button>
-            <Button variant='primary' onClick={saveSettings} isBusy={saving} disabled={saving}>
+            <Button variant='primary' onClick={save} isBusy={busy} disabled={busy}>
               {__('Save changes', 'subtleforms')}
             </Button>
           </div>
