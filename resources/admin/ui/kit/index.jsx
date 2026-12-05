@@ -6,7 +6,8 @@
  * and CSS. Add-ons read them from `window.SubtleFormsExtend.ui` (see ./expose).
  */
 import { useMemo } from '@wordpress/element';
-import { Button, SelectControl, SearchControl } from '@wordpress/components';
+import { SearchControl } from '@wordpress/components';
+import { Button, SelectControl } from '../controls';
 import { __ } from '@wordpress/i18n';
 import clsx from 'clsx';
 import DataTable, { BulkBar, FullPagination } from '../../components/DataTable';
@@ -16,6 +17,7 @@ import Icon from '../Icon';
 import { timeAgo, siteDateTitle } from '../../utils/formatDate';
 
 export { BulkBar, IconAction };
+export * from '../controls';
 export { Modal, ConfirmModal, useConfirm } from '../modals';
 export { useNotices } from '../feedback';
 export { default as useSettingsSave } from '../../pages/settingsSave';
@@ -103,21 +105,6 @@ export function SearchInput({ value, onChange, placeholder }) {
       placeholder={placeholder}
       __nextHasNoMarginBottom
       size='compact'
-    />
-  );
-}
-
-/** A square icon button with a tooltip (the gear of Display options). */
-export function IconButton({ icon = <Icon.Settings size={16} />, label, onClick, expanded, className = '' }) {
-  return (
-    <Button
-      variant='secondary'
-      className={clsx('sf-sub-gear__toggle', className)}
-      icon={icon}
-      label={label}
-      showTooltip
-      aria-expanded={expanded}
-      onClick={onClick}
     />
   );
 }
