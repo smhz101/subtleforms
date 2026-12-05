@@ -1,5 +1,5 @@
 import { useState } from '@wordpress/element';
-import { TextControl, SelectControl, Button } from '@wordpress/components';
+import { TextControl, SelectControl, Button } from '../../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import FieldError from '../FieldError';
 import ConnectionTest from './ConnectionTest';

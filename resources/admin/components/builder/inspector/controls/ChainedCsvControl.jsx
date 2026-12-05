@@ -1,5 +1,5 @@
 import { useRef, useState } from '@wordpress/element';
-import { Button } from '@wordpress/components';
+import { Button } from '../../../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import Icon from '../../../../ui/Icon';
 import ConfirmModal from '../../../../ui/modals/ConfirmModal';

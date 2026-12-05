@@ -3,7 +3,7 @@
  * inspector. On a phone it says so instead of showing a clipped toolbar.
  */
 import { useState, useCallback } from '@wordpress/element';
-import { Button } from '@wordpress/components';
+import { Button } from '../../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import './SmallScreenNotice.scss';
 

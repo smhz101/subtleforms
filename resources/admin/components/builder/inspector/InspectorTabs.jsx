@@ -7,7 +7,7 @@
  * The active tab is remembered per browser.
  */
 import { useCallback, useRef, useState } from '@wordpress/element';
-import { Button } from '@wordpress/components';
+import { Button } from '../../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import { ContrastGlyph, GearGlyph } from './glyphs';
 

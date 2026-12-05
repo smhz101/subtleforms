@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { Button } from '@wordpress/components';
+import { Button } from '../ui/controls';
 import {
   relocateNotices,
   stashNotices,

@@ -5,7 +5,7 @@
  * powered by react-router-dom MemoryRouter.
  */
 
-import { Button as WPButton } from '@wordpress/components';
+import { Button as WPButton } from '../ui/controls';
 import { useNavigate } from 'react-router-dom';
 
 /**

@@ -1,5 +1,6 @@
 import { useState } from '@wordpress/element';
-import { Modal, Button, CheckboxControl, Notice } from '@wordpress/components';
+import { Modal, Notice } from '@wordpress/components';
+import { Button, CheckboxControl } from '../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import { getBranding } from '../utils/branding';
 import clsx from 'clsx';

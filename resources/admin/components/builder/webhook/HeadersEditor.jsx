@@ -8,7 +8,7 @@
  * not valid JSON yet, so every keystroke put the old text back.
  */
 import { useEffect, useRef, useState } from '@wordpress/element';
-import { Button, TextControl, TextareaControl } from '@wordpress/components';
+import { Button, TextControl, TextareaControl } from '../../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import Icon from '../../../ui/Icon';
 import {

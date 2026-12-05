@@ -1,5 +1,5 @@
 import { useState } from '@wordpress/element';
-import { Button } from '@wordpress/components';
+import { Button } from '../controls';
 import { __ } from '@wordpress/i18n';
 import Modal from './Modal';
 import './ConfirmModal.scss';

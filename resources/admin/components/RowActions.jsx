@@ -1,4 +1,5 @@
-import { Button, DropdownMenu, MenuGroup, MenuItem } from '@wordpress/components';
+import { DropdownMenu, MenuGroup, MenuItem } from '@wordpress/components';
+import { Button } from '../ui/controls';
 import { __ } from '@wordpress/i18n';
 import clsx from 'clsx';
 import Icon from '../ui/Icon';

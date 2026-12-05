@@ -12,7 +12,7 @@
  * editor (registerLogicEditor in shared/extend.js) for more, and this one
  * steps aside. Saved rules this editor cannot show are left as they are.
  */
-import { Button, SelectControl, TextControl } from '@wordpress/components';
+import { Button, SelectControl, TextControl } from '../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import Icon from '../../ui/Icon';
 import { typeHasFlag } from '../../utils/fieldTypeFlags';

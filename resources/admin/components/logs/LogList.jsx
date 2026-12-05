@@ -1,5 +1,6 @@
 import { useState } from '@wordpress/element';
-import { SelectControl, Spinner } from '@wordpress/components';
+import { Spinner } from '@wordpress/components';
+import { SelectControl } from '../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import clsx from 'clsx';
 import { useLogList } from '../../data/queries/tools';

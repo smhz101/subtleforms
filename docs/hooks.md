@@ -245,7 +245,7 @@ A view an add-on adds to SubtleForms > Submissions (slot `submissions.views`) sh
 | `ListToolbar` | `left`, `right`: the toolbar row under the tabs. Put `FilterSelect` and `SearchInput` in it. |
 | `FilterSelect` | The props of `SelectControl` (`label`, `value`, `options`, `onChange`) and `minWidth` (default 200). |
 | `SearchInput` | `value`, `onChange( text )`, `placeholder`. 240 px wide like the Submissions search box. Debounce it yourself. |
-| `IconButton` | `label` (also the tooltip), `icon` (default: the gear of Display options), `onClick`, `expanded`. Wrap it in `<div className="sf-sub-gear">` when it opens a popover. |
+| `IconButton` | `icon` and `label` (also the tooltip) required, `expanded`, and any `Button` prop; default variant tertiary (2.16.0). |
 | `BulkBar` | `count`, `actions` (`[ { key, label, icon, onClick( selected ), isDestructive, busy, inMenu } ]`), `selectedItems`, `onClear`. `ListTable` draws it when rows are checked; use it alone only for a custom list. |
 | `Pagination` | `page` (from 1), `perPage`, `total`, `onChange( page )`, `onPerPage( n )`. The footer: "1-20 of N", rows per page, "Page x of y". |
 | `SplitPanel` | `list` (the left side, usually the table), `open`, `title`, `meta` (the line under the title; `subtitle` is the old name), `toolbar` (a `PanelActions` in the heading bar), `onClose` and `actions` (a shortcut when there is no `toolbar`: a close button and extra nodes), `children` (the panel body), `position` (`right`, `below` or `off`, default `right`). Below 960 px the panel covers the list, as in Submissions. |
@@ -372,6 +372,66 @@ function ExampleSettings() {
 ```
 
 `useSave` is the same function on every render, so calling it under that condition keeps the order of hooks stable.
+
+### Every `ui` export, the WordPress controls and the lint rule (JavaScript, 2.16.0)
+
+Since 2.16.0 `window.SubtleFormsExtend.ui` also holds the WordPress controls, wrapped by the SubtleForms design system. Each wrapper passes every prop and the ref to the WordPress component unchanged and adds the class `sf-control sf-control--<name>`. Use them instead of importing from `@wordpress/components`, so Free, Pro and the extensions have one source of truth. Feature-detect and fall back to WordPress on older SubtleForms:
+
+```js
+const { Button, TextControl } = window.SubtleFormsExtend?.ui ?? wp.components;
+```
+
+`IconButton` does not exist in `wp.components`; check for it (`ui.IconButton`) and fall back to `Button` with `icon`, `label` and `showTooltip`.
+
+| Export | What it is |
+| --- | --- |
+| `ListTable` | The Submissions table. |
+| `ListToolbar` | The toolbar row under the tabs. |
+| `FilterSelect` | A select that filters the list. |
+| `SearchInput` | The compact search field of the toolbar. |
+| `BulkBar` | The selection bar with bulk actions. |
+| `Pagination` | The list footer. |
+| `SplitPanel` | The list with the entry panel beside it. |
+| `PanelHeader` | Title and meta line of the entry panel. |
+| `PanelActions` | The action bar of the entry panel. |
+| `Avatar` | The initial circle. |
+| `StatusChip` | A status pill. |
+| `RelativeTime` | "7 hours ago" with the full date in the tooltip. |
+| `EmptyState` | Icon, title, text and an optional action. |
+| `IconAction` | The icon-only button of a list row. |
+| `Modal` | The WordPress Modal with SubtleForms styles. |
+| `ConfirmModal` | A question with two buttons. |
+| `useConfirm` | Opens a `ConfirmModal` and resolves `true` or `false`. |
+| `useNotices` | Success, error, warning and info notices. |
+| `useSettingsSave` | Ties a Settings tab to the page Save button and save bar. |
+| `Button` | WordPress `Button`. |
+| `IconButton` | `Button` with `icon` and `label` (both required, the label is also the tooltip), `expanded` (sets `aria-expanded`). Default variant tertiary. |
+| `TextControl` | WordPress `TextControl`. |
+| `TextareaControl` | WordPress `TextareaControl`. |
+| `NumberControl` | WordPress `NumberControl` (`__experimentalNumberControl`). |
+| `SelectControl` | WordPress `SelectControl`. |
+| `ComboboxControl` | WordPress `ComboboxControl`. |
+| `CheckboxControl` | WordPress `CheckboxControl`. |
+| `RadioControl` | WordPress `RadioControl`. |
+| `ToggleControl` | WordPress `ToggleControl`. |
+| `DateTimePicker` | WordPress `DateTimePicker`. |
+| `ColorPicker` | WordPress `ColorPicker`. |
+
+The wrappers add no styles and no default props, so a control looks as it did when imported from WordPress. Pass `__next40pxDefaultSize` and `__nextHasNoMarginBottom` as before.
+
+**Lint rule.** `tools/eslint/addon-ui.js` in the SubtleForms repository exports an ESLint config with a `no-restricted-imports` rule. It forbids importing these controls from `@wordpress/components` with the message "Use window.SubtleFormsExtend.ui (SubtleForms design system)." Free applies it to `resources/admin`. Pro and an extension copy the file (or require it from a checkout of SubtleForms) and apply it to their admin source:
+
+```js
+// .eslintrc.js
+overrides: [
+	{
+		files: [ 'resources/admin/**/*.{js,jsx}' ],
+		...require( './tools/eslint/addon-ui' ),
+	},
+],
+```
+
+When a build resolves `window.SubtleFormsExtend.ui` at run time, read the controls from it at the top of the file as shown above.
 
 ## Form integration panels (JavaScript)
 

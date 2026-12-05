@@ -1,5 +1,5 @@
 import { memo } from '@wordpress/element';
-import { SelectControl } from '@wordpress/components';
+import { SelectControl } from '../../../../ui/controls';
 import { __ } from '@wordpress/i18n';
 
 /**

@@ -4,12 +4,10 @@
  * frontend (confirmation) and server (availability).
  */
 import {
-  TextControl,
-  TextareaControl,
-  ToggleControl,
   __experimentalToggleGroupControl as ToggleGroupControl,
   __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from '@wordpress/components';
+import { TextControl, TextareaControl, ToggleControl } from '../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import { getSlotItems } from '../../../shared/extend';
 

@@ -1,13 +1,9 @@
 import { useMemo, useState } from '@wordpress/element';
 import {
-  Button,
-  TextControl,
-  TextareaControl,
-  RadioControl,
-  CheckboxControl,
   Notice,
   Spinner,
 } from '@wordpress/components';
+import { Button, TextControl, TextareaControl, RadioControl, CheckboxControl } from '../ui/controls';
 import { __ } from '@wordpress/i18n';
 import { formTypeChoices } from '../utils/formTypeChoices';
 import { formDescriptionHelp, formDescriptionLabel, formNameHelp, formNameLabel } from '../utils/formNameHelp';

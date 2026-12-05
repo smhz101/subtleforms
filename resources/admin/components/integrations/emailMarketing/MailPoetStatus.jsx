@@ -1,4 +1,4 @@
-import { Button } from '@wordpress/components';
+import { Button } from '../../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import { StatusBadge } from './ServiceConnection';
 import { stepsFor } from './serviceSteps';

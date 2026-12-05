@@ -1,7 +1,8 @@
 /**
  * Settings save bar and sticky page header (#278).
  */
-import { Button, Notice } from '@wordpress/components';
+import { Notice } from '@wordpress/components';
+import { Button } from '../ui/controls';
 import '../pages/SettingsPage.scss';
 
 function SaveBar({ saving = false, error = '' }) {

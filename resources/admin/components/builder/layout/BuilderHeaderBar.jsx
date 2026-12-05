@@ -8,7 +8,8 @@
  */
 
 import { useRef } from '@wordpress/element';
-import { Button, DropdownMenu, MenuGroup, MenuItem, Spinner } from '@wordpress/components';
+import { DropdownMenu, MenuGroup, MenuItem, Spinner } from '@wordpress/components';
+import { Button } from '../../../ui/controls';
 import { chevronDown } from '@wordpress/icons';
 import { __, sprintf } from '@wordpress/i18n';
 import Icon from '../../../ui/Icon';

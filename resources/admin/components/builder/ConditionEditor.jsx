@@ -1,4 +1,4 @@
-import { Button, SelectControl, TextControl } from '@wordpress/components';
+import { Button, SelectControl, TextControl } from '../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import './ConditionEditor.scss';
 

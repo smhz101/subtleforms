@@ -8,7 +8,8 @@
  * a box moves a `full` webhook to `selected` starting from the same data.
  */
 import { useMemo, useState } from '@wordpress/element';
-import { Button, CheckboxControl, TextareaControl, Notice } from '@wordpress/components';
+import { Notice } from '@wordpress/components';
+import { Button, CheckboxControl, TextareaControl } from '../../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import {
   FIELD_PREFIX,

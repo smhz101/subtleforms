@@ -1,5 +1,6 @@
 import { useState, useEffect } from '@wordpress/element';
-import { Button, Modal, Card, CardBody } from '@wordpress/components';
+import { Modal, Card, CardBody } from '@wordpress/components';
+import { Button } from '../ui/controls';
 import { __ } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import { getUIIcon } from '../utils/iconRegistry';

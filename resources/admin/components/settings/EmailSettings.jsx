@@ -1,10 +1,6 @@
 import { useState } from '@wordpress/element';
-import {
-	TextControl,
-	ToggleControl,
-	Button,
-	Notice,
-} from '@wordpress/components';
+import { Notice } from '@wordpress/components';
+import { TextControl, ToggleControl, Button } from '../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import { useMutation } from '@tanstack/react-query';
