@@ -16,6 +16,7 @@ import TrendChart from '../components/TrendChart';
 import SpamBlockedCard from '../components/SpamBlockedCard';
 import SpamProtectionNotice from '../components/SpamProtectionNotice';
 import MoreFeaturesCard from '../components/MoreFeaturesCard';
+import ReviewPromptCard from '../components/ReviewPromptCard';
 
 const formatNumber = (value) => Number(value || 0).toLocaleString();
 
@@ -109,6 +110,9 @@ export default function Dashboard() {
       description={__('Everything happening across your forms.', 'subtleforms')}
       actions={headerActions}>
       <div className='sf-dash'>
+        {/* Ask for a WordPress.org rating once in a while (2.16.1) */}
+        <ReviewPromptCard />
+
         {/* One-time offer to turn spam protection on (2.6.0) */}
         <SpamProtectionNotice />
 

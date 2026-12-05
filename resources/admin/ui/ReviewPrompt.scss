@@ -1,0 +1,33 @@
+/**
+ * Rating prompt card (Dashboard and Forms list, top).
+ */
+
+.sf-review-prompt {
+	margin-bottom: var(--sf-space-4, 16px);
+
+	.sf-panel__header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+	}
+
+	&__dismiss.components-button {
+		color: var(--sf-text-muted);
+
+		svg { fill: none; }
+	}
+
+	&__text {
+		margin: 0 0 12px;
+		color: var(--sf-text-secondary);
+		font-size: var(--sf-text-sm);
+	}
+
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+	}
+}

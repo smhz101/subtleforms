@@ -17,6 +17,7 @@ import clsx from 'clsx';
 import Icon from '../ui/Icon';
 import { ContextualTip } from '../ui';
 import DataTable from './DataTable';
+import ReviewPromptCard from './ReviewPromptCard';
 import { getSlotItems } from '../../shared/extend';
 import { ConfirmModal } from '../ui/modals';
 import { apiGet, apiPost, apiPut, apiDelete } from '../utils/api';
@@ -830,6 +831,7 @@ export default function FormsList({
 
   return (
     <div className='sf-forms-list'>
+      <ReviewPromptCard />
       {buffer.length > 0 && buffer.length <= 3 && (
         <ContextualTip 
           id='forms-list-shortcuts' 

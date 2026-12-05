@@ -23,6 +23,9 @@ jest.mock('../components/SpamBlockedCard', () => function SpamBlockedCardMock() 
   return <section className='sf-spam-card' />;
 });
 jest.mock('../components/MoreFeaturesCard', () => () => null);
+jest.mock('../data/apiClient', () => ({ apiClient: { post: jest.fn(() => Promise.resolve({})) } }));
+jest.mock('../ui/ReviewPrompt.scss', () => ({}), { virtual: true });
+jest.mock('../ui', () => ({ ReviewPrompt: jest.requireActual('../ui/ReviewPrompt').default }));
 jest.mock('../data', () => ({ useDashboardStats: jest.fn() }));
 
 import { useDashboardStats } from '../data';
@@ -197,4 +200,18 @@ test('add-ons draw tiles, widgets, attention rows and a top forms column', async
   expect(container.querySelector('.sf-attn .addon-attn').textContent).toBe('2 payments pending');
   expect(container.querySelector('.addon-cell').textContent).toBe('17%');
   expect(container.querySelector('.sf-top thead').textContent).toContain('Conversion');
+});
+
+test('the rating prompt shows at the top only when the server says the user is eligible', async () => {
+  await mount(base());
+  expect(container.querySelector('.sf-review-prompt')).toBeNull();
+  act(() => root.unmount());
+  container.remove();
+
+  window.subtleformsAdmin = { reviewPrompt: true };
+  await mount(base());
+  const card = container.querySelector('.sf-review-prompt');
+  expect(card).not.toBeNull();
+  expect(container.querySelector('.sf-dash').firstElementChild).toBe(card);
+  delete window.subtleformsAdmin;
 });
