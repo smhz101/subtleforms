@@ -73,14 +73,15 @@ describe('controls', () => {
     expect(controls.Button).not.toBe(WP.Button);
   });
 
-  test('IconButton is a Button with a tooltip label, the gear and aria-expanded', () => {
+  test('IconButton is a Button with an icon, a tooltip label and aria-expanded', () => {
     const ref = createRef();
-    draw(createElement(controls.IconButton, { ref, label: 'Settings', expanded: true, className: 'x' }));
+    draw(createElement(controls.IconButton, { ref, icon: 'admin-generic', label: 'Settings', expanded: true, className: 'x' }));
     const button = host.querySelector('button.sf-control--button');
     expect(ref.current).toBe(button);
     expect(button.getAttribute('aria-label')).toBe('Settings');
     expect(button.getAttribute('aria-expanded')).toBe('true');
     expect(button.classList.contains('x')).toBe(true);
-    expect(button.classList.contains('is-secondary')).toBe(true);
+    expect(button.classList.contains('is-tertiary')).toBe(true);
+    expect(button.classList.contains('sf-sub-gear__toggle')).toBe(false);
   });
 });

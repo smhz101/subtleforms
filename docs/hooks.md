@@ -245,7 +245,7 @@ A view an add-on adds to SubtleForms > Submissions (slot `submissions.views`) sh
 | `ListToolbar` | `left`, `right`: the toolbar row under the tabs. Put `FilterSelect` and `SearchInput` in it. |
 | `FilterSelect` | The props of `SelectControl` (`label`, `value`, `options`, `onChange`) and `minWidth` (default 200). |
 | `SearchInput` | `value`, `onChange( text )`, `placeholder`. 240 px wide like the Submissions search box. Debounce it yourself. |
-| `IconButton` | `label` (also the tooltip), `icon` (default: the gear of Display options), `expanded`, and any `Button` prop (2.16.0).  Wrap it in `<div className="sf-sub-gear">` when it opens a popover. |
+| `IconButton` | `icon` and `label` (also the tooltip) required, `expanded`, and any `Button` prop; default variant tertiary (2.16.0). |
 | `BulkBar` | `count`, `actions` (`[ { key, label, icon, onClick( selected ), isDestructive, busy, inMenu } ]`), `selectedItems`, `onClear`. `ListTable` draws it when rows are checked; use it alone only for a custom list. |
 | `Pagination` | `page` (from 1), `perPage`, `total`, `onChange( page )`, `onPerPage( n )`. The footer: "1-20 of N", rows per page, "Page x of y". |
 | `SplitPanel` | `list` (the left side, usually the table), `open`, `title`, `meta` (the line under the title; `subtitle` is the old name), `toolbar` (a `PanelActions` in the heading bar), `onClose` and `actions` (a shortcut when there is no `toolbar`: a close button and extra nodes), `children` (the panel body), `position` (`right`, `below` or `off`, default `right`). Below 960 px the panel covers the list, as in Submissions. |
@@ -405,7 +405,7 @@ const { Button, TextControl } = window.SubtleFormsExtend?.ui ?? wp.components;
 | `useNotices` | Success, error, warning and info notices. |
 | `useSettingsSave` | Ties a Settings tab to the page Save button and save bar. |
 | `Button` | WordPress `Button`. |
-| `IconButton` | `Button` with `icon` (default: the gear), `label` (required, also the tooltip), `expanded` (sets `aria-expanded`). |
+| `IconButton` | `Button` with `icon` and `label` (both required, the label is also the tooltip), `expanded` (sets `aria-expanded`). Default variant tertiary. |
 | `TextControl` | WordPress `TextControl`. |
 | `TextareaControl` | WordPress `TextareaControl`. |
 | `NumberControl` | WordPress `NumberControl` (`__experimentalNumberControl`). |
