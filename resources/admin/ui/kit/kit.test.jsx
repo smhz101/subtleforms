@@ -75,13 +75,13 @@ describe('small pieces', () => {
       createElement('div', null,
         createElement(kit.FilterSelect, { label: 'Form', value: 'a', options: [{ label: 'A', value: 'a' }], onChange() {} }),
         createElement(kit.SearchInput, { value: '', onChange() {}, placeholder: 'Find' }),
-        createElement(kit.IconButton, { label: 'Settings', onClick() {} })
+        createElement(kit.IconButton, { icon: 'admin-generic', label: 'Settings', onClick() {} })
       )
     );
     expect(host.querySelector('.sf-filter-control')).not.toBeNull();
     expect(host.querySelector('.components-search-control')).not.toBeNull();
     expect(host.querySelector('.components-search-control.sf-search-input')).not.toBeNull();
-    expect(host.querySelector('button.sf-sub-gear__toggle').getAttribute('aria-label')).toBe('Settings');
+    expect(host.querySelector('button.sf-control--button').getAttribute('aria-label')).toBe('Settings');
   });
 });
 
