@@ -90,6 +90,24 @@ final class OnboardingApi {
 			)
 		);
 
+		// Rating prompt on the Dashboard and Forms list (state per user).
+		register_rest_route(
+			self::NAMESPACE,
+			'/review-prompt',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'review_prompt' ),
+				'permission_callback' => array( $this, 'check_write_permission' ),
+				'args'                => array(
+					'action' => array(
+						'type'     => 'string',
+						'required' => true,
+						'enum'     => \SubtleForms\Support\ReviewPrompt::ACTIONS,
+					),
+				),
+			)
+		);
+
 		// Cloudflare notice on Security & privacy (dismissed per user).
 		register_rest_route(
 			self::NAMESPACE,
@@ -140,6 +158,20 @@ final class OnboardingApi {
 		update_user_meta( $user_id, \SubtleForms\Admin\AdminMenu::MORE_FEATURES_META, true );
 
 		return ApiResponse::success( array( 'dismissed' => true ) );
+	}
+
+	/**
+	 * Record what this user did with the rating prompt.
+	 *
+	 * @param WP_REST_Request $request Request with `action`: rate, later or done.
+	 * @return WP_REST_Response The new state.
+	 */
+	public function review_prompt( WP_REST_Request $request ): WP_REST_Response {
+		$action = (string) $request->get_param( 'action' );
+		if ( ! in_array( $action, \SubtleForms\Support\ReviewPrompt::ACTIONS, true ) ) {
+			return ApiResponse::bad_request( __( 'Unknown action.', 'subtleforms' ) );
+		}
+		return ApiResponse::success( \SubtleForms\Support\ReviewPrompt::apply( get_current_user_id(), $action ) );
 	}
 
 	/**
