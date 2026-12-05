@@ -9,36 +9,8 @@
  *   await noticeDialog( { message } );
  */
 
-import { createElement, createRoot } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import ConfirmModal from '../modals/ConfirmModal';
-
-function open(props) {
-  return new Promise((resolve) => {
-    const host = document.createElement('div');
-    host.className = 'subtleforms-dialog-host';
-    document.body.appendChild(host);
-
-    const root = createRoot(host);
-    let settled = false;
-    const finish = (value) => {
-      if (settled) return;
-      settled = true;
-      root.unmount();
-      host.remove();
-      resolve(value);
-    };
-
-    root.render(
-      createElement(ConfirmModal, {
-        isOpen: true,
-        ...props,
-        onConfirm: () => finish(true),
-        onClose: () => finish(false),
-      })
-    );
-  });
-}
+import { openConfirm } from '../ui/modals/useConfirm';
 
 /**
  * Ask before an action. Resolves true when the user confirms.
@@ -53,13 +25,13 @@ function open(props) {
  * @return {Promise<boolean>}
  */
 export function confirmDialog({ message, notices, title, confirmText, cancelText, destructive = false }) {
-  return open({
+  return openConfirm({
     title: title || __('Are you sure?', 'subtleforms'),
     message,
     notices,
-    confirmText: confirmText || __('Continue', 'subtleforms'),
-    cancelText: cancelText || __('Cancel', 'subtleforms'),
-    confirmVariant: destructive ? 'destructive' : 'primary',
+    confirmLabel: confirmText || __('Continue', 'subtleforms'),
+    cancelLabel: cancelText || __('Cancel', 'subtleforms'),
+    destructive,
   });
 }
 
@@ -72,10 +44,10 @@ export function confirmDialog({ message, notices, title, confirmText, cancelText
  * @return {Promise<void>}
  */
 export function noticeDialog({ message, title }) {
-  return open({
+  return openConfirm({
     title: title || __('Something went wrong', 'subtleforms'),
     message,
-    confirmText: __('OK', 'subtleforms'),
+    confirmLabel: __('OK', 'subtleforms'),
     showCancel: false,
   }).then(() => undefined);
 }

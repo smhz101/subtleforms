@@ -1,0 +1,15 @@
+.sf-modal {
+  max-width: calc(100vw - 32px);
+
+  &--small {
+    width: 400px;
+  }
+
+  &--medium {
+    width: 560px;
+  }
+
+  &--large {
+    width: 800px;
+  }
+}

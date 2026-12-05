@@ -105,16 +105,6 @@ describe('notice styles are core styles', () => {
     expect(scss).not.toMatch(/border-radius:\s*([1-9.]|var\()/);
   });
 
-  test('the toast notice (sf-notice) is square with core colours', () => {
-    const scss = read('resources/admin/ui/feedback/feedback.scss');
-    const toast = scss.slice(scss.indexOf('.sf-notice {'), scss.indexOf('@keyframes'));
-    expect(toast).toMatch(/border-radius:\s*0;/);
-    expect(toast).toMatch(/background:\s*#fff;/);
-    for (const colour of ['#00a32a', '#d63638', '#dba617', '#72aee6']) {
-      expect(scss).toContain(colour);
-    }
-  });
-
   test.each([
     ['resources/admin/components/integrations/emailMarketing/emailMarketing.scss', '&__notice {'],
     ['resources/admin/components/settings/extensions/extensions.scss', '&__notice {'],

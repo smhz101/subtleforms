@@ -24,3 +24,8 @@
     font-size: var(--sf-text-base); // text-sm
   }
 }
+
+.sf-confirm-modal__error {
+  margin: 0 0 1rem;
+  color: #d63638;
+}

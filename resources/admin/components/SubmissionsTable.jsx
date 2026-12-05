@@ -21,7 +21,7 @@ import { useDispatch } from '@wordpress/data';
 import { store as noticesStore } from '@wordpress/notices';
 import clsx from 'clsx';
 import { ListTable, Avatar, StatusChip, RelativeTime, EmptyState } from '../ui/kit';
-import { ConfirmModal } from '../modals';
+import { ConfirmModal } from '../ui/modals';
 import { apiGet } from '../utils/api';
 import { apiClient, useSettings } from '../data';
 import { deletesPermanently } from '../utils/deleteBehavior';
@@ -1020,9 +1020,9 @@ const SubmissionsTable = forwardRef(
                 },
               ]
         )}>
+      {!!matchConfirm && (
       <ConfirmModal
-        isOpen={!!matchConfirm}
-        onClose={() => setMatchConfirm(null)}
+        onCancel={() => setMatchConfirm(null)}
         notices={matchConfirm === 'delete' ? deleteNotices : []}
         title={__('Apply to all matching entries', 'subtleforms')}
         message={sprintf(
@@ -1031,12 +1031,13 @@ const SubmissionsTable = forwardRef(
           Number(totalItems).toLocaleString()
         )}
         onConfirm={() => runMatch(matchConfirm)}
-        confirmText={__('Apply', 'subtleforms')}
-        confirmVariant='destructive'
+        confirmLabel={__('Apply', 'subtleforms')}
+        destructive
       />
+      )}
+      {!!bulkDelete && (
       <ConfirmModal
-        isOpen={!!bulkDelete}
-        onClose={() => setBulkDelete(null)}
+        onCancel={() => setBulkDelete(null)}
         notices={deleteNotices}
         title={__('Delete entries permanently', 'subtleforms')}
         message={sprintf(
@@ -1050,12 +1051,13 @@ const SubmissionsTable = forwardRef(
           bulkDelete?.length || 0
         )}
         onConfirm={confirmBulkDelete}
-        confirmText={__('Delete permanently', 'subtleforms')}
-        confirmVariant='destructive'
+        confirmLabel={__('Delete permanently', 'subtleforms')}
+        destructive
       />
+      )}
+      {!!deleteModal && (
       <ConfirmModal
-        isOpen={!!deleteModal}
-        onClose={() => setDeleteModal(null)}
+        onCancel={() => setDeleteModal(null)}
         notices={deleteNotices}
         title={__('Delete entry permanently', 'subtleforms')}
         message={__(
@@ -1063,9 +1065,10 @@ const SubmissionsTable = forwardRef(
           'subtleforms'
         )}
         onConfirm={() => handleDelete(deleteModal)}
-        confirmText={__('Delete permanently', 'subtleforms')}
-        confirmVariant='destructive'
+        confirmLabel={__('Delete permanently', 'subtleforms')}
+        destructive
       />
+      )}
       </ListTable>
     );
   }

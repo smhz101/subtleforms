@@ -3,11 +3,23 @@ import { NoticeList, SnackbarList } from '@wordpress/components';
 import { store as noticesStore } from '@wordpress/notices';
 import { createPortal, useMemo } from '@wordpress/element';
 import clsx from 'clsx';
+import { NOTICES_CONTEXT } from '../ui/feedback/useNotices';
 import './Notices.scss';
 
 export default function Notices() {
-  const notices = useSelect((select) => select(noticesStore).getNotices(), []);
-  const { removeNotice } = useDispatch(noticesStore);
+  // The SubtleForms context (useNotices) and the default one older screens
+  // still dispatch to; an id shows once.
+  const notices = useSelect((select) => {
+    const store = select(noticesStore);
+    const all = new Map();
+    [...store.getNotices(), ...store.getNotices(NOTICES_CONTEXT)].forEach((notice) => all.set(notice.id, notice));
+    return [...all.values()];
+  }, []);
+  const dispatch = useDispatch(noticesStore);
+  const removeNotice = (id) => {
+    dispatch.removeNotice(id);
+    dispatch.removeNotice(id, NOTICES_CONTEXT);
+  };
 
   const regularNotices = notices.filter((notice) => notice.type !== 'snackbar');
   const snackbarNotices = notices.filter(

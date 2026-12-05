@@ -56,11 +56,11 @@ export const CardBody = ({ children, ...rest }) => <div className="sb-wp-card-bo
 export const CardFooter = ({ children, ...rest }) => <div className="sb-wp-card-footer" style={{ marginTop: 8 }} {...rest}>{children}</div>;
 export const Spinner = () => <span className="sb-wp-spinner" style={{ display: 'inline-block', width: 16, height: 16, border: '2px solid #ccc', borderTopColor: '#333', borderRadius: '50%', animation: 'spin 0.6s linear infinite' }}>​</span>;
 export const Notice = ({ children, status = 'info', ...rest }) => <div className={`sb-wp-notice sb-wp-notice-${status}`} role="alert" {...rest}>{children}</div>;
-export const Modal = ({ children, title, onRequestClose, isOpen, ...rest }) => {
+export const Modal = ({ children, title, onRequestClose, isOpen = true, className, ...rest }) => {
   if (!isOpen) return null;
   return (
     <div className="sb-wp-modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
-      <div className="sb-wp-modal" style={{ background: '#fff', borderRadius: 4, padding: 24, maxWidth: 600, width: '100%' }} role="dialog" {...rest}>
+      <div className={`sb-wp-modal ${className || ''}`} style={{ background: '#fff', borderRadius: 4, padding: 24 }} role="dialog" {...rest}>
         {title && <h2 style={{ marginTop: 0 }}>{title}</h2>}
         {children}
         <button type="button" onClick={onRequestClose} style={{ float: 'right' }}>✕</button>

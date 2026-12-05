@@ -1,7 +1,7 @@
 /**
  * UX2-10: every confirmation and error notice in the admin uses ConfirmModal.
  */
-jest.mock('../modals/ConfirmModal.scss', () => ({}));
+jest.mock('../ui/modals/ConfirmModal.scss', () => ({}));
 import { act } from 'react';
 import { screen, fireEvent, waitFor } from '@testing-library/dom';
 import fs from 'fs';

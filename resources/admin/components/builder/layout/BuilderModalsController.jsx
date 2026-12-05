@@ -5,7 +5,7 @@
  */
 
 import { __ } from '@wordpress/i18n';
-import ConfirmModal from '../../../modals/ConfirmModal';
+import ConfirmModal from '../../../ui/modals/ConfirmModal';
 import BuilderTour from '../../BuilderTour';
 import { FormPreviewModal } from '../../form-preview';
 
@@ -49,9 +49,9 @@ export default function BuilderModalsController({
   return (
     <>
       {/* Delete Confirmation Modal */}
+      {showDeleteConfirm && (
       <ConfirmModal
-        isOpen={showDeleteConfirm}
-        onClose={onCloseDeleteConfirm}
+        onCancel={onCloseDeleteConfirm}
         notices={deleteNotices}
         title={__('Delete Form', 'subtleforms')}
         message={__(
@@ -59,14 +59,15 @@ export default function BuilderModalsController({
           'subtleforms'
         )}
         onConfirm={onConfirmDelete}
-        confirmText={__('Delete', 'subtleforms')}
-        confirmVariant='destructive'
+        confirmLabel={__('Delete', 'subtleforms')}
+        destructive
       />
+      )}
 
       {/* Publish Confirmation Modal */}
+      {showPublishConfirm && (
       <ConfirmModal
-        isOpen={showPublishConfirm}
-        onClose={onClosePublishConfirm}
+        onCancel={onClosePublishConfirm}
         title={
           isPublished
             ? __('Update live form', 'subtleforms')
@@ -83,43 +84,43 @@ export default function BuilderModalsController({
               )
         }
         onConfirm={onConfirmPublish}
-        confirmText={isPublished ? __('Update', 'subtleforms') : __('Publish', 'subtleforms')}
-        confirmVariant='primary'
+        confirmLabel={isPublished ? __('Update', 'subtleforms') : __('Publish', 'subtleforms')}
       />
+      )}
 
       {/* Discard Changes Confirmation Modal */}
+      {showDiscardConfirm && (
       <ConfirmModal
-        isOpen={showDiscardConfirm}
-        onClose={onCloseDiscardConfirm}
+        onCancel={onCloseDiscardConfirm}
         title={__('You have unsaved changes', 'subtleforms')}
         message={__(
           'Your most recent edits have not reached the server yet. Save them as a draft before leaving, or discard them?',
           'subtleforms'
         )}
         onConfirm={onConfirmSaveDraft}
-        confirmText={__('Save draft', 'subtleforms')}
-        confirmVariant='primary'
+        confirmLabel={__('Save draft', 'subtleforms')}
         onSecondary={onConfirmDiscard}
-        secondaryText={__('Discard Changes', 'subtleforms')}
-        cancelText={__('Cancel', 'subtleforms')}
+        secondaryLabel={__('Discard Changes', 'subtleforms')}
+        cancelLabel={__('Cancel', 'subtleforms')}
       />
+      )}
 
       {/* Save conflict: the form was saved in another tab or browser */}
+      {showConflict && (
       <ConfirmModal
-        isOpen={showConflict}
-        onClose={onCloseConflict}
+        onCancel={onCloseConflict}
         title={__('This form changed somewhere else', 'subtleforms')}
         message={__(
           'Someone saved this form in another tab or browser after you opened it. Reload to get the latest version, or replace it with your changes.',
           'subtleforms'
         )}
         onConfirm={onReloadLatest}
-        confirmText={__('Reload latest version', 'subtleforms')}
-        confirmVariant='primary'
+        confirmLabel={__('Reload latest version', 'subtleforms')}
         onSecondary={onReplaceWithMine}
-        secondaryText={__('Replace with my changes', 'subtleforms')}
+        secondaryLabel={__('Replace with my changes', 'subtleforms')}
         showCancel={false}
       />
+      )}
 
       {/* Builder Tour */}
       {showTour && <BuilderTour onComplete={onCloseTour} onSkip={onSkipTour} />}

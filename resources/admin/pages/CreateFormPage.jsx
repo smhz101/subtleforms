@@ -6,7 +6,7 @@ import { formTypeChoices, formTypeLabel } from '../utils/formTypeChoices';
 import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import { useCreateForm, useTemplates } from '../data';
-import { useNotice } from '../ui/feedback';
+import { useNotices, getUserFriendlyMessage } from '../ui/feedback';
 import Icon from '../ui/Icon';
 import AdminShell from '../components/AdminShell';
 import { withOwnMetadata } from '../utils/schemaCopy';
@@ -130,7 +130,7 @@ const STRUCTURES = [
 
 export default function CreateFormPage() {
   const navigate = useNavigate();
-  const { error: showError } = useNotice();
+  const { error: notifyError } = useNotices();
   const createFormMutation = useCreateForm();
 
   const [category, setCategory] = useState('all');
@@ -226,9 +226,9 @@ export default function CreateFormPage() {
         navigate('/forms/' + result.id);
       }
     } catch (error) {
-      showError(error);
+      notifyError(getUserFriendlyMessage(error));
     }
-  }, [chosen, title, description, structure, createFormMutation, navigate, showError]);
+  }, [chosen, title, description, structure, createFormMutation, navigate, notifyError]);
 
   const categories = templateCategories(templates).filter((c) => c.id === 'all' || counts[c.id]);
 
