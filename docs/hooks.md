@@ -295,6 +295,46 @@ function Visitors( { rows, total } ) {
 }
 ```
 
+## Shared UI: Modal, ConfirmModal, useConfirm, useNotices (JavaScript, 2.16.0)
+
+`window.SubtleFormsExtend.ui` also holds the dialogs and notices of the SubtleForms admin, so an add-on does not need its own. Check for each one (`if ( ui.useConfirm )`) and fall back when SubtleForms is older. `ExtensionPoints::LEVEL` stays 3.
+
+| Export | What it does |
+| --- | --- |
+| `Modal` | The WordPress Modal with SubtleForms styles. Props are those of the WordPress Modal (`title`, `onRequestClose`, ...) and `size`: `small` (400px), `medium` (560px, default) or `large` (800px). |
+| `ConfirmModal` | A question with two buttons. Props: `title`, `message` (string or node), `confirmLabel` (default "Confirm"), `cancelLabel` (default "Cancel"), `destructive` (red confirm button), `onConfirm`, `onCancel`. `onConfirm` may return a promise: while it is pending the confirm button is busy and both buttons are disabled; when it rejects the modal stays open and shows the error message. Escape and the close button call `onCancel`. Render it while the question is open and remove it in `onConfirm` and `onCancel`. |
+| `useConfirm` | `const confirm = useConfirm()`. `confirm( options )` opens a `ConfirmModal` with the same options and resolves `true` (confirmed) or `false` (cancelled). |
+| `useNotices` | `{ success, error, warning, info, remove }` on the WordPress notices store. `success( text )` is a snackbar that goes away by itself. `error( text )` is inline, dismissible and stays. `warning` and `info` are inline and dismissible. Each takes `{ id }` as the second argument: a repeat with the same id replaces the notice instead of stacking. `remove( id )` removes one. |
+
+```js
+const { useConfirm, useNotices, Modal } = window.SubtleFormsExtend.ui;
+
+function DeleteSelected( { ids, onDeleted } ) {
+	const confirm = useConfirm();
+	const notices = useNotices();
+
+	const run = async () => {
+		const ok = await confirm( {
+			title: 'Delete entries',
+			message: `Delete ${ ids.length } entries? This cannot be undone.`,
+			confirmLabel: 'Delete',
+			destructive: true,
+			// A rejected promise keeps the modal open and shows the message.
+			onConfirm: () => deleteEntries( ids ),
+		} );
+		if ( ok ) {
+			notices.success( 'Entries deleted', { id: 'my-addon-delete' } );
+			onDeleted();
+		}
+	};
+
+	return <button onClick={ run }>Delete</button>;
+}
+
+// A plain dialog.
+<Modal title="Settings" size="large" onRequestClose={ close }>...</Modal>;
+```
+
 ## Form integration panels (JavaScript)
 
 | Function | Use |
