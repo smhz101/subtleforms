@@ -1,4 +1,5 @@
-import { Dropdown, Button, MenuGroup, MenuItem } from '@wordpress/components';
+import { Dropdown, MenuGroup, MenuItem } from '@wordpress/components';
+import { Button } from '../ui/controls';
 import { useState } from '@wordpress/element';
 import { MergeTagsModal } from './merge-tags/MergeTagsHelp';
 import { __ } from '@wordpress/i18n';

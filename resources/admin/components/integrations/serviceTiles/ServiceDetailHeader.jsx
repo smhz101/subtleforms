@@ -1,4 +1,5 @@
-import { Button, FormToggle } from '@wordpress/components';
+import { FormToggle } from '@wordpress/components';
+import { Button } from '../../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import Icon from '../../../ui/Icon';
 import ServiceLogo from './ServiceLogo';

@@ -1,10 +1,9 @@
 import {
-  Button,
-  ToggleControl,
   __experimentalToggleGroupControl as ToggleGroupControl,
   __experimentalToggleGroupControlOption as ToggleGroupControlOption,
   __experimentalToggleGroupControlOptionIcon as ToggleGroupControlOptionIcon,
 } from '@wordpress/components';
+import { Button, ToggleControl } from '../../../ui/controls';
 import { __, sprintf, _n } from '@wordpress/i18n';
 import { FIELD_TOKENS, FIELD_LAYOUT, resolvedToken } from '../../../../shared/appearance';
 import InspectorSection from '../inspector/InspectorSection';

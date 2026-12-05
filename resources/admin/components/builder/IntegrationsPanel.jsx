@@ -1,5 +1,5 @@
 import { useMemo } from '@wordpress/element';
-import { TextControl } from '@wordpress/components';
+import { TextControl } from '../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import { getSlotItems } from '../../../shared/extend';
 import { integrationFieldOptions } from './utils/integrationFields';

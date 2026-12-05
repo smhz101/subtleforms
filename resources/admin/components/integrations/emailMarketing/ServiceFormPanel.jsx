@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from '@wordpress/element';
-import { SelectControl, TextControl, ToggleControl, Button } from '@wordpress/components';
+import { SelectControl, TextControl, ToggleControl, Button } from '../../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import { consentFieldOptions, flattenFields } from '../../builder/utils/integrationFields';
 import MappingTable from './MappingTable';

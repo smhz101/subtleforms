@@ -9,7 +9,7 @@
  * Entries already sent keep their answers under the old ID.
  */
 import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
-import { Button } from '@wordpress/components';
+import { Button } from '../../ui/controls';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import Icon from '../../ui/Icon';
 import { FIELD_KEY_MAX, fieldKeyProblem, tidyFieldKey } from '../../../shared/fieldKeys';

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from '@wordpress/element';
-import { ToggleControl } from '@wordpress/components';
+import { ToggleControl } from '../../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import ExtensionSlot from '../../ExtensionSlot';
 import { StatusBadge } from '../emailMarketing/ServiceConnection';

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from '@wordpress/element';
-import { Button, SelectControl, ToggleControl } from '@wordpress/components';
+import { Button, SelectControl, ToggleControl } from '../../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { consentFieldOptions, flattenFields } from '../../builder/utils/integrationFields';

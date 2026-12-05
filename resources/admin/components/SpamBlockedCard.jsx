@@ -1,5 +1,5 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { Button } from '@wordpress/components';
+import { Button } from '../ui/controls';
 import { useSpamStats } from '../data';
 import Icon from '../ui/Icon';
 import TrendChart from './TrendChart';

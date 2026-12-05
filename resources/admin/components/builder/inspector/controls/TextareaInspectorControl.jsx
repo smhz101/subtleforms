@@ -1,5 +1,5 @@
 import { memo, useLayoutEffect, useRef } from '@wordpress/element';
-import { TextareaControl } from '@wordpress/components';
+import { TextareaControl } from '../../../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import PropertyRow, { useRowIds } from '../PropertyRow';
 

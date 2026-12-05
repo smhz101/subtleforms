@@ -1,11 +1,10 @@
 import {
   ColorPalette,
   Dropdown,
-  Button,
-  SelectControl,
   RangeControl,
   __experimentalUnitControl as UnitControl,
 } from '@wordpress/components';
+import { Button, SelectControl } from '../../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import { tokenLabel, optionLabel } from './labels';
 import { useThemeStyles } from '../../../data/themeStyles';

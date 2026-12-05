@@ -1,4 +1,5 @@
-import { Modal, Button } from '@wordpress/components';
+import { Modal } from '@wordpress/components';
+import { Button } from '../../ui/controls';
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { GLOBAL_MERGE_TAGS } from './mergeTags';

@@ -1,10 +1,10 @@
 import { __, sprintf } from '@wordpress/i18n';
 import {
   Dropdown,
-  Button,
   MenuGroup,
   MenuItem,
 } from '@wordpress/components';
+import { Button } from '../ui/controls';
 import Icon from '../ui/Icon';
 import { getBranding, supportUrl } from '../utils/branding';
 

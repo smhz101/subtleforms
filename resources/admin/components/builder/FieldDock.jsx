@@ -8,7 +8,7 @@ import {
   useCallback,
   useEffect,
 } from '@wordpress/element';
-import { Button } from '@wordpress/components';
+import { Button } from '../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import clsx from 'clsx';
 import { getIcon } from './utils/iconMap';

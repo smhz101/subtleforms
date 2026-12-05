@@ -1,5 +1,5 @@
 import { useState } from '@wordpress/element';
-import { Button, TextControl } from '@wordpress/components';
+import { Button, TextControl } from '../../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import Icon from '../../../ui/Icon';
 import { StatusBadge } from '../emailMarketing/ServiceConnection';

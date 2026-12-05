@@ -1,5 +1,5 @@
 import { useEffect, useState } from '@wordpress/element';
-import { Button, SelectControl, TextControl } from '@wordpress/components';
+import { Button, SelectControl, TextControl } from '../../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { fetchBrevoTemplates, useSaveServiceSettings } from './queries';

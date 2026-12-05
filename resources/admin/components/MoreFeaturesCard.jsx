@@ -1,5 +1,5 @@
 import { useState } from '@wordpress/element';
-import { Button } from '@wordpress/components';
+import { Button } from '../ui/controls';
 import { __ } from '@wordpress/i18n';
 import { apiClient } from '../data/apiClient';
 import Icon from '../ui/Icon';

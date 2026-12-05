@@ -1,5 +1,5 @@
 import { useState, useCallback } from '@wordpress/element';
-import { Button } from '@wordpress/components';
+import { Button } from '../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import Icon from '../../ui/Icon';
 import './ConnectionSteps.scss';

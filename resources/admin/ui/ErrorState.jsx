@@ -9,7 +9,7 @@
  * @param {Function} [props.onRefresh]    If provided, shows a secondary "Refresh Page" button.
  */
 
-import { Button } from '@wordpress/components';
+import { Button } from './controls';
 import { __ } from '@wordpress/i18n';
 import Icon from './Icon';
 

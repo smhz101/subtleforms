@@ -1,5 +1,6 @@
 import { useEffect, useState } from '@wordpress/element';
-import { Button, Modal } from '@wordpress/components';
+import { Modal } from '@wordpress/components';
+import { Button } from '../../../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import clsx from 'clsx';
 import Icon from '../../../../ui/Icon';

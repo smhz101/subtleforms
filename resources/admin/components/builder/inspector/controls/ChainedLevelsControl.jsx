@@ -1,5 +1,5 @@
 import { memo, useState } from '@wordpress/element';
-import { Button } from '@wordpress/components';
+import { Button } from '../../../../ui/controls';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { normalizeLevels } from '../../../../../shared/chainedLevels';
 import ChainedLevelsModal from './ChainedLevelsModal';

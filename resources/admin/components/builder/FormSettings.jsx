@@ -1,11 +1,8 @@
 import {
-  SelectControl,
-  TextControl,
-  ToggleControl,
-  RadioControl,
   __experimentalToggleGroupControl as ToggleGroupControl,
   __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from '@wordpress/components';
+import { SelectControl, TextControl, ToggleControl, RadioControl } from '../../ui/controls';
 import { useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { formDescriptionHelp, formDescriptionLabel, formNameHelp, formNameLabel } from '../../utils/formNameHelp';

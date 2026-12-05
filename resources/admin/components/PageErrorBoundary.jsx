@@ -10,7 +10,8 @@
 
 import { Component } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { Button, Spinner } from '@wordpress/components';
+import { Spinner } from '@wordpress/components';
+import { Button } from '../ui/controls';
 import Icon from '../ui/Icon';
 import { supportUrl } from '../utils/branding';
 import './PageErrorBoundary.scss';

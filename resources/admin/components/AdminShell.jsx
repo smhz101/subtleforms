@@ -1,6 +1,7 @@
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { Spinner, Notice, Button } from '@wordpress/components';
+import { Spinner, Notice } from '@wordpress/components';
+import { Button } from '../ui/controls';
 import clsx from 'clsx';
 import AdminHeader from './AdminHeader';
 import ActionBar from './ActionBar';

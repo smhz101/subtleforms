@@ -11,11 +11,10 @@ import {
 import {
   Spinner,
   Notice,
-  Button,
-  SelectControl,
   SearchControl,
   Modal,
 } from '@wordpress/components';
+import { Button, SelectControl } from '../ui/controls';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useDispatch } from '@wordpress/data';
 import { store as noticesStore } from '@wordpress/notices';

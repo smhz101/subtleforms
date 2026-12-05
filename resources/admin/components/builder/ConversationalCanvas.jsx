@@ -1,5 +1,5 @@
 import { useMemo, useEffect, useRef, useCallback } from '@wordpress/element';
-import { Button } from '@wordpress/components';
+import { Button } from '../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import { useBuilder } from './context/BuilderContext';
 import Icon from '../../ui/Icon';

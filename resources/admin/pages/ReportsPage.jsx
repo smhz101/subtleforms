@@ -1,6 +1,6 @@
 import { useMemo, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { Button, SelectControl, TextControl } from '@wordpress/components';
+import { Button, SelectControl, TextControl } from '../ui/controls';
 import clsx from 'clsx';
 import AdminShell from '../components/AdminShell';
 import DataTable from '../components/DataTable';
