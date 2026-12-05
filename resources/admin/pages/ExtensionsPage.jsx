@@ -4,7 +4,8 @@
  */
 import { useMemo, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { Button, SearchControl } from '@wordpress/components';
+import { SearchControl } from '@wordpress/components';
+import { Button } from '../ui/controls';
 import AdminShell from '../components/AdminShell';
 import TabBar from '../components/TabBar';
 import ExtensionCard from '../components/extensions/ExtensionCard';

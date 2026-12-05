@@ -1,15 +1,13 @@
 import { useState, useEffect, useRef } from '@wordpress/element';
 import {
   Spinner,
-  Button,
   Dropdown,
   MenuGroup,
   MenuItem,
   Modal,
-  TextControl,
-  SelectControl,
   Notice,
 } from '@wordpress/components';
+import { Button, TextControl, SelectControl } from '../ui/controls';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useDispatch } from '@wordpress/data';
 import { store as noticesStore } from '@wordpress/notices';

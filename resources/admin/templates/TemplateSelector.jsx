@@ -1,6 +1,6 @@
 import React from 'react';
 import { useState, useMemo } from '@wordpress/element';
-import { TextControl } from '@wordpress/components';
+import { TextControl } from '../ui/controls';
 import { __ } from '@wordpress/i18n';
 import { useTemplates } from '../data';
 import clsx from 'clsx';

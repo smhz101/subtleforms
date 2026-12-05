@@ -12,7 +12,8 @@
  * whether to import it again as a copy.
  */
 import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
-import { Button, Spinner } from '@wordpress/components';
+import { Spinner } from '@wordpress/components';
+import { Button } from '../../ui/controls';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import clsx from 'clsx';
 import { apiGet, apiPost } from '../../utils/api';

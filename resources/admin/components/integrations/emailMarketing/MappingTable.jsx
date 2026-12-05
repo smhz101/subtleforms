@@ -1,4 +1,4 @@
-import { SelectControl, Button } from '@wordpress/components';
+import { SelectControl, Button } from '../../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import { uiFor } from './serviceUi';
 

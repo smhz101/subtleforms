@@ -1,4 +1,5 @@
-import { Button, Notice } from '@wordpress/components';
+import { Notice } from '@wordpress/components';
+import { Button } from '../ui/controls';
 import { Suspense, useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import useSettingsState from '../hooks/useSettingsState';

@@ -8,11 +8,9 @@ import { useState, useEffect, useRef } from '@wordpress/element';
 import {
   Notice,
   TabPanel,
-  Button,
-  ToggleControl,
-  TextareaControl,
   __experimentalConfirmDialog as ConfirmDialog,
 } from '@wordpress/components';
+import { Button, ToggleControl, TextareaControl } from '../ui/controls';
 import { dispatch } from '@wordpress/data';
 import { useNavigate } from 'react-router-dom';
 import { __, _n, sprintf } from '@wordpress/i18n';

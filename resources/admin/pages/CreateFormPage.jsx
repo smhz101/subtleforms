@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo, useRef, useEffect } from '@wordpress/element';
-import { Button, Modal, TextControl, TextareaControl } from '@wordpress/components';
+import { Modal } from '@wordpress/components';
+import { Button, TextControl, TextareaControl } from '../ui/controls';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { formDescriptionHelp, formDescriptionLabel, formNameHelp, formNameLabel } from '../utils/formNameHelp';
 import { formTypeChoices, formTypeLabel } from '../utils/formTypeChoices';

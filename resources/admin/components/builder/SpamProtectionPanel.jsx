@@ -1,4 +1,4 @@
-import { ToggleControl } from '@wordpress/components';
+import { ToggleControl } from '../../ui/controls';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useSpamStats } from '../../data';
 import { spamReasonRows } from '../../utils/spamReasons';

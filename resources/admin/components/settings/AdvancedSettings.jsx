@@ -1,12 +1,6 @@
 import { useEffect, useState } from '@wordpress/element';
-import {
-	Button,
-	Notice,
-	TextControl,
-	TextareaControl,
-	ToggleControl,
-	SelectControl,
-} from '@wordpress/components';
+import { Notice } from '@wordpress/components';
+import { Button, TextControl, TextareaControl, ToggleControl, SelectControl } from '../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import FieldError from './FieldError';
 import { apiClient } from '../../data/apiClient';

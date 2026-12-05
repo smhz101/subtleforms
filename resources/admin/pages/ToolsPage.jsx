@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from '@wordpress/element';
-import { Button, Notice, SearchControl, SelectControl } from '@wordpress/components';
+import { Notice, SearchControl } from '@wordpress/components';
+import { Button, SelectControl } from '../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import { apiGet, apiPost } from '../utils/api';
 import { startCsvDownload } from '../utils/csvExport';

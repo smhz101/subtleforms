@@ -1,8 +1,4 @@
-import {
-	SelectControl,
-	ToggleControl,
-	TextControl,
-} from '@wordpress/components';
+import { SelectControl, ToggleControl, TextControl } from '../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import FieldError from './FieldError';
 

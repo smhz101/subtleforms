@@ -26,6 +26,11 @@ module.exports = {
   },
   overrides: [
     {
+      files: ['resources/admin/**/*.{js,jsx}'],
+      excludedFiles: ['resources/admin/ui/controls/**'],
+      ...require('./tools/eslint/addon-ui'),
+    },
+    {
       files: ['**/__tests__/**', '**/*.test.js', '**/*.test.jsx'],
       env: { jest: true },
     },

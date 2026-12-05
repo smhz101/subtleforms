@@ -1,5 +1,6 @@
 import { memo, useRef, createPortal } from '@wordpress/element';
-import { Button, SelectControl, CheckboxControl, DropdownMenu, MenuGroup, MenuItem } from '@wordpress/components';
+import { DropdownMenu, MenuGroup, MenuItem } from '@wordpress/components';
+import { Button, SelectControl, CheckboxControl } from '../ui/controls';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import usePhoneLayout from '../hooks/usePhoneLayout';

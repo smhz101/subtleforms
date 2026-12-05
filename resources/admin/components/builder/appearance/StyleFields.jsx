@@ -1,11 +1,10 @@
 import {
-  Button,
-  SelectControl,
   RangeControl,
   __experimentalUnitControl as UnitControl,
   __experimentalToggleGroupControl as ToggleGroupControl,
   __experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from '@wordpress/components';
+import { Button, SelectControl } from '../../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import { undo } from '@wordpress/icons';
 import { FONT_STACKS } from '../../../../shared/appearance';

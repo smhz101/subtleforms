@@ -466,6 +466,9 @@ export default function SubmissionsPage({ formId }) {
           )}
           <div className='sf-sub-gear' ref={gearRef}>
             <IconButton
+              icon={<Icon.Settings size={16} />}
+              variant='secondary'
+              className='sf-sub-gear__toggle'
               label={__('Display options', 'subtleforms')}
               expanded={gearOpen}
               onClick={() => setGearOpen((open) => !open)}

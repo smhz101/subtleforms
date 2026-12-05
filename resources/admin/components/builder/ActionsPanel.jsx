@@ -7,13 +7,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useId, useState } from '@wordpress/element';
 import {
-  Button,
-  TextControl,
-  TextareaControl,
-  SelectControl,
-  ToggleControl,
   Notice,
 } from '@wordpress/components';
+import { Button, TextControl, TextareaControl, SelectControl, ToggleControl } from '../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import {
   DndContext,

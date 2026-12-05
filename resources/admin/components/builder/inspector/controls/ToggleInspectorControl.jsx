@@ -1,5 +1,5 @@
 import { memo } from '@wordpress/element';
-import { ToggleControl } from '@wordpress/components';
+import { ToggleControl } from '../../../../ui/controls';
 import Toggle from './Toggle';
 import PropertyRow, { useRowIds } from '../PropertyRow';
 

@@ -1,5 +1,5 @@
 import { memo, useState, useEffect } from '@wordpress/element';
-import { TextareaControl } from '@wordpress/components';
+import { TextareaControl } from '../../../../ui/controls';
 import PropertyRow, { useRowIds } from '../PropertyRow';
 
 /**

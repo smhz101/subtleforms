@@ -1,6 +1,7 @@
 import React from 'react';
 import { useState, useEffect, useCallback } from '@wordpress/element';
-import { Modal, TextControl, TextareaControl } from '@wordpress/components';
+import { Modal } from '@wordpress/components';
+import { TextControl, TextareaControl } from '../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import { useCreateForm } from '../data';
 import { useNotices, getUserFriendlyMessage } from '../ui/feedback';

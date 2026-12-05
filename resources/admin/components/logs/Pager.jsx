@@ -1,4 +1,4 @@
-import { Button } from '@wordpress/components';
+import { Button } from '../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 
 /** Previous and Next under a log table. */

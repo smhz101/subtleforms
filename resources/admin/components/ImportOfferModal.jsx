@@ -1,4 +1,5 @@
-import { Modal, Button } from '@wordpress/components';
+import { Modal } from '@wordpress/components';
+import { Button } from '../ui/controls';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useNavigate } from 'react-router-dom';
 import { useImportOffer, useImportOfferAction } from '../data';

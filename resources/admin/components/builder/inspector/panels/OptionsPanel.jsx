@@ -14,7 +14,7 @@
  */
 
 import { useState, useMemo, useRef, useEffect } from '@wordpress/element';
-import { Button, TextareaControl } from '@wordpress/components';
+import { Button, TextareaControl } from '../../../../ui/controls';
 import Toggle from '../controls/Toggle';
 import { __, sprintf } from '@wordpress/i18n';
 import { nanoid } from 'nanoid';

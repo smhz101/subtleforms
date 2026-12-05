@@ -1,4 +1,4 @@
-import { ComboboxControl } from '@wordpress/components';
+import { ComboboxControl } from '../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 
 /**

@@ -1,5 +1,5 @@
 import { memo } from '@wordpress/element';
-import { SelectControl } from '@wordpress/components';
+import { SelectControl } from '../../../../ui/controls';
 import PropertyRow, { useRowIds } from '../PropertyRow';
 import Segmented, { fitsSegmented } from './Segmented';
 import ChipSelect from './ChipSelect';

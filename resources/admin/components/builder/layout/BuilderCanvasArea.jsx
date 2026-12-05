@@ -5,7 +5,8 @@
  */
 
 import { useMemo } from '@wordpress/element';
-import { Button, Notice } from '@wordpress/components';
+import { Notice } from '@wordpress/components';
+import { Button } from '../../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import FormEditor from '../FormEditor';
 import FormSettings from '../FormSettings';

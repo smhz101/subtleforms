@@ -1,5 +1,5 @@
 import { useState } from '@wordpress/element';
-import { Button } from '@wordpress/components';
+import { Button } from '../ui/controls';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { submissionStatus } from '../utils/submissionStatus';
 import { getBranding } from '../utils/branding';

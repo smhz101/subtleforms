@@ -1,6 +1,7 @@
 import { useState } from '@wordpress/element';
 import { useMutation } from '@tanstack/react-query';
-import { Button, Spinner } from '@wordpress/components';
+import { Spinner } from '@wordpress/components';
+import { Button } from '../../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import Icon from '../../../ui/Icon';
