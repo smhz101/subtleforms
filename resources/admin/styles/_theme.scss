@@ -9,9 +9,8 @@
  *   --sf-border: var(--wpds-color-stroke-surface-neutral, #dbdbdb)
  *
  * Brand follows the user's admin colour scheme (`--wp-admin-theme-color`), the
- * same way core screens do. Pick "Default" and SubtleForms is WordPress blue;
- * pick "Ectoplasm" and it turns purple. Set `--sf-brand-override` on
- * `body.subtleforms-admin-scope` to pin a fixed brand colour instead.
+ * same way core screens do, with #3a58df as the fallback. Set
+ * `--sf-brand-override` on `body.subtleforms-admin-scope` to pin a fixed colour.
  *
  * Tokens are declared on :root AND on the two admin scopes. Declaring them on
  * the scopes matters: custom properties resolve where they are declared, and
@@ -39,7 +38,7 @@ body.subtleforms-admin-scope {
   // ── Brand ──────────────────────────────────────────────────────────────────
   // One colour, derived ramp. color-mix keeps every step in sync with whatever
   // admin colour scheme is active.
-  --sf-brand: var(--sf-brand-override, var(--wp-admin-theme-color, #3858e9));
+  --sf-brand: var(--sf-brand-override, var(--wp-admin-theme-color, #3a58df));
   --sf-primary-500: var(--sf-brand);
   --sf-primary-50: color-mix(in srgb, var(--sf-primary-500) 6%, #ffffff);
   --sf-primary-100: color-mix(in srgb, var(--sf-primary-500) 12%, #ffffff);
@@ -88,19 +87,22 @@ body.subtleforms-admin-scope {
   // is *for*, which survives a palette change.
   --sf-bg-frame: #1e1e1e; // dark chrome around the stage, as in core screens
   --sf-bg-page: #ffffff; // the stage
+  --sf-bg-canvas: #f0f0f1; // the WordPress admin page background
   --sf-bg-surface: var(--wpds-color-background-surface-neutral-strong, #ffffff);
   --sf-bg-subtle: var(--wpds-color-background-surface-neutral, #fcfcfc);
   --sf-bg-muted: var(--wpds-color-background-surface-neutral-weak, #f4f4f4);
   --sf-bg-hover: #f7f7f7;
   --sf-bg-selected: var(--wpds-color-background-surface-brand, #ecf0fa);
 
-  --sf-text: var(--wpds-color-foreground-content-neutral, #1e1e1e);
+  --sf-text: #1e1e1e;
   --sf-text-secondary: #3c3c3c;
-  --sf-text-muted: var(--wpds-color-foreground-content-neutral-weak, #707070);
+  --sf-text-muted: #50575e;
   --sf-text-subtle: #707070;
   --sf-text-on-accent: #ffffff;
 
   --sf-border: var(--wpds-color-stroke-surface-neutral, #dbdbdb);
+  --sf-border-card: #e2e4e7;
+  --sf-border-control: #c3c4c7;
   --sf-border-strong: var(--wpds-color-stroke-interactive-neutral, #8d8d8d);
   --sf-border-subtle: var(--wpds-color-stroke-surface-neutral-weak, #f0f0f0);
 
@@ -115,7 +117,7 @@ body.subtleforms-admin-scope {
   --sf-primary-bg: var(--sf-primary-50);
   --sf-primary-border: var(--sf-primary-200);
 
-  --sf-focus-ring: var(--sf-brand);
+  --sf-focus-ring: 0 0 0 2px #fff, 0 0 0 4px var(--sf-brand);
 
   // ── Radius ─────────────────────────────────────────────────────────────────
   // Controls are 2px (core inputs/buttons), cards 8px, the stage 12px.
@@ -124,7 +126,9 @@ body.subtleforms-admin-scope {
   --sf-radius-md: 6px;
   --sf-radius-lg: var(--wpds-border-radius-lg, 8px);
   --sf-radius-xl: var(--wpds-border-radius-xl, 12px);
-  --sf-radius-control: 2px;
+  --sf-radius-control: 6px;
+  --sf-radius-card: 10px;
+  --sf-radius-panel: 12px;
   --sf-radius-full: 999px;
 
   // ── Spacing ────────────────────────────────────────────────────────────────
@@ -175,7 +179,7 @@ body.subtleforms-admin-scope {
   --sf-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
   --sf-shadow-md: 0 2px 6px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.04);
   --sf-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.05);
-  --sf-shadow-focus: 0 0 0 var(--wp-admin-border-width-focus, 2px) var(--sf-brand);
+  --sf-shadow-focus: var(--sf-focus-ring);
 
   // ── Motion ─────────────────────────────────────────────────────────────────
   --sf-duration-fast: 100ms;
@@ -420,9 +424,8 @@ body.subtleforms-admin-scope {
 
 // ── Scopes ──────────────────────────────────────────────────────────────────
 
-// Admin scope. The brand already follows --wp-admin-theme-color, so core
-// @wordpress/components (Modal, Popover, Notice…) and SubtleForms agree without
-// either overriding the other.
+// Admin scope. The brand follows --wp-admin-theme-color, so core
+// @wordpress/components (Modal, Popover, Notice…) and SubtleForms agree.
 .subtleforms-admin {
   font-family: var(--sf-font-sans);
   font-size: var(--sf-text-sm);

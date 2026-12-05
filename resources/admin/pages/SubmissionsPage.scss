@@ -102,8 +102,8 @@
 		background: var(--sf-bg-surface, #fff);
 
 		&:focus-within {
-			border-color: var(--wp-admin-theme-color, #2271b1);
-			box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #2271b1);
+			border-color: var(--sf-brand);
+			box-shadow: 0 0 0 1px var(--sf-brand);
 		}
 	}
 

@@ -307,7 +307,7 @@
 	&__input {
 		height: 14px;
 		border: 1px solid var(--sf-border);
-		border-radius: 2px;
+		border-radius: var(--sf-radius-control);
 
 		&.is-tall { height: 30px; }
 	}
@@ -328,14 +328,14 @@
 	&__scale i {
 		flex: 1;
 		height: 12px;
-		border-radius: 2px;
+		border-radius: var(--sf-radius-control);
 	}
 
 	&__button {
 		width: 34%;
 		height: 14px;
 		margin-top: 2px;
-		border-radius: 2px;
+		border-radius: var(--sf-radius-control);
 		background: var(--sf-brand);
 		opacity: 0.85;
 	}
