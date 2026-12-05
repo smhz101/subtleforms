@@ -137,8 +137,9 @@ export function getCanvasPreview(type) {
  * after Tools. It needs a `title` and a `description`. Nothing is listed for
  * a name until an add-on registers it.
  *
- * The body manages its own data and saving, so the Settings Save button and
- * save bar are not shown for add-on tabs.
+ * The body manages its own data and saving. To use the Settings Save button,
+ * save bar and Ctrl/Cmd+S, it calls `ui.useSettingsSave` (2.16.0); without
+ * that call they are not shown for the tab.
  *
  * @param {string} name Tab name: lowercase letters, numbers, dashes. It is the
  *                      value of `#tab=` in the Settings URL.

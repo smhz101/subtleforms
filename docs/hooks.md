@@ -71,7 +71,7 @@ A `[a-z0-9-]+` name with a title adds a tab to the Add-ons group, or with `group
 
 `window.SubtleFormsExtend.getSettingsTab( name )` returns the definition registered under a name, or `null`. An add-on uses it to see whether another script already registered a tab before registering its own. The Settings screen lists tabs through the same registry.
 
-The tab opens at `admin.php?page=subtleforms-settings#tab=<name>`. The body looks after its own data and saving, so Settings shows no Save button or save bar for it. Tools is part of Settings now: `admin.php?page=subtleforms-tools` redirects to `#tab=tools`. The activity, webhook and API logs have their own tab, Logs, between Integrations and Tools: `admin.php?page=subtleforms-tools&section=activity` and `#tab=tools&section=api` (also `webhooks`) open the same section of `#tab=logs`. Tools has two sections, Transfer and Migrate, kept in the address as `#tab=tools&section=transfer` and `#tab=tools&section=migrate`; an add-on adds more in the `settings.tools` slot.
+The tab opens at `admin.php?page=subtleforms-settings#tab=<name>`. A tab that does not call `ui.useSettingsSave` (below) looks after its own data and saving, so Settings shows no Save button or save bar for it. Tools is part of Settings now: `admin.php?page=subtleforms-tools` redirects to `#tab=tools`. The activity, webhook and API logs have their own tab, Logs, between Integrations and Tools: `admin.php?page=subtleforms-tools&section=activity` and `#tab=tools&section=api` (also `webhooks`) open the same section of `#tab=logs`. Tools has two sections, Transfer and Migrate, kept in the address as `#tab=tools&section=transfer` and `#tab=tools&section=migrate`; an add-on adds more in the `settings.tools` slot.
 
 ### Section panel and section header (JavaScript)
 
@@ -334,6 +334,44 @@ function DeleteSelected( { ids, onDeleted } ) {
 // A plain dialog.
 <Modal title="Settings" size="large" onRequestClose={ close }>...</Modal>;
 ```
+
+
+### Save button and save bar for a tab: useSettingsSave (JavaScript, 2.16.0)
+
+`window.SubtleFormsExtend.ui.useSettingsSave( { hasChanges, onSave, onDiscard } )` is a hook for the component of an add-on Settings tab. While that tab is open, the Save button in the page header, the save bar (Discard, Save changes) and Ctrl/Cmd+S act on the tab, as they do for the built-in tabs. A tab that never calls it keeps today's behaviour: no Save button from SubtleForms.
+
+- `hasChanges`: true while the tab has unsaved edits. The save bar shows only then.
+- `onSave()`: must return a promise. While it is pending SubtleForms shows "Saving..." and disables the buttons. When it resolves, SubtleForms shows the "Settings saved." snackbar. When it rejects, SubtleForms shows an error notice with the error's `message` (or "Settings could not be saved.") and the changes stay. Show no save notices of your own.
+- `onDiscard()`: reset the tab to what was saved. The Discard button calls it.
+- Switching to another tab while `hasChanges` is true asks "Discard unsaved changes?". Discard calls `onDiscard` and switches; Keep editing stays. Leaving the page with unsaved changes shows the browser's own warning.
+
+Check for the hook and fall back to your own Save button on older SubtleForms:
+
+```js
+const { createElement: h, useState } = wp.element;
+const useSave = window.SubtleFormsExtend?.ui?.useSettingsSave;
+
+function ExampleSettings() {
+	const [ saved, setSaved ] = useState( '' );
+	const [ value, setValue ] = useState( '' );
+	const hasChanges = value !== saved;
+	const save = () => apiFetch( { path: '/example/v1/option', method: 'POST', data: { value } } ).then( () => setSaved( value ) );
+	const discard = () => setValue( saved );
+
+	// Newer SubtleForms draws the Save button and save bar.
+	if ( useSave ) {
+		useSave( { hasChanges, onSave: save, onDiscard: discard } );
+	}
+
+	return h( 'div', null,
+		h( TextControl, { label: 'Example value', value, onChange: setValue } ),
+		// Older SubtleForms: the add-on keeps its own button.
+		! useSave && h( Button, { variant: 'primary', onClick: save, disabled: ! hasChanges }, 'Save' )
+	);
+}
+```
+
+`useSave` is the same function on every render, so calling it under that condition keeps the order of hooks stable.
 
 ## Form integration panels (JavaScript)
 

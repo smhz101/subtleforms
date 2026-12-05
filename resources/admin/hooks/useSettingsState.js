@@ -118,6 +118,9 @@ export default function useSettingsState() {
 			// while it ran; Discard (force) always takes what the server has.
 			if ( response.success && ( force || ! hasChangesRef.current ) ) {
 				setSettings( normalizeSettings( response.data ) );
+				if ( force ) {
+					setHasChanges( false );
+				}
 			}
 		} catch ( error ) {
 			console.error( 'Failed to load settings:', error );
