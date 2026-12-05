@@ -32,18 +32,20 @@ final class ReviewPrompt {
 
 	public const ACTIONS = array( 'rate', 'later', 'done' );
 
+	public const SINCE_OPTION = 'subtleforms_review_prompt_since';
+
 	/**
-	 * The install date: when the plugin was first activated. A site that has
-	 * none yet (it was installed before this was stored) gets it now, so it
-	 * waits 14 days from the update.
+	 * When the 14 days start: the first time this code ran on the site. It has
+	 * its own option, so a reactivation does not reset it, and a site that
+	 * updates from an older version waits 14 days from the update.
 	 *
 	 * @return int Unix time.
 	 */
 	public static function installed_at(): int {
-		$at = (int) get_option( 'subtleforms_activated_at', 0 );
+		$at = (int) get_option( self::SINCE_OPTION, 0 );
 		if ( $at <= 0 ) {
 			$at = time();
-			update_option( 'subtleforms_activated_at', $at );
+			update_option( self::SINCE_OPTION, $at, false );
 		}
 		return $at;
 	}

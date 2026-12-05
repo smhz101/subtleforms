@@ -18,8 +18,8 @@ final class ReviewPromptTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->activatedAt = get_option( 'subtleforms_activated_at', null );
-		update_option( 'subtleforms_activated_at', time() - 15 * DAY_IN_SECONDS );
+		$this->activatedAt = get_option( 'subtleforms_review_prompt_since', null );
+		update_option( 'subtleforms_review_prompt_since', time() - 15 * DAY_IN_SECONDS );
 		// Ten entries: the count the page reads is cached for the request.
 		$prop = new \ReflectionProperty( \SubtleForms\Admin\AdminMenu::class, 'total' );
 		$prop->setAccessible( true );
@@ -30,7 +30,7 @@ final class ReviewPromptTest extends TestCase {
 		foreach ( $this->userIds as $id ) {
 			wp_delete_user( $id );
 		}
-		null === $this->activatedAt ? delete_option( 'subtleforms_activated_at' ) : update_option( 'subtleforms_activated_at', $this->activatedAt );
+		null === $this->activatedAt ? delete_option( 'subtleforms_review_prompt_since' ) : update_option( 'subtleforms_review_prompt_since', $this->activatedAt );
 		$prop = new \ReflectionProperty( \SubtleForms\Admin\AdminMenu::class, 'total' );
 		$prop->setAccessible( true );
 		$prop->setValue( null, null );
@@ -68,7 +68,7 @@ final class ReviewPromptTest extends TestCase {
 	}
 
 	public function test_needs_14_days(): void {
-		update_option( 'subtleforms_activated_at', time() - 13 * DAY_IN_SECONDS );
+		update_option( 'subtleforms_review_prompt_since', time() - 13 * DAY_IN_SECONDS );
 		$this->assertFalse( ReviewPrompt::should_show( $this->user() ) );
 	}
 
@@ -83,10 +83,10 @@ final class ReviewPromptTest extends TestCase {
 	}
 
 	public function test_existing_site_gets_an_install_date_on_first_load(): void {
-		delete_option( 'subtleforms_activated_at' );
+		delete_option( 'subtleforms_review_prompt_since' );
 		$user = $this->user();
 		$this->assertFalse( ReviewPrompt::should_show( $user ) );
-		$this->assertEqualsWithDelta( time(), (int) get_option( 'subtleforms_activated_at' ), 5 );
+		$this->assertEqualsWithDelta( time(), (int) get_option( 'subtleforms_review_prompt_since' ), 5 );
 	}
 
 	public function test_rate_and_done_never_show_again(): void {
