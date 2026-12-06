@@ -1,0 +1,62 @@
+.sf-gallery {
+  max-width: 100%;
+  padding: 16px;
+
+  &__section {
+    margin: 0 0 24px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #e2e4e7;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  &__states {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  &__state {
+    flex: 1 1 280px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  &__state-name {
+    margin: 0 0 8px;
+    color: #50575e;
+    font-size: 12px;
+    text-transform: uppercase;
+  }
+
+  // Long labels wrap instead of pushing the page wider than a phone.
+  .components-button {
+    max-width: 100%;
+    height: auto;
+    min-height: 32px;
+    white-space: normal;
+    text-align: start;
+  }
+
+  // The snackbar list is fixed to the screen corner in the app; here it is static.
+  .components-snackbar-list {
+    position: static;
+    width: auto;
+    max-width: 100%;
+  }
+
+  .components-snackbar {
+    width: auto;
+    max-width: 100%;
+  }
+
+  &__section[data-section='StatusChip'] .sf-pill {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .sf-submissions-table {
+    overflow-x: auto;
+  }
+}

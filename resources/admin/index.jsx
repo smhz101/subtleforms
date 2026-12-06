@@ -3,7 +3,8 @@ import './data/preload';
 import { render } from '@wordpress/element';
 import AdminApp from './app/AdminApp';
 // Add-on registry (window.SubtleFormsExtend) must exist before add-on scripts run.
-import '../shared/extend';
+import { registerAdminPage } from '../shared/extend';
+import lazyWithRetry from './utils/lazyWithRetry';
 // The shared service tile grid and header, for add-ons (since 2.7.5, add-ons feature-detect it).
 import './components/integrations/serviceTiles/expose';
 import './components/integrations/connectionStepsExpose';
@@ -13,6 +14,13 @@ import './ui/kit/expose';
 import './components/pageHeader/expose';
 // The shared query client and hooks, for add-ons (since 2.8.0, add-ons feature-detect it).
 import './data/expose';
+
+// The hidden kit gallery page (the server only adds the page with SCRIPT_DEBUG or
+// SUBTLEFORMS_KIT_GALLERY). Its own lazy chunk keeps the admin bundle small.
+registerAdminPage('subtleforms-kit', {
+  title: 'Kit gallery',
+  component: lazyWithRetry(() => import(/* webpackChunkName: "kit-gallery" */ './ui/kit/gallery')),
+});
 
 // Import aggregated admin styles
 import './styles/admin.scss';

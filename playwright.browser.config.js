@@ -15,7 +15,10 @@ module.exports = defineConfig({
   testDir: './tests/browser',
   globalSetup: path.join(__dirname, 'tests/browser/global-setup.js'),
   timeout: 120000,
-  expect: { timeout: 10000 },
+  expect: {
+    timeout: 10000,
+    toHaveScreenshot: { animations: 'disabled', maxDiffPixelRatio: 0.002 },
+  },
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 1 : 0,

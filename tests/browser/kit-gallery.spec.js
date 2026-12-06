@@ -1,0 +1,50 @@
+/**
+ * Screenshot baselines of the kit gallery page (admin.php?page=subtleforms-kit)
+ * at 1440 and 390 px: one image per section, and one per modal state. A change
+ * to a shared admin component shows up here as a diff. Baselines are made in
+ * CI (Linux); see "Gallery and baselines" in docs/dev/design-system.md.
+ */
+const { test, expect } = require('@playwright/test');
+const { loginPage } = require('./helpers');
+
+test.use({ reducedMotion: 'reduce', timezoneId: 'UTC', locale: 'en-US' });
+
+for (const width of [1440, 390]) {
+  test(`kit gallery sections at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await loginPage(page);
+    // A fixed date, so the date picker and "x hours ago" never move.
+    await page.clock.setFixedTime(new Date('2026-12-06T12:00:00Z'));
+    await page.goto('/wp-admin/admin.php?page=subtleforms-kit');
+    await page.locator('.sf-gallery__section').first().waitFor();
+    await page.addStyleTag({ content: '* { caret-color: transparent !important; }' });
+
+    const names = await page.locator('[data-section]').evaluateAll((els) => els.map((el) => el.dataset.section));
+    expect(names.length).toBeGreaterThan(30);
+
+    for (const name of names) {
+      const section = page.locator(`#gallery-${name}`);
+      await section.scrollIntoViewIfNeeded();
+
+      // The focus state: keyboard focus on its first control.
+      const focusState = section.locator('[data-state="focus"]');
+      if (await focusState.count()) {
+        await page.keyboard.press('Shift');
+        await focusState.locator('button, input, textarea, select, [tabindex]').first().focus();
+      }
+      await expect(section).toHaveScreenshot(`${name}-${width}.png`);
+      await page.evaluate(() => document.activeElement && document.activeElement.blur());
+
+      // Modals and confirm dialogs: open each in turn.
+      const openers = section.getByRole('button', { name: /^Open / });
+      for (let i = 0; i < (await openers.count()); i++) {
+        await openers.nth(i).click();
+        const dialog = page.locator('.components-modal__frame');
+        await expect(dialog).toBeVisible();
+        await expect(dialog).toHaveScreenshot(`${name}-dialog-${i + 1}-${width}.png`);
+        await page.keyboard.press('Escape');
+        await expect(dialog).toBeHidden();
+      }
+    }
+  });
+}
