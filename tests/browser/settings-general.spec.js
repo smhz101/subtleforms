@@ -1,7 +1,7 @@
 /**
  * Settings > General (design system pilot): no dirty state on load, the
- * unsaved-changes guard, save and persistence, a failed save, and the Advanced
- * card by keyboard.
+ * unsaved-changes guard, save and persistence, a failed save, and the
+ * Submissions list card.
  */
 const { test, expect } = require('@playwright/test');
 const { loginPage } = require('./helpers');
@@ -88,18 +88,11 @@ test.describe('Settings General', () => {
     await shot(page, 'save-error');
   });
 
-  test('the Advanced card opens with the keyboard', async ({ page }) => {
+  test('the Submissions list card shows both selects', async ({ page }) => {
     await open(page);
-    const toggle = page.getByRole('button', { name: 'Advanced' });
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await toggle.focus();
-    await page.keyboard.press('Enter');
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('heading', { name: 'Submissions list' })).toBeVisible();
+    await expect(page.getByLabel('Submissions list density')).toBeVisible();
     await expect(page.getByLabel('Reading pane')).toBeVisible();
-    await page.keyboard.press('Space');
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await page.keyboard.press('Space');
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await shot(page, 'advanced-open');
+    await shot(page, 'submissions-card');
   });
 });

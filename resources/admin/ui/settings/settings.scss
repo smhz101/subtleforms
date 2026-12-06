@@ -167,8 +167,9 @@
 
   .components-form-toggle {
     grid-column: 2;
-    grid-row: 1 / span 2;
-    margin-top: 2px;
+    grid-row: 1;
+    align-self: start;
+    margin-top: 0;
   }
 
   .components-toggle-control__label {
@@ -188,8 +189,6 @@
   }
 
   .components-base-control__help {
-    grid-column: 1;
-    grid-row: 2;
     margin: 2px 0 0;
     font-size: 13px;
     line-height: 20px;

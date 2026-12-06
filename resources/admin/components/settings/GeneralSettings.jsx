@@ -1,5 +1,5 @@
 import { SelectControl, TextControl } from '../../ui/controls';
-import { Card, Field, FieldGrid, SwitchRow, AdvancedCard } from '../../ui/settings';
+import { Card, Field, FieldGrid, SwitchRow } from '../../ui/settings';
 import { __ } from '@wordpress/i18n';
 import FieldError from './FieldError';
 
@@ -125,7 +125,7 @@ export default function GeneralSettings( {
 				</FieldGrid>
 			</Card>
 
-			<AdvancedCard>
+			<Card title={ __( 'Submissions list', 'subtleforms' ) }>
 				<FieldGrid>
 					<Field
 						label={ __( 'Submissions list density', 'subtleforms' ) }
@@ -166,7 +166,7 @@ export default function GeneralSettings( {
 						/>
 					</Field>
 				</FieldGrid>
-			</AdvancedCard>
+			</Card>
 		</>
 	);
 }

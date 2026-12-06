@@ -24,6 +24,12 @@ describe('settings layout kit', () => {
     expect(host.querySelector('.sf-card__body p').textContent).toBe('Body');
   });
 
+  test('Card section is named by its title', () => {
+    draw(h(Card, { title: 'My title' }, 'x'));
+    const section = host.querySelector('section');
+    expect(document.getElementById(section.getAttribute('aria-labelledby')).textContent).toBe('My title');
+  });
+
   test('Field wires label and help to the control', () => {
     draw(h(Field, { label: 'Name', help: 'Helpful', id: 'n' }, h(SelectControl, { value: 'a', options: [{ label: 'A', value: 'a' }], onChange() {} })));
     expect(host.querySelector('label').getAttribute('for')).toBe('n');
