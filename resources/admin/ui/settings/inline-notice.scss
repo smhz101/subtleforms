@@ -1,0 +1,39 @@
+.sf-inline-notice {
+  --sf-notice-color: var(--sf-info);
+  --sf-notice-bg: var(--sf-info-bg);
+  padding: 12px 16px;
+  border-inline-start: 4px solid var(--sf-notice-color);
+  border-radius: var(--sf-radius-control);
+  background: var(--sf-notice-bg);
+  color: var(--sf-text);
+  font-size: 13px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+
+  &--success {
+    --sf-notice-color: var(--sf-success);
+    --sf-notice-bg: var(--sf-success-bg);
+  }
+
+  &--warning {
+    --sf-notice-color: var(--sf-warning);
+    --sf-notice-bg: var(--sf-warning-bg);
+  }
+
+  &--error {
+    --sf-notice-color: var(--sf-danger);
+    --sf-notice-bg: var(--sf-danger-bg);
+  }
+
+  &__title {
+    margin: 0 0 4px;
+    font-weight: 600;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+}

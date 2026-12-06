@@ -185,6 +185,15 @@ export const SECTIONS = {
       ['focus', <kit.DangerZone><div><kit.Button variant='secondary' isDestructive>Reset all settings</kit.Button></div></kit.DangerZone>],
       ['long text', <kit.DangerZone><p>{LONG}</p><div><kit.Button variant='secondary' isDestructive>{LONG}</kit.Button></div></kit.DangerZone>],
     ]),
+  InlineNotice: () =>
+    states([
+      ['info', <kit.InlineNotice status='info'>Your changes apply to every form.</kit.InlineNotice>],
+      ['success', <kit.InlineNotice status='success'>Test email sent.</kit.InlineNotice>],
+      ['warning', <kit.InlineNotice status='warning'>The sender domain does not match your site domain.</kit.InlineNotice>],
+      ['error', <kit.InlineNotice status='error'>Failed to send test email.</kit.InlineNotice>],
+      ['with actions', <kit.InlineNotice status='info' title='Heads up' actions={<kit.Button variant='secondary'>Learn more</kit.Button>}>Something to know.</kit.InlineNotice>],
+      ['long text', <kit.InlineNotice status='warning'>{LONG}</kit.InlineNotice>],
+    ]),
   Modal: ModalSection,
   ConfirmModal: () =>
     states([

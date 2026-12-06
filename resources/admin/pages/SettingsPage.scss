@@ -528,7 +528,7 @@
 }
 
 // Tabs built from the Settings layout kit stack their cards.
-.sf-settings__panel--general {
+.sf-settings__panel:has(> .sf-card) {
 	display: flex;
 	flex-direction: column;
 	gap: 20px;
