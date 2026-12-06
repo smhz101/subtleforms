@@ -117,6 +117,10 @@ body.subtleforms-admin-scope {
   --sf-primary-bg: var(--sf-primary-50);
   --sf-primary-border: var(--sf-primary-200);
 
+  // The visible focus ring is the 2px accent outline with a 2px gap set in
+  // _accessibility.scss. An outline, unlike a shadow, still shows in Windows
+  // high contrast mode. This shadow version is only for places where an
+  // outline would be clipped.
   --sf-focus-ring: 0 0 0 2px #fff, 0 0 0 4px var(--sf-brand);
 
   // ── Radius ─────────────────────────────────────────────────────────────────
