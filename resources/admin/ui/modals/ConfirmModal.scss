@@ -45,3 +45,13 @@
   margin: 0 0 1rem;
   color: #d63638;
 }
+
+// Beat the WordPress button rules (nowrap, fixed height) so a long label wraps.
+.sf-confirm-modal__actions .sf-confirm-modal__button.components-button {
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
