@@ -20,8 +20,24 @@
 
   &__button {
     padding: 0 1rem; // px-4
-    height: 2.25rem; // h-9
+    min-height: 2.25rem; // h-9
+    height: auto;
     font-size: var(--sf-text-base); // text-sm
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+// Long labels wrap; on a phone the buttons stack full width.
+@media (max-width: 480px) {
+  .sf-confirm-modal__actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .sf-confirm-modal__button {
+    width: 100%;
+    justify-content: center;
   }
 }
 

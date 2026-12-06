@@ -1,0 +1,185 @@
+// Settings layout kit: Card, Field, FieldGrid, SwitchRow, AdvancedCard, DangerZone.
+.sf-card {
+  background: var(--sf-bg-surface);
+  border: 1px solid var(--sf-border-card);
+  border-radius: var(--sf-radius-card);
+  overflow: hidden;
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--sf-border-subtle);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--sf-text);
+  }
+
+  &__description {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--sf-text-muted);
+  }
+
+  &__actions {
+    display: flex;
+    gap: 8px;
+    flex: none;
+  }
+
+  &__body {
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    &[hidden] {
+      display: none;
+    }
+
+    // Rows are separated by a hairline.
+    > * + * {
+      padding-top: 20px;
+      border-top: 1px solid var(--sf-border-subtle);
+    }
+  }
+
+  &--advanced &__title--toggle {
+    padding: 0;
+  }
+
+  &__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 18px 24px;
+    background: none;
+    border: 0;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--sf-text);
+    cursor: pointer;
+    text-align: start;
+  }
+
+  &__chevron {
+    flex: none;
+    transition: transform var(--sf-duration-fast, 0.15s) ease;
+  }
+
+  &--advanced.is-open &__chevron {
+    transform: rotate(180deg);
+  }
+
+  &--advanced.is-open &__toggle {
+    border-bottom: 1px solid var(--sf-border-subtle);
+  }
+
+  &--danger {
+    border-color: var(--sf-danger-border);
+
+    .sf-card__title {
+      color: var(--sf-danger);
+    }
+  }
+}
+
+.sf-field {
+  min-width: 0;
+
+  &__label {
+    display: block;
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sf-text);
+  }
+
+  &__required {
+    color: var(--sf-danger);
+  }
+
+  &__note {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  &__help {
+    color: var(--sf-text-muted);
+  }
+
+  &__error {
+    color: var(--sf-danger);
+  }
+
+  &--wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.sf-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 32px;
+
+  @media (max-width: 782px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sf-switch-row.components-base-control {
+  margin: 0;
+
+  .components-base-control__field {
+    display: grid;
+    grid-template-columns: minmax(0, 640px) auto;
+    justify-content: space-between;
+    column-gap: 24px;
+    margin: 0;
+  }
+
+  // The switch and the label are siblings in a flex row; let both sit in the grid.
+  .components-base-control__field > .components-h-stack {
+    display: contents;
+  }
+
+  .components-form-toggle {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-top: 2px;
+  }
+
+  .components-toggle-control__label {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sf-text);
+    cursor: pointer;
+  }
+
+  .components-base-control__help,
+  .components-toggle-control__help {
+    margin-inline-start: 0;
+    padding: 0;
+  }
+
+  .components-base-control__help {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 2px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--sf-text-muted);
+  }
+}
