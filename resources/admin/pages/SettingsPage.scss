@@ -526,3 +526,10 @@
 		.sf-page-header__description { transition: none; }
 	}
 }
+
+// Tabs built from the Settings layout kit stack their cards.
+.sf-settings__panel--general {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}

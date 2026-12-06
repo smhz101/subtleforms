@@ -20,12 +20,38 @@
 
   &__button {
     padding: 0 1rem; // px-4
-    height: 2.25rem; // h-9
+    min-height: 2.25rem; // h-9
+    height: auto;
     font-size: var(--sf-text-base); // text-sm
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+// Long labels wrap; on a phone the buttons stack full width.
+@media (max-width: 480px) {
+  .sf-confirm-modal__actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .sf-confirm-modal__button {
+    width: 100%;
+    justify-content: center;
   }
 }
 
 .sf-confirm-modal__error {
   margin: 0 0 1rem;
   color: #d63638;
+}
+
+// Beat the WordPress button rules (nowrap, fixed height) so a long label wraps.
+.sf-confirm-modal__actions .sf-confirm-modal__button.components-button {
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
