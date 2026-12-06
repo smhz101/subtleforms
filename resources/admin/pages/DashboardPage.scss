@@ -75,7 +75,7 @@
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 	border: 1px solid var(--sf-border);
-	border-radius: var(--sf-radius-lg);
+	border-radius: var(--sf-radius-card);
 	background: var(--sf-bg-surface);
 	overflow: hidden;
 
@@ -164,7 +164,7 @@
 
 		&:focus {
 			outline: none;
-			box-shadow: inset var(--sf-shadow-focus);
+			box-shadow: inset 0 0 0 2px var(--sf-brand);
 		}
 	}
 }
@@ -341,7 +341,7 @@
 
 		&:focus {
 			outline: none;
-			box-shadow: inset var(--sf-shadow-focus);
+			box-shadow: inset 0 0 0 2px var(--sf-brand);
 		}
 	}
 
@@ -611,7 +611,7 @@
 
 		&:focus {
 			outline: none;
-			box-shadow: inset var(--sf-shadow-focus);
+			box-shadow: inset 0 0 0 2px var(--sf-brand);
 		}
 	}
 
@@ -790,7 +790,7 @@
 	&--bar {
 		width: 10px;
 		height: 10px;
-		border-radius: 2px;
+		border-radius: var(--sf-radius-control);
 		background: var(--sf-brand);
 	}
 

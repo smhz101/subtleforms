@@ -13,7 +13,7 @@
 .subtleforms-admin {
   // Cards: hairline, 8px corners, no shadow, the WordPress 7 dashboard card.
   .components-card {
-    border-radius: var(--sf-radius-lg);
+    border-radius: var(--sf-radius-card);
     box-shadow: 0 0 0 1px var(--sf-border);
     background: var(--sf-bg-surface);
     overflow: hidden;
@@ -48,8 +48,8 @@
 
   // Panels inside our surfaces drop their own outer border.
   .components-panel {
-    border-radius: var(--sf-radius-lg);
-    border-color: var(--sf-border);
+    border-radius: var(--sf-radius-card);
+    border-color: var(--sf-border-card);
   }
 
   .components-panel__body > .components-panel__body-title {
@@ -63,7 +63,7 @@
     box-sizing: border-box;
     margin: 0 0 16px;
     padding: 8px 12px;
-    border: 1px solid #c3c4c7;
+    border: 1px solid var(--sf-border-control);
     border-left: 4px solid #72aee6;
     border-radius: 0;
     box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);

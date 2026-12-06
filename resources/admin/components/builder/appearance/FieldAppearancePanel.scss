@@ -126,7 +126,7 @@
 	&__fill {
 		display: block;
 		height: 8px;
-		border-radius: 2px;
+		border-radius: var(--sf-radius-control);
 		background: var(--sf-text-subtle);
 
 		&.is-auto {

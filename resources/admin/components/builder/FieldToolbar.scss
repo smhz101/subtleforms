@@ -61,7 +61,7 @@
 			left: 50%;
 			z-index: 30;
 			padding: 4px 8px;
-			border-radius: 2px;
+			border-radius: var(--sf-radius-control);
 			background: #1e1e1e;
 			color: #fff;
 			font-size: 12px;

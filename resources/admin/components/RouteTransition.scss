@@ -36,13 +36,13 @@
 	padding: 48px 16px;
 	text-align: center;
 	background: var(--sf-bg-page);
-	border-radius: var(--sf-radius-xl);
+	border-radius: var(--sf-radius-panel);
 	animation: sf-fade-in var(--sf-duration-base) ease-out;
 }
 
 .sf-route-transition__spinner {
 	margin: 0;
-	color: var(--sf-brand, var(--sf-primary-500, #3858e9));
+	color: var(--sf-brand);
 
 	svg {
 		display: block;
@@ -77,9 +77,9 @@
 	height: 100%;
 	background: linear-gradient(
 		90deg,
-		var(--sf-brand, var(--sf-primary-500, #3858e9)) 0%,
+		var(--sf-brand) 0%,
 		var(--sf-brand-hover, var(--sf-primary-600, #2145e6)) 50%,
-		var(--sf-brand, var(--sf-primary-500, #3858e9)) 100%
+		var(--sf-brand) 100%
 	);
 	animation: sf-loading-bar 1.5s ease-in-out infinite;
 	transform-origin: left;
