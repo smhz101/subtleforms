@@ -12,6 +12,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      update-snapshots:
+        description: 'Rewrite the kit gallery screenshot baselines (download the artifact and commit it)'
+        type: boolean
+        default: false
 
 # A newer push to the same pull request cancels the older run. Runs on main
 # are never cancelled.
@@ -168,7 +173,22 @@ jobs:
         run: npx playwright install-deps chromium
 
       - name: Playwright (browser tests and axe)
+        if: ${{ !inputs.update-snapshots }}
         run: npx playwright test -c playwright.browser.config.js --shard=${{ matrix.shard }}/2
+
+      # Manual run only: rewrite the kit gallery baselines here, on the Linux
+      # image that checks them, and hand them over as an artifact.
+      - name: Update kit gallery baselines
+        if: ${{ inputs.update-snapshots }}
+        run: npx playwright test -c playwright.browser.config.js kit-gallery --update-snapshots --pass-with-no-tests --shard=${{ matrix.shard }}/2
+
+      - name: Upload kit gallery baselines
+        if: ${{ inputs.update-snapshots }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: kit-gallery-baselines-${{ matrix.shard }}
+          path: tests/browser/kit-gallery.spec.js-snapshots
+          if-no-files-found: ignore
 
       - name: Upload Playwright report
         if: failure()

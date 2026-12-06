@@ -13,7 +13,7 @@ Status: approved 6 Dec 2026.
 ## Rules every phase follows
 
 1. No component without a consumer in the same set of PRs.
-2. Every new or changed component gets a section on the kit gallery page and a Playwright screenshot baseline.
+2. Every new or changed kit component adds a gallery section and its baselines in the same PR (see Gallery and baselines below).
 3. Every phase brief names the states the canvas does not draw: loading, error, empty, 390 px, RTL, keyboard focus, long strings (German), high zoom.
 4. Settings screens are checked on staging in the owner's real browser (password managers) before release.
 5. Pro and extensions feature-detect a kit component and fall back, so an older Free does not break them.
@@ -102,3 +102,20 @@ Status: **Kit** = exists in Free kit today, **Kit+** = exists, needs restyle or 
 | 3 | App screens: Dashboard, Forms list, New form, Submissions, entry view | Free, then Pro |
 | 4 | Builder and form settings | Free |
 | 5 | Reports: widget contract #295 first, then saved views #294 | Free, Pro, extensions |
+
+## Gallery and baselines
+
+The kit gallery is a hidden admin page, `admin.php?page=subtleforms-kit`. It exists only when `SCRIPT_DEBUG` is true or the constant `SUBTLEFORMS_KIT_GALLERY` is true, and only `manage_options` users can open it. It has no menu item. It is its own lazy chunk (`kit-gallery`), so the normal admin bundle does not carry it.
+
+- One section per export of `window.SubtleFormsExtend.ui`, with the export name as its heading. The sections are in `resources/admin/ui/kit/gallery/sections.jsx`, keyed by export name. Each shows the states that apply: default, focus, disabled, error, loading, empty and long text (a 60-character German label). Modals and confirm dialogs have a button per state that opens them; notices are static.
+- A Jest test (`gallery.test.jsx`) fails when an export has no section, so a new component cannot skip the gallery.
+- `tests/browser/kit-gallery.spec.js` takes a `toHaveScreenshot` baseline per section, and per opened dialog, at 1440 and 390 px (animations off, fixed date, UTC). The site in CI (wp-env) sets `SUBTLEFORMS_KIT_GALLERY` in `.wp-env.json`.
+
+Baselines are made in CI on Linux, never on a Mac, because fonts and anti-aliasing differ. To add or update them:
+
+1. Push your branch.
+2. Run the Tests workflow by hand on that branch with the input `update-snapshots` ticked (`gh workflow run tests.yml --ref <branch> -f update-snapshots=true`).
+3. When it ends, download the artifacts `kit-gallery-baselines-1` and `kit-gallery-baselines-2` (`gh run download <run-id>`). Both hold files of `tests/browser/kit-gallery.spec.js-snapshots/`.
+4. Copy the images into that folder, look at the ones that changed, commit them and push. The normal run then compares against them.
+
+A change that moves a section on purpose shows as a diff in the report of the failed job. Update the baselines the same way and say in the PR what changed.

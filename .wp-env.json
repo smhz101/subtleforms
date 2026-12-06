@@ -4,7 +4,8 @@
 	"plugins": [ "." ],
 	"config": {
 		"WP_DEBUG": true,
-		"WP_ENVIRONMENT_TYPE": "local"
+		"WP_ENVIRONMENT_TYPE": "local",
+		"SUBTLEFORMS_KIT_GALLERY": true
 	},
 	"mappings": {
 		"wp-content/mu-plugins/subtleforms-email-marketing-mock.php": "./tests/browser/fixtures/email-marketing-mock-mu.php",
