@@ -1,2 +1,2 @@
 type: Fixed
-On the Light, Midnight, Ocean and Sunrise admin colour schemes, SubtleForms buttons and links use a darker shade of the scheme colour so their text is readable.
+Text on SubtleForms accent buttons is pure white again, so it is readable on every admin colour scheme.
