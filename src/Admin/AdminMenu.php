@@ -429,6 +429,18 @@ class AdminMenu {
 		 */
 		do_action( 'subtleforms/admin_menu', $this->caps );
 
+		// The kit gallery: a hidden page (no menu item) for developers.
+		if ( self::kit_gallery_enabled() ) {
+			add_submenu_page(
+				'',
+				'Kit gallery',
+				'Kit gallery',
+				'manage_options',
+				'subtleforms-kit',
+				array( $this, 'render_kit_gallery' )
+			);
+		}
+
 		// Settings is the last working page.
 		add_submenu_page(
 			'subtleforms',
@@ -1282,6 +1294,26 @@ class AdminMenu {
 			wp_die( esc_html__( 'You do not have permission to access this page.', 'subtleforms' ) );
 		}
 		$this->get_template( 'reports' );
+	}
+
+	/**
+	 * Whether the hidden kit gallery page exists: with SCRIPT_DEBUG on or the
+	 * constant SUBTLEFORMS_KIT_GALLERY set to true.
+	 *
+	 * @return bool
+	 */
+	public static function kit_gallery_enabled(): bool {
+		return ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) || ( defined( 'SUBTLEFORMS_KIT_GALLERY' ) && SUBTLEFORMS_KIT_GALLERY );
+	}
+
+	/**
+	 * Render the kit gallery page.
+	 */
+	public function render_kit_gallery(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to access this page.', 'subtleforms' ) );
+		}
+		$this->get_template( 'kit-gallery' );
 	}
 
 	/**
