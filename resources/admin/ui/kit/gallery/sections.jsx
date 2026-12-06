@@ -144,6 +144,47 @@ export const SECTIONS = {
       ['disabled', <kit.IconAction label='Delete' icon={<Icon.Trash size={16} />} disabled onClick={NOOP} />],
       ['error', <kit.IconAction label='Delete' icon={<Icon.Trash size={16} />} isDestructive onClick={NOOP} />],
     ]),
+  Card: () =>
+    states([
+      ['default', <kit.Card title='Card title' description='A short description of this card.' actions={<kit.Button variant='secondary'>Action</kit.Button>}><p>Body content.</p><p>A second row.</p></kit.Card>],
+      ['focus', <kit.Card title='With a control'><kit.Button variant='primary'>Focused</kit.Button></kit.Card>],
+      ['long text', <kit.Card title={LONG} description={LONG} actions={<kit.Button variant='secondary'>{LONG}</kit.Button>}><p>{LONG}</p></kit.Card>],
+    ]),
+  Field: () =>
+    states([
+      ['default', <kit.Field label='Label' help='Help text'><kit.TextControl value='' onChange={NOOP} __nextHasNoMarginBottom /></kit.Field>],
+      ['focus', <kit.Field label='Label'><kit.TextControl value='' onChange={NOOP} __nextHasNoMarginBottom /></kit.Field>],
+      ['disabled', <kit.Field label='Label' help='Help text'><kit.TextControl value='' onChange={NOOP} disabled __nextHasNoMarginBottom /></kit.Field>],
+      ['error', <kit.Field label='Label' error='This value is not valid.' required><kit.TextControl value='x' onChange={NOOP} __nextHasNoMarginBottom /></kit.Field>],
+      ['empty', <kit.Field label='Label'><kit.SelectControl value='' options={OPTIONS} onChange={NOOP} __nextHasNoMarginBottom /></kit.Field>],
+      ['long text', <kit.Field label={LONG} help={LONG}><kit.TextControl value='' onChange={NOOP} __nextHasNoMarginBottom /></kit.Field>],
+    ]),
+  FieldGrid: () =>
+    states([
+      ['default', <kit.FieldGrid><kit.Field label='First' help='Help'><kit.TextControl value='' onChange={NOOP} __nextHasNoMarginBottom /></kit.Field><kit.Field label='Second' help='Help'><kit.SelectControl value='a' options={OPTIONS} onChange={NOOP} __nextHasNoMarginBottom /></kit.Field></kit.FieldGrid>],
+      ['wide', <kit.FieldGrid><kit.Field label='Spans both columns' wide><kit.TextControl value='' onChange={NOOP} __nextHasNoMarginBottom /></kit.Field><kit.Field label='Half'><kit.TextControl value='' onChange={NOOP} __nextHasNoMarginBottom /></kit.Field></kit.FieldGrid>],
+      ['long text', <kit.FieldGrid><kit.Field label={LONG} help={LONG}><kit.TextControl value='' onChange={NOOP} __nextHasNoMarginBottom /></kit.Field><kit.Field label={LONG} help={LONG}><kit.TextControl value='' onChange={NOOP} __nextHasNoMarginBottom /></kit.Field></kit.FieldGrid>],
+    ]),
+  SwitchRow: () =>
+    states([
+      ['default', <kit.SwitchRow label='Enable the thing' help='What the switch does.' checked onChange={NOOP} />],
+      ['focus', <kit.SwitchRow label='Enable the thing' help='What the switch does.' checked={false} onChange={NOOP} />],
+      ['disabled', <kit.SwitchRow label='Enable the thing' help='What the switch does.' checked disabled onChange={NOOP} />],
+      ['long text', <kit.SwitchRow label={LONG} help={LONG} checked onChange={NOOP} />],
+    ]),
+  AdvancedCard: () =>
+    states([
+      ['default', <kit.AdvancedCard><kit.Field label='Hidden until opened'><kit.TextControl value='' onChange={NOOP} __nextHasNoMarginBottom /></kit.Field></kit.AdvancedCard>],
+      ['focus', <kit.AdvancedCard title='Focused'><p>Body.</p></kit.AdvancedCard>],
+      ['open', <kit.AdvancedCard defaultOpen><kit.Field label='Shown'><kit.TextControl value='' onChange={NOOP} __nextHasNoMarginBottom /></kit.Field></kit.AdvancedCard>],
+      ['long text', <kit.AdvancedCard title={LONG}><p>{LONG}</p></kit.AdvancedCard>],
+    ]),
+  DangerZone: () =>
+    states([
+      ['default', <kit.DangerZone><p>Resetting restores every setting. This cannot be undone.</p><div><kit.Button variant='secondary' isDestructive>Reset all settings</kit.Button></div></kit.DangerZone>],
+      ['focus', <kit.DangerZone><div><kit.Button variant='secondary' isDestructive>Reset all settings</kit.Button></div></kit.DangerZone>],
+      ['long text', <kit.DangerZone><p>{LONG}</p><div><kit.Button variant='secondary' isDestructive>{LONG}</kit.Button></div></kit.DangerZone>],
+    ]),
   Modal: ModalSection,
   ConfirmModal: () =>
     states([
