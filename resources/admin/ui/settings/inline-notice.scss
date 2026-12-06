@@ -7,7 +7,6 @@
   background: var(--sf-notice-bg);
   color: var(--sf-text);
   font-size: 13px;
-  font-weight: 400;
   line-height: 20px;
   overflow-wrap: anywhere;
 
@@ -24,6 +23,10 @@
   &--error {
     --sf-notice-color: var(--sf-danger);
     --sf-notice-bg: var(--sf-danger-bg);
+  }
+
+  &__body {
+    font-weight: 400;
   }
 
   &__title {
