@@ -32,6 +32,7 @@
   &__description {
     margin: 4px 0 0;
     font-size: 13px;
+    line-height: 20px;
     color: var(--sf-text-muted);
   }
 
@@ -75,6 +76,7 @@
     font: inherit;
     font-size: 15px;
     font-weight: 600;
+    line-height: 21px;
     color: var(--sf-text);
     cursor: pointer;
     text-align: start;
@@ -110,6 +112,7 @@
     margin: 0 0 6px;
     font-size: 13px;
     font-weight: 600;
+    line-height: 20px;
     color: var(--sf-text);
   }
 
@@ -173,6 +176,7 @@
     grid-row: 1;
     font-size: 14px;
     font-weight: 600;
+    line-height: 20px;
     color: var(--sf-text);
     cursor: pointer;
   }
