@@ -38,7 +38,7 @@ body.subtleforms-admin-scope {
   // ── Brand ──────────────────────────────────────────────────────────────────
   // One colour, derived ramp. color-mix keeps every step in sync with whatever
   // admin colour scheme is active.
-  --sf-brand: var(--sf-brand-override, var(--wp-admin-theme-color, #3a58df));
+  --sf-brand: var(--sf-brand-override, var(--sf-scheme-accent, var(--wp-admin-theme-color, #3a58df)));
   --sf-primary-500: var(--sf-brand);
   --sf-primary-50: color-mix(in srgb, var(--sf-primary-500) 6%, #ffffff);
   --sf-primary-100: color-mix(in srgb, var(--sf-primary-500) 12%, #ffffff);
@@ -424,6 +424,29 @@ body.subtleforms-admin-scope {
   --font-mono: var(--sf-font-mono);
   --font-serif: var(--sf-font-sans);
   --font-heading: var(--sf-font-heading);
+}
+
+// ── Readable accent on four core colour schemes (#311) ─────────────────────
+// Light, Midnight, Ocean and Sunrise give an accent below 4.5:1 against white,
+// so white button text and accent links are hard to read. On SubtleForms
+// screens those schemes get the same hue, darker, until it passes. The
+// WordPress variables are set too, so core components inside our screens
+// match. Values: the core accent mixed with black, checked at 4.6:1 or more.
+$sf-scheme-accents: (
+  light: (#037e9d, #03718d, #02657e),
+  midnight: (#cd463d, #b83f37, #a43831),
+  ocean: (#5f787f, #566c72, #4c6066),
+  sunrise: (#a8632d, #975928, #864f24),
+);
+
+@each $scheme, $c in $sf-scheme-accents {
+  body.admin-color-#{$scheme}.subtleforms-admin-scope,
+  body.admin-color-#{$scheme} .subtleforms-admin {
+    --sf-scheme-accent: #{nth($c, 1)};
+    --wp-admin-theme-color: #{nth($c, 1)};
+    --wp-admin-theme-color-darker-10: #{nth($c, 2)};
+    --wp-admin-theme-color-darker-20: #{nth($c, 3)};
+  }
 }
 
 // ── Scopes ──────────────────────────────────────────────────────────────────

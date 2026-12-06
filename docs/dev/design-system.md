@@ -6,7 +6,7 @@ Status: approved 6 Dec 2026.
 
 - One source of truth: the Free kit at `resources/admin/ui`, shared on `window.SubtleFormsExtend.ui`. Pro and every extension use it. WordPress components are wrapped by the kit, never used raw in add-on screens (lint rule `tools/eslint/addon-ui.js`).
 - Font: WordPress admin font stack (`--sf-font-sans`, already in `_theme.scss`). No webfonts. Inter is for the mockups only.
-- Accent: follows the WordPress admin colour scheme (--wp-admin-theme-color), fallback #3a58df. Tints, hover and active are derived from it, never hardcoded.
+- Accent: follows the WordPress admin colour scheme (--wp-admin-theme-color), fallback #3a58df. Tints, hover and active are derived from it, never hardcoded. Exception: on the Light, Midnight, Ocean and Sunrise schemes, whose accent fails 4.5:1 against white, SubtleForms screens use the same hue darkened to pass (#311, values in `_theme.scss`).
 - Releases: build components together with the first screen that needs them. The Free Settings redesign ships as one release when every Free tab is done, not tab by tab.
 - Design reference: the canvas https://claude.ai/artifact/PxXUsjN91PoUpZryzztLUg (durable copy `~/wordpress.org/qa/dist/ds-inventory/design-canvas/`). The exact strings come from `screens-free.md` and `screens-pro.md` in `~/wordpress.org/qa/dist/ds-inventory/`.
 
