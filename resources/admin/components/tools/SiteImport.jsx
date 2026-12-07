@@ -392,30 +392,23 @@ export default function SiteImport() {
         ) }
 
         <div className='sf-import__status'>
-          { busy && entryProgress && (
-            <ProgressBar
-              max={ entryProgress.total }
-              value={ entryProgress.done }
-              label={ sprintf(
+          <ProgressBar
+            max={ busy ? ( entryProgress ? entryProgress.total : progress.total ) : undefined }
+            value={ busy ? ( entryProgress ? entryProgress.done : progress.done ) : undefined }
+            label={ ! busy ? '' : entryProgress
+              ? sprintf(
                 /* translators: 1: entries copied, 2: entries to copy */
                 __( 'Copying entries: %1$s of %2$s', 'subtleforms' ),
                 entryProgress.done.toLocaleString(),
                 entryProgress.total.toLocaleString()
-              ) }
-            />
-          ) }
-          { busy && ! entryProgress && (
-            <ProgressBar
-              max={ progress.total }
-              value={ progress.done }
-              label={ sprintf(
+              )
+              : sprintf(
                 /* translators: 1: forms done, 2: forms to import */
                 __( 'Importing %1$d of %2$d', 'subtleforms' ),
                 Math.min( progress.done + 1, progress.total ),
                 progress.total
               ) }
-            />
-          ) }
+          />
         </div>
 
         { results.length > 0 && (

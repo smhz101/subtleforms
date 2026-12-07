@@ -115,4 +115,13 @@ describe('ProgressBar', () => {
     expect(bar.getAttribute('max')).toBe('5');
     expect(bar.getAttribute('aria-labelledby')).toBe(status.id);
   });
+
+  test('the status stays mounted and empty when idle, with no bar', () => {
+    draw(h(ProgressBar, { label: '' }));
+    expect(host.querySelector('[role="status"]').textContent).toBe('');
+    expect(host.querySelector('progress')).toBeNull();
+    draw(h(ProgressBar, { value: 1, max: 2, label: 'Importing 1 of 2' }));
+    expect(host.querySelector('[role="status"]').textContent).toBe('Importing 1 of 2');
+    expect(host.querySelector('progress')).not.toBeNull();
+  });
 });

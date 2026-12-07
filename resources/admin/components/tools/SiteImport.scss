@@ -111,7 +111,7 @@
 	color: var(--sf-text-secondary);
 }
 
-.sf-import__status:empty {
+.sf-import__status .sf-progress__label:empty {
 	display: none;
 }
 
