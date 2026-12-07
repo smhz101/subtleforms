@@ -27,10 +27,6 @@
 	overflow: auto;
 	list-style: none;
 
-	@media (max-width: 700px) {
-		grid-template-columns: 1fr;
-	}
-
 	label {
 		display: flex;
 		align-items: center;
@@ -106,23 +102,43 @@
 	}
 }
 
-.sf-panel__header .components-search-control {
-	width: 220px;
-	margin: 0;
+.sf-tools__group {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+
+	.sf-tools__hint,
+	.sf-tools__empty {
+		margin: 0;
+	}
 }
 
-// Narrow screens: the card header stacks (the search takes the full width) and
-// the buttons wrap instead of running over each other.
-.sf-tools__body .sf-panel__footer {
+.sf-tools__actions {
+	display: flex;
 	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+// Export CSV sits at the end of the row; under 480px it takes its own line.
+.sf-tools__csv {
+	margin-inline-start: auto;
+
+	@media (max-width: 480px) {
+		margin-inline-start: 0;
+		flex-basis: 100%;
+		justify-content: center;
+	}
+}
+
+.sf-tools__group .components-search-control.sf-search-input {
+	width: 100%;
+	max-width: 320px;
 }
 
 @media (max-width: 600px) {
-	.sf-tools__body .sf-panel__header {
-		flex-wrap: wrap;
-	}
-
-	.sf-tools__body .sf-panel__header .components-search-control {
-		width: 100%;
+	.sf-tools__checks {
+		grid-template-columns: 1fr;
 	}
 }

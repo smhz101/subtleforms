@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from '@wordpress/element';
-import { Notice, SearchControl } from '@wordpress/components';
 import { Button, SelectControl } from '../ui/controls';
+import { Card, DropZone, InlineNotice } from '../ui';
+import { SearchInput } from '../ui/kit';
 import { __, sprintf } from '@wordpress/i18n';
 import { apiGet, apiPost } from '../utils/api';
 import { startCsvDownload } from '../utils/csvExport';
@@ -80,9 +81,11 @@ export default function ToolsPanel() {
   const addOns = getSlotItems( 'settings.tools' );
 
   const noticeNode = notice && (
-    <Notice status={ notice.status } onRemove={ () => setNotice( null ) } isDismissible>
+    <InlineNotice
+      status={ notice.status }
+      actions={ <Button variant='tertiary' size='compact' onClick={ () => setNotice( null ) }>{ __( 'Dismiss', 'subtleforms' ) }</Button> }>
       { notice.content }
-    </Notice>
+    </InlineNotice>
   );
 
   const sections = [
@@ -258,25 +261,15 @@ function Transfer( { forms, busy, setBusy, tell } ) {
 
   return (
     <>
-      <section className='sf-panel'>
-        <header className='sf-panel__header'>
-          <div>
-            <h2 className='sf-panel__title'>{ __( 'Forms', 'subtleforms' ) }</h2>
-            <p className='sf-panel__subtitle'>{ sprintf(
-              /* translators: %s: plugin name */
-              __( 'Forms are exported as %s JSON. Import creates new forms and keeps them published or draft.', 'subtleforms' ),
-              getBranding().name
-            ) }</p>
-          </div>
-          <SearchControl
-            value={ query }
-            onChange={ setQuery }
-            placeholder={ __( 'Find a form', 'subtleforms' ) }
-            __nextHasNoMarginBottom
-            size='compact'
-          />
-        </header>
-        <div className='sf-panel__body'>
+      <Card
+        title={ __( 'Forms', 'subtleforms' ) }
+        description={ sprintf(
+          /* translators: %s: plugin name */
+          __( 'Forms are exported as %s JSON. Import creates new forms and keeps them published or draft.', 'subtleforms' ),
+          getBranding().name
+        ) }>
+        <div className='sf-tools__group'>
+          <SearchInput value={ query } onChange={ setQuery } placeholder={ __( 'Find a form', 'subtleforms' ) } />
           { visible.length === 0 ? (
             <p className='sf-tools__empty'>{ __( 'Nothing here yet.', 'subtleforms' ) }</p>
           ) : (
@@ -297,24 +290,20 @@ function Transfer( { forms, busy, setBusy, tell } ) {
           ) }
           <p className='sf-tools__hint'>{ __( 'Leave them all unticked to export every form. More than 100 must be exported in groups.', 'subtleforms' ) }</p>
         </div>
-        <footer className='sf-panel__footer'>
+        <div className='sf-tools__actions'>
           <Button variant='primary' disabled={ busy } onClick={ exportForms }>{ __( 'Export forms', 'subtleforms' ) }</Button>
           <FileButton label={ __( 'Import forms', 'subtleforms' ) } busy={ busy } onFile={ importForms } />
-        </footer>
-      </section>
+        </div>
+      </Card>
 
-      <section className='sf-panel'>
-        <header className='sf-panel__header'>
-          <div>
-            <h2 className='sf-panel__title'>{ __( 'Submissions', 'subtleforms' ) }</h2>
-            <p className='sf-panel__subtitle'>{ sprintf(
-              /* translators: %s: plugin name */
-              __( 'JSON import and export move entries between %s sites. Passwords are left out. Notes, IP address, browser, uploaded files, logs and unpublished draft changes are not in the file. Status, read and starred state, and all other saved entry data, including data added by other plugins, are kept. Importing the same file again skips entries that are already there. A file from another form still imports and says which form it came from. A form with more than 2,000 submissions is not exported in part. Export CSV makes a spreadsheet file.', 'subtleforms' ),
-              getBranding().name
-            ) }</p>
-          </div>
-        </header>
-        <div className='sf-panel__body'>
+      <Card
+        title={ __( 'Submissions', 'subtleforms' ) }
+        description={ sprintf(
+          /* translators: %s: plugin name */
+          __( 'JSON import and export move entries between %s sites. Passwords are left out. Notes, IP address, browser, uploaded files, logs and unpublished draft changes are not in the file. Status, read and starred state, and all other saved entry data, including data added by other plugins, are kept. Importing the same file again skips entries that are already there. A file from another form still imports and says which form it came from. A form with more than 2,000 submissions is not exported in part. Export CSV makes a spreadsheet file.', 'subtleforms' ),
+          getBranding().name
+        ) }>
+        <div className='sf-tools__group'>
           <SelectControl
             label={ __( 'Form', 'subtleforms' ) }
             value={ target }
@@ -327,14 +316,14 @@ function Transfer( { forms, busy, setBusy, tell } ) {
             className='sf-tools__select'
           />
         </div>
-        <footer className='sf-panel__footer'>
+        <div className='sf-tools__actions'>
           <Button variant='primary' disabled={ busy } onClick={ exportEntries }>{ __( 'Export submissions', 'subtleforms' ) }</Button>
           <FileButton label={ __( 'Import submissions', 'subtleforms' ) } busy={ busy } onFile={ importEntries } />
-          <Button variant='secondary' disabled={ busy } onClick={ exportCsv }>
+          <Button className='sf-tools__csv' variant='secondary' disabled={ busy } onClick={ exportCsv }>
             { __( 'Export CSV', 'subtleforms' ) }
           </Button>
-        </footer>
-      </section>
+        </div>
+      </Card>
     </>
   );
 }
@@ -421,15 +410,17 @@ function Migrate( { busy, setBusy, tell } ) {
   };
 
   return (
-    <section className='sf-panel'>
-      <header className='sf-panel__header'>
-        <div>
-          <h2 className='sf-panel__title'>{ __( 'From an export file', 'subtleforms' ) }</h2>
-          <p className='sf-panel__subtitle'>{ __( 'A Gravity Forms, Fluent Forms or WPForms JSON export, or a Ninja Forms .nff file, for forms made on another site.', 'subtleforms' ) }</p>
-        </div>
-      </header>
-      <div className='sf-panel__body'>
-        <p>{ __( 'Upload the export file. You will see what will be created, and what is left out, before anything is saved. New forms are drafts.', 'subtleforms' ) }</p>
+    <Card
+      title={ __( 'From an export file', 'subtleforms' ) }
+      description={ __( 'A Gravity Forms, Fluent Forms or WPForms JSON export, or a Ninja Forms .nff file, for forms made on another site.', 'subtleforms' ) }>
+      <div className='sf-tools__group'>
+        <DropZone
+          help={ __( 'Upload the export file. You will see what will be created, and what is left out, before anything is saved. New forms are drafts.', 'subtleforms' ) }
+          buttonLabel={ __( 'Choose export file', 'subtleforms' ) }
+          accept='application/json,.json,.nff'
+          disabled={ busy }
+          onFile={ onFile }
+        />
         { preview && (
           <ul className='sf-tools__preview'>
             { preview.forms.map( ( form, index ) => (
@@ -450,12 +441,11 @@ function Migrate( { busy, setBusy, tell } ) {
           </ul>
         ) }
       </div>
-      <footer className='sf-panel__footer'>
-        <FileButton label={ __( 'Choose export file', 'subtleforms' ) } busy={ busy } onFile={ onFile } accept='application/json,.json,.nff' />
-        { preview && (
+      { preview && (
+        <div className='sf-tools__actions'>
           <Button variant='primary' disabled={ busy } onClick={ run }>{ __( 'Create draft forms', 'subtleforms' ) }</Button>
-        ) }
-      </footer>
-    </section>
+        </div>
+      ) }
+    </Card>
   );
 }

@@ -18,6 +18,7 @@ import { timeAgo, siteDateTitle } from '../../utils/formatDate';
 
 export { BulkBar, IconAction };
 export * from '../controls';
+export { RadioCards, DropZone, ProgressBar } from '../inputs';
 export { Card, Field, FieldGrid, SwitchRow, AdvancedCard, DangerZone, InlineNotice } from '../settings';
 export { Modal, ConfirmModal, useConfirm } from '../modals';
 export { useNotices } from '../feedback';

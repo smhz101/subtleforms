@@ -1,0 +1,153 @@
+// Kit inputs: RadioCards, DropZone, ProgressBar. Tokens only.
+.sf-radio-cards {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+
+  &__legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: var(--sf-text-sm);
+    font-weight: 600;
+    color: var(--sf-text);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--sf-radio-cards-columns, 3), minmax(0, 1fr));
+    gap: 8px;
+
+    @media (max-width: 600px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__card {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px;
+    border: 1px solid var(--sf-border);
+    border-radius: var(--sf-radius-md);
+    background: var(--sf-bg-surface);
+    cursor: pointer;
+    overflow-wrap: anywhere;
+
+    &:hover:not(.is-disabled) {
+      border-color: var(--sf-border-strong);
+    }
+
+    &.is-selected {
+      border-color: var(--sf-brand);
+      background: var(--sf-bg-selected);
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--sf-brand);
+      outline-offset: 2px;
+    }
+
+    &.is-disabled {
+      cursor: default;
+      opacity: 0.65;
+    }
+  }
+
+  // Visually hidden, still the focus target and the control.
+  &__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &__label {
+    font-size: var(--sf-text-sm);
+    font-weight: 600;
+    color: var(--sf-text);
+  }
+
+  &__badge {
+    justify-self: start;
+    font-size: var(--sf-text-xs);
+    color: var(--sf-text-secondary);
+  }
+
+  &__description {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: var(--sf-text-xs);
+    color: var(--sf-text-secondary);
+  }
+}
+
+.sf-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px;
+  border: 1px dashed var(--sf-border-strong);
+  border-radius: var(--sf-radius-md);
+  background: var(--sf-bg-subtle);
+  position: relative;
+
+  &.is-over {
+    border-color: var(--sf-brand);
+    background: var(--sf-bg-selected);
+  }
+
+  &.is-disabled {
+    opacity: 0.65;
+  }
+
+  &__label {
+    margin: 0;
+    font-size: var(--sf-text-sm);
+    font-weight: 600;
+    color: var(--sf-text);
+  }
+
+  &__help {
+    margin: 0;
+    font-size: var(--sf-text-sm);
+    color: var(--sf-text-secondary);
+  }
+
+  &__error {
+    margin: 0;
+    font-size: var(--sf-text-sm);
+    color: var(--sf-danger-strong);
+  }
+
+  &__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
+
+.sf-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 420px;
+
+  &__label {
+    margin: 0;
+    font-size: var(--sf-text-sm);
+    color: var(--sf-text-secondary);
+  }
+
+  &__bar {
+    width: 100%;
+    height: 8px;
+    accent-color: var(--sf-brand);
+  }
+}

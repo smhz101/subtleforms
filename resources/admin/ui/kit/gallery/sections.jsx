@@ -286,4 +286,33 @@ export const SECTIONS = {
       ['with actions', <kit.InlineNotice status='info' title='Heads up' actions={<kit.Button variant='secondary'>Learn more</kit.Button>}>Something to know.</kit.InlineNotice>],
       ['long text', <kit.InlineNotice status='warning'>{LONG}</kit.InlineNotice>],
     ]),
+  RadioCards: () =>
+    states([
+      ['default', <kit.RadioCards label='Plugin' options={CARDS} value='cf7' onChange={NOOP} />],
+      ['focus', <kit.RadioCards label='Plugin' options={CARDS} value='cf7' onChange={NOOP} />],
+      ['selected', <kit.RadioCards label='Plugin' options={CARDS} value='gf' onChange={NOOP} />],
+      ['disabled', <kit.RadioCards label='Plugin' options={CARDS.map((o) => ({ ...o, disabled: true }))} value='cf7' onChange={NOOP} />],
+      ['error', <kit.RadioCards label='Plugin' options={CARDS} value='' onChange={NOOP} />],
+      ['long text', <kit.RadioCards label={LONG} options={[{ value: 'a', label: LONG, description: LONG }, { value: 'b', label: 'Short' }]} value='a' columns={2} onChange={NOOP} />],
+    ]),
+  DropZone: () =>
+    states([
+      ['default', <kit.DropZone help='Upload the export file.' buttonLabel='Choose export file' accept='.json' onFile={NOOP} />],
+      ['focus', <kit.DropZone help='Upload the export file.' buttonLabel='Choose export file' accept='.json' onFile={NOOP} />],
+      ['disabled', <kit.DropZone help='Upload the export file.' buttonLabel='Choose export file' accept='.json' disabled onFile={NOOP} />],
+      ['long text', <kit.DropZone help={LONG} buttonLabel={LONG} accept='.json' onFile={NOOP} />],
+    ]),
+  ProgressBar: () =>
+    states([
+      ['default', <kit.ProgressBar value={2} max={5} label='Importing 2 of 5' />],
+      ['empty', <kit.ProgressBar value={0} max={5} label='Importing 1 of 5' />],
+      ['disabled', <kit.ProgressBar value={5} max={5} label='Importing 5 of 5' />],
+      ['long text', <kit.ProgressBar value={3} max={5} label={LONG} />],
+    ]),
 };
+
+const CARDS = [
+  { value: 'cf7', label: 'Contact Form 7', description: '2 forms' },
+  { value: 'gf', label: 'Gravity Forms', description: '1 form' },
+  { value: 'ff', label: 'Fluent Forms', description: 'No forms found', disabled: true },
+];
