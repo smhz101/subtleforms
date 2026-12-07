@@ -27,7 +27,10 @@ export default function LogDetail({ row, api = false, onClose }) {
         { label: __('HTTP status', 'subtleforms'), value: row.http_status },
         { label: __('Duration', 'subtleforms'), value: row.duration_ms ? `${row.duration_ms} ms` : '' },
       ];
-  const title = api ? `${row.method || ''} ${row.route || ''}`.trim() || __('Log entry', 'subtleforms') : row.message || __('Log entry', 'subtleforms');
+  const full = api ? '' : row.message || '';
+  const long = full.length > 70;
+  if (long) items.unshift({ label: __('What happened', 'subtleforms'), value: full });
+  const title = api ? `${row.method || ''} ${row.route || ''}`.trim() || __('Log entry', 'subtleforms') : long ? `${full.slice(0, 70).trim()}…` : full || __('Log entry', 'subtleforms');
   return (
     <Modal title={title} size='medium' onRequestClose={onClose}>
       <KeyValueList items={items} />
