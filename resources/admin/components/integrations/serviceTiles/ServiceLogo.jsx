@@ -37,3 +37,25 @@ export default function ServiceLogo({ logo, label, brandColor, enabled, size = 4
     </span>
   );
 }
+
+/**
+ * The mark of a service in a square: its logo when it has one, otherwise the
+ * first letter on the brand colour. Decorative; the name is written beside it.
+ *
+ * @param {Object}  props
+ * @param {*}       props.logo       Logo component, image address or element.
+ * @param {string}  props.label      Service name.
+ * @param {string}  props.brandColor Colour of the letter square.
+ * @param {boolean} props.enabled    Whether the service is on (a logo is grey while off).
+ * @param {number}  props.size       Side in pixels.
+ */
+export function ServiceMark({ logo, label, brandColor, enabled, size = 40 }) {
+  if (logo) {
+    return <ServiceLogo logo={logo} label={label} brandColor={brandColor} enabled={enabled} size={size - 8} />;
+  }
+  return (
+    <span className='sf-svc-letter' aria-hidden='true' style={{ background: brandColor || 'var(--sf-text-muted)', width: size, height: size }}>
+      {String(label || '?').charAt(0).toUpperCase()}
+    </span>
+  );
+}

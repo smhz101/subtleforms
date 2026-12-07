@@ -12,9 +12,7 @@
 	}
 
 	&__result {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
+		flex: 1 1 100%;
 		margin: 0;
 		font-size: var(--sf-text-sm);
 		color: var(--sf-text-secondary);
@@ -138,4 +136,32 @@
 	margin-top: 20px;
 	padding-top: 20px;
 	border-top: 1px solid var(--sf-border-subtle);
+}
+
+// Webhooks: the strip under the signing secret and the Test an endpoint grid.
+.sf-ext-strip {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	padding: 10px 14px;
+	background: var(--sf-bg-muted);
+	color: var(--sf-text-muted);
+	font-size: 13px;
+	line-height: 20px;
+
+	svg { flex: none; }
+	code { background: transparent; color: var(--sf-text); font-size: 12.5px; overflow-wrap: anywhere; }
+}
+
+.sf-ext-test {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+
+	.sf-field-grid {
+		grid-template-columns: minmax(0, 1fr) 160px;
+
+		@media (max-width: 782px) { grid-template-columns: minmax(0, 1fr); }
+	}
 }

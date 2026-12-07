@@ -1,0 +1,87 @@
+// Integration screens: the back link, the header row and the guide card.
+// Flat colours from the --sf-* tokens.
+
+// Cards of one screen, stacked like the other Settings tabs.
+.sf-ext-stack {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+}
+
+.sf-ext-back {
+	display: inline-flex;
+	align-items: center;
+	align-self: flex-start;
+	gap: 6px;
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
+
+	svg { flex: none; }
+	&:focus-visible { outline: 2px solid var(--sf-brand); outline-offset: 2px; }
+	[dir='rtl'] & svg { transform: scaleX(-1); }
+}
+
+.sf-ext-head {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	min-width: 0;
+
+	&__icon {
+		display: inline-grid;
+		flex: none;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		border-radius: 8px;
+		background: var(--sf-bg-selected, #eef1fd);
+		color: var(--sf-brand);
+
+		> svg { max-width: 24px; max-height: 24px; }
+
+		&.is-bare { background: transparent; }
+	}
+
+	&__text {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	&__title {
+		margin: 0;
+		font-size: 18px;
+		font-weight: 600;
+		line-height: 28px;
+		color: var(--sf-text);
+	}
+
+	&__description {
+		margin: 4px 0 0;
+		font-size: 14px;
+		line-height: 1.5;
+		color: var(--sf-text-muted);
+	}
+
+	&__aside {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: 10px;
+		font-size: 14px;
+	}
+
+	@media (max-width: 600px) {
+		flex-wrap: wrap;
+
+		&__aside { margin-inline-start: 54px; }
+	}
+}
+
+// The guide card hides its body while the steps are closed.
+.sf-guide {
+	&:not(.is-open) .sf-card__body { display: none; }
+	&:not(.is-open) .sf-card__header { border-bottom: 0; }
+	.sf-steps { padding: 0; }
+}

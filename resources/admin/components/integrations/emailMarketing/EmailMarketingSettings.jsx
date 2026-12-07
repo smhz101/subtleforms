@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from '@wordpress/element';
-import { InlineNotice } from '../../../ui/settings';
+import { Card, InlineNotice } from '../../../ui/settings';
 import { __ } from '@wordpress/i18n';
-import SectionHeader from '../../sectionPanel/SectionHeader';
+import Icon from '../../../ui/Icon';
+import { BackLink, ScreenHeader } from '../screen/ScreenHeader';
+import { goToExtension, hrefForExtension } from '../../settings/extensions/extensionNav';
 import ProBanner from './ProBanner';
 import ServiceDetail from './ServiceDetail';
 import ServiceGrid from './ServiceGrid';
@@ -104,9 +106,9 @@ export default function EmailMarketingSettings() {
 
   const current = active ? services.find((s) => s.slug === active) : null;
 
-  return (
-    <div className='sf-ext-panel sf-em'>
-      {current ? (
+  if (current) {
+    return (
+      <div className='sf-ext-stack sf-em'>
         <ServiceDetail
           key={current.slug}
           service={current}
@@ -114,24 +116,26 @@ export default function EmailMarketingSettings() {
           onToggle={setSwitch}
           onBack={() => open('')}
         />
-      ) : (
-        <>
-          <SectionHeader
-            title={__('Email marketing', 'subtleforms')}
-            description={__(
-              'Add people who fill in a form to your email list. Switch a service on, connect your account, then turn it on for each form under Form settings > Integrations.',
-              'subtleforms'
-            )}
-          />
-          {error && (
-            <div className='sf-em-detail__error'>
-              <InlineNotice status='error'>{error}</InlineNotice>
-            </div>
-          )}
-          <ServiceGrid services={services} enabled={enabled} busy={busy} onOpen={open} onToggle={toggleFromGrid} />
-          <ProBanner />
-        </>
-      )}
+      </div>
+    );
+  }
+
+  return (
+    <div className='sf-ext-stack sf-em'>
+      <BackLink label={__('Integrations', 'subtleforms')} href={hrefForExtension('')} onBack={() => goToExtension('')} />
+      <ScreenHeader
+        icon={<Icon.Mail size={20} aria-hidden='true' />}
+        title={__('Email marketing', 'subtleforms')}
+        description={__(
+          'Add people who fill in a form to your email list. Switch a service on, connect your account, then turn it on for each form under Form settings > Integrations.',
+          'subtleforms'
+        )}
+      />
+      {error && <InlineNotice status='error'>{error}</InlineNotice>}
+      <Card title={__('Services', 'subtleforms')} description={__('Switch a service on to connect it. Open it to add your key and choose its options.', 'subtleforms')}>
+        <ServiceGrid services={services} enabled={enabled} busy={busy} onOpen={open} onToggle={toggleFromGrid} />
+      </Card>
+      <ProBanner />
     </div>
   );
 }

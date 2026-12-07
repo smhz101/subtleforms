@@ -196,49 +196,106 @@
   }
 }
 
-// SecretField: closed row (status and buttons) and the open input with Cancel.
+// SecretField: the closed row (label, badge, help and actions) and the open input.
 .sf-secret-field {
-  &__closed,
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+
   &__open {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 12px;
     min-width: 0;
+
+    > :first-child {
+      flex: 1 1 220px;
+      max-width: 460px;
+      min-width: 0;
+    }
+  }
+
+  &__generated input {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.5px;
   }
 
   &__hint {
-    margin: 8px 0 0;
-    font-size: 13px;
-    line-height: 20px;
-    color: var(--sf-text-muted);
+    margin-top: 10px;
+    max-width: 760px;
   }
+}
 
-  &__open > :first-child {
-    flex: 1 1 220px;
+.sf-secret-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+  min-width: 0;
+
+  &__text {
+    flex: 1 1 360px;
+    max-width: 600px;
     min-width: 0;
   }
 
-  &__status {
+  &__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+
+    .sf-field__label {
+      margin: 0;
+    }
+  }
+
+  &__badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-width: 0;
-    font-size: 13px;
-    line-height: 20px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--sf-bg-muted);
+    color: var(--sf-text-secondary);
+    font-size: 12px;
     font-weight: 600;
-    color: var(--sf-success);
-    overflow-wrap: anywhere;
+    line-height: 16px;
 
-    &.is-muted {
-      font-weight: 400;
-      color: var(--sf-text-muted);
+    &.is-ok {
+      background: var(--sf-success-bg);
+      color: var(--sf-success);
     }
 
     &.is-danger {
-      font-weight: 400;
+      background: var(--sf-danger-bg);
       color: var(--sf-danger);
     }
+  }
+
+  &__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--sf-gray-400, #8c8f94);
+
+    .is-ok > & {
+      background: var(--sf-success);
+    }
+
+    .is-danger > & {
+      background: var(--sf-danger);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
   }
 }
 

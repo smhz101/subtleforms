@@ -30,7 +30,8 @@
 .sf-em-settings {
 	display: flex;
 	flex-direction: column;
-	gap: 24px;
+	gap: 20px;
+	min-width: 0;
 }
 
 .sf-em-card {
@@ -63,7 +64,7 @@
 		flex-direction: column;
 		gap: 12px;
 
-		.components-base-control { margin-bottom: 0; }
+		.components-base-control { margin-bottom: 0; max-width: 560px; }
 	}
 
 	&__actions {
@@ -297,48 +298,64 @@
 }
 
 // ── Service screen ──────────────────────────────────────────────────────────
+// The back link, header row and cards of a service are stacked by .sf-ext-stack.
 .sf-em-detail {
-	display: flex;
-	flex-direction: column;
-
-	&__error {
-		padding: 16px 24px 0;
-	}
-
 	&__body {
 		display: flex;
 		flex-direction: column;
-		gap: 24px;
-		padding: 20px 24px;
+		gap: 20px;
+		min-width: 0;
 	}
 }
 
-// The note about SubtleForms Pro. Plain: no colour fill, no icon, one link.
+// The note about SubtleForms Pro: a card with the text on the left and the
+// link (drawn as a secondary button) and a dismiss button on the right.
 .sf-em-pro {
 	display: flex;
-	align-items: flex-start;
+	flex-wrap: wrap;
+	align-items: center;
 	justify-content: space-between;
-	gap: 12px;
-	padding: 16px 24px;
-	border-top: 1px solid var(--sf-border-subtle);
-	background: var(--sf-bg-subtle);
+	gap: 12px 24px;
+	padding: 20px 24px;
+	border: 1px solid var(--sf-border-card);
+	border-radius: var(--sf-radius-card);
+	background: var(--sf-bg-surface);
+
+	&__text { max-width: 640px; }
 
 	&__title {
-		margin: 0 0 4px;
-		font-size: var(--sf-text-sm);
-		font-weight: var(--sf-weight-semibold);
+		margin: 0;
+		font-size: 15px;
+		font-weight: 600;
+		line-height: 21px;
 		color: var(--sf-text);
 	}
 
 	&__body {
-		margin: 0 0 8px;
-		max-width: 62ch;
-		font-size: var(--sf-text-sm);
-		color: var(--sf-text-secondary);
+		margin: 4px 0 0;
+		font-size: 13px;
+		line-height: 20px;
+		color: var(--sf-text-muted);
+	}
+
+	&__actions {
+		display: flex;
+		align-items: center;
+		gap: 8px;
 	}
 
 	&__link {
-		font-size: var(--sf-text-sm);
+		display: inline-flex;
+		align-items: center;
+		padding: 7px 16px;
+		border: 1px solid var(--sf-brand);
+		border-radius: var(--sf-radius-control);
+		font-size: 14px;
+		font-weight: 500;
+		text-decoration: none;
+		white-space: nowrap;
+
+		&:focus-visible { outline: 2px solid var(--sf-brand); outline-offset: 2px; }
 	}
 
 	&__dismiss.components-button {
@@ -347,9 +364,11 @@
 	}
 }
 
-@media (max-width: 600px) {
-	.sf-em-detail__body,
-	.sf-em-pro {
-		padding-inline: 16px;
-	}
+.sf-guide__link {
+	display: inline-flex;
+	align-items: center;
+	padding: 0 8px;
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
 }

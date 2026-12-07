@@ -4,7 +4,7 @@
  */
 import { createRoot, useState } from '@wordpress/element';
 import { act } from 'react';
-import ServiceConnection from './ServiceConnection';
+import ServiceConnection, { ConnectionGuide } from './ServiceConnection';
 import { emailMarketingApi } from './api';
 import { withClient } from '../../../../../tests/js/queryWrapper';
 
@@ -36,7 +36,12 @@ async function mount(state, service = 'mailchimp', label = 'Mailchimp') {
   root = createRoot(container);
   const Host = () => {
     const [current, setCurrent] = useState(state);
-    return <ServiceConnection service={service} label={label} state={current} onState={(next) => { states.push(next); setCurrent(next); }} />;
+    return (
+      <>
+        <ServiceConnection service={service} label={label} state={current} onState={(next) => { states.push(next); setCurrent(next); }} />
+        <ConnectionGuide service={service} label={label} state={current} />
+      </>
+    );
   };
   await act(async () => root.render(withClient(<Host />)));
 }
@@ -190,18 +195,31 @@ test.each([
   expect(container.querySelector('input[type="password"]').getAttribute('placeholder')).toContain(label);
 });
 
-test('a connected card keeps the steps in a closed accordion', async () => {
+test('a connected service has its guide as a card of its own, closed behind Show steps', async () => {
   await mount(CONNECTED);
-  const toggle = container.querySelector('button.sf-steps__toggle');
-  expect(toggle).not.toBeNull();
+  const guide = container.querySelector('.sf-guide');
+  expect(guide.querySelector('.sf-card__title').textContent).toBe('How to connect Mailchimp');
+  expect(container.querySelector('.sf-em-card .sf-steps')).toBeNull();
+  const toggle = button('Show steps');
   expect(toggle.getAttribute('aria-expanded')).toBe('false');
-  expect(container.querySelector('.sf-steps__panel').hasAttribute('hidden')).toBe(true);
-  expect(container.querySelector('ol.sf-steps__list')).not.toBeNull();
+  expect(guide.querySelector('[hidden] ol.sf-steps__list')).not.toBeNull();
+  await act(async () => toggle.click());
+  expect(button('Hide steps').getAttribute('aria-expanded')).toBe('true');
+  expect(guide.querySelector('[hidden]')).toBeNull();
 });
 
-test('a card with no key also starts with the steps closed', async () => {
+test('a service with no key starts with the steps open, and closes them once a key is saved', async () => {
   await mount(NONE);
-  expect(container.querySelector('button.sf-steps__toggle').getAttribute('aria-expanded')).toBe('false');
+  expect(button('Hide steps').getAttribute('aria-expanded')).toBe('true');
+  emailMarketingApi.connect.mockResolvedValue(CONNECTED);
+  const input = container.querySelector('input[type="password"]');
+  await act(async () => {
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+    setter.call(input, 'k'.repeat(20));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await act(async () => button('Save and connect').click());
+  expect(button('Show steps').getAttribute('aria-expanded')).toBe('false');
 });
 
 test('the typed key is sent to the right service route', async () => {

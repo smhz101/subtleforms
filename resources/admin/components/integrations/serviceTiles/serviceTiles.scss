@@ -37,80 +37,110 @@
 }
 
 // ── Grid ────────────────────────────────────────────────────────────────────
-// The wrapper clips the right and bottom line of the last cells, so a shared
-// edge is one line and the outer edge is the card's own border. The column
-// count follows the width of the screen the grid sits in, not the window:
-// min(tiles, 4) across, min(tiles, 2) on a tablet, one on a phone, so a grid
-// of three has three equal columns and no empty cell.
-.sf-svc-grid-wrap {
-	overflow: hidden;
-	container-type: inline-size;
-	container-name: sf-svc;
-}
-
+// Tiles fill the card they sit in: as many columns as fit at 250px or more.
 .sf-svc-grid {
 	display: grid;
-	grid-template-columns: repeat(var(--sf-svc-cols, 4), minmax(0, 1fr));
-	gap: 0;
-	margin: 0 -1px -1px 0;
+	grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+	gap: 16px;
+	margin: 0;
 	padding: 0;
 	list-style: none;
+}
 
-	@container sf-svc (max-width: 719px) {
-		grid-template-columns: repeat(var(--sf-svc-cols-medium, 2), minmax(0, 1fr));
-	}
-
-	@container sf-svc (max-width: 399px) {
-		grid-template-columns: 1fr;
-	}
+.sf-svc-letter {
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	border-radius: 8px;
+	color: #fff;
+	font-size: 17px;
+	font-weight: 700;
 }
 
 .sf-svc-tile {
-	position: relative;
-	min-height: 120px;
-	border-right: 1px solid var(--sf-border-subtle);
-	border-bottom: 1px solid var(--sf-border-subtle);
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	min-width: 0;
+	margin: 0;
+	padding: 16px;
+	border: 1px solid var(--sf-border-card);
+	border-radius: 8px;
 	background: var(--sf-bg-surface);
-	color: var(--sf-text-muted);
+	color: var(--sf-text);
+
+	&:hover { border-color: var(--sf-brand); }
+
+	&__top {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-width: 0;
+	}
 
 	&__open {
-		position: absolute;
-		inset: 0;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: 8px;
-		width: 100%;
-		padding: 16px;
+		flex: 1 1 auto;
+		min-width: 0;
+		padding: 0;
 		border: 0;
-		border-radius: 0;
 		background: transparent;
-		color: inherit;
+		color: var(--sf-text);
+		font: inherit;
+		font-size: 14px;
+		font-weight: 600;
+		text-align: start;
 		cursor: pointer;
+		overflow-wrap: anywhere;
 
-		&:hover { background: var(--sf-bg-subtle); }
-
+		&:hover { color: var(--sf-brand); }
 		&:focus-visible {
-			outline: none;
-			box-shadow: inset 0 0 0 2px var(--sf-primary-500);
+			outline: 2px solid var(--sf-brand);
+			outline-offset: 2px;
 		}
 	}
 
-	// A small muted line under the logo ("Not installed").
+	&__tag {
+		padding: 1px 6px;
+		border-radius: 4px;
+		background: var(--sf-bg-muted);
+		color: var(--sf-text-muted);
+		font-size: 11px;
+		font-weight: 600;
+	}
+
+	&__foot {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		padding-top: 12px;
+		border-top: 1px solid var(--sf-border-subtle);
+	}
+
 	&__status {
+		display: flex;
+		align-items: center;
+		gap: 6px;
 		font-size: 12px;
-		line-height: 1.3;
 		color: var(--sf-text-muted);
 	}
 
+	&__dot {
+		flex: none;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--sf-gray-400);
+
+		&--on { background: var(--sf-success); }
+		&--warn { background: var(--sf-warning); }
+	}
+
 	&__toggle {
-		position: absolute;
-		top: 10px;
-		right: 12px;
-		z-index: 1;
 		display: inline-flex;
 		line-height: 0;
+
+		.components-base-control__field { margin: 0; }
 	}
 }
 

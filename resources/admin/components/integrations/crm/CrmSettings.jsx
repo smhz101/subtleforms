@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "@wordpress/element";
 import { Spinner } from "../../../ui/loading";
-import { InlineNotice } from "../../../ui/settings";
+import { Card, InlineNotice } from "../../../ui/settings";
 import { __ } from "@wordpress/i18n";
-import SectionHeader from "../../sectionPanel/SectionHeader";
+import Icon from "../../../ui/Icon";
+import { BackLink, ScreenHeader } from "../screen/ScreenHeader";
+import { goToExtension, hrefForExtension } from "../../settings/extensions/extensionNav";
+import { tileStatus } from "../serviceTiles/tileStatus";
 import ServiceTileGrid from "../serviceTiles/ServiceTileGrid";
 import ServiceDetailHeader from "../serviceTiles/ServiceDetailHeader";
 import ExtensionSlot from "../../ExtensionSlot";
@@ -44,8 +47,8 @@ export function writeServiceToHash(slug) {
 }
 
 /**
- * One CRM's screen, drawn in place of the grid: a header (back arrow, logo,
- * name, switch), the service's settings, whatever an add-on draws in the
+ * One CRM's screen, drawn in place of the grid: a back link and header row
+ * (logo, name, switch), the service's settings cards, whatever an add-on draws in the
  * `crm.service.settings` slot, and the note about Pro.
  *
  * @param {Object}   props
@@ -79,24 +82,21 @@ function CrmServiceDetail({ service, onBack, onToggle, enabled }) {
   };
 
   return (
-    <div className="sf-em-detail sf-crm-detail" data-service={service.slug}>
+    <div className="sf-ext-stack sf-em-detail sf-crm-detail" data-service={service.slug}>
       <ServiceDetailHeader
         id={`sf-crm-toggle-${service.slug}`}
         label={service.label}
+        description={service.description}
         logo={service.icon}
         brandColor={service.brandColor}
         enabled={!!enabled}
         busy={setEnabled.isPending}
-        backLabel={__("Back to CRM", "subtleforms")}
+        backText={__("CRM", "subtleforms")}
         onBack={onBack}
         onToggle={toggle}
       />
 
-      {error && (
-        <div className="sf-em-detail__error">
-          <InlineNotice status="error">{error}</InlineNotice>
-        </div>
-      )}
+      {error && <InlineNotice status="error">{error}</InlineNotice>}
 
       <div className="sf-em-detail__body">
         {loadError && <InlineNotice status="error">{loadError}</InlineNotice>}
@@ -198,7 +198,7 @@ export default function CrmSettings() {
 
   if (current) {
     return (
-      <div className="sf-ext-panel sf-em sf-crm">
+      <div className="sf-ext-stack sf-em sf-crm">
         <CrmServiceDetail
           key={current.slug}
           service={current}
@@ -216,12 +216,14 @@ export default function CrmSettings() {
     logo: service.icon,
     brandColor: service.brandColor,
     enabled: !!enabled[service.slug],
-    statusLabel: "",
+    ...tileStatus(!!enabled[service.slug], !!pageData().services[service.slug]?.configured),
   }));
 
   return (
-    <div className="sf-ext-panel sf-em sf-crm">
-      <SectionHeader
+    <div className="sf-ext-stack sf-em sf-crm">
+      <BackLink label={__("Integrations", "subtleforms")} href={hrefForExtension("")} onBack={() => goToExtension("")} />
+      <ScreenHeader
+        icon={<Icon.Users size={20} aria-hidden="true" />}
         title={__("CRM", "subtleforms")}
         description={
           services.length > 1
@@ -235,17 +237,21 @@ export default function CrmSettings() {
               )
         }
       />
-      {error && (
-        <div className="sf-em-detail__error">
-          <InlineNotice status="error">{error}</InlineNotice>
-        </div>
-      )}
-      <ServiceTileGrid
-        services={items}
-        busy={busy}
-        onOpen={open}
-        onToggle={toggleFromGrid}
-      />
+      {error && <InlineNotice status="error">{error}</InlineNotice>}
+      <Card
+        title={__("Services", "subtleforms")}
+        description={__(
+          "Switching one on opens its screen, where the key goes. Each form then chooses whether it sends contacts.",
+          "subtleforms",
+        )}
+      >
+        <ServiceTileGrid
+          services={items}
+          busy={busy}
+          onOpen={open}
+          onToggle={toggleFromGrid}
+        />
+      </Card>
       <CrmProBanner />
     </div>
   );

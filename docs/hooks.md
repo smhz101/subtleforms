@@ -75,7 +75,7 @@ The tab opens at `admin.php?page=subtleforms-settings#tab=<name>`. A tab that do
 
 ### Section panel and section header (JavaScript)
 
-Settings > Integrations, Settings > Logs and Settings > Tools are built with a section panel: a card with a list of sections on the left, each with a status dot, and the chosen section on the right. Since 2.7.5 `window.SubtleFormsExtend` carries both pieces, so an add-on can draw a screen of its own the same way (check `typeof SubtleFormsExtend.SectionPanel === 'function'` first; the extension level stays 3).
+Settings > Integrations, Settings > Logs and Settings > Tools no longer use it: Integrations shows a hub of tiles and opens each connection on its own screen, and Logs and Tools use a row of tabs. The section panel stays supported for add-ons. It is a card with a list of sections on the left, each with a status dot, and the chosen section on the right. Since 2.7.5 `window.SubtleFormsExtend` carries both pieces, so an add-on can draw a screen of its own the same way (check `typeof SubtleFormsExtend.SectionPanel === 'function'` first; the extension level stays 3).
 
 ```js
 const { SectionPanel, SectionHeader } = window.SubtleFormsExtend;

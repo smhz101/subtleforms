@@ -4,7 +4,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { Card, InlineNotice } from '../../../ui/settings';
 import useConfirm from '../../../ui/modals/useConfirm';
 import { StatusBadge } from '../emailMarketing/ServiceConnection';
-import ConnectionSteps from '../ConnectionSteps';
+import GuideCard from '../screen/GuideCard';
 import { announceService } from './api';
 import { useConnectService, useDisconnectService, useTestService } from './queries';
 import '../emailMarketing/emailMarketing.scss';
@@ -16,6 +16,36 @@ const connectedText = (name) => {
   /* translators: %s: account name */
   return sprintf(__('Connected to %s.', 'subtleforms'), name);
 };
+
+/**
+ * The "How to connect <service>" card of a CRM: its own card after the
+ * connection, steps open while no key is saved and closed once there is one.
+ *
+ * @param {Object} props
+ * @param {Object} props.state Connection state from the server.
+ * @param {Object} props.ui    The same `ui` as CrmConnection ({ stepsTitle, steps, link }).
+ */
+export function CrmGuide({ service, state, ui = {} }) {
+  const guide = typeof ui.steps === 'function' ? ui.steps() : null;
+  if (!guide) return null;
+  return (
+    <GuideCard
+      key={String(!!state.has_key)}
+      id={`sf-steps-${service}`}
+      title={ui.stepsTitle}
+      defaultOpen={!state.has_key}
+      link={
+        ui.link ? (
+          <a className='sf-guide__link' href={ui.link.href} target='_blank' rel='noopener noreferrer'>
+            {ui.link.label}
+            <span className='sf-sr-only'> {__('(opens in a new tab)', 'subtleforms')}</span>
+          </a>
+        ) : null
+      }
+      {...guide}
+    />
+  );
+}
 
 /**
  * The connection of one CRM: service key, test and status.
@@ -118,14 +148,10 @@ export default function CrmConnection({ service, label, state, onState, ui = {} 
 
   const titleId = `sf-crm-conn-${service}`;
   const fieldLabel = ui.fieldLabel || __('Service key', 'subtleforms');
-  const guide = typeof ui.steps === 'function' ? ui.steps() : null;
-
   return (
     <Card title={__('Connection', 'subtleforms')} titleId={titleId} actions={<StatusBadge status={state.status} />}>
       <div className='sf-em-card'>
         {!(result.text && result.tone === 'ok') && <p className='sf-em-card__summary'>{summary}</p>}
-
-        {showField && guide && <ConnectionSteps id={`sf-steps-${service}`} title={ui.stepsTitle} {...guide} />}
 
         {showField ? (
           <div className='sf-em-card__key'>
@@ -187,10 +213,6 @@ export default function CrmConnection({ service, label, state, onState, ui = {} 
               </Button>
             </div>
           </div>
-        )}
-
-        {!showField && guide && (
-          <ConnectionSteps id={`sf-steps-${service}`} title={ui.stepsTitle} {...guide} />
         )}
 
         {result.text && (

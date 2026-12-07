@@ -50,24 +50,21 @@ export default function ServiceDetail({ service, onBack, onToggle, enabled }) {
   const connected = !!connection && isConnected(connection);
 
   return (
-    <div className='sf-em-detail' data-service={service.slug}>
+    <div className='sf-ext-stack sf-em-detail' data-service={service.slug}>
       <ServiceDetailHeader
         id={toggleId}
         label={service.label}
+        description={service.description}
         logo={service.icon || pageData().services[service.slug]?.logo || undefined}
         brandColor={service.brandColor}
         enabled={!!enabled}
         busy={busy}
-        backLabel={__('Back to email marketing', 'subtleforms')}
+        backText={__('Email marketing', 'subtleforms')}
         onBack={onBack}
         onToggle={toggle}
       />
 
-      {error && (
-        <div className='sf-em-detail__error'>
-          <InlineNotice status='error'>{error}</InlineNotice>
-        </div>
-      )}
+      {error && <InlineNotice status='error'>{error}</InlineNotice>}
 
       <div className='sf-em-detail__body'>
         {loadError && <InlineNotice status='error'>{loadError}</InlineNotice>}

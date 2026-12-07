@@ -1,0 +1,84 @@
+// Settings > Integrations hub: a grid of tiles inside one card.
+.sf-hub {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	> li { margin: 0; display: flex; }
+
+	&__tile {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		gap: 8px;
+		min-width: 0;
+		padding: 16px;
+		border: 1px solid var(--sf-border-card);
+		border-radius: 8px;
+		background: var(--sf-bg-surface);
+		color: var(--sf-text);
+		text-decoration: none;
+
+		&:hover { border-color: var(--sf-brand); color: var(--sf-text); }
+		&:focus-visible { outline: 2px solid var(--sf-brand); outline-offset: 2px; }
+	}
+
+	&__name {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 20px;
+	}
+
+	&__icon {
+		display: inline-grid;
+		flex: none;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		border-radius: 6px;
+		background: var(--sf-bg-selected);
+		color: var(--sf-brand);
+	}
+
+	&__pro {
+		margin-inline-start: auto;
+		padding: 1px 6px;
+		border-radius: 4px;
+		background: var(--sf-bg-muted);
+		color: var(--sf-text-muted);
+		font-size: 11px;
+		font-weight: 600;
+	}
+
+	&__description {
+		font-size: 13px;
+		line-height: 1.5;
+		color: var(--sf-text-muted);
+	}
+
+	&__status {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		margin-top: auto;
+		font-size: 12px;
+		color: var(--sf-text-muted);
+	}
+
+	&__dot {
+		flex: none;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--sf-gray-400);
+
+		&--on { background: var(--sf-success); }
+		&--warn { background: var(--sf-warning); }
+	}
+}

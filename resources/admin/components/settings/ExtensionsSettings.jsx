@@ -1,11 +1,15 @@
 import { useEffect, useReducer, useState } from '@wordpress/element';
+import clsx from 'clsx';
 import { __ } from '@wordpress/i18n';
 import WebhooksPanel from './extensions/WebhooksPanel';
 import EmailMarketingSettings from '../integrations/emailMarketing/EmailMarketingSettings';
 import CrmSettings from '../integrations/crm/CrmSettings';
-import SectionPanel from '../sectionPanel/SectionPanel';
-import SectionHeader from '../sectionPanel/SectionHeader';
+import { Card } from '../../ui/settings';
+import Icon from '../../ui/Icon';
+import { BackLink, ScreenHeader } from '../integrations/screen/ScreenHeader';
+import { currentExtension, EXT_EVENT, goToExtension, hrefForExtension } from './extensions/extensionNav';
 import { getSlotItems } from '../../../shared/extend';
+import './extensions/hub.scss';
 
 // Panels add-ons bring are registered in the `settings.extensions` slot with
 // the integration slug as id. Webhooks, Email marketing and CRM are the panels this
@@ -19,6 +23,23 @@ const BUILT_IN_WHEN_LISTED = {
   email_marketing: EmailMarketingSettings,
   crm: CrmSettings,
 };
+
+// What the hub shows for the integrations this plugin ships. Their panels draw
+// their own top (back link, header row) except Webhooks, which gets it here.
+const BUILT_IN = {
+  webhooks: {
+    icon: 'Link',
+    tile: () => __('Send each entry as JSON to any URL.', 'subtleforms'),
+    header: () =>
+      __(
+        'Send each entry as JSON to any URL. Add a webhook to a form under Form settings > Notifications; the settings below apply to every webhook action.',
+        'subtleforms'
+      ),
+  },
+  email_marketing: { icon: 'Mail', tile: () => __('Add contacts to Brevo, Mailchimp and more.', 'subtleforms') },
+  crm: { icon: 'Users', tile: () => __('Create contacts in HubSpot and others.', 'subtleforms') },
+};
+const OWN_TOP = ['email_marketing', 'crm'];
 
 /**
  * The panel for an integration slug, or null when nothing provides one.
@@ -41,7 +62,7 @@ function panelFor(slug, ext = null) {
 }
 
 /**
- * Slugs to list in the sidebar: Webhooks, Email marketing, CRM, then what an add-on lists.
+ * Slugs to list on the hub: Webhooks, Email marketing, CRM, then what an add-on lists.
  * An entry is shown only when it is available and something draws its panel.
  *
  * @param {Object} extensions Integrations by slug.
@@ -83,7 +104,7 @@ function slotItemFor(slug) {
 }
 
 /**
- * The dot of an integration in the section list: 'on', 'warn' or 'off'.
+ * The dot of an integration on the hub: 'on', 'warn' or 'off'.
  *
  * An add-on can set it itself with a `status` on its slot item (a string, or a
  * function returning one); otherwise it follows the integration's entry in the
@@ -102,13 +123,75 @@ export function dotFor(slug, ext) {
   return enabled ? 'warn' : 'off';
 }
 
+const DOT_LABELS = {
+  on: () => __('Active', 'subtleforms'),
+  warn: () => __('Needs setup', 'subtleforms'),
+  off: () => __('Off', 'subtleforms'),
+};
+
 /**
- * ExtensionsSettings, the Integrations tab of Settings: a section panel with
- * Webhooks, Email marketing, CRM and whatever an add-on lists.
+ * The icon of an integration: the name of a built-in icon, an element, or a
+ * component an add-on gave; the puzzle piece when it gave none.
+ *
+ * @param {*} icon Icon from the slot item or the list.
+ * @return {*} Element.
+ */
+function iconFor(icon) {
+  if (typeof icon === 'string' && Icon[icon]) {
+    const Named = Icon[icon];
+    return <Named size={18} aria-hidden='true' />;
+  }
+  if (typeof icon === 'function') {
+    const Given = icon;
+    return <Given size={18} />;
+  }
+  if (icon && typeof icon === 'object') return icon;
+  return <Icon.Puzzle size={18} aria-hidden='true' />;
+}
+
+/** The hub: one card of tiles, one per integration. */
+function Hub({ tiles }) {
+  return (
+    <Card title={__('Connections', 'subtleforms')} description={__('Choose a connection to set it up. Add-ons add their own here.', 'subtleforms')}>
+      <ul className='sf-hub'>
+        {tiles.map((tile) => (
+          <li key={tile.slug}>
+            <a
+              className='sf-hub__tile'
+              href={hrefForExtension(tile.slug)}
+              data-ext={tile.slug}
+              onClick={(event) => {
+                if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                goToExtension(tile.slug);
+              }}>
+              <span className='sf-hub__name'>
+                <span className='sf-hub__icon'>{tile.icon}</span>
+                {tile.label}
+                {tile.pro && <span className='sf-hub__pro'>{__('Pro', 'subtleforms')}</span>}
+              </span>
+              {tile.description && <span className='sf-hub__description'>{tile.description}</span>}
+              <span className='sf-hub__status' data-status={tile.status}>
+                <span className={clsx('sf-hub__dot', `sf-hub__dot--${tile.status}`)} aria-hidden='true' />
+                {DOT_LABELS[tile.status]()}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+/**
+ * ExtensionsSettings, the Integrations tab of Settings. With no `ext` in the
+ * address it is the hub, a card of tiles (Webhooks, Email marketing, CRM and
+ * whatever an add-on lists). A tile opens that integration's screen: a back
+ * link, a header row and the cards of the integration.
  *
  * An add-on that registers its panel with `title` (and `description`) on the
- * `settings.extensions` slot item gets the standard section header drawn above
- * it. Without a `title` the panel draws its own heading, as before.
+ * `settings.extensions` slot item gets the header row drawn above it. Without a
+ * `title` the panel draws its own heading, below the back link.
  *
  * @param {Object}   props
  * @param {Object}   props.settings      - Full settings object from useSettingsState
@@ -119,43 +202,65 @@ export default function ExtensionsSettings({ settings, updateSetting, fieldError
   // Only integrations this site can use are listed. Add-ons add their own
   // through the `subtleforms/admin/integrations` filter.
   const extensions = window.subtleformsAdmin?.extensions ?? {};
-  const hashSlug = (window.location.hash.match(/[#&]ext=([\w-]+)/) || [])[1];
   const listed = listedExtensions(extensions);
-  const firstSlug = (hashSlug && listed.includes(hashSlug) ? hashSlug : null) ?? listed[0] ?? 'webhooks';
-  const [activeSlug, setActiveSlug] = useState(firstSlug);
+  const [openSlug, setOpenSlug] = useState(currentExtension);
 
-  // The Email marketing panel changes the status dot as soon as a service does.
+  // The browser's Back and Forward buttons, a link to the hub or a tile, a hash edited by hand.
+  // The Email marketing panel also changes the status dot as soon as a service does.
   const [, refreshStatus] = useReducer((n) => n + 1, 0);
   useEffect(() => {
+    const sync = () => setOpenSlug(currentExtension());
+    window.addEventListener('popstate', sync);
+    window.addEventListener('hashchange', sync);
+    window.addEventListener(EXT_EVENT, sync);
     window.addEventListener('subtleforms:extension-status', refreshStatus);
-    return () => window.removeEventListener('subtleforms:extension-status', refreshStatus);
+    return () => {
+      window.removeEventListener('popstate', sync);
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener(EXT_EVENT, sync);
+      window.removeEventListener('subtleforms:extension-status', refreshStatus);
+    };
   }, []);
 
-  const sections = listed.map((slug, index) => {
+  if (openSlug && listed.includes(openSlug)) {
+    const ext = extensions[openSlug];
+    const Panel = panelFor(openSlug, ext);
+    const item = slotItemFor(openSlug);
+    const meta = BUILT_IN[openSlug];
+    const ownTop = OWN_TOP.includes(openSlug) && ext?.builtin === true;
+    const title = item?.title || (openSlug === 'webhooks' ? item?.label || ext.label : '');
+    return (
+      <div className='sf-ext-stack' data-ext={openSlug}>
+        {!ownTop && <BackLink label={__('Integrations', 'subtleforms')} href={hrefForExtension('')} onBack={() => goToExtension('')} />}
+        {!ownTop && title ? (
+          <ScreenHeader
+            icon={iconFor(item?.icon ?? ext.icon ?? meta?.icon)}
+            title={title}
+            description={item?.title ? item.description || ext.description : meta?.header?.() || item?.description || ext.description}
+          />
+        ) : null}
+        {Panel ? <Panel settings={settings} updateSetting={updateSetting} fieldErrors={fieldErrors} /> : null}
+      </div>
+    );
+  }
+
+  const tiles = listed.map((slug) => {
     const ext = extensions[slug];
-    const Panel = panelFor(slug, ext);
     const item = slotItemFor(slug);
+    const meta = BUILT_IN[slug];
     return {
-      id: slug,
+      slug,
       label: item?.label || ext.label,
+      icon: iconFor(item?.icon ?? ext.icon ?? meta?.icon),
+      description: meta ? meta.tile() : item?.description || ext.description,
+      pro: !!(item?.pro ?? ext.pro),
       status: dotFor(slug, ext),
-      order: index,
-      render: () => (
-        <>
-          {item?.title ? <SectionHeader title={item.title} description={item.description || ext.description} /> : null}
-          {Panel ? <Panel settings={settings} updateSetting={updateSetting} fieldErrors={fieldErrors} /> : null}
-        </>
-      ),
     };
   });
 
   return (
-    <SectionPanel
-      sections={sections}
-      current={listed.includes(activeSlug) ? activeSlug : undefined}
-      onChange={setActiveSlug}
-      urlParam='ext'
-      label={__('Integrations', 'subtleforms')}
-    />
+    <div className='sf-ext-stack'>
+      <Hub tiles={tiles} />
+    </div>
   );
 }

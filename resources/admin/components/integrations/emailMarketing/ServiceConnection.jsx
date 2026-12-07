@@ -7,7 +7,7 @@ import { announceService, pageData } from './api';
 import { useConnectService, useDisconnectService, useTestService } from './queries';
 import { uiFor } from './serviceUi';
 import { stepsFor } from './serviceSteps';
-import ConnectionSteps from '../ConnectionSteps';
+import GuideCard from '../screen/GuideCard';
 import './emailMarketing.scss';
 
 const BADGES = {
@@ -38,6 +38,33 @@ const connectedText = (name, email) => {
 export function StatusBadge({ status }) {
   const badge = BADGES[status] || BADGES.none;
   return <span className={`sf-em-badge sf-em-badge--${badge.tone}`}>{badge.label}</span>;
+}
+
+/**
+ * The "How to connect <service>" card: its own card after the service's
+ * settings, steps open while no key is saved and closed once there is one.
+ *
+ * @param {Object} props
+ * @param {string} props.service Service slug.
+ * @param {string} props.label   Service name.
+ * @param {Object} props.state   Connection state from the server.
+ */
+export function ConnectionGuide({ service, label, state }) {
+  const guide = stepsFor(service);
+  if (!guide) return null;
+  return (
+    <GuideCard
+      key={String(!!state.has_key)}
+      id={`sf-steps-${service}`}
+      title={sprintf(
+        /* translators: %s: service name */
+        __('How to connect %s', 'subtleforms'),
+        label
+      )}
+      defaultOpen={!state.has_key}
+      {...guide}
+    />
+  );
 }
 
 /**
@@ -145,18 +172,11 @@ export default function ServiceConnection({ service, label, state, onState }) {
 
   const titleId = `sf-em-conn-${service}`;
   const guide = stepsFor(service);
-  const guideTitle = sprintf(
-    /* translators: %s: service name */
-    __('How to connect %s', 'subtleforms'),
-    label
-  );
 
   return (
     <Card title={__('Connection', 'subtleforms')} titleId={titleId} actions={<StatusBadge status={state.status} />}>
       <div className='sf-em-card'>
         {!(result.text && result.tone === 'ok') && <p className='sf-em-card__summary'>{summary}</p>}
-
-        {showField && guide && <ConnectionSteps id={`sf-steps-${service}`} title={guideTitle} {...guide} />}
 
         {showField ? (
           <div className='sf-em-card__key'>
@@ -237,10 +257,6 @@ export default function ServiceConnection({ service, label, state, onState }) {
               </Button>
             </div>
           </div>
-        )}
-
-        {!showField && guide && (
-          <ConnectionSteps id={`sf-steps-${service}`} title={guideTitle} {...guide} />
         )}
 
         {result.text && (
