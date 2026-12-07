@@ -46,6 +46,9 @@ export default function WebhooksPanel({ settings, updateSetting, fieldErrors = {
   const [testUrl, setTestUrl] = useState('');
   const [testMethod, setTestMethod] = useState('POST');
   const retries = String(settings.ext_webhooks_retries ?? 3);
+  // The server sends the mask alone, or (with SubtleForms Pro) the mask plus the last characters.
+  const secret = settings.ext_webhooks_signing_secret ?? '';
+  const secretMask = secret.startsWith('********') ? secret : '********';
 
   return (
     <div className='sf-ext-panel'>
@@ -79,7 +82,8 @@ export default function WebhooksPanel({ settings, updateSetting, fieldErrors = {
           </Field>
           <SecretField
             label={__('Default signing secret', 'subtleforms')}
-            value={settings.ext_webhooks_signing_secret ?? ''}
+            value={secret}
+            mask={secretMask}
             onChange={(v) => updateSetting('ext_webhooks_signing_secret', v)}
             error={err(fieldErrors.ext_webhooks_signing_secret)}
             unreadableMessage={secretUnreadable(settings, 'ext_webhooks_signing_secret', 'signing secret')}
@@ -98,7 +102,7 @@ export default function WebhooksPanel({ settings, updateSetting, fieldErrors = {
         <Card title={__('Test an endpoint', 'subtleforms')}>
           <FieldGrid>
             <Field
-              label={__('Test an endpoint', 'subtleforms')}
+              label={__('URL', 'subtleforms')}
               help={__(
                 'Sends a sample entry to this URL and shows the response. Nothing is saved. The default body contains the form and entry IDs, every answer keyed by field and with its label, and a link to the entry; choose a custom JSON body, method, headers and signing on each webhook action.',
                 'subtleforms'

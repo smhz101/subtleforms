@@ -102,6 +102,14 @@ describe('WebhooksPanel signing secret', () => {
     unmount();
   });
 
+  test('a saved secret in the Pro form (mask plus last characters) opens an empty input', () => {
+    const { container, unmount } = mount({ ext_webhooks_signing_secret: '********cret' });
+    expect(container.textContent).toContain('Saved');
+    clickButton(container, 'Replace');
+    expect(container.querySelector('input[type="password"]').value).toBe('');
+    unmount();
+  });
+
   test('an empty secret shows Not added yet and Add secret key', () => {
     const { container, unmount } = mount({ ext_webhooks_signing_secret: '' });
     expect(container.textContent).toContain('Not added yet');
