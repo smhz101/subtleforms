@@ -52,3 +52,9 @@
   padding: 12px 24px;
   border-top: 1px solid var(--sf-border-subtle);
 }
+
+// A form name wraps on spaces, never inside a word.
+.sf-logs__form {
+  overflow-wrap: normal;
+  word-break: normal;
+}

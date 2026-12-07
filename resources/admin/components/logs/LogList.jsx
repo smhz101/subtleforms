@@ -39,7 +39,7 @@ export default function LogList({ kind, forms }) {
         </StatusBadge>
       ),
     },
-    { key: 'form', label: __('Form', 'subtleforms'), width: '128px', render: (row) => row.form_title || (row.form_id ? `#${row.form_id}` : '-') },
+    { key: 'form', label: __('Form', 'subtleforms'), width: '160px', render: (row) => <span className='sf-logs__form'>{row.form_title || (row.form_id ? `#${row.form_id}` : '-')}</span> },
     {
       key: 'message',
       label: __('What happened', 'subtleforms'),

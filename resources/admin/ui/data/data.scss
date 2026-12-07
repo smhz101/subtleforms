@@ -138,5 +138,13 @@
     line-height: 18px;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+
+    // Plain monospace area: no inline-code pill from the admin styles.
+    code {
+      background: none;
+      padding: 0;
+      border-radius: 0;
+      font-size: inherit;
+    }
   }
 }
