@@ -94,6 +94,22 @@ test.describe('Settings Integrations', () => {
       await expect(page.locator('input[type="password"]')).toHaveCount(0);
       await expect(page.getByText('Saved', { exact: true })).toBeVisible();
       await expect(save(page)).toBeDisabled();
+
+      // Generate shows the new secret in plain text so it can be copied; it is never saved here.
+      await page.getByRole('button', { name: 'Generate' }).click();
+      const shown = page.locator('.sf-secret-field__open input');
+      await expect(shown).toHaveAttribute('type', 'text');
+      await expect(shown).toHaveValue(/^[0-9a-f]{40}$/);
+      for (const [attr, value] of [['autocomplete', 'new-password'], ['data-1p-ignore', 'true'], ['data-lpignore', 'true'], ['data-bwignore', 'true'], ['data-form-type', 'other']]) {
+        await expect(shown).toHaveAttribute(attr, value);
+      }
+      await expect(page.getByText('Copy this secret now. After you save, it is not shown again.')).toBeVisible();
+      await expect(save(page)).toBeEnabled();
+      await shot(page, 'secret-generated-1440');
+      await page.getByRole('button', { name: 'Cancel' }).click();
+      await expect(page.locator('.sf-secret-field__open')).toHaveCount(0);
+      await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+      await expect(save(page)).toBeDisabled();
     } finally {
       if (added) {
         await open(page);

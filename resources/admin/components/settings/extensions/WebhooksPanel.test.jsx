@@ -3,7 +3,7 @@
  * address is typed, and uses the free route (2.4.1). Before, it needed a
  * licensed Pro and an address starting with https://.
  */
-import { createRoot } from '@wordpress/element';
+import { createRoot, useState } from '@wordpress/element';
 import { act } from 'react';
 import apiFetch from '@wordpress/api-fetch';
 import WebhooksPanel from './WebhooksPanel';
@@ -117,12 +117,29 @@ describe('WebhooksPanel signing secret', () => {
     unmount();
   });
 
-  test('Generate fills a 40 character hex secret', () => {
+  test('Generate opens a visible 40 hex secret with a hint, and Cancel gives back the saved state', () => {
     window.crypto = window.crypto || { getRandomValues: (a) => a.fill(171) };
-    const updateSetting = jest.fn();
-    const { container, unmount } = mount({ ext_webhooks_signing_secret: '' }, updateSetting);
+    const Host = () => {
+      const [settings, setSettings] = useState({ ext_webhooks_signing_secret: '********' });
+      return <WebhooksPanel settings={settings} updateSetting={(k, v) => setSettings((c) => ({ ...c, [k]: v }))} />;
+    };
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    act(() => root.render(withClient(<Host />)));
     clickButton(container, 'Generate');
-    expect(updateSetting).toHaveBeenCalledWith('ext_webhooks_signing_secret', expect.stringMatching(/^[0-9a-f]{40}$/));
-    unmount();
+    const input = container.querySelector('.sf-secret-field__open input');
+    expect(input.type).toBe('text');
+    expect(input.value).toMatch(/^[0-9a-f]{40}$/);
+    expect(input.getAttribute('autocomplete')).toBe('new-password');
+    expect(container.textContent).toContain('Copy this secret now. After you save, it is not shown again.');
+    const first = input.value;
+    clickButton(container, 'Generate');
+    expect(container.querySelector('.sf-secret-field__open input').value).not.toBe(first);
+    clickButton(container, 'Cancel');
+    expect(container.querySelector('.sf-secret-field__open')).toBeNull();
+    expect(container.textContent).toContain('Saved');
+    expect(container.textContent).not.toContain('Copy this secret now');
+    act(() => root.unmount());
   });
 });

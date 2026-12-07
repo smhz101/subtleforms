@@ -207,6 +207,13 @@
     min-width: 0;
   }
 
+  &__hint {
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--sf-text-muted);
+  }
+
   &__open > :first-child {
     flex: 1 1 220px;
     min-width: 0;

@@ -27,8 +27,11 @@ export default function SecretField({
   removeTitle = __('Remove the saved secret key?', 'subtleforms'),
   removeMessage = __('Anything that uses this key stops working until you add a new one.', 'subtleforms'),
   actions,
+  generate,
+  generateLabel = __('Generate', 'subtleforms'),
 }) {
   const [open, setOpen] = useState(false);
+  const [revealed, setRevealed] = useState(false);
   const original = useRef('');
   const emitted = useRef(value);
   const wrap = useRef(null);
@@ -46,6 +49,10 @@ export default function SecretField({
   }, [value, open]);
 
   useEffect(() => {
+    if (!open) setRevealed(false);
+  }, [open]);
+
+  useEffect(() => {
     if (open) wrap.current?.querySelector('input')?.focus();
   }, [open]);
 
@@ -54,6 +61,18 @@ export default function SecretField({
     emitted.current = value;
     setOpen(true);
   };
+  // A new secret is shown in plain text once, so it can be copied before it is saved.
+  const make = () => {
+    if (!open) begin();
+    emit(generate());
+    setRevealed(true);
+    setOpen(true);
+  };
+  const generateButton = generate ? (
+    <Button variant='secondary' onClick={make}>
+      {generateLabel}
+    </Button>
+  ) : null;
   const cancel = () => {
     // Nothing typed, nothing to give back: the form stays clean.
     if (emitted.current !== original.current) emit(original.current);
@@ -78,10 +97,13 @@ export default function SecretField({
         <div ref={wrap} className='sf-secret-field__open'>
           <TextControl
             __nextHasNoMarginBottom
-            type='password'
+            type={revealed ? 'text' : 'password'}
             value={value === mask ? '' : value}
             // Emptying the box never clears a saved key; Remove does that.
-            onChange={(next) => emit(next === '' ? original.current : next)}
+            onChange={(next) => {
+              setRevealed(false);
+              emit(next === '' ? original.current : next);
+            }}
             autoComplete='new-password'
             data-1p-ignore='true'
             data-lpignore='true'
@@ -89,10 +111,12 @@ export default function SecretField({
             data-form-type='other'
             spellCheck={false}
           />
+          {generateButton}
           <Button variant='tertiary' onClick={cancel}>
             {__('Cancel', 'subtleforms')}
           </Button>
         </div>
+        {revealed && <p className='sf-secret-field__hint'>{__('Copy this secret now. After you save, it is not shown again.', 'subtleforms')}</p>}
       </Field>
     );
   }
@@ -111,6 +135,7 @@ export default function SecretField({
             <Button variant='secondary' onClick={begin}>
               {replaceLabel}
             </Button>
+            {generateButton}
             <Button variant='tertiary' isDestructive onClick={remove}>
               {removeLabel}
             </Button>
@@ -124,6 +149,7 @@ export default function SecretField({
             <Button variant='secondary' onClick={begin}>
               {addLabel}
             </Button>
+            {generateButton}
             {actions}
           </>
         )}

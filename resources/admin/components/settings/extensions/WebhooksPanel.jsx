@@ -1,5 +1,5 @@
 import { useState } from '@wordpress/element';
-import { TextControl, SelectControl, Button } from '../../../ui/controls';
+import { TextControl, SelectControl } from '../../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import { Card, Field, FieldGrid, SecretField } from '../../../ui/settings';
 import ConnectionTest from './ConnectionTest';
@@ -91,11 +91,8 @@ export default function WebhooksPanel({ settings, updateSetting, fieldErrors = {
               'Used by webhook actions that have HMAC-SHA256 signing on but no secret of their own. The signature is sent in the X-SubtleForms-Signature header as sha256=HMAC of the body.',
               'subtleforms'
             )}
-            actions={
-              <Button variant='tertiary' onClick={() => updateSetting('ext_webhooks_signing_secret', randomSecret())}>
-                {__('Generate', 'subtleforms')}
-              </Button>
-            }
+            generate={randomSecret}
+            generateLabel={__('Generate', 'subtleforms')}
           />
         </Card>
 
