@@ -32,7 +32,7 @@ export default function ApiLog({ title, description }) {
         columns={columns}
         rows={rows}
         loading={isPending}
-        empty={<EmptyState title={__('Nothing here yet.', 'subtleforms')} />}
+        empty={<EmptyState title={__('Nothing here yet.', 'subtleforms')} description={__('Entries appear here as soon as something happens.', 'subtleforms')} />}
         onRowClick={setOpen}
       />
       <Pager page={page} pages={pages} setPage={setPage} />

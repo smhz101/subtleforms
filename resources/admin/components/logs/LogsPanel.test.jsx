@@ -131,6 +131,13 @@ describe('Logs', () => {
     expect(container.querySelectorAll('.sf-card')).toHaveLength(1);
   });
 
+  test('an empty log shows the title and the help line', async () => {
+    apiGet.mockImplementation((path) => (path.startsWith('/forms') ? Promise.resolve([]) : Promise.resolve({ total: 0, rows: [] })));
+    await mount();
+    expect(container.textContent).toContain('Nothing here yet.');
+    expect(container.textContent).toContain('Entries appear here as soon as something happens.');
+  });
+
   test('the section is kept in the address', async () => {
     window.location.hash = '#tab=logs';
     await mount();

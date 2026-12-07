@@ -62,6 +62,11 @@
     color: var(--sf-text);
   }
 
+  // Level is 170px wide, Form 200px, as drawn.
+  @media (min-width: 481px) {
+    .components-base-control:first-child { flex-basis: 170px; }
+  }
+
   .components-base-control {
     flex: 0 1 200px;
     min-width: 0;
@@ -96,4 +101,23 @@
 .sf-logs__form {
   overflow-wrap: normal;
   word-break: normal;
+}
+
+// Empty card: a short title and one help line, as drawn in the design.
+.sf-logs-card .sf-empty-state {
+  padding: 34px 0;
+
+  .sf-empty-state__title {
+    margin: 0;
+    font-size: var(--sf-text-base, 14px);
+    font-weight: 600;
+    color: var(--sf-text);
+  }
+
+  .sf-empty-state__description {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--sf-text-muted);
+  }
 }
