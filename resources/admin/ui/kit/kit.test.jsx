@@ -253,7 +253,7 @@ describe('window.SubtleFormsExtend.ui', () => {
     ['ListTable', 'ListToolbar', 'FilterSelect', 'SearchInput', 'IconButton', 'BulkBar', 'Pagination', 'SplitPanel', 'Avatar', 'StatusChip', 'RelativeTime', 'EmptyState', 'PanelHeader', 'PanelActions', 'IconAction', 'Modal', 'ConfirmModal', 'useConfirm', 'useNotices', 'useSettingsSave', 'Button', 'TextControl', 'TextareaControl', 'NumberControl', 'SelectControl', 'ComboboxControl', 'CheckboxControl', 'RadioControl', 'ToggleControl', 'DateTimePicker', 'ColorPicker', 'Card', 'Field', 'FieldGrid', 'SwitchRow', 'AdvancedCard', 'DangerZone', 'InlineNotice', 'DataTable', 'StatusBadge', 'KeyValueList', 'CodeBlock'].forEach((name) => {
       expect(target.ui[name]).toBe(kit[name]);
     });
-    expect(Object.keys(target.ui)).toHaveLength(43);
+    expect(Object.keys(target.ui)).toHaveLength(44);
     expect(window.SubtleFormsExtend.ui.ListTable).toBe(kit.ListTable);
   });
 });

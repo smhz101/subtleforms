@@ -323,4 +323,10 @@ export const SECTIONS = {
       ['empty', <kit.CodeBlock label='Response' code='' />],
       ['long text', <kit.CodeBlock label='Error' code={Array.from({ length: 30 }, (_, i) => `line ${i + 1} ${LONG}`).join('\n')} />],
     ]),
+  SectionTabs: () =>
+    states([
+      ['default', <kit.SectionTabs label='Logs' value='a' items={[{ id: 'a', label: 'Activity', content: <p>Activity body</p> }, { id: 'b', label: 'Webhooks', content: <p>Webhooks body</p> }, { id: 'c', label: 'API', content: <p>API body</p> }]} />],
+      ['many tabs overflow', <div style={NARROW}><kit.SectionTabs label='Logs' value='a' items={Array.from({ length: 10 }, (_, i) => ({ id: `t${i}`, label: `Section number ${i + 1}`, content: <p>Body</p> })).map((t, i) => (i === 0 ? { ...t, id: 'a' } : t))} /></div>],
+      ['long text', <div style={NARROW}><kit.SectionTabs label='Logs' value='a' items={[{ id: 'a', label: LONG, content: <p>Body</p> }, { id: 'b', label: 'Webhooks', content: <p>Body</p> }]} /></div>],
+    ]),
 };
