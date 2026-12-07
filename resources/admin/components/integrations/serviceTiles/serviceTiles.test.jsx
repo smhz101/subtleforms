@@ -9,7 +9,6 @@ import path from 'path';
 import { createRoot } from '@wordpress/element';
 import { act } from 'react';
 import { ServiceTileGrid, ServiceDetailHeader, logoClass } from './index';
-import { columnCounts } from './ServiceTileGrid';
 import { exposeServiceTiles } from './expose';
 
 jest.mock('./serviceTiles.scss', () => ({}));
@@ -50,7 +49,7 @@ describe('an add-on logo address', () => {
     const img = container.querySelector('.sf-svc-logo img');
     expect(img.getAttribute('src')).toBe('https://example.com/a.svg');
     expect(img.getAttribute('alt')).toBe('');
-    expect(img.getAttribute('width')).toBe('44');
+    expect(img.getAttribute('width')).toBe('32');
     expect(img.style.objectFit).toBe('contain');
   });
 });
@@ -80,29 +79,9 @@ describe('the logo look in the style sheet', () => {
   });
 });
 
-describe('ServiceTileGrid columns', () => {
-  const make = (n) => Array.from({ length: n }, (_, i) => ({ slug: `s${i}`, label: `S${i}`, enabled: false }));
-
-  it('counts min(tiles, 4) wide and min(tiles, 2) on a tablet', () => {
-    expect(columnCounts(2)).toEqual({ wide: 2, medium: 2 });
-    expect(columnCounts(3)).toEqual({ wide: 3, medium: 2 });
-    expect(columnCounts(4)).toEqual({ wide: 4, medium: 2 });
-    expect(columnCounts(7)).toEqual({ wide: 4, medium: 2 });
-    expect(columnCounts(1)).toEqual({ wide: 1, medium: 1 });
-  });
-
-  it.each([2, 3, 4])('puts the count of %i tiles on the grid, so no cell is left empty', async (n) => {
-    await mount(<ServiceTileGrid services={make(n)} />);
-    const grid = container.querySelector('.sf-svc-grid');
-    expect(grid.classList.contains(`sf-svc-grid--cols-${n}`)).toBe(true);
-    expect(grid.style.getPropertyValue('--sf-svc-cols')).toBe(String(n));
-    expect(grid.style.getPropertyValue('--sf-svc-cols-medium')).toBe(String(Math.min(n, 2)));
-  });
-
-  it('reads its columns from those variables in the style sheet', () => {
-    const css = fs.readFileSync(path.join(__dirname, 'serviceTiles.scss'), 'utf8');
-    expect(css).toContain('repeat(var(--sf-svc-cols, 4)');
-    expect(css).toContain('repeat(var(--sf-svc-cols-medium, 2)');
+describe('ServiceTileGrid layout', () => {
+  it('fills the card with columns of at least 250px', () => {
+    expect(scss).toContain('repeat(auto-fill, minmax(250px, 1fr))');
   });
 });
 
@@ -113,21 +92,22 @@ describe('ServiceTileGrid', () => {
     expect(logo('one').classList.contains('sf-svc-logo--colour')).toBe(true);
     expect(logo('one').classList.contains('sf-svc-logo--grey')).toBe(false);
     expect(logo('two').classList.contains('sf-svc-logo--grey')).toBe(true);
-    expect(logo('three').classList.contains('sf-svc-logo--grey')).toBe(true);
   });
 
-  test('draws the logo component, or the name in the brand colour without one', async () => {
+  test('draws the logo component, or the first letter on the brand colour without one', async () => {
     await mount(<ServiceTileGrid services={SERVICES} onOpen={() => {}} onToggle={() => {}} />);
-    expect(container.querySelector('[data-service="one"] svg').getAttribute('data-size')).toBe('44');
-    const word = container.querySelector('[data-service="three"] .sf-svc-logo__wordmark');
-    expect(word.textContent).toBe('Three');
-    expect(word.style.color).toBe('rgb(18, 52, 86)');
+    expect(container.querySelector('[data-service="one"] svg').getAttribute('data-size')).toBe('32');
+    const letter = container.querySelector('[data-service="three"] .sf-svc-letter');
+    expect(letter.textContent).toBe('T');
+    expect(letter.style.background).toBe('rgb(18, 52, 86)');
   });
 
-  test('shows the status line under the logo only for a service that has one', async () => {
-    await mount(<ServiceTileGrid services={SERVICES} onOpen={() => {}} onToggle={() => {}} />);
+  test('shows the status words with a dot, and a tag next to the name', async () => {
+    await mount(<ServiceTileGrid services={[{ ...SERVICES[1], status: 'warn', tag: 'Pro' }, SERVICES[0]]} onOpen={() => {}} onToggle={() => {}} />);
     expect(container.querySelector('[data-service="two"] .sf-svc-tile__status').textContent).toBe('Not installed');
-    expect(container.querySelector('[data-service="one"] .sf-svc-tile__status')).toBeNull();
+    expect(container.querySelector('[data-service="two"] .sf-svc-tile__dot--warn')).not.toBeNull();
+    expect(container.querySelector('[data-service="two"] .sf-svc-tile__tag').textContent).toBe('Pro');
+    expect(container.querySelector('[data-service="one"] .sf-svc-tile__dot--on')).not.toBeNull();
   });
 
   test('a tile opens its service, and the switch toggles it without opening', async () => {
@@ -148,6 +128,18 @@ describe('ServiceTileGrid', () => {
 });
 
 describe('ServiceDetailHeader', () => {
+  test('with backText it is a back link, then a header row with the name, line and switch', async () => {
+    const onBack = jest.fn();
+    await mount(<ServiceDetailHeader label='One' description='About one.' logo={Square} enabled backText='Email marketing' onBack={onBack} onToggle={() => {}} id='sw' />);
+    const back = container.querySelector('a.sf-ext-back');
+    expect(back.textContent).toBe('Email marketing');
+    await act(async () => back.click());
+    expect(onBack).toHaveBeenCalled();
+    expect(container.querySelector('h2').textContent).toBe('One');
+    expect(container.querySelector('.sf-ext-head__description').textContent).toBe('About one.');
+    expect(container.querySelector('.sf-ext-head #sw label').textContent).toBe('Enabled');
+  });
+
   test('has a back button without text, the small logo, the name and the switch', async () => {
     const onBack = jest.fn();
     const onToggle = jest.fn();

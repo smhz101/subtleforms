@@ -77,15 +77,31 @@ describe('WebhooksPanel test request', () => {
   });
 });
 
-describe('WebhooksPanel header', () => {
-  test('has the standard header, one description, and no second explanation in the body', () => {
+describe('WebhooksPanel cards', () => {
+  test('is three cards: the guide, Delivery and Test an endpoint, with no header of its own', () => {
     const { container, unmount } = mount();
-    const header = container.querySelector('.sf-section-header');
-    expect(header.querySelector('h2').textContent).toBe('Webhooks');
-    expect(header.querySelectorAll('p')).toHaveLength(1);
-    expect(header.querySelector('.sf-section-header__text svg')).toBeNull();
-    expect(container.querySelector('.sf-ext-panel__info')).toBeNull();
-    expect(container.querySelector('.sf-ext-panel__body').textContent).toContain('The default body contains the form and entry IDs');
+    expect(container.querySelector('.sf-section-header')).toBeNull();
+    expect([...container.querySelectorAll('.sf-card__title')].map((el) => el.textContent)).toEqual([
+      'How to send entries to a webhook',
+      'Delivery',
+      'Test an endpoint',
+    ]);
+    expect(container.textContent).toContain('The default body contains the form and entry IDs');
+    unmount();
+  });
+
+  test('the guide is closed behind Show steps', () => {
+    const { container, unmount } = mount();
+    const toggle = [...container.querySelectorAll('button')].find((b) => b.textContent === 'Show steps');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    act(() => toggle.click());
+    expect(toggle.textContent).toBe('Hide steps');
+    unmount();
+  });
+
+  test('the strip under the secret names the signature header', () => {
+    const { container, unmount } = mount({ ext_webhooks_signing_secret: '********' });
+    expect(container.querySelector('.sf-ext-strip').textContent).toContain('X-SubtleForms-Signature: sha256=<HMAC of the body>');
     unmount();
   });
 });
@@ -117,8 +133,10 @@ describe('WebhooksPanel signing secret', () => {
     unmount();
   });
 
-  test('Generate opens a visible 40 hex secret with a hint, and Cancel gives back the saved state', () => {
+  test('the closed row has no Generate; Replace opens it, Generate shows 40 hex with Copy and a warning, Cancel gives back the saved state', async () => {
     window.crypto = window.crypto || { getRandomValues: (a) => a.fill(171) };
+    const writeText = jest.fn(() => Promise.resolve());
+    Object.defineProperty(window.navigator, 'clipboard', { value: { writeText }, configurable: true });
     const Host = () => {
       const [settings, setSettings] = useState({ ext_webhooks_signing_secret: '********' });
       return <WebhooksPanel settings={settings} updateSetting={(k, v) => setSettings((c) => ({ ...c, [k]: v }))} />;
@@ -127,19 +145,32 @@ describe('WebhooksPanel signing secret', () => {
     document.body.appendChild(container);
     const root = createRoot(container);
     act(() => root.render(withClient(<Host />)));
+    expect([...container.querySelectorAll('button')].some((b) => b.textContent === 'Generate')).toBe(false);
+    clickButton(container, 'Replace');
+    expect(container.querySelector('input[type="password"]').getAttribute('placeholder')).toBe('Paste or type a secret');
     clickButton(container, 'Generate');
     const input = container.querySelector('.sf-secret-field__open input');
     expect(input.type).toBe('text');
+    expect(input.readOnly).toBe(true);
     expect(input.value).toMatch(/^[0-9a-f]{40}$/);
-    expect(input.getAttribute('autocomplete')).toBe('new-password');
-    expect(container.textContent).toContain('Copy this secret now. After you save, it is not shown again.');
-    const first = input.value;
-    clickButton(container, 'Generate');
-    expect(container.querySelector('.sf-secret-field__open input').value).not.toBe(first);
+    expect(container.querySelector('.sf-inline-notice--warning').textContent).toBe('Copy this secret now. After you save, it is not shown again.');
+    await act(async () => [...container.querySelectorAll('.sf-secret-field button')].find((b) => b.textContent === 'Copy').click());
+    expect(writeText).toHaveBeenCalledWith(input.value);
+    expect([...container.querySelectorAll('button')].some((b) => b.textContent === 'Copied')).toBe(true);
+    clickButton(container, 'Generate again');
     clickButton(container, 'Cancel');
     expect(container.querySelector('.sf-secret-field__open')).toBeNull();
     expect(container.textContent).toContain('Saved');
     expect(container.textContent).not.toContain('Copy this secret now');
     act(() => root.unmount());
+  });
+
+  test('an unreadable secret shows Needs a new secret and Add secret key', () => {
+    window.subtleformsData = { secretsUnreadable: ['ext_webhooks_signing_secret'] };
+    const { container, unmount } = mount({ ext_webhooks_signing_secret: '' });
+    expect(container.querySelector('.sf-secret-row__badge.is-danger').textContent).toBe('Needs a new secret');
+    expect(container.textContent).toContain('Add secret key');
+    delete window.subtleformsData;
+    unmount();
   });
 });

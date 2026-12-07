@@ -48,7 +48,7 @@ async function shot(page, name, locator) {
   await (locator || page).screenshot({ path: path.join(SHOTS, `${name}.png`) });
 }
 
-const content = (page) => page.locator('.sf-section-panel__content');
+const content = (page) => page.locator('.sf-ext-stack').first();
 
 test.beforeAll(async () => {
   mock('install');
@@ -77,11 +77,13 @@ test('Grid: a CRM entry after Email marketing, one HubSpot tile, off, no Save bu
   await loginPage(page);
   await page.goto(SETTINGS);
 
-  const nav = page.locator('.sf-section-panel__sidebar');
-  await expect(nav.getByText('CRM', { exact: true })).toBeVisible({ timeout: 30000 });
-  const text = (await nav.innerText()).split('\n').map((l) => l.trim()).filter(Boolean);
-  expect(text.indexOf('Webhooks')).toBeLessThan(text.indexOf('Email marketing'));
-  expect(text.indexOf('Email marketing')).toBeLessThan(text.indexOf('CRM'));
+  await page.goto(SETTINGS.replace('&ext=crm', ''));
+  await page.reload();
+  await expect(page.locator('.sf-hub__tile').first()).toBeVisible({ timeout: 30000 });
+  const names = (await page.locator('.sf-hub__name').allInnerTexts()).map((l) => l.trim());
+  expect(names.indexOf('Webhooks')).toBeLessThan(names.indexOf('Email marketing'));
+  expect(names.indexOf('Email marketing')).toBeLessThan(names.indexOf('CRM'));
+  await page.locator('.sf-hub__tile[data-ext="crm"]').click();
 
   await expect(page.locator('.sf-svc-tile')).toHaveCount(1);
   await expect(page.getByLabel('Enable HubSpot')).not.toBeChecked();
@@ -134,7 +136,7 @@ test('The note shows at the bottom of HubSpot, one dismissal hides it, Back retu
   await expect(note).toHaveCount(1);
   await expect(page.locator('.sf-em-detail > :last-child')).toHaveClass(/sf-em-pro/);
 
-  await page.getByRole('button', { name: 'Back to CRM' }).click();
+  await page.getByRole('link', { name: 'CRM', exact: true }).click();
   await expect(page).not.toHaveURL(/service=/);
   await expect(page.locator('.sf-svc-tile')).toHaveCount(1);
   await expect(page.getByLabel('Enable HubSpot')).toBeChecked();

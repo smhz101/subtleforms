@@ -18,17 +18,6 @@ export function enableLabel(label) {
 }
 
 /**
- * Kept for add-ons that read it: how many columns the old grid used.
- *
- * @param {number} count Number of tiles.
- * @return {{wide: number, medium: number}} Columns on a wide and a medium screen.
- */
-export function columnCounts(count) {
-  const n = Math.max(1, Number(count) || 1);
-  return { wide: Math.min(n, 4), medium: Math.min(n, 2) };
-}
-
-/**
  * A grid of service tiles, drawn inside a card: one bordered tile per service
  * with the logo and name on top (opening the service), and below a line with
  * the status on the left and the on and off switch on the right. The columns
