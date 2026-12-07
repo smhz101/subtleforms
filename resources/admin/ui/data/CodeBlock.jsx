@@ -4,14 +4,33 @@ import { Button } from '../controls';
 
 /** A scrolling monospace block with a Copy button. */
 export default function CodeBlock({ code = '', label }) {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState('');
+  const fallback = () => {
+    const field = document.createElement('textarea');
+    field.value = code;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    field.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (e) {
+      ok = false;
+    }
+    field.remove();
+    return ok;
+  };
   const copy = async () => {
+    let ok = false;
     try {
       await window.navigator.clipboard.writeText(code);
-      setCopied(true);
+      ok = true;
     } catch (e) {
-      setCopied(false);
+      ok = fallback();
     }
+    setStatus(ok ? __('Copied', 'subtleforms') : __('Could not copy. Select the text and copy it.', 'subtleforms'));
   };
   return (
     <div className='sf-code-block'>
@@ -25,7 +44,7 @@ export default function CodeBlock({ code = '', label }) {
         <code>{code}</code>
       </pre>
       <span className='screen-reader-text' role='status' aria-live='polite'>
-        {copied ? __('Copied', 'subtleforms') : ''}
+        {status}
       </span>
     </div>
   );

@@ -106,4 +106,15 @@ describe('CodeBlock', () => {
     expect(writeText).toHaveBeenCalledWith('abc');
     expect(host.querySelector('[role="status"]').textContent).toBe('Copied');
   });
+}
+  test('falls back and says so when the clipboard is unavailable', async () => {
+    Object.defineProperty(window.navigator, 'clipboard', { value: undefined, configurable: true });
+    document.execCommand = jest.fn().mockReturnValue(false);
+    draw(h(CodeBlock, { code: 'abc' }));
+    await act(async () => {
+      [...host.querySelectorAll('button')].find((b) => b.textContent === 'Copy').click();
+    });
+    expect(document.execCommand).toHaveBeenCalledWith('copy');
+    expect(host.querySelector('[role="status"]').textContent).toContain('Could not copy');
+  });
 });
