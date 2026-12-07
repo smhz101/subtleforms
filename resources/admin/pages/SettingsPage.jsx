@@ -1,4 +1,4 @@
-import { Notice } from '@wordpress/components';
+import SettingsNotice from '../components/settings/SettingsNotice';
 import { Button } from '../ui/controls';
 import { Suspense, useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -325,15 +325,7 @@ export default function Settings() {
             <p className='sf-settings__description'>{current.description}</p>
           </header>
 
-          {message && (
-            <Notice
-              status={message.type}
-              isDismissible
-              onRemove={() => setMessage(null)}
-              className='sf-settings__notice'>
-              {message.text}
-            </Notice>
-          )}
+          {message && <SettingsNotice message={message} onRemove={() => setMessage(null)} />}
 
           <div className={`sf-settings__panel sf-settings__panel--${current.name}`}>
             {current.name === 'general' && (

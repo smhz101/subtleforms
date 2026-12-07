@@ -230,7 +230,7 @@ describe('the CRM screens in the new layout', () => {
     await mount(<CrmSettings />, pageData(), '#tab=extensions&ext=crm&service=hubspot', undefined, { ...CONNECTED, has_key: false, status: 'none' });
     expect(container.querySelector('a.sf-ext-back').textContent).toBe('CRM');
     expect(container.querySelector('.sf-ext-head h2').textContent).toBe('HubSpot');
-    const titles = [...container.querySelectorAll('.sf-card__title')].map((el) => el.textContent);
+    const titles = [...container.querySelectorAll('.sf-card__title, .sf-guide__title')].map((el) => el.textContent);
     expect(titles).toContain('Connection');
     expect(titles).toContain('How to connect HubSpot');
     expect(container.querySelector('.sf-guide').classList.contains('is-open')).toBe(true);

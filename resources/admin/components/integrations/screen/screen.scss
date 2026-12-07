@@ -39,13 +39,21 @@
 		background: var(--sf-bg-selected, #eef1fd);
 		color: var(--sf-brand);
 
-		> svg { max-width: 24px; max-height: 24px; }
+		overflow: hidden;
 
-		&.is-bare { background: transparent; }
+		> svg,
+		> img { max-width: 24px; max-height: 24px; }
+
+		&.is-bare {
+			background: transparent;
+
+			> *,
+			> .sf-svc-logo > * { max-width: 100%; max-height: 100%; }
+		}
 	}
 
 	&__text {
-		flex: 1 1 auto;
+		flex: 1 1 220px;
 		min-width: 0;
 	}
 
@@ -72,16 +80,74 @@
 		font-size: 14px;
 	}
 
-	@media (max-width: 600px) {
-		flex-wrap: wrap;
+	flex-wrap: wrap;
 
-		&__aside { margin-inline-start: 54px; }
+	@media (max-width: 600px) {
+		&__aside { flex-basis: 100%; margin-inline-start: 54px; }
 	}
 }
 
-// The guide card hides its body while the steps are closed.
+// The guide: one row (the same 18px 24px as a card header), the steps below.
 .sf-guide {
-	&:not(.is-open) .sf-card__body { display: none; }
-	&:not(.is-open) .sf-card__header { border-bottom: 0; }
+	&__head {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 18px 24px;
+	}
+
+	&__bulb { flex: none; color: var(--sf-brand); }
+
+	&__title {
+		flex: 1 1 auto;
+		min-width: 0;
+		margin: 0;
+		font-size: 15px;
+		font-weight: 600;
+		line-height: 21px;
+		color: var(--sf-text);
+	}
+
+	&__actions {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: 4px;
+	}
+
+	// The toggle must not add height to the row.
+	&__toggle.components-button {
+		height: auto;
+		min-height: 0;
+		padding: 0 8px;
+		line-height: 21px;
+	}
+
+	&__body {
+		padding: 0 24px 20px;
+		border-top: 1px solid var(--sf-border-subtle);
+		padding-top: 20px;
+		&[hidden] { display: none; }
+	}
+
 	.sf-steps { padding: 0; }
+
+	&--embedded {
+		border: 1px solid var(--sf-border-card);
+		border-radius: var(--sf-radius-control);
+		background: var(--sf-bg-subtle);
+
+		.sf-guide__head { padding: 12px 16px; }
+		.sf-guide__title { font-size: 14px; }
+		.sf-guide__body { padding: 16px; }
+	}
+}
+
+.sf-guide__link {
+	display: inline-flex;
+	align-items: center;
+	padding: 0 8px;
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
 }

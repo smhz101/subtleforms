@@ -81,7 +81,7 @@ describe('WebhooksPanel cards', () => {
   test('is three cards: the guide, Delivery and Test an endpoint, with no header of its own', () => {
     const { container, unmount } = mount();
     expect(container.querySelector('.sf-section-header')).toBeNull();
-    expect([...container.querySelectorAll('.sf-card__title')].map((el) => el.textContent)).toEqual([
+    expect([...container.querySelectorAll('.sf-card__title, .sf-guide__title')].map((el) => el.textContent)).toEqual([
       'How to send entries to a webhook',
       'Delivery',
       'Test an endpoint',

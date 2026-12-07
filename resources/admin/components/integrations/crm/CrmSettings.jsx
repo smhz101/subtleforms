@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "@wordpress/element";
-import { Spinner } from "../../../ui/loading";
+import PanelSkeleton from "../screen/PanelSkeleton";
 import { Card, InlineNotice } from "../../../ui/settings";
 import { __ } from "@wordpress/i18n";
 import Icon from "../../../ui/Icon";
@@ -101,11 +101,7 @@ function CrmServiceDetail({ service, onBack, onToggle, enabled }) {
 
       <div className="sf-em-detail__body">
         {loadError && <InlineNotice status="error">{loadError}</InlineNotice>}
-        {!loadError && !connection && (
-          <p role="status" className="sf-em-card__loading">
-            <Spinner size="small" /> {__("Loading…", "subtleforms")}
-          </p>
-        )}
+        {!loadError && !connection && <PanelSkeleton title={__("Connection", "subtleforms")} />}
         {connection && Settings && (
           <Settings
             service={service.slug}

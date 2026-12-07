@@ -23,8 +23,9 @@ export function enableLabel(label) {
  * the status on the left and the on and off switch on the right. The columns
  * fill the card, at least 250px each.
  *
- * The name is a button that opens the service. The switch is a separate
- * control, so it works on its own.
+ * The whole tile opens the service: the name is a button whose clickable area
+ * is stretched over the tile. The switch is a separate control above it, so it
+ * works on its own and never opens the screen.
  *
  * Public: add-ons reach it as `window.SubtleFormsExtend.ServiceTileGrid`.
  *
@@ -32,7 +33,7 @@ export function enableLabel(label) {
  * @param {Array}    props.services    [{ slug, label, logo, brandColor, enabled, statusLabel, status, tag }].
  *                                     `logo` is a component receiving { size } or an element; without
  *                                     one the first letter is drawn on `brandColor`. `statusLabel` is the
- *                                     words beside the dot; `status` ('on', 'warn' or 'off') picks its
+ *                                     words beside the dot (default Active or Off); `status` ('on', 'warn' or 'off') picks its
  *                                     colour (default: on while the service is on). `tag` is a small
  *                                     label next to the name (for example "Pro").
  * @param {Function} props.onOpen      Called with the slug when a tile is clicked.
@@ -46,6 +47,8 @@ export default function ServiceTileGrid({ services = [], onOpen, onToggle, busy 
       {services.map((service) => {
         const on = !!service.enabled;
         const status = service.status || (on ? 'on' : 'off');
+        // Every tile says where it stands; a caller that gives no words gets Active or Off.
+        const statusLabel = service.statusLabel || (on ? __('Active', 'subtleforms') : __('Off', 'subtleforms'));
         return (
           <li key={service.slug} className={`sf-svc-tile${on ? ' is-on' : ''}`} data-service={service.slug}>
             <div className='sf-svc-tile__top'>
@@ -58,9 +61,9 @@ export default function ServiceTileGrid({ services = [], onOpen, onToggle, busy 
             <div className='sf-svc-tile__foot'>
               <span className='sf-svc-tile__status' data-status={status}>
                 <span className={`sf-svc-tile__dot sf-svc-tile__dot--${status}`} aria-hidden='true' />
-                {service.statusLabel}
+                {statusLabel}
               </span>
-              <span className='sf-svc-tile__toggle'>
+              <span className='sf-svc-tile__toggle' onClick={(event) => event.stopPropagation()}>
                 <ToggleControl
                   __nextHasNoMarginBottom
                   label={<span className='screen-reader-text'>{toggleLabel(service.label)}</span>}

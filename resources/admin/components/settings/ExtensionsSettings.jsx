@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState } from '@wordpress/element';
+import { Suspense, useEffect, useReducer, useState } from '@wordpress/element';
 import clsx from 'clsx';
 import { __ } from '@wordpress/i18n';
 import WebhooksPanel from './extensions/WebhooksPanel';
@@ -7,6 +7,7 @@ import CrmSettings from '../integrations/crm/CrmSettings';
 import { Card } from '../../ui/settings';
 import Icon from '../../ui/Icon';
 import { BackLink, ScreenHeader } from '../integrations/screen/ScreenHeader';
+import PanelSkeleton from '../integrations/screen/PanelSkeleton';
 import { currentExtension, EXT_EVENT, goToExtension, hrefForExtension } from './extensions/extensionNav';
 import { getSlotItems } from '../../../shared/extend';
 import './extensions/hub.scss';
@@ -189,9 +190,10 @@ function Hub({ tiles }) {
  * whatever an add-on lists). A tile opens that integration's screen: a back
  * link, a header row and the cards of the integration.
  *
- * An add-on that registers its panel with `title` (and `description`) on the
- * `settings.extensions` slot item gets the header row drawn above it. Without a
- * `title` the panel draws its own heading, below the back link.
+ * Every screen gets the back link and the header row (icon, title, description)
+ * from the slot item (`title`, `description`, `icon`) or, without them, from the
+ * integration's entry in the list. An add-on that draws its own heading sets
+ * `ownHeading: true` on the slot item.
  *
  * @param {Object}   props
  * @param {Object}   props.settings      - Full settings object from useSettingsState
@@ -228,18 +230,25 @@ export default function ExtensionsSettings({ settings, updateSetting, fieldError
     const item = slotItemFor(openSlug);
     const meta = BUILT_IN[openSlug];
     const ownTop = OWN_TOP.includes(openSlug) && ext?.builtin === true;
-    const title = item?.title || (openSlug === 'webhooks' ? item?.label || ext.label : '');
+    // The header row comes from the slot item, or from the list entry (label and description) when the add-on gives no title.
+    // An add-on that draws its own heading sets `ownHeading: true` on the slot item.
+    const title = item?.title || item?.label || ext.label || openSlug;
+    const drawsHeader = !ownTop && item?.ownHeading !== true;
     return (
       <div className='sf-ext-stack' data-ext={openSlug}>
         {!ownTop && <BackLink label={__('Integrations', 'subtleforms')} href={hrefForExtension('')} onBack={() => goToExtension('')} />}
-        {!ownTop && title ? (
+        {drawsHeader ? (
           <ScreenHeader
             icon={iconFor(item?.icon ?? ext.icon ?? meta?.icon)}
             title={title}
-            description={item?.title ? item.description || ext.description : meta?.header?.() || item?.description || ext.description}
+            description={meta?.header?.() || item?.description || ext.description}
           />
         ) : null}
-        {Panel ? <Panel settings={settings} updateSetting={updateSetting} fieldErrors={fieldErrors} /> : null}
+        {Panel ? (
+          <Suspense fallback={<PanelSkeleton />}>
+            <Panel settings={settings} updateSetting={updateSetting} fieldErrors={fieldErrors} />
+          </Suspense>
+        ) : null}
       </div>
     );
   }

@@ -200,16 +200,44 @@ describe('the hub and the integration screens', () => {
     expect(container.querySelector('.crm-body')).not.toBeNull();
   });
 
-  test('a slot item without a title gets no header from Settings, its panel draws its own', async () => {
+  test('a slot item without a title gets the header row from the list entry, and ownHeading opts out', async () => {
     window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'crm', { component: () => <p className='crm-body'>CRM body</p> });
+    await mount({ webhooks: WEBHOOKS, crm: CRM }, '#tab=extensions&ext=crm');
+    expect(container.querySelector('a.sf-ext-back')).not.toBeNull();
+    expect(container.querySelector('.sf-ext-head h2').textContent).toBe('CRM');
+    expect(container.querySelector('.sf-ext-head p').textContent).toBe('Send entries to a CRM.');
+    expect(container.querySelector('.crm-body')).not.toBeNull();
+    act(() => root.unmount());
+    container.remove();
+    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'crm', { component: () => <p className='crm-body'>CRM body</p>, ownHeading: true });
     await mount({ webhooks: WEBHOOKS, crm: CRM }, '#tab=extensions&ext=crm');
     expect(container.querySelector('.sf-ext-head')).toBeNull();
     expect(container.querySelector('a.sf-ext-back')).not.toBeNull();
-    expect(container.querySelector('.crm-body')).not.toBeNull();
   });
 
   test('an ext that is not listed shows the hub', async () => {
     await mount({ webhooks: WEBHOOKS }, '#tab=extensions&ext=gone');
     expect(container.querySelector('.sf-hub')).not.toBeNull();
+  });
+});
+
+describe('a panel that is still loading', () => {
+  test('shows a card skeleton, never a full-panel spinner', async () => {
+    const Lazy = require('react').lazy(() => new Promise(() => {}));
+    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'slow', { component: Lazy });
+    window.subtleformsAdmin = { extensions: { slow: { slug: 'slow', label: 'Slow', description: 'Takes a while.', available: true, enabled: true, configured: true } } };
+    window.location.hash = '#tab=extensions&ext=slow';
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    await act(async () => root.render(<ExtensionsSettings settings={{}} updateSetting={() => {}} />));
+    expect(container.querySelector('.sf-ext-head h2').textContent).toBe('Slow');
+    expect(container.querySelector('.sf-panel-skeleton')).not.toBeNull();
+    expect(container.querySelector('.components-spinner')).toBeNull();
+    act(() => root.unmount());
+    container.remove();
+    delete window.subtleformsAdmin;
+    delete window.__subtleformsExtend.slots['settings.extensions'];
+    window.location.hash = '';
   });
 });

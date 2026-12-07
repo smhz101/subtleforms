@@ -195,3 +195,31 @@ describe('service info and tile status', () => {
     expect(tileStatus(false, false, '', true).statusLabel).toBe('Off');
   });
 });
+
+describe('the tile as a whole', () => {
+  test('every tile says Active or Off beside the dot when the caller gives no words', async () => {
+    await mount(<ServiceTileGrid services={[{ slug: 'a', label: 'A', enabled: true }, { slug: 'b', label: 'B', enabled: false }]} />);
+    expect(container.querySelector('[data-service="a"] .sf-svc-tile__status').textContent).toBe('Active');
+    expect(container.querySelector('[data-service="b"] .sf-svc-tile__status').textContent).toBe('Off');
+  });
+
+  test('the name button is stretched over the tile and the switch sits above it', () => {
+    expect(scss).toMatch(/&::after \{\s*content: '';\s*position: absolute;\s*inset: 0;/);
+    expect(scss).toMatch(/&__toggle \{\s*position: relative;\s*z-index: 1;/);
+    expect(scss).toMatch(/cursor: pointer;/);
+    expect(scss).toMatch(/&:has\(\.sf-svc-tile__open:focus-visible\)/);
+  });
+
+  test('using the switch neither opens the tile nor lets the click reach it', async () => {
+    const onOpen = jest.fn();
+    const outer = jest.fn();
+    await mount(
+      <div onClick={outer}>
+        <ServiceTileGrid services={SERVICES.slice(0, 1)} onOpen={onOpen} onToggle={() => {}} />
+      </div>
+    );
+    await act(async () => container.querySelector('input[type="checkbox"]').click());
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(outer).not.toHaveBeenCalled();
+  });
+});

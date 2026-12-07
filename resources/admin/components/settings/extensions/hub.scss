@@ -21,8 +21,9 @@
 		background: var(--sf-bg-surface);
 		color: var(--sf-text);
 		text-decoration: none;
+		cursor: pointer;
 
-		&:hover { border-color: var(--sf-brand); color: var(--sf-text); }
+		&:hover { border-color: var(--sf-brand); background: var(--sf-bg-subtle); color: var(--sf-text); }
 		&:focus-visible { outline: 2px solid var(--sf-brand); outline-offset: 2px; }
 	}
 

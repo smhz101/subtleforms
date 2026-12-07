@@ -51,11 +51,19 @@ export default function ServiceLogo({ logo, label, brandColor, enabled, size = 4
  */
 export function ServiceMark({ logo, label, brandColor, enabled, size = 40 }) {
   if (logo && !logo.wide) {
-    return <ServiceLogo logo={logo} label={label} brandColor={brandColor} enabled={enabled} size={size - 8} />;
+    // The box has its own height and keeps the logo's width (at least square, at most 120px); the logo is contained.
+    return (
+      <span className='sf-svc-mark' style={{ height: size, minWidth: size }}>
+        <ServiceLogo logo={logo} label={label} brandColor={brandColor} enabled={enabled} size={size - 8} />
+      </span>
+    );
   }
+  // No logo, or a wide wordmark of this plugin: the first letter on the brand colour.
   return (
-    <span className='sf-svc-letter' aria-hidden='true' style={{ background: brandColor || 'var(--sf-text-muted)', width: size, height: size }}>
-      {String(label || '?').charAt(0).toUpperCase()}
+    <span className='sf-svc-mark' style={{ width: size, height: size }} aria-hidden='true'>
+      <span className='sf-svc-letter' style={{ background: brandColor || 'var(--sf-text-muted)' }}>
+        {String(label || '?').charAt(0).toUpperCase()}
+      </span>
     </span>
   );
 }

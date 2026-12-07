@@ -7,7 +7,7 @@ import { announceService, pageData } from './api';
 import { useConnectService, useDisconnectService, useTestService } from './queries';
 import { uiFor } from './serviceUi';
 import { stepsFor } from './serviceSteps';
-import ConnectionSteps from '../ConnectionSteps';
+import GuideCard from '../screen/GuideCard';
 import './emailMarketing.scss';
 
 const BADGES = {
@@ -242,12 +242,12 @@ export default function ServiceConnection({ service, label, state, onState }) {
         )}
 
         {guide && (
-          <ConnectionSteps
+          <GuideCard
+            embedded
             key={String(!!state.has_key)}
             id={`sf-steps-${service}`}
             title={guideTitle}
-            initialOpen={!state.has_key}
-            labels
+            defaultOpen={!state.has_key}
             {...guide}
           />
         )}

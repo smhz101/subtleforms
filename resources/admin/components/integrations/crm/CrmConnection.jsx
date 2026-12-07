@@ -5,7 +5,6 @@ import { Card, InlineNotice } from '../../../ui/settings';
 import useConfirm from '../../../ui/modals/useConfirm';
 import { StatusBadge } from '../emailMarketing/ServiceConnection';
 import GuideCard from '../screen/GuideCard';
-import ConnectionSteps from '../ConnectionSteps';
 import { announceService } from './api';
 import { useConnectService, useDisconnectService, useTestService } from './queries';
 import '../emailMarketing/emailMarketing.scss';
@@ -222,12 +221,12 @@ export default function CrmConnection({ service, label, state, onState, ui = {} 
         )}
 
         {inlineGuide && (
-          <ConnectionSteps
+          <GuideCard
+            embedded
             key={String(!!state.has_key)}
             id={`sf-steps-${service}`}
             title={ui.stepsTitle}
-            initialOpen={!state.has_key}
-            labels
+            defaultOpen={!state.has_key}
             {...inlineGuide}
           />
         )}

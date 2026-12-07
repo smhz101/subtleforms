@@ -1,5 +1,5 @@
 import { useState } from '@wordpress/element';
-import { Spinner } from '../../../ui/loading';
+import PanelSkeleton from '../screen/PanelSkeleton';
 import { InlineNotice } from '../../../ui/settings';
 import { __ } from '@wordpress/i18n';
 import ServiceDetailHeader from '../serviceTiles/ServiceDetailHeader';
@@ -69,11 +69,7 @@ export default function ServiceDetail({ service, onBack, onToggle, enabled }) {
 
       <div className='sf-em-detail__body'>
         {loadError && <InlineNotice status='error'>{loadError}</InlineNotice>}
-        {!loadError && !connection && (
-          <p role='status' className='sf-em-card__loading'>
-            <Spinner size='small' /> {__('Loading…', 'subtleforms')}
-          </p>
-        )}
+        {!loadError && !connection && <PanelSkeleton title={__('Connection', 'subtleforms')} />}
         {connection && Settings && (
           <Settings service={service.slug} connection={connection} onConnection={setConnection} />
         )}

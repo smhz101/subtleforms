@@ -193,20 +193,22 @@ test.each([
 test('a connected service has its guide inside the Connection card, below the actions, closed behind Show steps', async () => {
   await mount(CONNECTED);
   const card = container.querySelector('.sf-card');
-  expect(card.querySelector('.sf-steps__toggle-text').textContent).toBe('How to connect Mailchimp');
-  const toggle = card.querySelector('button.sf-steps__toggle');
-  expect(toggle.textContent).toContain('Show steps');
+  const guide = card.querySelector('.sf-guide--embedded');
+  expect(guide.querySelector('.sf-guide__title').textContent).toBe('How to connect Mailchimp');
+  const toggle = guide.querySelector('button.sf-guide__toggle');
+  expect(toggle.textContent).toBe('Show steps');
   expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  expect(guide.querySelector('.sf-guide__body').hasAttribute('hidden')).toBe(true);
   const actions = card.querySelector('.sf-em-card__actions');
-  expect(actions.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(actions.compareDocumentPosition(guide) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   await act(async () => toggle.click());
-  expect(toggle.textContent).toContain('Hide steps');
-  expect(card.querySelector('.sf-steps__panel').hasAttribute('hidden')).toBe(false);
+  expect(toggle.textContent).toBe('Hide steps');
+  expect(guide.querySelector('.sf-guide__body').hasAttribute('hidden')).toBe(false);
 });
 
 test('a service with no key starts with the steps open, and closes them once a key is saved', async () => {
   await mount(NONE);
-  expect(container.querySelector('button.sf-steps__toggle').getAttribute('aria-expanded')).toBe('true');
+  expect(container.querySelector('button.sf-guide__toggle').getAttribute('aria-expanded')).toBe('true');
   emailMarketingApi.connect.mockResolvedValue(CONNECTED);
   const input = container.querySelector('input[type="password"]');
   await act(async () => {
@@ -215,7 +217,7 @@ test('a service with no key starts with the steps open, and closes them once a k
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
   await act(async () => button('Save and connect').click());
-  expect(container.querySelector('button.sf-steps__toggle').getAttribute('aria-expanded')).toBe('false');
+  expect(container.querySelector('button.sf-guide__toggle').getAttribute('aria-expanded')).toBe('false');
 });
 
 test('the typed key is sent to the right service route', async () => {

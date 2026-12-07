@@ -1,6 +1,9 @@
 import '../../../../shared/extend';
 import ServiceTileGrid from './ServiceTileGrid';
 import ServiceDetailHeader from './ServiceDetailHeader';
+import { BackLink, ScreenHeader } from '../screen/ScreenHeader';
+import GuideCard from '../screen/GuideCard';
+import PanelSkeleton from '../screen/PanelSkeleton';
 
 /**
  * Put the shared tile grid and service header on the public extension object
@@ -14,6 +17,10 @@ export function exposeServiceTiles(target = typeof window !== 'undefined' ? wind
   if (target) {
     target.ServiceTileGrid = ServiceTileGrid;
     target.ServiceDetailHeader = ServiceDetailHeader;
+    target.ScreenHeader = ScreenHeader;
+    target.BackLink = BackLink;
+    target.GuideCard = GuideCard;
+    target.PanelSkeleton = PanelSkeleton;
   }
   return target;
 }
