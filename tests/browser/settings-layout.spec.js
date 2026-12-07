@@ -33,6 +33,6 @@ test('Logs lists Activity, Webhooks and API, each with a header', async ({ page 
   await expect(list).toBeVisible({ timeout: 30000 });
   for (const name of ['Activity', 'Webhooks', 'API']) {
     await list.getByRole('button', { name, exact: true }).click();
-    await expect(page.locator('.sf-section-header h2')).toHaveText(name);
+    await expect(page.locator('.sf-logs-card .sf-card__title')).toHaveText(name);
   }
 });
