@@ -56,21 +56,25 @@
 
   // Visually hidden, still the focus target and the control.
   // WordPress admin styles draw its own radio (and a dot when disabled), so
-  // the selector is doubled and the control is clipped away, not only faded.
+  // the selector is doubled and the control is reset. It covers the card, invisible, so a click anywhere lands on it.
   &__card &__input[type='radio'] {
     position: absolute;
+    inset: 0;
     appearance: none;
-    width: 1px;
-    height: 1px;
+    width: 100%;
+    height: 100%;
     margin: 0;
     padding: 0;
     border: 0;
     opacity: 0;
-    clip-path: inset(50%);
-    pointer-events: none;
+    cursor: pointer;
 
     &::before {
       content: none;
+    }
+
+    &:disabled {
+      cursor: default;
     }
   }
 

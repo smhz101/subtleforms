@@ -301,6 +301,7 @@ export default function SiteImport() {
         ) : (
           <RadioCards
             name='sf-import-source'
+            className='sf-import__sources'
             label={ __( 'Plugin', 'subtleforms' ) }
             value={ sourceId }
             onChange={ setSourceId }
