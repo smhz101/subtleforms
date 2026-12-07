@@ -199,7 +199,7 @@ export default function CrmSettings() {
 
   if (current) {
     return (
-      <div className="sf-ext-stack sf-em sf-crm">
+      <div className="sf-ext-stack sf-em sf-crm-screen">
         <CrmServiceDetail
           key={current.slug}
           service={current}
@@ -227,7 +227,7 @@ export default function CrmSettings() {
   }));
 
   return (
-    <div className="sf-ext-stack sf-em sf-crm">
+    <div className="sf-ext-stack sf-em sf-crm-screen">
       <BackLink label={__("Integrations", "subtleforms")} href={hrefForExtension("")} onBack={() => goToExtension("")} />
       <ScreenHeader
         icon={<Icon.Users size={20} aria-hidden="true" />}

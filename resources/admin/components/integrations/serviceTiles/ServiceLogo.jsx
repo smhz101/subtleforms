@@ -50,7 +50,7 @@ export default function ServiceLogo({ logo, label, brandColor, enabled, size = 4
  * @param {number}  props.size       Side in pixels.
  */
 export function ServiceMark({ logo, label, brandColor, enabled, size = 40 }) {
-  if (logo) {
+  if (logo && !logo.wide) {
     return <ServiceLogo logo={logo} label={label} brandColor={brandColor} enabled={enabled} size={size - 8} />;
   }
   return (

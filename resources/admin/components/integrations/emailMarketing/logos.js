@@ -97,5 +97,7 @@ export function logoFor(slug) {
     );
   };
   Logo.displayName = `${logo.title}Logo`;
+  // A wordmark is too wide for the square mark on a tile or a header; those draw the first letter instead.
+  Logo.wide = ratio > 1.5;
   return Logo;
 }

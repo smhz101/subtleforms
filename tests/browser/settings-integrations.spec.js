@@ -67,6 +67,15 @@ test.describe('Settings Integrations', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
+  test('right to left: the hub and Webhooks mirror', async ({ page }) => {
+    await open(page, HUB);
+    await page.evaluate(() => document.documentElement.setAttribute('dir', 'rtl'));
+    await shot(page, 'hub-rtl-1440');
+    await page.locator('.sf-hub__tile[data-ext="webhooks"]').click();
+    await expect(page.getByRole('heading', { name: 'Delivery' })).toBeVisible();
+    await shot(page, 'webhooks-rtl-1440');
+  });
+
   test('HubSpot, not connected, has its steps open', async ({ page }) => {
     const none = { enabled: true, status: 'none', has_key: false, last4: '', account_name: '', error: '', settings: {} };
     await page.route(/integrations(\/|%2F)crm(\/|%2F)hubspot(\?|&|$)/, (route) =>
@@ -216,5 +225,6 @@ test.describe('Settings Integrations', () => {
     await expect(page.getByRole('button', { name: 'Change key' })).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });
     await shot(page, 'brevo-390');
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
   });
 });

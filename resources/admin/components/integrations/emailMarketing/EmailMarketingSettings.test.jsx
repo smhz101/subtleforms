@@ -91,9 +91,11 @@ describe('the grid', () => {
     });
   });
 
-  test('a logo is drawn as one full-colour artwork; Brevo, with no official file, is its name in the brand green', async () => {
+  test('a square logo is drawn as one full-colour artwork; a wide wordmark is a letter on the brand colour', async () => {
     await mount();
-    ['mailchimp', 'brevo', 'kit', 'mailpoet'].forEach((slug) => {
+    // The wide wordmarks (Brevo, MailPoet) are drawn as a letter on the brand colour in the square tile.
+    ['brevo', 'mailpoet'].forEach((slug) => expect(tile(slug).querySelector('.sf-svc-letter')).not.toBeNull());
+    ['mailchimp', 'kit'].forEach((slug) => {
       const svg = tile(slug).querySelector('.sf-svc-logo svg');
       expect(svg.getAttribute('aria-hidden')).toBe('true');
       expect(svg.querySelector('path')).not.toBeNull();
@@ -124,13 +126,13 @@ describe('the grid', () => {
 
   test('an enabled service is marked, and only its logo keeps full colour', async () => {
     const data = pageData();
-    data.emailMarketing.services.brevo.enabled = true;
+    data.emailMarketing.services.kit.enabled = true;
     await mount(data);
-    expect(tile('brevo').classList.contains('is-on')).toBe(true);
+    expect(tile('kit').classList.contains('is-on')).toBe(true);
     expect(tile('mailchimp').classList.contains('is-on')).toBe(false);
-    expect(tile('brevo').querySelector('.sf-svc-logo').classList.contains('sf-svc-logo--colour')).toBe(true);
+    expect(tile('kit').querySelector('.sf-svc-logo').classList.contains('sf-svc-logo--colour')).toBe(true);
     expect(tile('mailchimp').querySelector('.sf-svc-logo').classList.contains('sf-svc-logo--grey')).toBe(true);
-    expect(toggleOf('brevo').checked).toBe(true);
+    expect(toggleOf('kit').checked).toBe(true);
   });
 
   test('MailPoet says on its tile when it is not installed or not active, and the usual status when it is ready', async () => {

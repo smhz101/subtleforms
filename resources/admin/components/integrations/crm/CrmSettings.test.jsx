@@ -221,7 +221,9 @@ describe('the CRM screens in the new layout', () => {
     // No extra right-hand space: the stack and its cards set no margin or padding on the right.
     const stack = scss.slice(scss.indexOf('.sf-ext-stack {'), scss.indexOf('}', scss.indexOf('.sf-ext-stack {')));
     expect(stack).not.toMatch(/margin|padding|max-width/);
-    expect(container.querySelector('.sf-crm').getAttribute('style')).toBeNull();
+    // Pro's style sheet gives a `.sf-crm` element a 760px maximum width; this screen must not carry that class.
+    expect(container.querySelector('.sf-crm-screen')).not.toBeNull();
+    expect(container.querySelector('.sf-crm')).toBeNull();
   });
 
   test('the HubSpot screen has "<- CRM", the header row, Connection and the guide as cards; the back link returns to the grid', async () => {
