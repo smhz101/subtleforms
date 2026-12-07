@@ -106,7 +106,7 @@ describe('CodeBlock', () => {
     expect(writeText).toHaveBeenCalledWith('abc');
     expect(host.querySelector('[role="status"]').textContent).toBe('Copied');
   });
-}
+
   test('falls back and says so when the clipboard is unavailable', async () => {
     Object.defineProperty(window.navigator, 'clipboard', { value: undefined, configurable: true });
     document.execCommand = jest.fn().mockReturnValue(false);
