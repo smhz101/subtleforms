@@ -21,8 +21,8 @@ export function serviceDescription(service) {
 
 /**
  * The small tag on a tile. A registration or the server's entry can set `tag`
- * (for example "Pro"); a service that is not one of this plugin's own and was
- * not told otherwise is tagged "Extension".
+ * (for example "Pro"); a service that is not one of this plugin's own
+ * (`builtin` false) and was not told otherwise is tagged "Extension".
  *
  * @param {Object} service Registered service.
  * @param {Object} entry   The server's entry for it.
@@ -31,5 +31,5 @@ export function serviceDescription(service) {
 export function serviceTag(service, entry) {
   if (service?.tag) return service.tag;
   if (entry?.tag) return entry.tag;
-  return entry && entry.builtin === false && !entry.core ? __('Extension', 'subtleforms') : '';
+  return entry && entry.builtin === false ? __('Extension', 'subtleforms') : '';
 }

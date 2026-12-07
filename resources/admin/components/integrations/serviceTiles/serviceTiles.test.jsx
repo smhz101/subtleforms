@@ -187,7 +187,7 @@ describe('service info and tile status', () => {
     expect(serviceTag({ slug: 'a', tag: 'Pro' }, {})).toBe('Pro');
     expect(serviceTag({ slug: 'a' }, { tag: 'Pro' })).toBe('Pro');
     expect(serviceTag({ slug: 'a' }, { builtin: false })).toBe('Extension');
-    expect(serviceTag({ slug: 'a' }, { builtin: false, core: true })).toBe('');
+    expect(serviceTag({ slug: 'a' }, { builtin: false, core: true })).toBe('Extension');
     expect(serviceTag({ slug: 'brevo' }, { builtin: true })).toBe('');
   });
   test('a refused key shows Needs attention while the service is on', () => {
