@@ -30,7 +30,7 @@ const CONNECTED = {
 async function open(page, hash = WEBHOOKS) {
   await page.goto(hash);
   await page.reload();
-  await expect(page.locator(hash === HUB ? '.sf-hub' : '.sf-ext-stack')).toBeVisible({ timeout: 30000 });
+  await expect(page.locator(hash === HUB ? '.sf-hub' : '.sf-ext-stack').first()).toBeVisible({ timeout: 30000 });
 }
 
 test.use({ actionTimeout: 15000 });
