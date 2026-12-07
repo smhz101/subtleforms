@@ -7,3 +7,5 @@ export { default as SwitchRow } from './SwitchRow';
 export { default as AdvancedCard } from './AdvancedCard';
 export { default as DangerZone } from './DangerZone';
 export { default as InlineNotice } from './InlineNotice';
+export { default as SecretField } from './SecretField';
+export { default as SegmentedChoice } from './SegmentedChoice';
