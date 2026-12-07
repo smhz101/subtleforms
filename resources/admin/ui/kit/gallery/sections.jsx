@@ -50,6 +50,7 @@ function Opener({ label, render }) {
   );
 }
 
+const NARROW = { '--sf-data-table-min': '0px' };
 const LOG_COLUMNS = [
   { key: 'when', label: 'When', width: '176px' },
   { key: 'level', label: 'Level', width: '120px', render: (row) => <kit.StatusBadge narrow tone={row.level === 'error' ? 'danger' : 'info'}>{row.level}</kit.StatusBadge> },
@@ -298,10 +299,10 @@ export const SECTIONS = {
     ]),
   DataTable: () =>
     states([
-      ['default', <kit.DataTable caption='Log' columns={LOG_COLUMNS} rows={LOG_ROWS} onRowClick={NOOP} />],
-      ['loading', <kit.DataTable caption='Log' columns={LOG_COLUMNS} loading />],
-      ['empty', <kit.DataTable caption='Log' columns={LOG_COLUMNS} rows={[]} empty={<kit.EmptyState title='Nothing here yet.' />} />],
-      ['long text', <kit.DataTable caption='Log' columns={LOG_COLUMNS} rows={[{ id: 1, when: '2026-12-01 08:00', level: 'error', message: LONG.repeat(3) }]} onRowClick={NOOP} />],
+      ['default', <div style={NARROW}><kit.DataTable caption='Log' columns={LOG_COLUMNS} rows={LOG_ROWS} onRowClick={NOOP} /></div>],
+      ['loading', <div style={NARROW}><kit.DataTable caption='Log' columns={LOG_COLUMNS} loading /></div>],
+      ['empty', <div style={NARROW}><kit.DataTable caption='Log' columns={LOG_COLUMNS} rows={[]} empty={<kit.EmptyState title='Nothing here yet.' />} /></div>],
+      ['long text', <div style={NARROW}><kit.DataTable caption='Log' columns={LOG_COLUMNS} rows={[{ id: 1, when: '2026-12-01 08:00', level: 'error', message: LONG.repeat(3) }]} onRowClick={NOOP} /></div>],
     ]),
   StatusBadge: () =>
     states([

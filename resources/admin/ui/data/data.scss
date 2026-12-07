@@ -13,7 +13,7 @@
 
   &__table {
     width: 100%;
-    min-width: 640px;
+    min-width: var(--sf-data-table-min, 640px);
     border-collapse: collapse;
     font-size: var(--sf-text-sm);
 
