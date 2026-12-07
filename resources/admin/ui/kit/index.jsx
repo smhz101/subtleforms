@@ -18,7 +18,7 @@ import { timeAgo, siteDateTitle } from '../../utils/formatDate';
 
 export { BulkBar, IconAction };
 export * from '../controls';
-export { Card, Field, FieldGrid, SwitchRow, AdvancedCard, DangerZone, InlineNotice } from '../settings';
+export { Card, Field, FieldGrid, SwitchRow, AdvancedCard, DangerZone, InlineNotice, SecretField, SegmentedChoice } from '../settings';
 export { SectionTabs } from '../navigation';
 export { DataTable, StatusBadge, KeyValueList, CodeBlock } from '../data';
 export { Modal, ConfirmModal, useConfirm } from '../modals';

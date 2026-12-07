@@ -56,8 +56,8 @@ test('shows nothing once the setting is on', () => {
 test('dismissing hides it and stores the choice', () => {
   window.subtleformsAdmin = { cloudflareNotice: true };
   const { container, unmount } = mount(<CloudflareNotice settings={{ trust_cloudflare: false }} />);
-  const close = container.querySelector('.components-notice__dismiss');
-  expect(close).not.toBeNull();
+  const close = [...container.querySelectorAll('.sf-cloudflare-notice button')].find((b) => b.textContent === 'Dismiss');
+  expect(close).toBeDefined();
   act(() => close.click());
   expect(container.querySelector('.sf-cloudflare-notice')).toBeNull();
   expect(apiClient.post).toHaveBeenCalledWith('/cloudflare-notice/dismiss', {});
@@ -71,5 +71,23 @@ test('the settings screen shows it next to the Cloudflare setting', () => {
   );
   expect(container.querySelector('.sf-cloudflare-notice')).not.toBeNull();
   expect(container.querySelector('#sf-trust-cloudflare input')).not.toBeNull();
+  unmount();
+});
+
+test('Show the setting opens the Advanced card and focuses the switch', () => {
+  window.subtleformsAdmin = { cloudflareNotice: true };
+  const frames = [];
+  const raf = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((fn) => frames.push(fn));
+  const { container, unmount } = mount(
+    <AdvancedSettings settings={{ trust_cloudflare: false, trusted_proxy_cidrs: [] }} updateSetting={() => {}} resetSettings={() => {}} saving={false} />
+  );
+  const body = container.querySelector('.sf-card--advanced .sf-card__body');
+  expect(body.hidden).toBe(true);
+  const show = [...container.querySelectorAll('.sf-cloudflare-notice button')].find((b) => b.textContent === 'Show the setting');
+  act(() => show.click());
+  expect(body.hidden).toBe(false);
+  frames.forEach((fn) => fn());
+  expect(document.activeElement).toBe(container.querySelector('#sf-trust-cloudflare input'));
+  raf.mockRestore();
   unmount();
 });
