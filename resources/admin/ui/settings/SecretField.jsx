@@ -24,6 +24,9 @@ export default function SecretField({
   emptyLabel = __('Not added yet', 'subtleforms'),
   removeLabel = __('Remove', 'subtleforms'),
   mask = '********',
+  removeTitle = __('Remove the saved secret key?', 'subtleforms'),
+  removeMessage = __('Anything that uses this key stops working until you add a new one.', 'subtleforms'),
+  actions,
 }) {
   const [open, setOpen] = useState(false);
   const original = useRef('');
@@ -58,8 +61,8 @@ export default function SecretField({
   };
   const remove = async () => {
     const yes = await ask({
-      title: __('Remove the saved secret key?', 'subtleforms'),
-      message: __('Forms using this provider stop working until you add a key again.', 'subtleforms'),
+      title: removeTitle,
+      message: removeMessage,
       confirmLabel: __('Remove', 'subtleforms'),
       cancelLabel: __('Keep', 'subtleforms'),
       destructive: true,
@@ -111,6 +114,7 @@ export default function SecretField({
             <Button variant='tertiary' isDestructive onClick={remove}>
               {removeLabel}
             </Button>
+            {actions}
           </>
         ) : (
           <>
@@ -120,6 +124,7 @@ export default function SecretField({
             <Button variant='secondary' onClick={begin}>
               {addLabel}
             </Button>
+            {actions}
           </>
         )}
       </div>

@@ -154,6 +154,7 @@ function ProviderBlock( { provider, settings, updateSetting, fieldErrors } ) {
 						onChange={ ( value ) => updateSetting( k( 'secret_key' ), value ) }
 						error={ err( fieldErrors[ k( 'secret_key' ) ] ) }
 						unreadableMessage={ secretUnreadable( settings, k( 'secret_key' ) ) }
+						removeMessage={ __( 'Forms using this provider stop working until you add a key again.', 'subtleforms' ) }
 					/>
 				</FieldGrid>
 			) }
