@@ -63,7 +63,7 @@ export default function ServiceTileGrid({ services = [], onOpen, onToggle, busy 
               <span className='sf-svc-tile__toggle'>
                 <ToggleControl
                   __nextHasNoMarginBottom
-                  label={<span className='sf-sr-only'>{toggleLabel(service.label)}</span>}
+                  label={<span className='screen-reader-text'>{toggleLabel(service.label)}</span>}
                   checked={on}
                   disabled={!!busy[service.slug]}
                   onChange={(checked) => onToggle && onToggle(service.slug, checked)}
