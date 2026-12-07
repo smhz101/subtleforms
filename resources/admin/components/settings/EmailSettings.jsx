@@ -1,6 +1,7 @@
 import { useState } from '@wordpress/element';
-import { Notice } from '@wordpress/components';
-import { TextControl, ToggleControl, Button } from '../../ui/controls';
+import { TextControl, Button } from '../../ui/controls';
+import { Card, Field, FieldGrid, SwitchRow, InlineNotice } from '../../ui/settings';
+import './EmailSettings.scss';
 import { __, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import { useMutation } from '@tanstack/react-query';
@@ -17,6 +18,8 @@ import { bareHost, senderDomainMatches } from './senderDomain';
  * @param {Function} props.updateSetting - (key, value) => void
  * @param {Object}   props.fieldErrors  - Per-field validation errors
  */
+const err = ( errors ) => ( errors && errors.length ? errors.join( ' ' ) : undefined );
+
 export default function EmailSettings( {
 	settings,
 	updateSetting,
@@ -84,84 +87,89 @@ export default function EmailSettings( {
 	};
 
 	return (
-		<div className="sf-settings-section">
-			<div>
-				<ToggleControl
-					label={ __( 'Admin Notifications', 'subtleforms' ) }
-					checked={ settings.admin_notification_enabled }
-					onChange={ ( value ) =>
-						updateSetting( 'admin_notification_enabled', value )
-					}
-					help={ __(
-						'Turns admin notification emails on or off for every form. Each form still has its own email action.',
-						'subtleforms'
-					) }
-				/>
-				<FieldError
-					errors={ fieldErrors.admin_notification_enabled }
-				/>
-			</div>
-
-			<div>
-				<ToggleControl
-					label={ __(
-						'User Confirmation Emails',
-						'subtleforms'
-					) }
-					checked={ settings.user_confirmation_enabled }
-					onChange={ ( value ) =>
-						updateSetting( 'user_confirmation_enabled', value )
-					}
-					help={ __(
-						'Turns the confirmation email on or off for every form. It stays off until you turn this on.',
-						'subtleforms'
-					) }
-				/>
-				<FieldError
-					errors={ fieldErrors.user_confirmation_enabled }
-				/>
-			</div>
-
-			<div>
-				<TextControl
-					label={ __( 'Sender Name', 'subtleforms' ) }
-					value={ settings.sender_name }
-					onChange={ ( value ) =>
-						updateSetting( 'sender_name', value )
-					}
-					help={ __(
-						'Email sender name (leave empty for site name)',
-						'subtleforms'
-					) }
-					placeholder={
-						window.subtleformsData?.siteName ||
-						__( 'Your Site', 'subtleforms' )
-					}
-				/>
-				<FieldError errors={ fieldErrors.sender_name } />
-			</div>
-
-			<div>
-				<TextControl
-					label={ __( 'Sender Email', 'subtleforms' ) }
-					type="email"
-					value={ settings.sender_email }
-					onChange={ ( value ) =>
-						updateSetting( 'sender_email', value )
-					}
-					help={ sprintf(
-						/* translators: %s: default sender email */
-						__(
-							'Email sender address (leave empty for %s). Using a domain other than your site domain may cause delivery issues.',
+		<>
+			<Card title={ __( 'Notifications', 'subtleforms' ) }>
+				<div>
+					<SwitchRow
+						label={ __( 'Admin Notifications', 'subtleforms' ) }
+						checked={ settings.admin_notification_enabled }
+						onChange={ ( value ) =>
+							updateSetting( 'admin_notification_enabled', value )
+						}
+						help={ __(
+							'Turns admin notification emails on or off for every form. Each form still has its own email action.',
 							'subtleforms'
-						),
-						defaultSender
-					) }
-					placeholder={ defaultSender }
-				/>
-				<FieldError errors={ fieldErrors.sender_email } />
+						) }
+					/>
+					<FieldError
+						errors={ fieldErrors.admin_notification_enabled }
+					/>
+				</div>
+				<div>
+					<SwitchRow
+						label={ __( 'User Confirmation Emails', 'subtleforms' ) }
+						checked={ settings.user_confirmation_enabled }
+						onChange={ ( value ) =>
+							updateSetting( 'user_confirmation_enabled', value )
+						}
+						help={ __(
+							'Turns the confirmation email on or off for every form. It stays off until you turn this on.',
+							'subtleforms'
+						) }
+					/>
+					<FieldError
+						errors={ fieldErrors.user_confirmation_enabled }
+					/>
+				</div>
+			</Card>
+
+			<Card title={ __( 'Sender', 'subtleforms' ) }>
+				<FieldGrid>
+					<Field
+						label={ __( 'Sender Name', 'subtleforms' ) }
+						help={ __(
+							'Email sender name (leave empty for site name)',
+							'subtleforms'
+						) }
+						error={ err( fieldErrors.sender_name ) }
+					>
+						<TextControl
+							__nextHasNoMarginBottom
+							value={ settings.sender_name }
+							onChange={ ( value ) =>
+								updateSetting( 'sender_name', value )
+							}
+							placeholder={
+								window.subtleformsData?.siteName ||
+								__( 'Your Site', 'subtleforms' )
+							}
+						/>
+					</Field>
+					<Field
+						label={ __( 'Sender Email', 'subtleforms' ) }
+						help={ sprintf(
+							/* translators: %s: default sender email */
+							__(
+								'Email sender address (leave empty for %s). Using a domain other than your site domain may cause delivery issues.',
+								'subtleforms'
+							),
+							defaultSender
+						) }
+						error={ err( fieldErrors.sender_email ) }
+					>
+						<TextControl
+							__nextHasNoMarginBottom
+							type="email"
+							value={ settings.sender_email }
+							onChange={ ( value ) =>
+								updateSetting( 'sender_email', value )
+							}
+							placeholder={ defaultSender }
+						/>
+					</Field>
+				</FieldGrid>
 				{ domainMismatch && (
-					<Notice status="warning" isDismissible={ false }>
+					<InlineNotice status="warning">
 						{ sprintf(
 							/* translators: 1: sender domain, 2: site domain */
 							__(
@@ -171,50 +179,60 @@ export default function EmailSettings( {
 							senderDomain,
 							siteDomain
 						) }
-					</Notice>
+					</InlineNotice>
 				) }
-			</div>
+			</Card>
 
-			<div>
-				<TextControl
-					label={ __( 'Admin Email', 'subtleforms' ) }
-					type="email"
-					value={ settings.admin_email }
-					onChange={ ( value ) =>
-						updateSetting( 'admin_email', value )
-					}
-					help={ __(
-						'Email to receive admin notifications (leave empty for WordPress admin email)',
-						'subtleforms'
-					) }
-					placeholder={
-						window.subtleformsData?.adminEmail ||
-						'admin@example.com'
-					}
-				/>
-				<FieldError errors={ fieldErrors.admin_email } />
-			</div>
-
-			<div className="sf-settings-section__test-email">
-				<Button
-					variant="secondary"
-					onClick={ sendTestEmail }
-					disabled={ sending }
-				>
-					{ sending
-						? __( 'Sending…', 'subtleforms' )
-						: __( 'Send test email', 'subtleforms' ) }
-				</Button>
-				{ testResult && (
-					<Notice
-						status={ testResult.ok ? 'success' : 'error' }
-						isDismissible={ false }
-						className="sf-settings-section__test-email-result"
+			<Card title={ __( 'Recipient', 'subtleforms' ) }>
+				<FieldGrid>
+					<Field
+						label={ __( 'Admin Email', 'subtleforms' ) }
+						help={ __(
+							'Email to receive admin notifications (leave empty for WordPress admin email)',
+							'subtleforms'
+						) }
+						error={ err( fieldErrors.admin_email ) }
 					>
+						<TextControl
+							__nextHasNoMarginBottom
+							type="email"
+							value={ settings.admin_email }
+							onChange={ ( value ) =>
+								updateSetting( 'admin_email', value )
+							}
+							placeholder={
+								window.subtleformsData?.adminEmail ||
+								'admin@example.com'
+							}
+						/>
+					</Field>
+				</FieldGrid>
+			</Card>
+
+			<Card title={ __( 'Test', 'subtleforms' ) }>
+				<div className="sf-email-test">
+					<p className="sf-email-test__help">
+						{ __(
+							'Sends a message to your admin email address.',
+							'subtleforms'
+						) }
+					</p>
+					<Button
+						variant="secondary"
+						onClick={ sendTestEmail }
+						disabled={ sending }
+					>
+						{ sending
+							? __( 'Sending…', 'subtleforms' )
+							: __( 'Send test email', 'subtleforms' ) }
+					</Button>
+				</div>
+				{ testResult && (
+					<InlineNotice status={ testResult.ok ? 'success' : 'error' }>
 						{ testResult.message }
-					</Notice>
+					</InlineNotice>
 				) }
-			</div>
-		</div>
+			</Card>
+		</>
 	);
 }

@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { createElement, render, unmountComponentAtNode } from '@wordpress/element';
-import { Card, Field, FieldGrid, SwitchRow, AdvancedCard, DangerZone } from './index';
+import { Card, Field, FieldGrid, SwitchRow, AdvancedCard, DangerZone, InlineNotice } from './index';
 import { SelectControl } from '../controls';
 
 let host;
@@ -94,5 +94,25 @@ describe('settings layout kit', () => {
     draw(h(DangerZone, null, 'x'));
     expect(host.querySelector('.sf-card--danger')).not.toBeNull();
     expect(host.querySelector('.sf-card__title').textContent).toBe('Danger zone');
+  });
+});
+
+describe('InlineNotice', () => {
+  test.each([
+    ['info', 'status'],
+    ['success', 'status'],
+    ['warning', null],
+    ['error', 'alert'],
+  ])('%s has its class and role', (status, role) => {
+    draw(h(InlineNotice, { status }, 'Msg'));
+    const el = host.querySelector('.sf-inline-notice');
+    expect(el.classList.contains(`sf-inline-notice--${status}`)).toBe(true);
+    expect(el.getAttribute('role')).toBe(role);
+    expect(el.textContent).toBe('Msg');
+  });
+
+  test('renders actions', () => {
+    draw(h(InlineNotice, { actions: h('button', null, 'Go') }, 'Msg'));
+    expect(host.querySelector('.sf-inline-notice__actions button').textContent).toBe('Go');
   });
 });

@@ -277,4 +277,13 @@ export const SECTIONS = {
       ['default', <kit.EmptyState title='No entries yet' text='Entries show up here.' action={<kit.Button variant='primary'>Create a form</kit.Button>} />],
       ['long text', <kit.EmptyState title={LONG} text={LONG} />],
     ]),
+  InlineNotice: () =>
+    states([
+      ['info', <kit.InlineNotice status='info'>Your changes apply to every form.</kit.InlineNotice>],
+      ['success', <kit.InlineNotice status='success'>Test email sent.</kit.InlineNotice>],
+      ['warning', <kit.InlineNotice status='warning'>The sender domain does not match your site domain.</kit.InlineNotice>],
+      ['error', <kit.InlineNotice status='error'>Failed to send test email.</kit.InlineNotice>],
+      ['with actions', <kit.InlineNotice status='info' title='Heads up' actions={<kit.Button variant='secondary'>Learn more</kit.Button>}>Something to know.</kit.InlineNotice>],
+      ['long text', <kit.InlineNotice status='warning'>{LONG}</kit.InlineNotice>],
+    ]),
 };

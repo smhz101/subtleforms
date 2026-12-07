@@ -18,7 +18,7 @@ import { timeAgo, siteDateTitle } from '../../utils/formatDate';
 
 export { BulkBar, IconAction };
 export * from '../controls';
-export { Card, Field, FieldGrid, SwitchRow, AdvancedCard, DangerZone } from '../settings';
+export { Card, Field, FieldGrid, SwitchRow, AdvancedCard, DangerZone, InlineNotice } from '../settings';
 export { Modal, ConfirmModal, useConfirm } from '../modals';
 export { useNotices } from '../feedback';
 export { default as ReviewPrompt } from '../ReviewPrompt';
