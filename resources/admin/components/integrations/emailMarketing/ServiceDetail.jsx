@@ -5,6 +5,7 @@ import { __ } from '@wordpress/i18n';
 import ServiceDetailHeader from '../serviceTiles/ServiceDetailHeader';
 import ExtensionSlot from '../../ExtensionSlot';
 import ProBanner from './ProBanner';
+import { serviceDescription } from '../serviceTiles/serviceInfo';
 import ServiceSettings from './ServiceSettings';
 import { announceService, isConnected, pageData } from './api';
 import { useServiceState, useSetServiceEnabled, useStoreServiceState } from './queries';
@@ -54,7 +55,7 @@ export default function ServiceDetail({ service, onBack, onToggle, enabled }) {
       <ServiceDetailHeader
         id={toggleId}
         label={service.label}
-        description={service.description}
+        description={serviceDescription(service)}
         logo={service.icon || pageData().services[service.slug]?.logo || undefined}
         brandColor={service.brandColor}
         enabled={!!enabled}

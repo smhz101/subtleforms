@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import ServiceTileGrid from '../serviceTiles/ServiceTileGrid';
 import { tileStatus } from '../serviceTiles/tileStatus';
+import { serviceTag } from '../serviceTiles/serviceInfo';
 import { pageData } from './api';
 
 /**
@@ -40,7 +41,8 @@ export default function ServiceGrid({ services, enabled, onOpen, onToggle, busy 
     logo: service.icon || server[service.slug]?.logo || undefined,
     brandColor: service.brandColor,
     enabled: !!enabled[service.slug],
-    ...tileStatus(!!enabled[service.slug], !!server[service.slug]?.configured, statusLabelFor(server[service.slug])),
+    ...tileStatus(!!enabled[service.slug], !!server[service.slug]?.configured, statusLabelFor(server[service.slug]), server[service.slug]?.status === 'error'),
+    tag: serviceTag(service, server[service.slug]),
   }));
   return <ServiceTileGrid services={items} busy={busy} onOpen={onOpen} onToggle={onToggle} />;
 }

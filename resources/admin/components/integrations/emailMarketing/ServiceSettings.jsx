@@ -1,4 +1,4 @@
-import ServiceConnection, { ConnectionGuide } from './ServiceConnection';
+import ServiceConnection from './ServiceConnection';
 import BrevoSettings from './BrevoSettings';
 import { getEmailMarketingService } from '../../../../shared/extend';
 import { pageData } from './api';
@@ -17,7 +17,6 @@ export default function ServiceSettings({ service, connection, onConnection }) {
   return (
     <div className='sf-em-settings'>
       <ServiceConnection service={service} label={label} state={connection} onState={onConnection} />
-      <ConnectionGuide service={service} label={label} state={connection} />
     </div>
   );
 }
@@ -34,7 +33,6 @@ export function BrevoScreen({ service, connection, onConnection }) {
     <div className='sf-em-settings'>
       <ServiceConnection service={service} label='Brevo' state={connection} onState={onConnection} />
       <BrevoSettings connection={connection} onState={onConnection} />
-      <ConnectionGuide service={service} label='Brevo' state={connection} />
     </div>
   );
 }

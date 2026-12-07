@@ -5,6 +5,7 @@ import { Card, InlineNotice } from '../../../ui/settings';
 import useConfirm from '../../../ui/modals/useConfirm';
 import { StatusBadge } from '../emailMarketing/ServiceConnection';
 import GuideCard from '../screen/GuideCard';
+import ConnectionSteps from '../ConnectionSteps';
 import { announceService } from './api';
 import { useConnectService, useDisconnectService, useTestService } from './queries';
 import '../emailMarketing/emailMarketing.scss';
@@ -18,8 +19,8 @@ const connectedText = (name) => {
 };
 
 /**
- * The "How to connect <service>" card of a CRM: its own card after the
- * connection, steps open while no key is saved and closed once there is one.
+ * The "How to connect <service>" card of a CRM that draws its guide as a card
+ * of its own (HubSpot): after the connection, steps open while no key is saved and closed once there is one.
  *
  * @param {Object} props
  * @param {Object} props.state Connection state from the server.
@@ -147,6 +148,7 @@ export default function CrmConnection({ service, label, state, onState, ui = {} 
   }
 
   const titleId = `sf-crm-conn-${service}`;
+  const inlineGuide = !ui.guideCard && typeof ui.steps === 'function' ? ui.steps() : null;
   const fieldLabel = ui.fieldLabel || __('Service key', 'subtleforms');
   return (
     <Card title={__('Connection', 'subtleforms')} titleId={titleId} actions={<StatusBadge status={state.status} />}>
@@ -217,6 +219,17 @@ export default function CrmConnection({ service, label, state, onState, ui = {} 
 
         {result.text && (
           <InlineNotice status={result.tone === 'ok' ? 'success' : 'error'}>{result.text}</InlineNotice>
+        )}
+
+        {inlineGuide && (
+          <ConnectionSteps
+            key={String(!!state.has_key)}
+            id={`sf-steps-${service}`}
+            title={ui.stepsTitle}
+            initialOpen={!state.has_key}
+            labels
+            {...inlineGuide}
+          />
         )}
       </div>
     </Card>

@@ -173,3 +173,25 @@ describe('the public extension object', () => {
     expect(window.SubtleFormsExtend.ServiceDetailHeader).toBe(ServiceDetailHeader);
   });
 });
+
+describe('service info and tile status', () => {
+  const { serviceDescription, serviceTag } = require('./serviceInfo');
+  const { tileStatus } = require('./tileStatus');
+  test('the description is the service own, or the built-in line', () => {
+    expect(serviceDescription({ slug: 'brevo' })).toBe('Add new contacts to your Brevo lists.');
+    expect(serviceDescription({ slug: 'hubspot' })).toBe('Create and update contacts in HubSpot from your forms.');
+    expect(serviceDescription({ slug: 'brevo', description: 'Mine.' })).toBe('Mine.');
+    expect(serviceDescription({ slug: 'acme' })).toBe('');
+  });
+  test('the tag is set by the registration or entry, or is Extension for a service this plugin does not ship', () => {
+    expect(serviceTag({ slug: 'a', tag: 'Pro' }, {})).toBe('Pro');
+    expect(serviceTag({ slug: 'a' }, { tag: 'Pro' })).toBe('Pro');
+    expect(serviceTag({ slug: 'a' }, { builtin: false })).toBe('Extension');
+    expect(serviceTag({ slug: 'a' }, { builtin: false, core: true })).toBe('');
+    expect(serviceTag({ slug: 'brevo' }, { builtin: true })).toBe('');
+  });
+  test('a refused key shows Needs attention while the service is on', () => {
+    expect(tileStatus(true, false, '', true)).toEqual({ status: 'warn', statusLabel: 'Needs attention' });
+    expect(tileStatus(false, false, '', true).statusLabel).toBe('Off');
+  });
+});

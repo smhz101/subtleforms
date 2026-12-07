@@ -6,6 +6,7 @@ import Icon from "../../../ui/Icon";
 import { BackLink, ScreenHeader } from "../screen/ScreenHeader";
 import { goToExtension, hrefForExtension } from "../../settings/extensions/extensionNav";
 import { tileStatus } from "../serviceTiles/tileStatus";
+import { serviceDescription, serviceTag } from "../serviceTiles/serviceInfo";
 import ServiceTileGrid from "../serviceTiles/ServiceTileGrid";
 import ServiceDetailHeader from "../serviceTiles/ServiceDetailHeader";
 import ExtensionSlot from "../../ExtensionSlot";
@@ -86,7 +87,7 @@ function CrmServiceDetail({ service, onBack, onToggle, enabled }) {
       <ServiceDetailHeader
         id={`sf-crm-toggle-${service.slug}`}
         label={service.label}
-        description={service.description}
+        description={serviceDescription(service)}
         logo={service.icon}
         brandColor={service.brandColor}
         enabled={!!enabled}
@@ -216,7 +217,13 @@ export default function CrmSettings() {
     logo: service.icon,
     brandColor: service.brandColor,
     enabled: !!enabled[service.slug],
-    ...tileStatus(!!enabled[service.slug], !!pageData().services[service.slug]?.configured),
+    ...tileStatus(
+      !!enabled[service.slug],
+      !!pageData().services[service.slug]?.configured,
+      "",
+      pageData().services[service.slug]?.status === "error",
+    ),
+    tag: serviceTag(service, pageData().services[service.slug]),
   }));
 
   return (

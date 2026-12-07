@@ -10,6 +10,7 @@ export const HUBSPOT_UI = {
   tokenHelp: __('Create it under Development > Keys > Service keys in your HubSpot account. A legacy private app access token also works.', 'subtleforms'),
   stepsTitle: __('How to connect HubSpot', 'subtleforms'),
   steps: hubspotSteps,
+  guideCard: true,
   link: { href: HUBSPOT_APP, label: __('Open HubSpot', 'subtleforms') },
 };
 

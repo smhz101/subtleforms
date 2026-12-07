@@ -70,6 +70,8 @@ export function isSafeHref(href) {
  * @param {*}        [props.note]        Something to know after the steps.
  * @param {string}   [props.id]          Id prefix, for tests and anchors.
  * @param {boolean}  [props.collapsible] Draw the steps inside an accordion. True by default.
+ * @param {boolean}  [props.initialOpen] Start the accordion open (closed by default).
+ * @param {boolean}  [props.labels]      Write Show steps / Hide steps at the right of the row instead of a chevron.
  * @param {boolean}  [props.defaultOpen] Deprecated and ignored. The accordion starts closed.
  * @param {string}   [props.storageKey]  Deprecated and ignored.
  */
@@ -80,9 +82,11 @@ export default function ConnectionSteps({
   note,
   id = 'sf-steps',
   collapsible = true,
+  initialOpen = false,
+  labels = false,
 }) {
   const list = (Array.isArray(steps) ? steps : []).filter((step) => step && step.text);
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(!!initialOpen);
   const open = !collapsible || opened;
   const toggle = useCallback(() => setOpened((value) => !value), []);
 
@@ -153,7 +157,11 @@ export default function ConnectionSteps({
         >
           <Icon.Lightbulb size={16} aria-hidden='true' className='sf-steps__bulb' />
           <span className='sf-steps__toggle-text'>{heading}</span>
-          <Icon.ChevronDown size={16} aria-hidden='true' className='sf-steps__chevron' />
+          {labels ? (
+            <span className='sf-steps__toggle-label'>{open ? __('Hide steps', 'subtleforms') : __('Show steps', 'subtleforms')}</span>
+          ) : (
+            <Icon.ChevronDown size={16} aria-hidden='true' className='sf-steps__chevron' />
+          )}
         </button>
       </h4>
       <div id={`${id}-panel`} className='sf-steps__panel' role='region' aria-labelledby={`${id}-title`} hidden={!open}>

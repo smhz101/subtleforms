@@ -60,7 +60,10 @@ export function announceService(service, change = {}) {
   const entry = data?.services?.[service];
   if (entry) {
     if (typeof change.enabled === 'boolean') entry.enabled = change.enabled;
-    if (typeof change.status === 'string') entry.configured = change.status === 'connected';
+    if (typeof change.status === 'string') {
+      entry.configured = change.status === 'connected';
+      entry.status = change.status;
+    }
   }
   const ext = window.subtleformsAdmin?.extensions?.email_marketing;
   if (ext && data?.services) {
