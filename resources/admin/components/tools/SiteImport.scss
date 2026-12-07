@@ -22,15 +22,8 @@
 .sf-import__main {
 	display: flex;
 	flex-direction: column;
-	gap: 16px;
+	gap: 20px;
 	min-width: 0;
-}
-
-.sf-import__footer {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px 16px;
 }
 
 .sf-import__inactive::before {
@@ -38,49 +31,88 @@
 	margin-right: 6px;
 }
 
-.sf-import__all {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	min-height: 32px;
-	font-size: var(--sf-text-sm);
-	color: var(--sf-text-secondary);
+.sf-import__forms-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 4px 12px;
+	margin-bottom: 8px;
+
+	legend {
+		margin: 0;
+		float: left;
+	}
+
+	.sf-import__count {
+		margin: 0;
+	}
 }
 
+.sf-import__all {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 32px;
+	padding: 4px 4px 8px;
+	font-size: var(--sf-text-sm);
+	font-weight: var(--sf-weight-medium);
+	color: var(--sf-text);
+	cursor: pointer;
+}
+
+// The forms scroll inside their own area, with thin rules above and below.
 .sf-import__list {
-	max-height: 360px;
-	margin: 4px 0 0;
+	max-height: 300px;
+	margin: 0;
 	padding: 0;
-	overflow: auto;
+	overflow-y: auto;
 	list-style: none;
 	border-top: 1px solid var(--sf-border-subtle);
+	border-bottom: 1px solid var(--sf-border-subtle);
 
 	li {
 		margin: 0;
-		border-bottom: 1px solid var(--sf-border-subtle);
+		border-top: 1px solid var(--sf-border-subtle);
+
+		&:first-child {
+			border-top: 0;
+		}
 	}
 
 	label {
-		display: flex;
-		flex-wrap: wrap;
+		display: grid;
+		grid-template-columns: 24px minmax(0, 1fr) auto auto auto;
 		align-items: center;
-		gap: 4px 10px;
+		gap: 4px 12px;
 		min-height: 40px;
-		padding: 6px 2px;
+		padding: 8px 4px;
 		font-size: var(--sf-text-sm);
 		color: var(--sf-text);
 		cursor: pointer;
 	}
+
+	@media (max-width: 600px) {
+		label {
+			grid-template-columns: 24px minmax(0, 1fr) auto;
+		}
+
+		.sf-import__form-title {
+			grid-column: 2 / -1;
+		}
+
+		.sf-import__form-meta:first-of-type {
+			grid-column: 2;
+		}
+	}
 }
 
 .sf-import__form-title {
-	flex: 1 1 12em;
 	min-width: 0;
 	overflow-wrap: anywhere;
 }
 
 .sf-import__form-meta {
-	flex-shrink: 0;
 	color: var(--sf-text-muted);
 	font-variant-numeric: tabular-nums;
 }
@@ -88,15 +120,11 @@
 .sf-import__consent {
 	display: flex;
 	align-items: flex-start;
-	gap: 10px;
-	margin-top: 12px;
-	padding: 10px 12px;
+	gap: 12px;
+	margin-top: 20px;
 	font-size: var(--sf-text-sm);
 	line-height: 1.5;
 	color: var(--sf-text);
-	background: var(--sf-bg-subtle);
-	border: 1px solid var(--sf-border);
-	border-radius: var(--sf-radius-md);
 	cursor: pointer;
 
 	input {
@@ -145,8 +173,8 @@
 	margin: 0;
 	padding: 12px 14px;
 	border: 1px solid var(--sf-border);
-	border-left-width: 3px;
-	border-radius: var(--sf-radius-sm);
+	border-left-width: 4px;
+	border-radius: 0;
 	background: var(--sf-bg-surface);
 
 	&.is-imported { border-left-color: var(--sf-success); }

@@ -136,6 +136,17 @@
     color: var(--sf-text-secondary);
   }
 
+  &__note {
+    margin: 0;
+    font-size: var(--sf-text-sm);
+    color: var(--sf-text-muted);
+  }
+
+  &__icon {
+    display: inline-flex;
+    color: var(--sf-text-muted);
+  }
+
   &__error {
     margin: 0;
     font-size: var(--sf-text-sm);

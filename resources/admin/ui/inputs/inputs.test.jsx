@@ -74,6 +74,12 @@ describe('DropZone', () => {
     expect(open).toHaveBeenCalledTimes(1);
   });
 
+  test('an icon and a note are optional', () => {
+    draw(h(DropZone, { buttonLabel: 'Choose', onFile() {}, icon: h('svg'), note: 'Or drop it here.' }));
+    expect(host.querySelector('.sf-dropzone__icon svg')).not.toBeNull();
+    expect(host.querySelector('.sf-dropzone__note').textContent).toBe('Or drop it here.');
+  });
+
   test('a dropped file calls onFile', () => {
     const onFile = jest.fn();
     draw(h(DropZone, { buttonLabel: 'Choose', accept: 'application/json,.json,.nff', onFile }));

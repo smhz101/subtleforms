@@ -332,11 +332,21 @@ export default function SiteImport() {
             <div className='sf-tools__loading'><Spinner /></div>
           ) : (
             <fieldset className='sf-import__forms' disabled={ busy }>
-              <legend>{ sprintf(
-                /* translators: %s: plugin name */
-                __( 'Forms in %s', 'subtleforms' ),
-                source.label
-              ) }</legend>
+              <div className='sf-import__forms-head'>
+                <legend>{ sprintf(
+                  /* translators: %s: plugin name */
+                  __( 'Forms in %s', 'subtleforms' ),
+                  source.label
+                ) }</legend>
+                <span className='sf-tools__hint sf-import__count' aria-live='polite'>
+                  { sprintf(
+                    /* translators: 1: number of forms ticked, 2: number of forms */
+                    _n( '%1$d of %2$d ticked', '%1$d of %2$d ticked', allIds.length, 'subtleforms' ),
+                    selected.length,
+                    allIds.length
+                  ) }
+                </span>
+              </div>
               <label className='sf-import__all'>
                 <input
                   type='checkbox'
@@ -371,9 +381,11 @@ export default function SiteImport() {
                           ) }
                         </span>
                       ) }
-                      { form.imported?.length > 0 && (
-                        <span className='sf-pill sf-pill--info'>{ __( 'Imported before', 'subtleforms' ) }</span>
-                      ) }
+                      <span className='sf-import__form-flag'>
+                        { form.imported?.length > 0 && (
+                          <span className='sf-pill sf-pill--info'>{ __( 'Imported before', 'subtleforms' ) }</span>
+                        ) }
+                      </span>
                     </label>
                   </li>
                 ) ) }
@@ -430,7 +442,7 @@ export default function SiteImport() {
           </div>
         ) }
       </div>
-      <div className='sf-import__footer'>
+      <div className='sf-tools__footer'>
         <Button
           variant='primary'
           disabled={ busy || selected.length === 0 }

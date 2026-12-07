@@ -4,42 +4,97 @@
  * styled here.
  */
 
-// The cards of a section sit below its header with the section's own padding.
+// The tab row, the notice and the cards stack with the 20px gap, like Email.
+.sf-tools {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+}
+
 .sf-tools__body {
 	display: flex;
 	flex-direction: column;
 	gap: 20px;
-	padding: 20px 24px 24px;
 	min-width: 0;
+}
 
-	@media (max-width: 600px) {
-		padding: 16px;
-	}
+// The list scrolls inside its own area, with thin rules above and below.
+.sf-tools__list {
+	max-height: 300px;
+	overflow-y: auto;
+	border-top: 1px solid var(--sf-border-subtle);
+	border-bottom: 1px solid var(--sf-border-subtle);
+	padding: 14px 4px;
+}
+
+.sf-tools__bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 12px;
+}
+
+.sf-tools__all {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	font-size: var(--sf-text-sm);
+	font-weight: var(--sf-weight-medium);
+	color: var(--sf-text);
+	cursor: pointer;
+}
+
+.sf-tools__count {
+	margin: 0;
+}
+
+// The light grey band at the foot of a card, holding its buttons.
+.sf-card__body > .sf-tools__footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	margin: 0 -24px -20px;
+	padding: 14px 24px;
+	background: var(--sf-bg-subtle);
+	border-top: 1px solid var(--sf-border-subtle);
 }
 
 .sf-tools__checks {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 2px 24px;
-	max-height: 320px;
+	gap: 14px 24px;
 	margin: 0;
 	padding: 0;
-	overflow: auto;
 	list-style: none;
+
+	li {
+		margin: 0;
+	}
 
 	label {
 		display: flex;
 		align-items: center;
-		gap: 8px;
-		min-height: 32px;
+		gap: 12px;
 		font-size: var(--sf-text-sm);
 		color: var(--sf-text);
 	}
 
 	span {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+}
+
+.sf-tools__drop {
+	align-items: center;
+	text-align: center;
+
+	.sf-dropzone__help {
+		max-width: 520px;
+		color: var(--sf-text);
 	}
 }
 
@@ -114,13 +169,6 @@
 	}
 }
 
-.sf-tools__actions {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px;
-}
-
 // Export CSV sits at the end of the row; under 480px it takes its own line.
 .sf-tools__csv {
 	margin-inline-start: auto;
@@ -132,9 +180,10 @@
 	}
 }
 
-.sf-tools__group .components-search-control.sf-search-input {
+.sf-tools__group .components-search-control.sf-search-input,
+.sf-card__actions .components-search-control.sf-search-input {
 	width: 100%;
-	max-width: 320px;
+	max-width: 260px;
 }
 
 @media (max-width: 600px) {

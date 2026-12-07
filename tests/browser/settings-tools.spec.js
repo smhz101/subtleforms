@@ -36,9 +36,21 @@ async function routeSources(page) {
 async function open(page, section) {
   await page.goto(TOOLS);
   await page.reload();
-  const nav = page.getByRole('navigation', { name: 'Tools' });
-  await expect(nav).toBeVisible({ timeout: 30000 });
-  if (section) await nav.getByRole('button', { name: section }).click();
+  const tabs = page.getByRole('tablist', { name: 'Tools sections' });
+  await expect(tabs).toBeVisible({ timeout: 30000 });
+  if (section) await tabs.getByRole('tab', { name: section }).click();
+}
+
+const FORMS_60 = Array.from({ length: 60 }, (_, i) => ({
+  id: 1000 + i,
+  title: `Fixture form ${i + 1}`,
+  status: i % 5 ? 'draft' : 'published',
+}));
+// Gives the Tools forms list 60 forms without creating any.
+async function routeForms(page) {
+  await page.route(/\/subtleforms\/v1\/forms\?/, (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: FORMS_60 }) })
+  );
 }
 
 async function dropFile(page, selector, name, type, body = '{}') {
@@ -69,6 +81,54 @@ test.describe('Settings Tools', () => {
     await shot(page, 'transfer-390');
   });
 
+  test('the tab row has no vertical scrollbar, and the section param opens a tab', async ({ page }) => {
+    await page.goto(`${TOOLS}&section=migrate`);
+    await page.reload();
+    const tabs = page.getByRole('tablist', { name: 'Tools sections' });
+    await expect(tabs).toBeVisible({ timeout: 30000 });
+    await expect(tabs.getByRole('tab', { name: 'Migrate' })).toHaveAttribute('aria-selected', 'true');
+    const box = await tabs.evaluate((el) => ({ sh: el.scrollHeight, ch: el.clientHeight, oy: getComputedStyle(el).overflowY }));
+    expect(box.sh).toBeLessThanOrEqual(box.ch);
+    expect(['hidden', 'clip']).toContain(box.oy);
+    await tabs.getByRole('tab', { name: 'Transfer' }).focus();
+    await shot(page, 'tab-focus');
+  });
+
+  test('with 60 forms the list scrolls inside the card, search plus Select all shown ticks only the shown ones, and the ticked ids are exported', async ({ page }) => {
+    await routeForms(page);
+    await open(page, 'Transfer');
+    const list = page.locator('.sf-tools__list');
+    await expect(page.getByText(/^Fixture form 1 \(/)).toBeVisible();
+    const m = await list.evaluate((el) => ({ sh: el.scrollHeight, ch: el.clientHeight }));
+    expect(m.sh).toBeGreaterThan(m.ch);
+    expect(m.ch).toBeLessThanOrEqual(300);
+    const h1 = await page.evaluate(() => document.documentElement.scrollHeight);
+    await list.evaluate((el) => (el.scrollTop = el.scrollHeight));
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(h1);
+    await list.evaluate((el) => (el.scrollTop = 0));
+    await shot(page, 'transfer-1440-many');
+    await expect(page.getByText('None ticked: every form is exported')).toBeVisible();
+    await page.getByPlaceholder('Find a form').fill('form 5');
+    await expect(page.getByText('Select all shown (11)')).toBeVisible();
+    await shot(page, 'transfer-search');
+    await page.getByLabel('Select all shown (11)').check();
+    await expect(page.getByText('11 of 60 ticked')).toBeVisible();
+    await page.getByPlaceholder('Find a form').fill('zzzz');
+    await expect(page.getByText('No forms match.')).toBeVisible();
+    await page.getByPlaceholder('Find a form').fill('');
+    const seen = [];
+    await page.route(/tools\/forms\/export/, (route) => {
+      seen.push(route.request().url());
+      return json(route, { forms: [] });
+    });
+    await page.getByRole('button', { name: 'Export forms' }).click();
+    await expect(page.locator('.sf-inline-notice--success')).toContainText('Forms exported.');
+    const ids = new URL(seen[0]).searchParams.get('ids').split(',').map(Number).sort();
+    expect(ids).toEqual([1004, ...Array.from({ length: 10 }, (_, i) => 1049 + i)]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await shot(page, 'transfer-390-many');
+  });
+
   test('Export forms asks for the export, and the notice can be dismissed', async ({ page }) => {
     await open(page, 'Transfer');
     const seen = [];
@@ -94,6 +154,9 @@ test.describe('Settings Tools', () => {
     await expect(cards.nth(2)).toBeDisabled();
     await expect(page.getByText('CF7 contact')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Import', exact: true })).toBeDisabled();
+    await page.getByText('CF7 contact').click();
+    await expect(page.getByRole('button', { name: 'Import 1 form' })).toBeEnabled();
+    await page.getByText('CF7 contact').click();
     await cards.nth(0).focus();
     await page.keyboard.press('Shift');
     await page.keyboard.press('ArrowRight');
