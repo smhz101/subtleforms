@@ -4,7 +4,7 @@
  * gallery.test.jsx fails when an export has no section here. Dev only: strings
  * are not translated.
  */
-import { useState } from '@wordpress/element';
+import { useState, useRef, useEffect } from '@wordpress/element';
 import { Notice, SnackbarList } from '@wordpress/components';
 import * as kit from '../index';
 import Icon from '../../Icon';
@@ -24,6 +24,26 @@ export function State({ name, children }) {
       {children}
     </div>
   );
+}
+
+/** A SecretField with its own value, so Add, Replace and Cancel work in the gallery. */
+function SecretDemo({ initial = '', startOpen = false, ...props }) {
+  const [value, setValue] = useState(initial);
+  const host = useRef(null);
+  // The open state needs a click, as for a person: do it once on mount.
+  useEffect(() => {
+    if (startOpen) host.current?.querySelector('button')?.click();
+  }, [startOpen]);
+  return (
+    <div ref={host}>
+      <kit.SecretField label='Secret key' value={value} onChange={setValue} {...props} />
+    </div>
+  );
+}
+
+function SegmentedDemo({ label = 'Provider', options }) {
+  const [value, setValue] = useState(options[0].value);
+  return <kit.SegmentedChoice label={label} value={value} options={options} onChange={setValue} />;
 }
 
 const states = (list) => list.map(([name, node]) => <State key={name} name={name}>{node}</State>);
@@ -285,5 +305,21 @@ export const SECTIONS = {
       ['error', <kit.InlineNotice status='error'>Failed to send test email.</kit.InlineNotice>],
       ['with actions', <kit.InlineNotice status='info' title='Heads up' actions={<kit.Button variant='secondary'>Learn more</kit.Button>}>Something to know.</kit.InlineNotice>],
       ['long text', <kit.InlineNotice status='warning'>{LONG}</kit.InlineNotice>],
+    ]),
+  SecretField: () =>
+    states([
+      ['default', <SecretDemo initial='********' help='Shown only to you.' />],
+      ['empty', <SecretDemo help='Add the key from your provider.' />],
+      ['focus', <SecretDemo initial='********' />],
+      ['open', <SecretDemo startOpen />],
+      ['unreadable', <SecretDemo unreadableMessage='Your secret key could not be read. Please enter it again.' />],
+      ['error', <SecretDemo initial='********' error='This key is not valid.' />],
+      ['long text', <SecretDemo initial='********' help={LONG} label={LONG} replaceLabel={LONG} />],
+    ]),
+  SegmentedChoice: () =>
+    states([
+      ['default', <SegmentedDemo options={[{ value: 'a', label: 'Google reCAPTCHA' }, { value: 'b', label: 'hCaptcha' }, { value: 'c', label: 'Cloudflare Turnstile' }]} />],
+      ['focus', <SegmentedDemo options={OPTIONS} />],
+      ['long text', <SegmentedDemo label={LONG} options={[{ value: 'a', label: LONG }, { value: 'b', label: LONG }]} />],
     ]),
 };

@@ -195,3 +195,113 @@
     color: var(--sf-text-muted);
   }
 }
+
+// SecretField: closed row (status and buttons) and the open input with Cancel.
+.sf-secret-field {
+  &__closed,
+  &__open {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    min-width: 0;
+  }
+
+  &__open > :first-child {
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--sf-success);
+    overflow-wrap: anywhere;
+
+    &.is-muted {
+      font-weight: 400;
+      color: var(--sf-text-muted);
+    }
+
+    &.is-danger {
+      font-weight: 400;
+      color: var(--sf-danger);
+    }
+  }
+}
+
+// SegmentedChoice: joined buttons; wraps instead of overflowing.
+.sf-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  row-gap: 8px;
+
+  &__option {
+    position: relative;
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 8px 16px;
+    border: 1px solid var(--sf-border-control);
+    margin-inline-start: -1px;
+    background: var(--sf-bg-surface);
+    color: var(--sf-text);
+    font: inherit;
+    font-size: 13px;
+    line-height: 20px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+
+    &:first-child {
+      margin-inline-start: 0;
+      border-start-start-radius: var(--sf-radius-control);
+      border-end-start-radius: var(--sf-radius-control);
+    }
+
+    &:last-child {
+      border-start-end-radius: var(--sf-radius-control);
+      border-end-end-radius: var(--sf-radius-control);
+    }
+
+    &:hover {
+      background: var(--sf-bg-hover);
+    }
+
+    &[aria-checked='true'] {
+      z-index: 1;
+      border-color: var(--sf-brand);
+      background: var(--sf-bg-selected);
+      color: var(--sf-brand);
+      font-weight: 600;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--sf-brand);
+      outline-offset: -2px;
+    }
+  }
+}
+
+.sf-segmented-field {
+  min-width: 0;
+}
+
+.sf-card__subsection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sf-card__subtitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--sf-text-muted);
+  text-transform: none;
+}
