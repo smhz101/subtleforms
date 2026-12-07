@@ -42,6 +42,10 @@
 
   // The filters sit on the right of the header and wrap under the title.
   .sf-card__header { align-items: flex-end; }
+
+  @media (max-width: 480px) {
+    .sf-card__actions { width: 100%; }
+  }
 }
 
 // Level and form selects side by side in the card header, stacked on a phone.
@@ -60,11 +64,6 @@
     line-height: 20px;
     text-transform: none;
     color: var(--sf-text);
-  }
-
-  // Level is 170px wide, Form 200px, as drawn.
-  @media (min-width: 481px) {
-    .components-base-control:first-child { flex-basis: 170px; }
   }
 
   .components-base-control {
