@@ -67,6 +67,41 @@ test.describe('Settings Integrations', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
+  test('the whole tile opens its screen, hover and focus show on the tile, and every listed screen has the shell', async ({ page }) => {
+    await open(page, HUB);
+    const tiles = page.locator('.sf-hub__tile');
+    const slugs = await tiles.evaluateAll((els) => els.map((el) => el.getAttribute('data-ext')));
+    await page.locator('.sf-hub__tile[data-ext="webhooks"] .sf-hub__description').hover();
+    await shot(page, 'hub-tile-hover');
+    // Clicking the description (not the name) opens it too.
+    await page.locator('.sf-hub__tile[data-ext="webhooks"] .sf-hub__description').click();
+    await expect(page.getByRole('heading', { name: 'Delivery' })).toBeVisible();
+    for (const slug of slugs) {
+      await open(page, HUB);
+      await page.locator(`.sf-hub__tile[data-ext="${slug}"]`).click();
+      await expect(page.getByRole('link', { name: /Integrations|Email marketing|CRM/ }).first()).toBeVisible();
+      await page.waitForTimeout(2500);
+      await expect(page.locator('.components-spinner')).toHaveCount(0);
+      await shot(page, `screen-${slug}`);
+    }
+    // Service tiles: whole tile opens, the switch does not.
+    await open(page, EMAIL.replace('&ext=email_marketing', ''));
+    await page.locator('.sf-hub__tile[data-ext="email_marketing"]').click();
+    const tile = page.locator('.sf-svc-tile[data-service="mailchimp"]');
+    await tile.hover();
+    await shot(page, 'service-tile-hover');
+    await tile.locator('.sf-svc-tile__status').click();
+    await expect(page.locator('.sf-em-detail[data-service="mailchimp"]')).toBeVisible();
+    await page.goBack();
+    await expect(tile).toBeVisible();
+    await page.keyboard.press('Tab');
+    await tile.locator('.sf-svc-tile__open').focus();
+    await shot(page, 'service-tile-focus');
+    expect(await page.evaluate(() => document.activeElement.className)).toContain('sf-svc-tile__open');
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement.type)).toBe('checkbox');
+  });
+
   test('right to left: the hub and Webhooks mirror', async ({ page }) => {
     await open(page, HUB);
     await page.evaluate(() => document.documentElement.setAttribute('dir', 'rtl'));
@@ -101,7 +136,13 @@ test.describe('Settings Integrations', () => {
       await retries.selectOption(next);
       await expect(save(page)).toBeEnabled();
       await save(page).click();
-      await expect(page.locator('#sf-main').getByText(/Settings (updated|saved)/)).toBeVisible();
+      const notice = page.locator('.sf-settings__notice');
+      await expect(notice.getByText(/Settings (updated|saved)/)).toBeVisible();
+      await expect(notice.getByRole('button', { name: 'Dismiss' })).toBeVisible();
+      await shot(page, 'save-notice-visible');
+      // It hides itself after five seconds.
+      await expect(notice).toHaveCount(0, { timeout: 9000 });
+      await shot(page, 'save-notice-hidden');
       await open(page);
       await expect(page.getByLabel('Retry failed deliveries')).toHaveValue(next);
     } finally {
