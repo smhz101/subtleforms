@@ -130,11 +130,37 @@ test('a refused key shows the reason and keeps the card open', async () => {
   expect(container.textContent).toContain('Not set up');
 });
 
-test('Disconnect returns the card to Not set up', async () => {
+const dialogButton = (label) => [...document.querySelectorAll('.components-modal__frame button')].find((b) => b.textContent.trim() === label);
+
+test('Disconnect asks first and only deletes after Disconnect is confirmed', async () => {
   await mount(CONNECTED);
   emailMarketingApi.disconnect.mockResolvedValue(NONE);
   await act(async () => button('Disconnect').click());
+  expect(document.body.textContent).toContain('Disconnect Mailchimp?');
+  expect(document.body.textContent).toContain('Forms stop sending contacts to Mailchimp until you connect it again.');
+  expect(emailMarketingApi.disconnect).not.toHaveBeenCalled();
+  await act(async () => dialogButton('Disconnect').click());
+  expect(emailMarketingApi.disconnect).toHaveBeenCalledTimes(1);
   expect(container.textContent).toContain('Not set up');
+});
+
+test('Cancel in the Disconnect question keeps the key', async () => {
+  await mount(CONNECTED);
+  await act(async () => button('Disconnect').click());
+  await act(async () => dialogButton('Cancel').click());
+  expect(emailMarketingApi.disconnect).not.toHaveBeenCalled();
+  expect(container.textContent).toContain('Connected');
+  expect(button('Change key')).toBeDefined();
+});
+
+test('the key input tells password managers to leave it alone', async () => {
+  await mount(NONE);
+  const input = container.querySelector('input[type="password"]');
+  expect(input.getAttribute('autocomplete')).toBe('new-password');
+  expect(input.getAttribute('data-1p-ignore')).toBe('true');
+  expect(input.getAttribute('data-lpignore')).toBe('true');
+  expect(input.getAttribute('data-bwignore')).toBe('true');
+  expect(input.getAttribute('data-form-type')).toBe('other');
 });
 
 test('the page data and the sidebar dot follow a successful test', async () => {

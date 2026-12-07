@@ -1,5 +1,4 @@
-import { FormToggle } from '@wordpress/components';
-import { Button } from '../../../ui/controls';
+import { Button, ToggleControl } from '../../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import Icon from '../../../ui/Icon';
 import ServiceLogo from './ServiceLogo';
@@ -22,7 +21,7 @@ import './serviceTiles.scss';
  * @param {string}   props.toggleLabel Accessible name of the switch (default "Enable <name>").
  * @param {string}   props.backLabel   Accessible name of the back button.
  * @param {boolean}  props.busy        The switch is being saved.
- * @param {string}   props.id          Id of the switch, so a label can point at it.
+ * @param {string}   props.id          Id of the element that holds the switch (the WordPress toggle sets its own input id).
  */
 export default function ServiceDetailHeader({ label, logo, brandColor, enabled, onBack, onToggle, toggleLabel, backLabel, busy = false, id }) {
   const toggleId = id || `sf-svc-toggle-${String(label || '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
@@ -38,16 +37,24 @@ export default function ServiceDetailHeader({ label, logo, brandColor, enabled, 
         {logo ? <ServiceLogo logo={logo} label={label} brandColor={brandColor} enabled={!!enabled} size={24} /> : null}
       </span>
       <h3 className='sf-svc-head__title'>{label}</h3>
-      <span className='sf-svc-head__switch'>
-        <label htmlFor={toggleId} className='sf-svc-head__switch-label'>
-          {enabled ? __('Enabled', 'subtleforms') : __('Disabled', 'subtleforms')}
-        </label>
-        <FormToggle
-          id={toggleId}
+      <span className='sf-svc-head__switch' id={toggleId}>
+        <ToggleControl
+          __nextHasNoMarginBottom
+          label={
+            toggleLabel ? (
+              <>
+                <span aria-hidden='true'>{enabled ? __('Enabled', 'subtleforms') : __('Disabled', 'subtleforms')}</span>
+                <span className='sf-sr-only'>{toggleLabel}</span>
+              </>
+            ) : enabled ? (
+              __('Enabled', 'subtleforms')
+            ) : (
+              __('Disabled', 'subtleforms')
+            )
+          }
           checked={!!enabled}
           disabled={!!busy}
-          aria-label={toggleLabel || undefined}
-          onChange={(e) => onToggle && onToggle(e.target.checked)}
+          onChange={(checked) => onToggle && onToggle(checked)}
         />
       </span>
     </header>

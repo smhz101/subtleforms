@@ -1,0 +1,139 @@
+/**
+ * Settings > Integrations: Webhooks loads clean, a changed retry count is
+ * saved, the signing secret is never in the page (Replace opens an empty
+ * password input, Cancel puts it back), a test request shows its result, and
+ * Disconnect on a connected service asks first. Services and the test request
+ * are answered by routes, so no real key is used and nothing real is disconnected.
+ */
+const { test, expect } = require('@playwright/test');
+const { loginPage } = require('./helpers');
+
+const WEBHOOKS = '/wp-admin/admin.php?page=subtleforms-settings#tab=extensions&ext=webhooks';
+const EMAIL = '/wp-admin/admin.php?page=subtleforms-settings#tab=extensions&ext=email_marketing';
+const shot = (page, name) =>
+  process.env.SF_SHOTS ? page.screenshot({ path: `${process.env.SF_SHOTS}/${name}.png`, fullPage: true }) : null;
+const save = (page) => page.getByRole('button', { name: 'Save', exact: true });
+const CONNECTED = {
+  enabled: true,
+  status: 'connected',
+  has_key: true,
+  last4: 'ab12',
+  account_name: 'Route Test Co',
+  account_email: 'owner@example.com',
+  error: '',
+  settings: {},
+};
+
+async function open(page, hash = WEBHOOKS) {
+  await page.goto(hash);
+  await page.reload();
+  await expect(page.locator('.sf-section-panel__content')).toBeVisible({ timeout: 30000 });
+}
+
+test.use({ actionTimeout: 15000 });
+
+test.describe('Settings Integrations', () => {
+  test.beforeEach(async ({ page }) => {
+    page.on('dialog', (dialog) => dialog.accept());
+    await page.setViewportSize({ width: 1440, height: 900 });
+    if (!process.env.SF_NO_LOGIN) await loginPage(page);
+  });
+
+  test('Webhooks loads with Save disabled and a changed retry count persists', async ({ page }) => {
+    await open(page);
+    await expect(page.getByRole('heading', { name: 'Delivery' })).toBeVisible();
+    await expect(save(page)).toBeDisabled();
+    await shot(page, 'webhooks-1440');
+    const retries = page.getByLabel('Retry failed deliveries');
+    const was = await retries.inputValue();
+    const next = was === '2' ? '4' : '2';
+    try {
+      await retries.selectOption(next);
+      await expect(save(page)).toBeEnabled();
+      await save(page).click();
+      await expect(page.locator('#sf-main').getByText(/Settings (updated|saved)/)).toBeVisible();
+      await open(page);
+      await expect(page.getByLabel('Retry failed deliveries')).toHaveValue(next);
+    } finally {
+      await open(page);
+      const field = page.getByLabel('Retry failed deliveries');
+      if ((await field.inputValue()) !== was) {
+        await field.selectOption(was);
+        await save(page).click();
+        await expect(page.locator('#sf-main').getByText(/Settings (updated|saved)/)).toBeVisible();
+      }
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await shot(page, 'webhooks-390');
+  });
+
+  test('the signing secret opens empty, Cancel restores it, and no value is in the page', async ({ page }) => {
+    await page.route(/subtleforms(\/|%2F)v1(\/|%2F)settings/, async (route) => {
+      if (route.request().method() !== 'GET') return route.continue();
+      const res = await route.fetch();
+      const json = await res.json();
+      const settings = json.data?.settings ?? json.data ?? json;
+      settings.ext_webhooks_signing_secret = '********';
+      await route.fulfill({ response: res, json });
+    });
+    await open(page);
+    await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+    await expect(page.locator('input[type="password"]')).toHaveCount(0);
+    expect(await page.content()).not.toMatch(/value="[0-9a-f]{40}"/);
+    await page.getByRole('button', { name: 'Replace' }).focus();
+    await shot(page, 'secret-focus');
+    await page.getByRole('button', { name: 'Replace' }).click();
+    const input = page.locator('input[type="password"]');
+    await expect(input).toHaveValue('');
+    for (const [attr, value] of [['autocomplete', 'new-password'], ['data-1p-ignore', 'true'], ['data-lpignore', 'true'], ['data-bwignore', 'true'], ['data-form-type', 'other']]) {
+      await expect(input).toHaveAttribute(attr, value);
+    }
+    await shot(page, 'secret-open');
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.locator('input[type="password"]')).toHaveCount(0);
+    await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+    await expect(save(page)).toBeDisabled();
+  });
+
+  test('Send test request shows the result in a notice', async ({ page }) => {
+    await page.route(/webhooks(\/|%2F)test/, (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { ok: true, message: 'Delivered. The endpoint answered HTTP 200 in 5 ms.' } }) })
+    );
+    await open(page);
+    await page.getByLabel('Test an endpoint').fill('https://example.com/hook');
+    await page.getByRole('button', { name: 'Send test request' }).click();
+    await expect(page.locator('.sf-inline-notice--success')).toContainText('Delivered.');
+    await shot(page, 'test-result');
+  });
+
+  test('Disconnect asks first and Cancel keeps the connection', async ({ page }) => {
+    const answer = async (route) => {
+      if (route.request().method() !== 'GET') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { ...CONNECTED, status: 'none', has_key: false } }) });
+      const url = route.request().url();
+      if (/email-marketing(\/|%2F)brevo(\?|&|$)/.test(url)) {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: CONNECTED }) });
+      }
+      const res = await route.fetch();
+      const json = await res.json();
+      const all = json.data ?? json;
+      if (all.services?.brevo) all.services.brevo = { ...all.services.brevo, ...CONNECTED };
+      return route.fulfill({ response: res, json });
+    };
+    await page.route(/integrations(\/|%2F)email-marketing(?!(\/|%2F)(banner|lists|fields))/, answer);
+    await open(page, EMAIL);
+    await shot(page, 'email-grid');
+    await page.locator('.sf-svc-tile[data-service="brevo"] .sf-svc-tile__open').click();
+    await expect(page.getByRole('heading', { name: 'Connection' })).toBeVisible();
+    await shot(page, 'brevo-1440');
+    await page.getByRole('button', { name: 'Disconnect' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('Disconnect Brevo?');
+    await expect(dialog).toContainText('The saved API key is removed from this site.');
+    await shot(page, 'disconnect-confirm');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Change key' })).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await shot(page, 'brevo-390');
+  });
+});

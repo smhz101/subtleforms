@@ -1,4 +1,4 @@
-import { FormToggle } from '@wordpress/components';
+import { ToggleControl } from '../../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 import ServiceLogo from './ServiceLogo';
 import './serviceTiles.scss';
@@ -61,11 +61,12 @@ export default function ServiceTileGrid({ services = [], onOpen, onToggle, busy 
                 <span className='sf-sr-only'>{service.label}</span>
               </button>
               <span className='sf-svc-tile__toggle'>
-                <FormToggle
+                <ToggleControl
+                  __nextHasNoMarginBottom
+                  label={<span className='sf-sr-only'>{toggleLabel(service.label)}</span>}
                   checked={on}
                   disabled={!!busy[service.slug]}
-                  aria-label={toggleLabel(service.label)}
-                  onChange={(e) => onToggle && onToggle(service.slug, e.target.checked)}
+                  onChange={(checked) => onToggle && onToggle(service.slug, checked)}
                 />
               </span>
             </li>

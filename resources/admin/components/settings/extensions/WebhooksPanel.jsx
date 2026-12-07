@@ -1,13 +1,15 @@
 import { useState } from '@wordpress/element';
 import { TextControl, SelectControl, Button } from '../../../ui/controls';
 import { __ } from '@wordpress/i18n';
-import FieldError from '../FieldError';
+import { Card, Field, FieldGrid, SecretField } from '../../../ui/settings';
 import ConnectionTest from './ConnectionTest';
 import SectionHeader from '../../sectionPanel/SectionHeader';
 import { normalizeWebhookUrl } from '../../../utils/webhookUrl';
 import { secretUnreadable } from '../../../utils/secretUnreadable';
 import ConnectionSteps from '../../integrations/ConnectionSteps';
 import { webhookSteps } from './webhookSteps';
+
+const err = (errors) => (errors && errors.length ? errors.join(' ') : undefined);
 
 const RETRIES = [0, 1, 2, 3, 4, 5].map((n) => ({
   value: String(n),
@@ -60,65 +62,66 @@ export default function WebhooksPanel({ settings, updateSetting, fieldErrors = {
           <ConnectionSteps id='sf-steps-webhooks' title={__('How to send entries to a webhook', 'subtleforms')} {...webhookSteps()} />
         </div>
 
-        <div className='sf-settings-field'>
-          <SelectControl
+        <Card title={__('Delivery', 'subtleforms')}>
+          <Field
             label={__('Retry failed deliveries', 'subtleforms')}
-            value={retries}
-            options={RETRIES}
-            onChange={(v) => updateSetting('ext_webhooks_retries', Number(v))}
             help={__(
               'Webhooks are sent in the background, so visitors never wait. When the endpoint is down or answers with an error, SubtleForms tries again with growing gaps. Every attempt is listed in the entry\'s activity log.',
               'subtleforms'
             )}
-          />
-          <FieldError errors={fieldErrors.ext_webhooks_retries} />
-        </div>
-
-        <div className='sf-settings-field'>
-          <div className='sf-ext-inline'>
-            <TextControl
-              label={__('Default signing secret', 'subtleforms')}
-              type='password'
-              autoComplete='off'
-              value={settings.ext_webhooks_signing_secret || ''}
-              onChange={(v) => updateSetting('ext_webhooks_signing_secret', v)}
-              help={secretUnreadable(settings, 'ext_webhooks_signing_secret', 'signing secret') || __(
-                'Used by webhook actions that have HMAC-SHA256 signing on but no secret of their own. The signature is sent in the X-SubtleForms-Signature header as sha256=HMAC of the body.',
-                'subtleforms'
-              )}
+            error={err(fieldErrors.ext_webhooks_retries)}>
+            <SelectControl
+              __nextHasNoMarginBottom
+              value={retries}
+              options={RETRIES}
+              onChange={(v) => updateSetting('ext_webhooks_retries', Number(v))}
             />
-            <Button
-              variant='secondary'
-              size='compact'
-              onClick={() => updateSetting('ext_webhooks_signing_secret', randomSecret())}>
-              {__('Generate', 'subtleforms')}
-            </Button>
-          </div>
-          <FieldError errors={fieldErrors.ext_webhooks_signing_secret} />
-        </div>
+          </Field>
+          <SecretField
+            label={__('Default signing secret', 'subtleforms')}
+            value={settings.ext_webhooks_signing_secret ?? ''}
+            onChange={(v) => updateSetting('ext_webhooks_signing_secret', v)}
+            error={err(fieldErrors.ext_webhooks_signing_secret)}
+            unreadableMessage={secretUnreadable(settings, 'ext_webhooks_signing_secret', 'signing secret')}
+            help={__(
+              'Used by webhook actions that have HMAC-SHA256 signing on but no secret of their own. The signature is sent in the X-SubtleForms-Signature header as sha256=HMAC of the body.',
+              'subtleforms'
+            )}
+            actions={
+              <Button variant='tertiary' onClick={() => updateSetting('ext_webhooks_signing_secret', randomSecret())}>
+                {__('Generate', 'subtleforms')}
+              </Button>
+            }
+          />
+        </Card>
 
-        <div className='sf-settings-field'>
-          <div className='sf-ext-inline'>
-            <TextControl
+        <Card title={__('Test an endpoint', 'subtleforms')}>
+          <FieldGrid>
+            <Field
               label={__('Test an endpoint', 'subtleforms')}
-              type='url'
-              value={testUrl}
-              onChange={setTestUrl}
-              onBlur={() => setTestUrl(normalizeWebhookUrl(testUrl))}
-              placeholder='https://example.com/webhook'
               help={__(
                 'Sends a sample entry to this URL and shows the response. Nothing is saved. The default body contains the form and entry IDs, every answer keyed by field and with its label, and a link to the entry; choose a custom JSON body, method, headers and signing on each webhook action.',
                 'subtleforms'
-              )}
-            />
-            <SelectControl
-              label={__('Method', 'subtleforms')}
-              value={testMethod}
-              options={['POST', 'PUT', 'PATCH'].map((m) => ({ label: m, value: m }))}
-              onChange={setTestMethod}
-            />
-          </div>
-          <div style={{ marginTop: 12 }}>
+              )}>
+              <TextControl
+                __nextHasNoMarginBottom
+                type='url'
+                value={testUrl}
+                onChange={setTestUrl}
+                onBlur={() => setTestUrl(normalizeWebhookUrl(testUrl))}
+                placeholder='https://example.com/webhook'
+              />
+            </Field>
+            <Field label={__('Method', 'subtleforms')}>
+              <SelectControl
+                __nextHasNoMarginBottom
+                value={testMethod}
+                options={['POST', 'PUT', 'PATCH'].map((m) => ({ label: m, value: m }))}
+                onChange={setTestMethod}
+              />
+            </Field>
+          </FieldGrid>
+          <div>
             <ConnectionTest
               path='/webhooks/test'
               addonRoute={false}
@@ -127,7 +130,7 @@ export default function WebhooksPanel({ settings, updateSetting, fieldErrors = {
               getBody={() => ({ url: normalizeWebhookUrl(testUrl), method: testMethod, sign: true })}
             />
           </div>
-        </div>
+        </Card>
       </div>
     </div>
   );

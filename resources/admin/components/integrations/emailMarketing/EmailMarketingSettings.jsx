@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from '@wordpress/element';
+import { InlineNotice } from '../../../ui/settings';
 import { __ } from '@wordpress/i18n';
 import SectionHeader from '../../sectionPanel/SectionHeader';
 import ProBanner from './ProBanner';
@@ -123,9 +124,9 @@ export default function EmailMarketingSettings() {
             )}
           />
           {error && (
-            <p role='alert' className='sf-em-detail__error'>
-              {error}
-            </p>
+            <div className='sf-em-detail__error'>
+              <InlineNotice status='error'>{error}</InlineNotice>
+            </div>
           )}
           <ServiceGrid services={services} enabled={enabled} busy={busy} onOpen={open} onToggle={toggleFromGrid} />
           <ProBanner />

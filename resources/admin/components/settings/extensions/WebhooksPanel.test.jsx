@@ -17,11 +17,11 @@ window.matchMedia =
   window.matchMedia ||
   (() => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }));
 
-function mount() {
+function mount(settings = {}, updateSetting = () => {}) {
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
-  act(() => root.render(withClient(<WebhooksPanel settings={{}} updateSetting={() => {}} />)));
+  act(() => root.render(withClient(<WebhooksPanel settings={settings} updateSetting={updateSetting} />)));
   return { container, unmount: () => act(() => root.unmount()) };
 }
 
@@ -86,6 +86,35 @@ describe('WebhooksPanel header', () => {
     expect(header.querySelector('.sf-section-header__text svg')).toBeNull();
     expect(container.querySelector('.sf-ext-panel__info')).toBeNull();
     expect(container.querySelector('.sf-ext-panel__body').textContent).toContain('The default body contains the form and entry IDs');
+    unmount();
+  });
+});
+
+describe('WebhooksPanel signing secret', () => {
+  const clickButton = (container, label) => act(() => [...container.querySelectorAll('button')].find((b) => b.textContent.trim() === label).click());
+
+  test('a saved secret shows Saved and Replace, never the value', () => {
+    const { container, unmount } = mount({ ext_webhooks_signing_secret: '********' });
+    expect(container.textContent).toContain('Saved');
+    expect(container.textContent).toContain('Replace');
+    expect(container.querySelector('input[type="password"]')).toBeNull();
+    expect(container.innerHTML).not.toContain('********');
+    unmount();
+  });
+
+  test('an empty secret shows Not added yet and Add secret key', () => {
+    const { container, unmount } = mount({ ext_webhooks_signing_secret: '' });
+    expect(container.textContent).toContain('Not added yet');
+    expect(container.textContent).toContain('Add secret key');
+    unmount();
+  });
+
+  test('Generate fills a 40 character hex secret', () => {
+    window.crypto = window.crypto || { getRandomValues: (a) => a.fill(171) };
+    const updateSetting = jest.fn();
+    const { container, unmount } = mount({ ext_webhooks_signing_secret: '' }, updateSetting);
+    clickButton(container, 'Generate');
+    expect(updateSetting).toHaveBeenCalledWith('ext_webhooks_signing_secret', expect.stringMatching(/^[0-9a-f]{40}$/));
     unmount();
   });
 });

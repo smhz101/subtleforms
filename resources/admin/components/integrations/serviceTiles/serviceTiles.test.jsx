@@ -143,7 +143,7 @@ describe('ServiceTileGrid', () => {
 
   test('the switch is named for the service, or by the add-on', async () => {
     await mount(<ServiceTileGrid services={SERVICES.slice(0, 1)} onOpen={() => {}} onToggle={() => {}} toggleLabel={(l) => `Turn on ${l}`} />);
-    expect(container.querySelector('input[type="checkbox"]').getAttribute('aria-label')).toBe('Turn on One');
+    expect(container.querySelector('label[for="' + container.querySelector('input[type="checkbox"]').id + '"]').textContent).toBe('Turn on One');
   });
 });
 
@@ -159,8 +159,8 @@ describe('ServiceDetailHeader', () => {
     expect(container.querySelector('.sf-svc-head__logo .sf-svc-logo').classList.contains('sf-svc-logo--colour')).toBe(true);
     expect(container.querySelector('.sf-svc-head__logo svg').getAttribute('data-size')).toBe('24');
     expect(container.querySelector('h3').textContent).toBe('One');
-    expect(container.querySelector('label[for="sw"]').textContent).toBe('Enabled');
-    await act(async () => container.querySelector('#sw').click());
+    expect(container.querySelector('#sw label').textContent).toBe('Enabled');
+    await act(async () => container.querySelector('#sw input[type="checkbox"]').click());
     expect(onToggle).toHaveBeenCalledWith(false);
   });
 

@@ -108,7 +108,7 @@ describe('the grid', () => {
     await mount();
     ['Mailchimp', 'Brevo', 'Kit', 'MailPoet'].forEach((label, i) => {
       const slug = ['mailchimp', 'brevo', 'kit', 'mailpoet'][i];
-      expect(toggleOf(slug).getAttribute('aria-label')).toBe(`Enable ${label}`);
+      expect(container.querySelector(`label[for="${toggleOf(slug).id}"]`).textContent).toBe(`Enable ${label}`);
       expect(tile(slug).querySelector('.sf-svc-tile__open').contains(toggleOf(slug))).toBe(false);
     });
   });

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "@wordpress/element";
-import { Spinner } from "@wordpress/components";
+import { Spinner } from "../../../ui/loading";
+import { InlineNotice } from "../../../ui/settings";
 import { __ } from "@wordpress/i18n";
 import SectionHeader from "../../sectionPanel/SectionHeader";
 import ServiceTileGrid from "../serviceTiles/ServiceTileGrid";
@@ -92,16 +93,16 @@ function CrmServiceDetail({ service, onBack, onToggle, enabled }) {
       />
 
       {error && (
-        <p role="alert" className="sf-em-detail__error">
-          {error}
-        </p>
+        <div className="sf-em-detail__error">
+          <InlineNotice status="error">{error}</InlineNotice>
+        </div>
       )}
 
       <div className="sf-em-detail__body">
-        {loadError && <p className="sf-em-card__error">{loadError}</p>}
+        {loadError && <InlineNotice status="error">{loadError}</InlineNotice>}
         {!loadError && !connection && (
           <p role="status" className="sf-em-card__loading">
-            <Spinner /> {__("Loading…", "subtleforms")}
+            <Spinner size="small" /> {__("Loading…", "subtleforms")}
           </p>
         )}
         {connection && Settings && (
@@ -235,9 +236,9 @@ export default function CrmSettings() {
         }
       />
       {error && (
-        <p role="alert" className="sf-em-detail__error">
-          {error}
-        </p>
+        <div className="sf-em-detail__error">
+          <InlineNotice status="error">{error}</InlineNotice>
+        </div>
       )}
       <ServiceTileGrid
         services={items}
