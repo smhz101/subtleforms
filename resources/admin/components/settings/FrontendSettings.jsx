@@ -1,6 +1,10 @@
-import { TextControl, ToggleControl } from '../../ui/controls';
+import { TextControl } from '../../ui/controls';
+import { Card, Field, FieldGrid, SwitchRow } from '../../ui/settings';
 import { __ } from '@wordpress/i18n';
 import FieldError from './FieldError';
+
+const err = ( errors ) =>
+	errors && errors.length ? errors.join( ' ' ) : undefined;
 
 /**
  * Frontend Settings Tab
@@ -18,96 +22,109 @@ export default function FrontendSettings( {
 	fieldErrors = {},
 } ) {
 	return (
-		<div className="sf-settings-section">
-			<div>
-				<TextControl
-					label={ __( 'Success Message', 'subtleforms' ) }
-					value={ settings.success_message }
-					onChange={ ( value ) =>
-						updateSetting( 'success_message', value )
-					}
-					help={ __(
-						'Message shown after successful submission',
-						'subtleforms'
-					) }
-				/>
-				<FieldError errors={ fieldErrors.success_message } />
-			</div>
-
-			<div>
-				<TextControl
-					label={ __( 'Error Message', 'subtleforms' ) }
-					value={ settings.error_message }
-					onChange={ ( value ) =>
-						updateSetting( 'error_message', value )
-					}
-					help={ __(
-						'Generic error message shown on submission failure',
-						'subtleforms'
-					) }
-				/>
-				<FieldError errors={ fieldErrors.error_message } />
-			</div>
-
-			<div>
-				<TextControl
-					label={ __(
-						'Redirect After Submit (URL)',
-						'subtleforms'
-					) }
-					value={ settings.redirect_after_submit }
-					onChange={ ( value ) =>
-						updateSetting( 'redirect_after_submit', value )
-					}
-					help={ __(
-						'Optional URL to redirect after submission (leave empty to show message)',
-						'subtleforms'
-					) }
-					placeholder="https://example.com/thank-you"
-				/>
-				<FieldError errors={ fieldErrors.redirect_after_submit } />
-			</div>
-
-			<div>
-				<ToggleControl
-					label={ __(
-						'Enable Submission Limit',
-						'subtleforms'
-					) }
-					checked={ settings.submission_limit_enabled }
-					onChange={ ( value ) =>
-						updateSetting( 'submission_limit_enabled', value )
-					}
-					help={ __(
-						'Limit submissions per user/IP address',
-						'subtleforms'
-					) }
-				/>
-				<FieldError errors={ fieldErrors.submission_limit_enabled } />
-			</div>
-
-			{ settings.submission_limit_enabled && (
-				<div>
-					<TextControl
-						label={ __(
-							'Maximum Submissions',
-							'subtleforms'
-						) }
-						type="number"
-						value={ String( settings.submission_limit ) }
-						onChange={ ( value ) =>
-							updateSetting( 'submission_limit', value )
-						}
-						min="1"
-						max="100"
+		<>
+			<Card title={ __( 'Messages', 'subtleforms' ) }>
+				<FieldGrid>
+					<Field
+						label={ __( 'Success Message', 'subtleforms' ) }
 						help={ __(
-							'Maximum number of submissions allowed per user',
+							'Message shown after successful submission',
 							'subtleforms'
 						) }
+						error={ err( fieldErrors.success_message ) }
+					>
+						<TextControl
+							__nextHasNoMarginBottom
+							value={ settings.success_message }
+							onChange={ ( value ) =>
+								updateSetting( 'success_message', value )
+							}
+						/>
+					</Field>
+					<Field
+						label={ __( 'Error Message', 'subtleforms' ) }
+						help={ __(
+							'Generic error message shown on submission failure',
+							'subtleforms'
+						) }
+						error={ err( fieldErrors.error_message ) }
+					>
+						<TextControl
+							__nextHasNoMarginBottom
+							value={ settings.error_message }
+							onChange={ ( value ) =>
+								updateSetting( 'error_message', value )
+							}
+						/>
+					</Field>
+				</FieldGrid>
+			</Card>
+
+			<Card title={ __( 'After submit', 'subtleforms' ) }>
+				<FieldGrid>
+					<Field
+						wide
+						label={ __(
+							'Redirect After Submit (URL)',
+							'subtleforms'
+						) }
+						help={ __(
+							'Optional URL to redirect after submission (leave empty to show message)',
+							'subtleforms'
+						) }
+						error={ err( fieldErrors.redirect_after_submit ) }
+					>
+						<TextControl
+							__nextHasNoMarginBottom
+							value={ settings.redirect_after_submit }
+							onChange={ ( value ) =>
+								updateSetting( 'redirect_after_submit', value )
+							}
+							placeholder="https://example.com/thank-you"
+						/>
+					</Field>
+				</FieldGrid>
+			</Card>
+
+			<Card title={ __( 'Submission limit', 'subtleforms' ) }>
+				<div>
+					<SwitchRow
+						label={ __( 'Enable Submission Limit', 'subtleforms' ) }
+						help={ __(
+							'Limit submissions per user/IP address',
+							'subtleforms'
+						) }
+						checked={ settings.submission_limit_enabled }
+						onChange={ ( value ) =>
+							updateSetting( 'submission_limit_enabled', value )
+						}
 					/>
-					<FieldError errors={ fieldErrors.submission_limit } />
+					<FieldError errors={ fieldErrors.submission_limit_enabled } />
 				</div>
-			) }
-		</div>
+				{ settings.submission_limit_enabled && (
+					<FieldGrid>
+						<Field
+							label={ __( 'Maximum Submissions', 'subtleforms' ) }
+							help={ __(
+								'Maximum number of submissions allowed per user',
+								'subtleforms'
+							) }
+							error={ err( fieldErrors.submission_limit ) }
+						>
+							<TextControl
+								__nextHasNoMarginBottom
+								type="number"
+								value={ String( settings.submission_limit ) }
+								onChange={ ( value ) =>
+									updateSetting( 'submission_limit', value )
+								}
+								min="1"
+								max="100"
+							/>
+						</Field>
+					</FieldGrid>
+				) }
+			</Card>
+		</>
 	);
 }
