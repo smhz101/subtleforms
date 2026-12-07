@@ -1,10 +1,11 @@
 import { Button } from '../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
 
-/** Previous and Next under a log table. */
+/** Previous and Next under a log table. Hidden when there is one page or none. */
 export default function Pager({ page, pages, setPage }) {
+  if (pages <= 1) return null;
   return (
-    <footer className='sf-panel__footer sf-logs__pager'>
+    <nav className='sf-logs__pager' aria-label={__('Pagination', 'subtleforms')}>
       <Button variant='secondary' disabled={page <= 1} onClick={() => setPage((n) => n - 1)}>
         {__('Previous', 'subtleforms')}
       </Button>
@@ -19,6 +20,6 @@ export default function Pager({ page, pages, setPage }) {
       <Button variant='secondary' disabled={page >= pages} onClick={() => setPage((n) => n + 1)}>
         {__('Next', 'subtleforms')}
       </Button>
-    </footer>
+    </nav>
   );
 }

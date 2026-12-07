@@ -307,7 +307,7 @@ test.describe('Submissions: the footer sits on the bottom edge of the list pane'
   });
 });
 
-test('Logs filters stay on one line and fit at 390px', async ({ page }) => {
+test('Logs filters sit side by side, stack at 390px and fit', async ({ page }) => {
   await loginPage(page);
   for (const width of [1280, 782, 390]) {
     await page.setViewportSize({ width, height: 900 });
@@ -327,8 +327,7 @@ test('Logs filters stay on one line and fit at 390px', async ({ page }) => {
       };
     });
     expect(box.display).toBe('flex');
-    expect(box.wrap).toBe('nowrap');
-    expect(box.oneLine).toBe(true);
+    expect(box.oneLine).toBe(width > 480);
     expect(box.fits).toBe(true);
     expect(box.pageScrollsX).toBe(false);
     await page.screenshot({ path: path.join(SHOTS, `logs-filters-${width}.png`) });

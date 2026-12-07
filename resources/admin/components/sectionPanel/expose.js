@@ -1,6 +1,7 @@
 import '../../../shared/extend';
 import SectionPanel from './SectionPanel';
 import SectionHeader from './SectionHeader';
+import SectionTabs from '../../ui/navigation/SectionTabs';
 
 /**
  * Put the section panel and the section header on the public extension object
@@ -15,6 +16,7 @@ export function exposeSectionPanel(target = typeof window !== 'undefined' ? wind
   if (target) {
     target.SectionPanel = SectionPanel;
     target.SectionHeader = SectionHeader;
+    target.SectionTabs = SectionTabs;
   }
   return target;
 }
