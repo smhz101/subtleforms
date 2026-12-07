@@ -6,9 +6,6 @@ export default function Pager({ page, pages, setPage }) {
   if (pages <= 1) return null;
   return (
     <nav className='sf-logs__pager' aria-label={__('Pagination', 'subtleforms')}>
-      <Button variant='secondary' disabled={page <= 1} onClick={() => setPage((n) => n - 1)}>
-        {__('Previous', 'subtleforms')}
-      </Button>
       <span className='sf-logs__page'>
         {sprintf(
           /* translators: 1: current page, 2: page count */
@@ -17,9 +14,14 @@ export default function Pager({ page, pages, setPage }) {
           pages
         )}
       </span>
-      <Button variant='secondary' disabled={page >= pages} onClick={() => setPage((n) => n + 1)}>
-        {__('Next', 'subtleforms')}
-      </Button>
+      <div className='sf-logs__pager-buttons'>
+        <Button variant='secondary' disabled={page <= 1} onClick={() => setPage((n) => n - 1)}>
+          {__('Previous', 'subtleforms')}
+        </Button>
+        <Button variant='secondary' disabled={page >= pages} onClick={() => setPage((n) => n + 1)}>
+          {__('Next', 'subtleforms')}
+        </Button>
+      </div>
     </nav>
   );
 }

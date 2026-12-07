@@ -4,6 +4,7 @@ import { __ } from '@wordpress/i18n';
 import { useLogList } from '../../data/queries/tools';
 import { formOptionLabel } from '../../utils/toolLabels';
 import { DataTable, StatusBadge } from '../../ui/data';
+import { Card } from '../../ui/settings';
 import { EmptyState } from '../../ui/loading';
 import Pager from './Pager';
 import LogDetail, { levelLabel } from './LogDetail';
@@ -16,8 +17,10 @@ const TONES = { error: 'danger', warning: 'warning', info: 'info' };
  * @param {Object} props
  * @param {string} props.kind  'activity' or 'webhook'.
  * @param {Array}  props.forms Forms for the Form filter.
+ * @param {string} props.title Card title.
+ * @param {string} props.description Card description.
  */
-export default function LogList({ kind, forms }) {
+export default function LogList({ kind, forms, title, description }) {
   const [page, setPage] = useState(1);
   const [level, setLevel] = useState('');
   const [formId, setFormId] = useState('');
@@ -57,7 +60,7 @@ export default function LogList({ kind, forms }) {
     },
   ];
 
-  const toolbar = (
+  const filters = (
     <div className='sf-logs__filters'>
       <SelectControl
         label={__('Level', 'subtleforms')}
@@ -91,10 +94,9 @@ export default function LogList({ kind, forms }) {
   );
 
   return (
-    <>
+    <Card className='sf-logs-card' title={title} description={description} actions={filters}>
       <DataTable
-        caption={kind === 'webhook' ? __('Webhooks', 'subtleforms') : __('Activity', 'subtleforms')}
-        toolbar={toolbar}
+        caption={title}
         columns={columns}
         rows={rows}
         loading={isPending}
@@ -103,6 +105,6 @@ export default function LogList({ kind, forms }) {
       />
       <Pager page={page} pages={pages} setPage={setPage} />
       {open && <LogDetail row={open} onClose={() => setOpen(null)} />}
-    </>
+    </Card>
   );
 }

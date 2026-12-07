@@ -2,7 +2,7 @@ import { useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { useToolsForms } from '../../data/queries/tools';
 import { getSlotItems } from '../../../shared/extend';
-import SectionPanel from '../sectionPanel/SectionPanel';
+import { SectionTabs } from '../../ui/navigation';
 import { Card } from '../../ui/settings';
 import LogList from './LogList';
 import ApiLog from './ApiLog';
@@ -46,7 +46,7 @@ export function logSectionIds() {
 /**
  * Settings > Logs: Activity, Webhooks and API, and the sections add-ons
  * register in the `settings.logs` slot (SubtleForms Pro adds Integrations).
- * Each section is a card with its title and description, then its table.
+ * Each section is a tab with one card: filters, the table and the pages.
  */
 export default function LogsPanel() {
   const { data: forms = [] } = useToolsForms();
@@ -60,9 +60,11 @@ export default function LogsPanel() {
       status: null,
       order: item.order,
       render: () => (
-        <Card className='sf-logs-card' title={item.label()} description={item.description()}>
-          {item.id === 'api' ? <ApiLog /> : <LogList kind={item.id === 'webhooks' ? 'webhook' : 'activity'} forms={forms} />}
-        </Card>
+        item.id === 'api' ? (
+          <ApiLog title={item.label()} description={item.description()} />
+        ) : (
+          <LogList kind={item.id === 'webhooks' ? 'webhook' : 'activity'} forms={forms} title={item.label()} description={item.description()} />
+        )
       ),
     }));
     const extra = addOns
@@ -86,5 +88,5 @@ export default function LogsPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [forms, addOns.length]);
 
-  return <SectionPanel sections={sections} urlParam='section' label={__('Logs', 'subtleforms')} />;
+  return <SectionTabs items={sections} urlParam='section' label={__('Logs', 'subtleforms')} />;
 }

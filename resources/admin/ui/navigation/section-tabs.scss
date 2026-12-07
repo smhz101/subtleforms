@@ -8,7 +8,7 @@
 
   &__list {
     display: flex;
-    gap: 24px;
+    gap: 20px;
     box-shadow: inset 0 -1px 0 var(--sf-border);
     overflow-x: auto;
     overflow-y: hidden;
@@ -20,7 +20,7 @@
   &__tab {
     flex: none;
     margin: 0;
-    padding: 10px 0 12px;
+    padding: 10px 4px 12px;
     border: 0;
     border-radius: 0;
     background: none;
@@ -39,10 +39,11 @@
       box-shadow: inset 0 -2px 0 var(--sf-brand);
     }
 
-    &:focus-visible {
-      outline: 2px solid var(--sf-brand);
-      outline-offset: -2px;
-    }
+    // The admin focus ring sits outside the box and the row clips it, so
+    // it is drawn inside; the global rule is !important, so this one is too.
+    &#{&}:focus-visible { outline-offset: -2px !important; }
+
+    &#{&}.is-active:focus-visible { box-shadow: inset 0 -2px 0 var(--sf-brand) !important; }
   }
 
   &__panel { min-width: 0; }

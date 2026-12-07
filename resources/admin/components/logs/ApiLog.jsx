@@ -2,12 +2,13 @@ import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { useApiLog } from '../../data/queries/tools';
 import { DataTable } from '../../ui/data';
+import { Card } from '../../ui/settings';
 import { EmptyState } from '../../ui/loading';
 import Pager from './Pager';
 import LogDetail from './LogDetail';
 
 /** The API log: REST calls to SubtleForms from the last 30 days. */
-export default function ApiLog() {
+export default function ApiLog({ title, description }) {
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(null);
   const { data, isPending } = useApiLog(page);
@@ -25,9 +26,9 @@ export default function ApiLog() {
   ];
 
   return (
-    <>
+    <Card className='sf-logs-card' title={title} description={description}>
       <DataTable
-        caption={__('API', 'subtleforms')}
+        caption={title}
         columns={columns}
         rows={rows}
         loading={isPending}
@@ -36,6 +37,6 @@ export default function ApiLog() {
       />
       <Pager page={page} pages={pages} setPage={setPage} />
       {open && <LogDetail row={open} api onClose={() => setOpen(null)} />}
-    </>
+    </Card>
   );
 }

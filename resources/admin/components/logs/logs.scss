@@ -25,20 +25,53 @@
   color: var(--sf-text-muted);
 }
 
-// Level and form selects side by side above the table, stacked on a phone.
+// The table runs edge to edge in the card: header row on the light band,
+// thin rules between rows, no inner border or radius.
+.sf-logs-card {
+  --sf-data-table-min: 720px;
+
+  .sf-data-table-kit__table {
+    th {
+      padding: 10px 24px;
+      background: var(--sf-bg-subtle);
+      border-bottom: 1px solid var(--sf-border);
+    }
+
+    td { padding: 14px 24px; }
+  }
+
+  // The filters sit on the right of the header and wrap under the title.
+  .sf-card__header { align-items: flex-end; }
+}
+
+// Level and form selects side by side in the card header, stacked on a phone.
 .sf-logs__filters {
   display: flex;
+  align-items: flex-end;
   gap: 12px;
-  width: 100%;
+
+  // Labels read like the other Settings fields: sentence case, 13px, semibold.
+  // The doubled class outranks the component's own styles.
+  &#{&} .components-base-control__label,
+  &#{&} .components-input-control__label.components-text {
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
+    text-transform: none;
+    color: var(--sf-text);
+  }
 
   .components-base-control {
-    flex: 0 1 220px;
+    flex: 0 1 200px;
     min-width: 0;
     margin: 0;
   }
 
   @media (max-width: 480px) {
     flex-direction: column;
+    align-items: stretch;
+    width: 100%;
 
     .components-base-control { flex: 1 1 auto; }
   }
@@ -50,7 +83,13 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 24px;
-  border-top: 1px solid var(--sf-border-subtle);
+  border-top: 1px solid var(--sf-border);
+  flex-wrap: wrap;
+}
+
+.sf-logs__pager-buttons {
+  display: flex;
+  gap: 8px;
 }
 
 // A form name wraps on spaces, never inside a word.
