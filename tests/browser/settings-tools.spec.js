@@ -7,8 +7,14 @@ const { test, expect } = require('@playwright/test');
 const { loginPage } = require('./helpers');
 
 const TOOLS = '/wp-admin/admin.php?page=subtleforms-settings#tab=tools';
-const shot = (page, name) =>
-  process.env.SF_SHOTS ? page.screenshot({ path: `${process.env.SF_SHOTS}/${name}.png`, fullPage: true }) : null;
+// The admin screen scrolls inside its own frame, so a tall viewport shows the whole tab.
+const shot = async (page, name) => {
+  if (!process.env.SF_SHOTS) return;
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: size.width, height: size.width > 800 ? 1800 : 2600 });
+  await page.screenshot({ path: `${process.env.SF_SHOTS}/${name}.png` });
+  await page.setViewportSize(size);
+};
 const json = (route, data, status = 200) =>
   route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ success: true, data }) });
 
@@ -98,7 +104,7 @@ test.describe('Settings Tools', () => {
     await routeForms(page);
     await open(page, 'Transfer');
     const list = page.locator('.sf-tools__list');
-    await expect(page.getByText(/^Fixture form 1 \(/)).toBeVisible();
+    await expect(list.getByText(/^Fixture form 1 \(/)).toBeVisible();
     const m = await list.evaluate((el) => ({ sh: el.scrollHeight, ch: el.clientHeight }));
     expect(m.sh).toBeGreaterThan(m.ch);
     expect(m.ch).toBeLessThanOrEqual(300);
@@ -167,6 +173,24 @@ test.describe('Settings Tools', () => {
     await shot(page, 'migrate-1440');
     await page.setViewportSize({ width: 390, height: 844 });
     await shot(page, 'migrate-390');
+  });
+
+  test('Migrate: a long forms list scrolls inside its own area', async ({ page }) => {
+    await page.route(/tools\/migrate\/sources(\?|$)/, (route) => json(route, SOURCES));
+    await page.route(/tools\/migrate\/sources\/(\w+)\/forms/, (route) =>
+      json(route, Array.from({ length: 32 }, (_, i) => ({ id: String(i + 1), title: `CF7 form ${i + 1}`, fields: 3 + (i % 9), entries: 0, imported: i < 3 ? [{ id: 1 }] : [] })))
+    );
+    await open(page, 'Migrate');
+    const list = page.locator('.sf-import__list');
+    await expect(list.getByText('CF7 form 1', { exact: true })).toBeVisible();
+    const m = await list.evaluate((el) => ({ sh: el.scrollHeight, ch: el.clientHeight }));
+    expect(m.sh).toBeGreaterThan(m.ch);
+    expect(m.ch).toBeLessThanOrEqual(300);
+    await page.getByText('Select all', { exact: true }).click();
+    await expect(page.getByText('32 of 32 ticked')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Import 32 forms' })).toBeEnabled();
+    await list.evaluate((el) => (el.scrollTop = 200));
+    await shot(page, 'migrate-1440-cf7-scrolled');
   });
 
   test('Migrate: a dropped export file shows the preview, a .txt shows the error', async ({ page }) => {

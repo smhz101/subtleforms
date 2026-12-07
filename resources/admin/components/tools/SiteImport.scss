@@ -101,7 +101,7 @@
 			grid-column: 2 / -1;
 		}
 
-		.sf-import__form-meta:first-of-type {
+		.sf-import__form-title + .sf-import__form-meta {
 			grid-column: 2;
 		}
 	}
@@ -253,4 +253,11 @@
 
 .sf-import__hint {
 	margin: 0;
+}
+
+// Idle: the status stays mounted for screen readers but takes no room.
+.sf-import__status:has(.sf-progress__label:empty) {
+	height: 0;
+	margin-top: -20px;
+	overflow: hidden;
 }
