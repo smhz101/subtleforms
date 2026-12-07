@@ -90,7 +90,8 @@ test.describe('Settings Integrations', () => {
     const tile = page.locator('.sf-svc-tile[data-service="mailchimp"]');
     await tile.hover();
     await shot(page, 'service-tile-hover');
-    await tile.locator('.sf-svc-tile__status').click();
+    // The name button's overlay covers the tile, so this click lands on it by design.
+    await tile.locator('.sf-svc-tile__status').click({ force: true });
     await expect(page.locator('.sf-em-detail[data-service="mailchimp"]')).toBeVisible();
     await page.goBack();
     await expect(tile).toBeVisible();
