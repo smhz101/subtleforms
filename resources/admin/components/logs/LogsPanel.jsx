@@ -3,7 +3,7 @@ import { __ } from '@wordpress/i18n';
 import { useToolsForms } from '../../data/queries/tools';
 import { getSlotItems } from '../../../shared/extend';
 import SectionPanel from '../sectionPanel/SectionPanel';
-import SectionHeader from '../sectionPanel/SectionHeader';
+import { Card } from '../../ui/settings';
 import LogList from './LogList';
 import ApiLog from './ApiLog';
 import './logs.scss';
@@ -46,7 +46,7 @@ export function logSectionIds() {
 /**
  * Settings > Logs: Activity, Webhooks and API, and the sections add-ons
  * register in the `settings.logs` slot (SubtleForms Pro adds Integrations).
- * Each section has the standard header, then its table.
+ * Each section is a card with its title and description, then its table.
  */
 export default function LogsPanel() {
   const { data: forms = [] } = useToolsForms();
@@ -59,17 +59,11 @@ export default function LogsPanel() {
       label: item.label(),
       status: null,
       order: item.order,
-      render: () =>
-        item.id === 'api' ? (
-          <ApiLog title={item.label()} description={item.description()} />
-        ) : (
-          <LogList
-            kind={item.id === 'webhooks' ? 'webhook' : 'activity'}
-            forms={forms}
-            title={item.label()}
-            description={item.description()}
-          />
-        ),
+      render: () => (
+        <Card className='sf-logs-card' title={item.label()} description={item.description()}>
+          {item.id === 'api' ? <ApiLog /> : <LogList kind={item.id === 'webhooks' ? 'webhook' : 'activity'} forms={forms} />}
+        </Card>
+      ),
     }));
     const extra = addOns
       .filter((item) => !BUILT_IN_LOGS.some((b) => b.id === item.id))
@@ -81,10 +75,9 @@ export default function LogsPanel() {
           status: null,
           order: 100 + (item.order ?? 100) + index / 100,
           render: () => (
-            <>
-              <SectionHeader title={item.title || item.label || item.id} description={item.description} />
+            <Card className='sf-logs-card' title={item.title || item.label || item.id} description={item.description}>
               <Body />
-            </>
+            </Card>
           ),
         };
       });

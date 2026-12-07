@@ -50,6 +50,16 @@ function Opener({ label, render }) {
   );
 }
 
+const LOG_COLUMNS = [
+  { key: 'when', label: 'When', width: '176px' },
+  { key: 'level', label: 'Level', width: '120px', render: (row) => <kit.StatusBadge narrow tone={row.level === 'error' ? 'danger' : 'info'}>{row.level}</kit.StatusBadge> },
+  { key: 'message', label: 'What happened' },
+];
+const LOG_ROWS = [
+  { id: 1, when: '2026-12-01 08:00', level: 'info', message: 'Entry sent' },
+  { id: 2, when: '2026-12-01 08:05', level: 'error', message: LONG },
+];
+
 const COLUMNS = [
   { key: 'name', title: 'Name' },
   { key: 'form', title: LONG },
@@ -285,5 +295,31 @@ export const SECTIONS = {
       ['error', <kit.InlineNotice status='error'>Failed to send test email.</kit.InlineNotice>],
       ['with actions', <kit.InlineNotice status='info' title='Heads up' actions={<kit.Button variant='secondary'>Learn more</kit.Button>}>Something to know.</kit.InlineNotice>],
       ['long text', <kit.InlineNotice status='warning'>{LONG}</kit.InlineNotice>],
+    ]),
+  DataTable: () =>
+    states([
+      ['default', <kit.DataTable caption='Log' columns={LOG_COLUMNS} rows={LOG_ROWS} onRowClick={NOOP} />],
+      ['loading', <kit.DataTable caption='Log' columns={LOG_COLUMNS} loading />],
+      ['empty', <kit.DataTable caption='Log' columns={LOG_COLUMNS} rows={[]} empty={<kit.EmptyState title='Nothing here yet.' />} />],
+      ['long text', <kit.DataTable caption='Log' columns={LOG_COLUMNS} rows={[{ id: 1, when: '2026-12-01 08:00', level: 'error', message: LONG.repeat(3) }]} onRowClick={NOOP} />],
+    ]),
+  StatusBadge: () =>
+    states([
+      ['default', <kit.StatusBadge>Neutral</kit.StatusBadge>],
+      ['tones', <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{['info', 'success', 'warning', 'danger'].map((tone) => <kit.StatusBadge key={tone} tone={tone}>{tone}</kit.StatusBadge>)}</div>],
+      ['narrow side by side', <div style={{ display: 'flex', gap: 8 }}><kit.StatusBadge narrow tone='info'>Info</kit.StatusBadge><kit.StatusBadge narrow tone='warning'>Warning</kit.StatusBadge><kit.StatusBadge narrow tone='danger'>Error</kit.StatusBadge></div>],
+      ['long text', <kit.StatusBadge>{LONG}</kit.StatusBadge>],
+    ]),
+  KeyValueList: () =>
+    states([
+      ['default', <kit.KeyValueList items={[{ label: 'When', value: '2026-12-01 08:00' }, { label: 'Level', value: 'Error' }]} />],
+      ['empty', <kit.KeyValueList items={[{ label: 'When', value: '' }]} />],
+      ['long text', <kit.KeyValueList items={[{ label: LONG, value: LONG.repeat(3) }]} />],
+    ]),
+  CodeBlock: () =>
+    states([
+      ['default', <kit.CodeBlock label='Response' code={'{"ok": true}'} />],
+      ['empty', <kit.CodeBlock label='Response' code='' />],
+      ['long text', <kit.CodeBlock label='Error' code={Array.from({ length: 30 }, (_, i) => `line ${i + 1} ${LONG}`).join('\n')} />],
     ]),
 };

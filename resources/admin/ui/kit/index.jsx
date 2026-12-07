@@ -10,7 +10,7 @@ import { SearchControl } from '@wordpress/components';
 import { Button, SelectControl } from '../controls';
 import { __ } from '@wordpress/i18n';
 import clsx from 'clsx';
-import DataTable, { BulkBar, FullPagination } from '../../components/DataTable';
+import ListDataTable, { BulkBar, FullPagination } from '../../components/DataTable';
 import IconAction from '../../components/IconAction';
 import ActionBar from '../../components/ActionBar';
 import Icon from '../Icon';
@@ -19,6 +19,7 @@ import { timeAgo, siteDateTitle } from '../../utils/formatDate';
 export { BulkBar, IconAction };
 export * from '../controls';
 export { Card, Field, FieldGrid, SwitchRow, AdvancedCard, DangerZone, InlineNotice } from '../settings';
+export { DataTable, StatusBadge, KeyValueList, CodeBlock } from '../data';
 export { Modal, ConfirmModal, useConfirm } from '../modals';
 export { useNotices } from '../feedback';
 export { default as ReviewPrompt } from '../ReviewPrompt';
@@ -64,7 +65,7 @@ export function ListTable({
         className
       )}>
       {notice}
-      <DataTable
+      <ListDataTable
         {...rest}
         columns={cols}
         data={data}
