@@ -69,21 +69,43 @@ test.describe('Settings Integrations', () => {
 
   test('the signing secret opens empty, Cancel restores it, and no value is in the page', async ({ page }) => {
     await open(page);
-    await expect(page.getByText('Saved', { exact: true })).toBeVisible();
-    await expect(page.locator('input[type="password"]')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Replace' }).focus();
-    await shot(page, 'secret-focus');
-    await page.getByRole('button', { name: 'Replace' }).click();
-    const input = page.locator('input[type="password"]');
-    await expect(input).toHaveValue('');
-    for (const [attr, value] of [['autocomplete', 'new-password'], ['data-1p-ignore', 'true'], ['data-lpignore', 'true'], ['data-bwignore', 'true'], ['data-form-type', 'other']]) {
-      await expect(input).toHaveAttribute(attr, value);
+    // A site that has no secret yet gets a throwaway one for this test, removed at the end.
+    const added = (await page.getByText('Saved', { exact: true }).count()) === 0;
+    try {
+      if (added) {
+        await page.getByRole('button', { name: 'Add secret key' }).click();
+        await page.locator('input[type="password"]').fill(['sf', 'test', String(Date.now())].join('-'));
+        await save(page).click();
+        await expect(page.locator('#sf-main').getByText(/Settings (updated|saved)/)).toBeVisible();
+        await open(page);
+      }
+      await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+      await expect(page.locator('input[type="password"]')).toHaveCount(0);
+      await page.getByRole('button', { name: 'Replace' }).focus();
+      await shot(page, 'secret-focus');
+      await page.getByRole('button', { name: 'Replace' }).click();
+      const input = page.locator('input[type="password"]');
+      await expect(input).toHaveValue('');
+      for (const [attr, value] of [['autocomplete', 'new-password'], ['data-1p-ignore', 'true'], ['data-lpignore', 'true'], ['data-bwignore', 'true'], ['data-form-type', 'other']]) {
+        await expect(input).toHaveAttribute(attr, value);
+      }
+      await shot(page, 'secret-open');
+      await page.getByRole('button', { name: 'Cancel' }).click();
+      await expect(page.locator('input[type="password"]')).toHaveCount(0);
+      await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+      await expect(save(page)).toBeDisabled();
+    } finally {
+      if (added) {
+        await open(page);
+        const remove = page.getByRole('button', { name: 'Remove' });
+        if (await remove.count()) {
+          await remove.click();
+          await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
+          await save(page).click();
+          await expect(page.locator('#sf-main').getByText(/Settings (updated|saved)/)).toBeVisible();
+        }
+      }
     }
-    await shot(page, 'secret-open');
-    await page.getByRole('button', { name: 'Cancel' }).click();
-    await expect(page.locator('input[type="password"]')).toHaveCount(0);
-    await expect(page.getByText('Saved', { exact: true })).toBeVisible();
-    await expect(save(page)).toBeDisabled();
   });
 
   test('Send test request shows the result in a notice', async ({ page }) => {
