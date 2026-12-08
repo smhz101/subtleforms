@@ -73,7 +73,8 @@ test('theme form preview matches the live page and a palette pick and radius sta
   const panel = page.locator('.sf-appearance-panel');
   await panel.getByRole('button', { name: 'Colours', exact: true }).click();
   await panel.locator('.sf-color-token__toggle[aria-label^="Label:"]').click();
-  await page.locator('.components-popover button:has-text("Accent 3"), .components-popover [aria-label="Accent 3"]').first().click();
+  // The default theme names its accent "Accent 3" (Twenty Twenty-Five) or "Accent" (Ipsum, WordPress 7.2).
+  await page.locator('.components-popover').getByRole('option', { name: /^Accent( 3)?$/ }).click();
   await page.keyboard.press('Escape');
   await panel.getByRole('button', { name: 'Buttons', exact: true }).click();
   const radius = panel.getByLabel('Button radius');
