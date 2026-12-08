@@ -18,5 +18,6 @@ export { default as ReviewPrompt } from './ReviewPrompt';
 export { default as ErrorState } from './ErrorState';
 export { default as TokenSelect } from './TokenSelect';
 export * from './settings';
+export * from './inputs';
 export * from './data';
 export * from './navigation';

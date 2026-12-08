@@ -12,10 +12,10 @@
  * whether to import it again as a copy.
  */
 import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
-import { Spinner } from '@wordpress/components';
 import { Button } from '../../ui/controls';
+import { Card, InlineNotice, ProgressBar, RadioCards } from '../../ui';
+import { Spinner } from '../../ui/loading';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import clsx from 'clsx';
 import { apiGet, apiPost } from '../../utils/api';
 import './SiteImport.scss';
 
@@ -275,46 +275,42 @@ export default function SiteImport() {
 
   if ( sources === null ) {
     return (
-      <section className='sf-panel sf-import'>
+      <Card className='sf-import'>
         <div className='sf-tools__loading'><Spinner /></div>
-      </section>
+      </Card>
     );
   }
 
   const found = sources.filter( ( item ) => item.count > 0 );
 
   return (
-    <section className='sf-panel sf-import' aria-labelledby='sf-import-title'>
-      <header className='sf-panel__header'>
-        <div>
-          <h2 className='sf-panel__title' id='sf-import-title'>{ __( 'From this site', 'subtleforms' ) }</h2>
-          <p className='sf-panel__subtitle'>{ __( 'Copy forms you made with Contact Form 7, Gravity Forms, Fluent Forms, WPForms or Ninja Forms. The other plugin does not need to be active.', 'subtleforms' ) }</p>
-        </div>
-      </header>
-      <div className='sf-panel__body'>
-        <p className='sf-import__promise'>
+    <Card
+      className='sf-import'
+      titleId='sf-import-title'
+      title={ __( 'From this site', 'subtleforms' ) }
+      description={ __( 'Copy forms you made with Contact Form 7, Gravity Forms, Fluent Forms, WPForms or Ninja Forms. The other plugin does not need to be active.', 'subtleforms' ) }>
+      <div className='sf-import__main'>
+        <InlineNotice status='info' className='sf-import__promise'>
           { __( 'Forms are copied as drafts with their fields, required rules, choices, email notifications and thank-you message. Payment settings are not imported, no emails are sent, and your original forms are not changed. Entries are copied only if you tick the box below.', 'subtleforms' ) }
-        </p>
+        </InlineNotice>
 
-        { error && <p className='sf-import__error' role='alert'>{ error }</p> }
+        { error && <InlineNotice status='error' className='sf-import__error'>{ error }</InlineNotice> }
 
         { found.length === 0 ? (
           <p className='sf-tools__empty'>{ __( 'No Contact Form 7, Gravity Forms, Fluent Forms, WPForms or Ninja Forms forms were found on this site.', 'subtleforms' ) }</p>
         ) : (
-          <fieldset className='sf-import__sources'>
-            <legend>{ __( 'Plugin', 'subtleforms' ) }</legend>
-            { sources.map( ( item ) => (
-              <label key={ item.id } className={ clsx( 'sf-import__source', { 'is-active': item.id === sourceId, 'is-empty': item.count === 0 } ) }>
-                <input
-                  type='radio'
-                  name='sf-import-source'
-                  value={ item.id }
-                  checked={ item.id === sourceId }
-                  disabled={ item.count === 0 || busy }
-                  onChange={ () => { setSourceId( item.id ); } }
-                />
-                <span className='sf-import__source-name'>{ item.label }</span>
-                <span className='sf-import__source-meta'>
+          <RadioCards
+            name='sf-import-source'
+            className='sf-import__sources'
+            label={ __( 'Plugin', 'subtleforms' ) }
+            value={ sourceId }
+            onChange={ setSourceId }
+            options={ sources.map( ( item ) => ( {
+              value: item.id,
+              label: item.label,
+              disabled: item.count === 0 || busy,
+              description: (
+                <>
                   { item.count === 0
                     ? __( 'No forms found', 'subtleforms' )
                     : sprintf(
@@ -325,10 +321,10 @@ export default function SiteImport() {
                   { item.count > 0 && ! item.active && (
                     <span className='sf-import__inactive'>{ __( 'plugin not active', 'subtleforms' ) }</span>
                   ) }
-                </span>
-              </label>
-            ) ) }
-          </fieldset>
+                </>
+              ),
+            } ) ) }
+          />
         ) }
 
         { source && source.count > 0 && (
@@ -336,11 +332,21 @@ export default function SiteImport() {
             <div className='sf-tools__loading'><Spinner /></div>
           ) : (
             <fieldset className='sf-import__forms' disabled={ busy }>
-              <legend>{ sprintf(
-                /* translators: %s: plugin name */
-                __( 'Forms in %s', 'subtleforms' ),
-                source.label
-              ) }</legend>
+              <div className='sf-import__forms-head'>
+                <legend>{ sprintf(
+                  /* translators: %s: plugin name */
+                  __( 'Forms in %s', 'subtleforms' ),
+                  source.label
+                ) }</legend>
+                <span className='sf-tools__hint sf-import__count' aria-live='polite'>
+                  { sprintf(
+                    /* translators: 1: number of forms ticked, 2: number of forms */
+                    _n( '%1$d of %2$d ticked', '%1$d of %2$d ticked', allIds.length, 'subtleforms' ),
+                    selected.length,
+                    allIds.length
+                  ) }
+                </span>
+              </div>
               <label className='sf-import__all'>
                 <input
                   type='checkbox'
@@ -375,9 +381,11 @@ export default function SiteImport() {
                           ) }
                         </span>
                       ) }
-                      { form.imported?.length > 0 && (
-                        <span className='sf-pill sf-pill--info'>{ __( 'Imported before', 'subtleforms' ) }</span>
-                      ) }
+                      <span className='sf-import__form-flag'>
+                        { form.imported?.length > 0 && (
+                          <span className='sf-pill sf-pill--info'>{ __( 'Imported before', 'subtleforms' ) }</span>
+                        ) }
+                      </span>
                     </label>
                   </li>
                 ) ) }
@@ -396,29 +404,24 @@ export default function SiteImport() {
           )
         ) }
 
-        <div className='sf-import__status' role='status' aria-live='polite'>
-          { busy && entryProgress && (
-            <>
-              <span>{ sprintf(
+        <div className='sf-import__status'>
+          <ProgressBar
+            max={ busy ? ( entryProgress ? entryProgress.total : progress.total ) : undefined }
+            value={ busy ? ( entryProgress ? entryProgress.done : progress.done ) : undefined }
+            label={ ! busy ? '' : entryProgress
+              ? sprintf(
                 /* translators: 1: entries copied, 2: entries to copy */
                 __( 'Copying entries: %1$s of %2$s', 'subtleforms' ),
                 entryProgress.done.toLocaleString(),
                 entryProgress.total.toLocaleString()
-              ) }</span>
-              <progress max={ entryProgress.total } value={ entryProgress.done } aria-hidden='true' />
-            </>
-          ) }
-          { busy && ! entryProgress && (
-            <>
-              <span>{ sprintf(
+              )
+              : sprintf(
                 /* translators: 1: forms done, 2: forms to import */
                 __( 'Importing %1$d of %2$d', 'subtleforms' ),
                 Math.min( progress.done + 1, progress.total ),
                 progress.total
-              ) }</span>
-              <progress max={ progress.total } value={ progress.done } aria-hidden='true' />
-            </>
-          ) }
+              ) }
+          />
         </div>
 
         { results.length > 0 && (
@@ -439,7 +442,7 @@ export default function SiteImport() {
           </div>
         ) }
       </div>
-      <footer className='sf-panel__footer'>
+      <div className='sf-tools__footer'>
         <Button
           variant='primary'
           disabled={ busy || selected.length === 0 }
@@ -454,8 +457,8 @@ export default function SiteImport() {
             : __( 'Import', 'subtleforms' ) }
         </Button>
         <span className='sf-tools__hint sf-import__hint'>{ __( 'Entries are copied only if you tick the box.', 'subtleforms' ) }</span>
-      </footer>
-    </section>
+      </div>
+    </Card>
   );
 }
 
