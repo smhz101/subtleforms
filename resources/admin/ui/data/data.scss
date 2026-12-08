@@ -178,8 +178,10 @@
 // the component's own styles.
 .sf-filter-bar.sf-filter-bar .sf-filter-bar__field {
   .components-input-control__label.components-text,
-  .components-base-control__label {
+  .components-base-control__label,
+  label {
     margin: 0;
+    letter-spacing: normal;
     font-size: 13px;
     font-weight: 600;
     line-height: 20px;
