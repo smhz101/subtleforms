@@ -317,6 +317,22 @@ export const SECTIONS = {
       ['with actions', <kit.InlineNotice status='info' title='Heads up' actions={<kit.Button variant='secondary'>Learn more</kit.Button>}>Something to know.</kit.InlineNotice>],
       ['long text', <kit.InlineNotice status='warning'>{LONG}</kit.InlineNotice>],
     ]),
+  SecretField: () =>
+    states([
+      ['default', <SecretDemo initial='********' help='Shown only to you.' />],
+      ['empty', <SecretDemo help='Add the key from your provider.' />],
+      ['focus', <SecretDemo initial='********' />],
+      ['open', <SecretDemo startOpen />],
+      ['unreadable', <SecretDemo unreadableMessage='Your secret key could not be read. Please enter it again.' />],
+      ['error', <SecretDemo initial='********' error='This key is not valid.' />],
+      ['long text', <SecretDemo initial='********' help={LONG} label={LONG} replaceLabel={LONG} />],
+    ]),
+  SegmentedChoice: () =>
+    states([
+      ['default', <SegmentedDemo options={[{ value: 'a', label: 'Google reCAPTCHA' }, { value: 'b', label: 'hCaptcha' }, { value: 'c', label: 'Cloudflare Turnstile' }]} />],
+      ['focus', <SegmentedDemo options={OPTIONS} />],
+      ['long text', <SegmentedDemo label={LONG} options={[{ value: 'a', label: LONG }, { value: 'b', label: LONG }]} />],
+    ]),
   DataTable: () =>
     states([
       ['default', <div style={NARROW}><kit.DataTable caption='Log' columns={LOG_COLUMNS} rows={LOG_ROWS} onRowClick={NOOP} /></div>],
@@ -342,22 +358,6 @@ export const SECTIONS = {
       ['default', <kit.CodeBlock label='Response' code={'{"ok": true}'} />],
       ['empty', <kit.CodeBlock label='Response' code='' />],
       ['long text', <kit.CodeBlock label='Error' code={Array.from({ length: 30 }, (_, i) => `line ${i + 1} ${LONG}`).join('\n')} />],
-    ]),
-  SecretField: () =>
-    states([
-      ['default', <SecretDemo initial='********' help='Shown only to you.' />],
-      ['empty', <SecretDemo help='Add the key from your provider.' />],
-      ['focus', <SecretDemo initial='********' />],
-      ['open', <SecretDemo startOpen />],
-      ['unreadable', <SecretDemo unreadableMessage='Your secret key could not be read. Please enter it again.' />],
-      ['error', <SecretDemo initial='********' error='This key is not valid.' />],
-      ['long text', <SecretDemo initial='********' help={LONG} label={LONG} replaceLabel={LONG} />],
-    ]),
-  SegmentedChoice: () =>
-    states([
-      ['default', <SegmentedDemo options={[{ value: 'a', label: 'Google reCAPTCHA' }, { value: 'b', label: 'hCaptcha' }, { value: 'c', label: 'Cloudflare Turnstile' }]} />],
-      ['focus', <SegmentedDemo options={OPTIONS} />],
-      ['long text', <SegmentedDemo label={LONG} options={[{ value: 'a', label: LONG }, { value: 'b', label: LONG }]} />],
     ]),
   SectionTabs: () =>
     states([
