@@ -340,6 +340,22 @@ export const SECTIONS = {
       ['disabled', <kit.ProgressBar value={5} max={5} label='Importing 5 of 5' />],
       ['long text', <kit.ProgressBar value={3} max={5} label={LONG} />],
     ]),
+  SecretField: () =>
+    states([
+      ['default', <SecretDemo initial='********' help='Shown only to you.' />],
+      ['empty', <SecretDemo help='Add the key from your provider.' />],
+      ['focus', <SecretDemo initial='********' />],
+      ['open', <SecretDemo startOpen />],
+      ['unreadable', <SecretDemo unreadableMessage='Your secret key could not be read. Please enter it again.' />],
+      ['error', <SecretDemo initial='********' error='This key is not valid.' />],
+      ['long text', <SecretDemo initial='********' help={LONG} label={LONG} replaceLabel={LONG} />],
+    ]),
+  SegmentedChoice: () =>
+    states([
+      ['default', <SegmentedDemo options={[{ value: 'a', label: 'Google reCAPTCHA' }, { value: 'b', label: 'hCaptcha' }, { value: 'c', label: 'Cloudflare Turnstile' }]} />],
+      ['focus', <SegmentedDemo options={OPTIONS} />],
+      ['long text', <SegmentedDemo label={LONG} options={[{ value: 'a', label: LONG }, { value: 'b', label: LONG }]} />],
+    ]),
   DataTable: () =>
     states([
       ['default', <div style={NARROW}><kit.DataTable caption='Log' columns={LOG_COLUMNS} rows={LOG_ROWS} onRowClick={NOOP} /></div>],
@@ -371,22 +387,6 @@ export const SECTIONS = {
       ['default', <kit.SectionTabs label='Logs' value='a' items={[{ id: 'a', label: 'Activity', content: <p>Activity body</p> }, { id: 'b', label: 'Webhooks', content: <p>Webhooks body</p> }, { id: 'c', label: 'API', content: <p>API body</p> }]} />],
       ['many tabs overflow', <div style={NARROW}><kit.SectionTabs label='Logs' value='a' items={Array.from({ length: 10 }, (_, i) => ({ id: `t${i}`, label: `Section number ${i + 1}`, content: <p>Body</p> })).map((t, i) => (i === 0 ? { ...t, id: 'a' } : t))} /></div>],
       ['long text', <div style={NARROW}><kit.SectionTabs label='Logs' value='a' items={[{ id: 'a', label: LONG, content: <p>Body</p> }, { id: 'b', label: 'Webhooks', content: <p>Body</p> }]} /></div>],
-    ]),
-  SecretField: () =>
-    states([
-      ['default', <SecretDemo initial='********' help='Shown only to you.' />],
-      ['empty', <SecretDemo help='Add the key from your provider.' />],
-      ['focus', <SecretDemo initial='********' />],
-      ['open', <SecretDemo startOpen />],
-      ['unreadable', <SecretDemo unreadableMessage='Your secret key could not be read. Please enter it again.' />],
-      ['error', <SecretDemo initial='********' error='This key is not valid.' />],
-      ['long text', <SecretDemo initial='********' help={LONG} label={LONG} replaceLabel={LONG} />],
-    ]),
-  SegmentedChoice: () =>
-    states([
-      ['default', <SegmentedDemo options={[{ value: 'a', label: 'Google reCAPTCHA' }, { value: 'b', label: 'hCaptcha' }, { value: 'c', label: 'Cloudflare Turnstile' }]} />],
-      ['focus', <SegmentedDemo options={OPTIONS} />],
-      ['long text', <SegmentedDemo label={LONG} options={[{ value: 'a', label: LONG }, { value: 'b', label: LONG }]} />],
     ]),
 };
 
