@@ -20,6 +20,7 @@ export default function FilterBar({ filters = [], children, className }) {
           className='sf-filter-bar__field'
           label={label}
           labelPosition='side'
+          size='compact'
           value={value}
           options={options}
           onChange={onChange}
