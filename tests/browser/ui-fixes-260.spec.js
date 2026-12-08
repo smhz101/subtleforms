@@ -307,12 +307,12 @@ test.describe('Submissions: the footer sits on the bottom edge of the list pane'
   });
 });
 
-test('Logs filters stay on one line and fit at 390px', async ({ page }) => {
+test('Logs filters sit side by side, wrap on a phone and fit', async ({ page }) => {
   await loginPage(page);
   for (const width of [1280, 782, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(`${SETTINGS}&r=${width}#tab=logs&section=activity`);
-    const filters = page.locator('.sf-logs__filters');
+    const filters = page.locator('.sf-kit-filter-bar');
     await expect(filters).toBeVisible();
     const box = await filters.evaluate((el) => {
       const s = getComputedStyle(el);
@@ -327,8 +327,8 @@ test('Logs filters stay on one line and fit at 390px', async ({ page }) => {
       };
     });
     expect(box.display).toBe('flex');
-    expect(box.wrap).toBe('nowrap');
-    expect(box.oneLine).toBe(true);
+    expect(box.wrap).toBe('wrap');
+    if (width > 480) expect(box.oneLine).toBe(true);
     expect(box.fits).toBe(true);
     expect(box.pageScrollsX).toBe(false);
     await page.screenshot({ path: path.join(SHOTS, `logs-filters-${width}.png`) });

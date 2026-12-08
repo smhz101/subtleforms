@@ -1,9 +1,10 @@
 import { useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import clsx from 'clsx';
 import { useToolsForms } from '../../data/queries/tools';
 import { getSlotItems } from '../../../shared/extend';
-import SectionPanel from '../sectionPanel/SectionPanel';
-import SectionHeader from '../sectionPanel/SectionHeader';
+import { SectionTabs } from '../../ui/navigation';
+import { Card } from '../../ui/settings';
 import LogList from './LogList';
 import ApiLog from './ApiLog';
 import './logs.scss';
@@ -46,7 +47,7 @@ export function logSectionIds() {
 /**
  * Settings > Logs: Activity, Webhooks and API, and the sections add-ons
  * register in the `settings.logs` slot (SubtleForms Pro adds Integrations).
- * Each section has the standard header, then its table.
+ * Each section is a tab with one card: filters, the table and the pages.
  */
 export default function LogsPanel() {
   const { data: forms = [] } = useToolsForms();
@@ -59,17 +60,13 @@ export default function LogsPanel() {
       label: item.label(),
       status: null,
       order: item.order,
-      render: () =>
+      render: () => (
         item.id === 'api' ? (
           <ApiLog title={item.label()} description={item.description()} />
         ) : (
-          <LogList
-            kind={item.id === 'webhooks' ? 'webhook' : 'activity'}
-            forms={forms}
-            title={item.label()}
-            description={item.description()}
-          />
-        ),
+          <LogList kind={item.id === 'webhooks' ? 'webhook' : 'activity'} forms={forms} title={item.label()} description={item.description()} />
+        )
+      ),
     }));
     const extra = addOns
       .filter((item) => !BUILT_IN_LOGS.some((b) => b.id === item.id))
@@ -81,10 +78,9 @@ export default function LogsPanel() {
           status: null,
           order: 100 + (item.order ?? 100) + index / 100,
           render: () => (
-            <>
-              <SectionHeader title={item.title || item.label || item.id} description={item.description} />
+            <Card className={clsx('sf-logs-card', { 'sf-logs-card--flush': item.flush })} title={item.title || item.label || item.id} description={item.description}>
               <Body />
-            </>
+            </Card>
           ),
         };
       });
@@ -93,5 +89,5 @@ export default function LogsPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [forms, addOns.length]);
 
-  return <SectionPanel sections={sections} urlParam='section' label={__('Logs', 'subtleforms')} />;
+  return <SectionTabs items={sections} urlParam='section' label={__('Logs', 'subtleforms')} />;
 }

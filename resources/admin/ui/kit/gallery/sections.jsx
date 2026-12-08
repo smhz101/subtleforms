@@ -70,6 +70,17 @@ function Opener({ label, render }) {
   );
 }
 
+const NARROW = { '--sf-data-table-min': '0px' };
+const LOG_COLUMNS = [
+  { key: 'when', label: 'When', width: '176px' },
+  { key: 'level', label: 'Level', width: '120px', render: (row) => <kit.StatusBadge narrow tone={row.level === 'error' ? 'danger' : 'info'}>{row.level}</kit.StatusBadge> },
+  { key: 'message', label: 'What happened' },
+];
+const LOG_ROWS = [
+  { id: 1, when: '2026-12-01 08:00', level: 'info', message: 'Entry sent' },
+  { id: 2, when: '2026-12-01 08:05', level: 'error', message: LONG },
+];
+
 const COLUMNS = [
   { key: 'name', title: 'Name' },
   { key: 'form', title: LONG },
@@ -321,5 +332,42 @@ export const SECTIONS = {
       ['default', <SegmentedDemo options={[{ value: 'a', label: 'Google reCAPTCHA' }, { value: 'b', label: 'hCaptcha' }, { value: 'c', label: 'Cloudflare Turnstile' }]} />],
       ['focus', <SegmentedDemo options={OPTIONS} />],
       ['long text', <SegmentedDemo label={LONG} options={[{ value: 'a', label: LONG }, { value: 'b', label: LONG }]} />],
+    ]),
+  DataTable: () =>
+    states([
+      ['default', <div style={NARROW}><kit.DataTable caption='Log' columns={LOG_COLUMNS} rows={LOG_ROWS} onRowClick={NOOP} /></div>],
+      ['loading', <div style={NARROW}><kit.DataTable caption='Log' columns={LOG_COLUMNS} loading /></div>],
+      ['empty', <div style={NARROW}><kit.DataTable caption='Log' columns={LOG_COLUMNS} rows={[]} empty={<kit.EmptyState title='Nothing here yet.' />} /></div>],
+      ['long text', <div style={NARROW}><kit.DataTable caption='Log' columns={LOG_COLUMNS} rows={[{ id: 1, when: '2026-12-01 08:00', level: 'error', message: LONG.repeat(3) }]} onRowClick={NOOP} /></div>],
+    ]),
+  StatusBadge: () =>
+    states([
+      ['default', <kit.StatusBadge>Neutral</kit.StatusBadge>],
+      ['tones', <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{['info', 'success', 'warning', 'danger'].map((tone) => <kit.StatusBadge key={tone} tone={tone}>{tone}</kit.StatusBadge>)}</div>],
+      ['narrow side by side', <div style={{ display: 'flex', gap: 8 }}><kit.StatusBadge narrow tone='info'>Info</kit.StatusBadge><kit.StatusBadge narrow tone='warning'>Warning</kit.StatusBadge><kit.StatusBadge narrow tone='danger'>Error</kit.StatusBadge></div>],
+      ['long text', <kit.StatusBadge>{LONG}</kit.StatusBadge>],
+    ]),
+  KeyValueList: () =>
+    states([
+      ['default', <kit.KeyValueList items={[{ label: 'When', value: '2026-12-01 08:00' }, { label: 'Level', value: 'Error' }]} />],
+      ['empty', <kit.KeyValueList items={[{ label: 'When', value: '' }]} />],
+      ['long text', <kit.KeyValueList items={[{ label: LONG, value: LONG.repeat(3) }]} />],
+    ]),
+  CodeBlock: () =>
+    states([
+      ['default', <kit.CodeBlock label='Response' code={'{"ok": true}'} />],
+      ['empty', <kit.CodeBlock label='Response' code='' />],
+      ['long text', <kit.CodeBlock label='Error' code={Array.from({ length: 30 }, (_, i) => `line ${i + 1} ${LONG}`).join('\n')} />],
+    ]),
+  SectionTabs: () =>
+    states([
+      ['default', <kit.SectionTabs label='Logs' value='a' items={[{ id: 'a', label: 'Activity', content: <p>Activity body</p> }, { id: 'b', label: 'Webhooks', content: <p>Webhooks body</p> }, { id: 'c', label: 'API', content: <p>API body</p> }]} />],
+      ['many tabs overflow', <div style={NARROW}><kit.SectionTabs label='Logs' value='a' items={Array.from({ length: 10 }, (_, i) => ({ id: `t${i}`, label: `Section number ${i + 1}`, content: <p>Body</p> })).map((t, i) => (i === 0 ? { ...t, id: 'a' } : t))} /></div>],
+      ['long text', <div style={NARROW}><kit.SectionTabs label='Logs' value='a' items={[{ id: 'a', label: LONG, content: <p>Body</p> }, { id: 'b', label: 'Webhooks', content: <p>Body</p> }]} /></div>],
+    ]),
+  FilterBar: () =>
+    states([
+      ['default', <kit.FilterBar filters={[{ id: 'level', label: 'Level', value: '', options: OPTIONS, onChange: NOOP }, { id: 'form', label: 'Form', value: '', options: OPTIONS, onChange: NOOP }]} />],
+      ['long text', <div style={NARROW}><kit.FilterBar filters={[{ id: 'level', label: LONG, value: '', options: OPTIONS, onChange: NOOP }]} /></div>],
     ]),
 };

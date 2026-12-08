@@ -29,10 +29,10 @@ test('Logs lists Activity, Webhooks and API, each with a header', async ({ page 
   await page.setViewportSize({ width: 1440, height: 900 });
   await loginPage(page);
   await page.goto(`${SETTINGS}#tab=logs`);
-  const list = page.locator('.sf-section-panel__list');
+  const list = page.getByRole('tablist');
   await expect(list).toBeVisible({ timeout: 30000 });
   for (const name of ['Activity', 'Webhooks', 'API']) {
-    await list.getByRole('button', { name, exact: true }).click();
-    await expect(page.locator('.sf-section-header h2')).toHaveText(name);
+    await list.getByRole('tab', { name, exact: true }).click();
+    await expect(page.locator('.sf-logs-card .sf-card__title')).toHaveText(name);
   }
 });
