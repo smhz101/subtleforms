@@ -90,12 +90,36 @@ test.describe('Settings Logs', () => {
   test('switching to API and back updates the section in the address', async ({ page }) => {
     await routeLogs(page);
     await open(page);
-    await page.locator('.sf-section-panel__item', { hasText: 'API' }).click();
+    await page.getByRole('tab', { name: 'API' }).click();
     await expect(page).toHaveURL(/section=api/);
     await expect(page.locator('.sf-logs-card')).toContainText('/forms');
     await shot(page, 'api-1440');
-    await page.locator('.sf-section-panel__item', { hasText: 'Activity' }).click();
+    await page.getByRole('tab', { name: 'Activity' }).click();
     await expect(page).toHaveURL(/section=activity/);
+  });
+
+  test('an old section link opens that tab', async ({ page }) => {
+    await routeLogs(page);
+    await page.goto(LOGS + '&section=api');
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'API' })).toHaveAttribute('aria-selected', 'true', { timeout: 30000 });
+    await expect(page.locator('.sf-logs-card')).toContainText('/forms');
+  });
+
+  test('the tab row has no vertical scrollbar and arrow keys move between tabs', async ({ page }) => {
+    await routeLogs(page);
+    await open(page);
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      const m = await page.getByRole('tablist').evaluate((el) => ({ h: el.scrollHeight, c: el.clientHeight }));
+      expect(m.h).toBeLessThanOrEqual(m.c);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.getByRole('tab', { name: 'Activity' }).focus();
+    await shot(page, 'tab-focus-1440');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('tab', { name: 'Webhooks' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page).toHaveURL(/section=webhooks/);
   });
 
   test('at 390px the table scrolls inside its card and the page does not', async ({ page }) => {

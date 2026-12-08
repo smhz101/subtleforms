@@ -75,7 +75,7 @@ The tab opens at `admin.php?page=subtleforms-settings#tab=<name>`. A tab that do
 
 ### Section panel and section header (JavaScript)
 
-Settings > Integrations, Settings > Logs and Settings > Tools used to be built with a section panel: a card with a list of sections on the left, each with a status dot, and the chosen section on the right. Free's own screens now use tabs and tiles (see `SectionTabs` below), and `SectionPanel` stays supported for add-ons. Since 2.7.5 `window.SubtleFormsExtend` carries both pieces, so an add-on can draw a screen of its own the same way (check `typeof SubtleFormsExtend.SectionPanel === 'function'` first; the extension level stays 3).
+`SectionPanel` is a card with a list of sections on the left, each with a status dot, and the chosen section on the right. Free's own Settings > Integrations, Logs and Tools screens now use tabs and tiles (see `SectionTabs` below), and `SectionPanel` stays supported for add-ons. Since 2.7.5 `window.SubtleFormsExtend` carries both pieces, so an add-on can draw a screen of its own the same way (check `typeof SubtleFormsExtend.SectionPanel === 'function'` first; the extension level stays 3).
 
 ```js
 const { SectionPanel, SectionHeader } = window.SubtleFormsExtend;

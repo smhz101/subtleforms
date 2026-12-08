@@ -1,6 +1,6 @@
 /**
- * Settings > Logs: Activity, Webhooks and API as sections of a section panel,
- * each with the standard header (a title and one line) above its table, and a
+ * Settings > Logs: Activity, Webhooks and API as sections of tabs, each
+ * with one card (title and one line, filters, table, pages), and a
  * slot for sections add-ons bring.
  */
 import { act } from 'react';
@@ -9,7 +9,7 @@ import LogsPanel, { logSectionIds } from './LogsPanel';
 import '../../../shared/extend';
 
 jest.mock('./logs.scss', () => ({}));
-jest.mock('../sectionPanel/sectionPanel.scss', () => ({}));
+jest.mock('../../ui/navigation/section-tabs.scss', () => ({}));
 jest.mock('../../data/apiClient', () => ({ apiClient: { get: jest.fn() } }));
 
 import { apiClient } from '../../data/apiClient';
@@ -33,7 +33,7 @@ async function mount() {
 
 const click = (label) =>
   act(async () => {
-    [...container.querySelectorAll('.sf-section-panel__item')].find((b) => b.textContent.startsWith(label)).click();
+    [...container.querySelectorAll('[role="tab"]')].find((b) => b.textContent.startsWith(label)).click();
   });
 
 beforeEach(() => {
@@ -54,13 +54,13 @@ afterEach(() => {
   delete window.__subtleformsExtend.slots['settings.logs'];
 });
 
-const labels = () => [...container.querySelectorAll('.sf-section-panel__item-label')].map((el) => el.textContent);
+const labels = () => [...container.querySelectorAll('[role="tab"]')].map((el) => el.textContent);
 
 describe('Logs', () => {
   test('has the three sections, Activity first', async () => {
     await mount();
     expect(labels()).toEqual(['Activity', 'Webhooks', 'API']);
-    expect(container.querySelector('.sf-section-panel__item--active').textContent).toContain('Activity');
+    expect(container.querySelector('[role="tab"][aria-selected="true"]').textContent).toContain('Activity');
   });
 
   test('every section is a card with a title and exactly one description', async () => {
@@ -106,6 +106,36 @@ describe('Logs', () => {
     expect(container.querySelector('.sf-logs__filters label.components-visually-hidden')).toBeNull();
     await click('API');
     expect(container.querySelector('.sf-logs__filters')).toBeNull();
+  });
+
+  test('an old ?section=api link opens API', async () => {
+    window.location.hash = '#tab=logs&section=api';
+    await mount();
+    expect(container.querySelector('[role="tab"][aria-selected="true"]').textContent).toBe('API');
+    expect(container.querySelector('.sf-card__title').textContent).toBe('API');
+  });
+
+  test('arrow keys move between the tabs', async () => {
+    await mount();
+    await act(async () => {
+      container.querySelector('[role="tab"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    });
+    expect(container.querySelector('[role="tab"][aria-selected="true"]').textContent).toBe('Webhooks');
+  });
+
+  test('the filters sit in the card header and the table is in the same card', async () => {
+    await mount();
+    const card = container.querySelector('.sf-card');
+    expect(card.querySelectorAll('.sf-card__header .sf-logs__filters select')).toHaveLength(2);
+    expect(card.querySelector('.sf-card__body table')).not.toBeNull();
+    expect(container.querySelectorAll('.sf-card')).toHaveLength(1);
+  });
+
+  test('an empty log shows the title and the help line', async () => {
+    apiGet.mockImplementation((path) => (path.startsWith('/forms') ? Promise.resolve([]) : Promise.resolve({ total: 0, rows: [] })));
+    await mount();
+    expect(container.textContent).toContain('Nothing here yet.');
+    expect(container.textContent).toContain('Entries appear here as soon as something happens.');
   });
 
   test('the section is kept in the address', async () => {
