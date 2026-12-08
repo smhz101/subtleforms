@@ -43,7 +43,7 @@ test('a Tools link to a log opens that section of the Logs tab', async ({ page }
   await page.goto(`${SETTINGS}#tab=tools&section=webhooks`);
   await expect(page.locator('.sf-settings__title')).toHaveText('Logs', { timeout: 30000 });
   await expect(page).toHaveURL(/#tab=logs&section=webhooks/);
-  await expect(page.locator('.sf-section-panel__item--active')).toContainText('Webhooks');
+  await expect(page.getByRole('tab', { selected: true })).toContainText('Webhooks');
   await expect(page.locator('.sf-logs-card .sf-card__title')).toHaveText('Webhooks');
 });
 
