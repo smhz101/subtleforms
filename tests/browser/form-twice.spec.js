@@ -32,11 +32,12 @@ test.afterAll(async () => {
   if (form) await cleanup(client, form);
 });
 
+// Only SubtleForms forms count: WordPress 7.2 block themes add a search form (role=search) to every page.
 async function open(page) {
   await page.goto(`/?page_id=${twicePageId}`);
   await waitForForm(page);
-  await expect(page.locator('form')).toHaveCount(2);
-  await expect(page.locator('form').nth(1).getByLabel('Full name')).toBeVisible();
+  await expect(page.locator('.subtleforms form')).toHaveCount(2);
+  await expect(page.locator('.subtleforms form').nth(1).getByLabel('Full name')).toBeVisible();
 }
 
 test('#135: no id is used twice on the page', async ({ page }) => {
@@ -50,10 +51,10 @@ test('#135: no id is used twice on the page', async ({ page }) => {
 
 test('#135: clicking a label in the second copy focuses the second copy input', async ({ page }) => {
   await open(page);
-  const second = page.locator('form').nth(1);
+  const second = page.locator('.subtleforms form').nth(1);
   await second.getByText('Full name').first().click();
   const focusedInSecond = await page.evaluate(() => {
-    const forms = document.querySelectorAll('form');
+    const forms = document.querySelectorAll('.subtleforms form');
     return forms[1].contains(document.activeElement) && !forms[0].contains(document.activeElement);
   });
   expect(focusedInSecond).toBe(true);
@@ -62,9 +63,9 @@ test('#135: clicking a label in the second copy focuses the second copy input', 
 
 test('#135: a failed submit of the second copy focuses its own field', async ({ page }) => {
   await open(page);
-  const second = page.locator('form').nth(1);
+  const second = page.locator('.subtleforms form').nth(1);
   await second.locator('button[type="submit"], input[type="submit"]').first().click();
   await expect(second.locator('[aria-invalid="true"]').first()).toBeFocused();
-  const stillFirst = await page.evaluate(() => document.querySelectorAll('form')[0].contains(document.activeElement));
+  const stillFirst = await page.evaluate(() => document.querySelectorAll('.subtleforms form')[0].contains(document.activeElement));
   expect(stillFirst).toBe(false);
 });

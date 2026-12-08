@@ -149,34 +149,43 @@
   }
 }
 
-// A toolbar row at the top of a card: inline label and select pairs.
-.sf-filter-bar {
+// A toolbar row at the top of a card: compact inline label and select pairs.
+.sf-kit-filter-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 24px;
-  padding: 12px 24px;
+  gap: 8px 16px;
+  padding: 10px 24px;
   border-bottom: 1px solid var(--sf-border);
   background: transparent;
 
-  .sf-filter-bar__field {
-    margin: 0;
+  .sf-kit-filter-bar__field {
+    flex: 0 0 auto;
     min-width: 0;
+    max-width: 100%;
+    margin: 0;
 
     .components-base-control__field { margin: 0; align-items: center; gap: 8px; }
-  }
 
-  @media (max-width: 480px) {
-    flex-direction: column;
-    align-items: stretch;
+    // Width fits the chosen text, up to 200px; never stretched.
+    .components-input-control,
+    .components-input-control__container,
+    .components-select-control { width: auto; min-width: 96px; max-width: 200px; }
 
-    .sf-filter-bar__field { width: 100%; }
+    .components-base-control__field > .components-input-control { flex: 0 0 auto; }
+
+    .components-input-control .components-select-control__input,
+    select.components-select-control__input {
+      max-width: 200px;
+      font-size: 13px;
+      text-overflow: ellipsis;
+    }
   }
 }
 
 // Same label look as the other Settings fields; the doubled class outranks
 // the component's own styles.
-.sf-filter-bar.sf-filter-bar .sf-filter-bar__field {
+.sf-kit-filter-bar.sf-kit-filter-bar .sf-kit-filter-bar__field {
   .components-input-control__label.components-text,
   .components-base-control__label,
   label {

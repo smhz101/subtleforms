@@ -13,13 +13,14 @@ import { SelectControl } from '../controls';
  */
 export default function FilterBar({ filters = [], children, className }) {
   return (
-    <div className={clsx('sf-filter-bar', className)}>
+    <div className={clsx('sf-kit-filter-bar', className)}>
       {filters.map(({ id, label, value, options, onChange }) => (
         <SelectControl
           key={id || label}
-          className='sf-filter-bar__field'
+          className='sf-kit-filter-bar__field'
           label={label}
           labelPosition='side'
+          size='compact'
           value={value}
           options={options}
           onChange={onChange}

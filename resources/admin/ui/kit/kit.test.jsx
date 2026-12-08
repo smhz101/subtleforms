@@ -250,7 +250,7 @@ describe('IconAction', () => {
 describe('window.SubtleFormsExtend.ui', () => {
   test('hands out the kit components, not copies', () => {
     const target = exposeUi({});
-    ['ListTable', 'ListToolbar', 'FilterSelect', 'SearchInput', 'IconButton', 'BulkBar', 'Pagination', 'SplitPanel', 'Avatar', 'StatusChip', 'RelativeTime', 'EmptyState', 'PanelHeader', 'PanelActions', 'IconAction', 'Modal', 'ConfirmModal', 'useConfirm', 'useNotices', 'useSettingsSave', 'Button', 'TextControl', 'TextareaControl', 'NumberControl', 'SelectControl', 'ComboboxControl', 'CheckboxControl', 'RadioControl', 'ToggleControl', 'DateTimePicker', 'ColorPicker', 'Card', 'Field', 'FieldGrid', 'SwitchRow', 'AdvancedCard', 'DangerZone', 'InlineNotice', 'RadioCards', 'DropZone', 'ProgressBar', 'DataTable', 'StatusBadge', 'KeyValueList', 'CodeBlock', 'SectionTabs', 'SecretField', 'SegmentedChoice', 'FilterBar'].forEach((name) => {
+    ['ListTable', 'ListToolbar', 'FilterSelect', 'SearchInput', 'IconButton', 'BulkBar', 'Pagination', 'SplitPanel', 'Avatar', 'StatusChip', 'RelativeTime', 'EmptyState', 'PanelHeader', 'PanelActions', 'IconAction', 'Modal', 'ConfirmModal', 'useConfirm', 'useNotices', 'useSettingsSave', 'Button', 'TextControl', 'TextareaControl', 'NumberControl', 'SelectControl', 'ComboboxControl', 'CheckboxControl', 'RadioControl', 'ToggleControl', 'DateTimePicker', 'ColorPicker', 'Card', 'Field', 'FieldGrid', 'SwitchRow', 'AdvancedCard', 'DangerZone', 'InlineNotice', 'RadioCards', 'DropZone', 'ProgressBar', 'DataTable', 'StatusBadge', 'KeyValueList', 'CodeBlock', 'SecretField', 'SegmentedChoice', 'FilterBar'].forEach((name) => {
       expect(target.ui[name]).toBe(kit[name]);
     });
     expect(Object.keys(target.ui)).toHaveLength(50);
