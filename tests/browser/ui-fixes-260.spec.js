@@ -312,7 +312,7 @@ test('Logs filters sit side by side, wrap on a phone and fit', async ({ page }) 
   for (const width of [1280, 782, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(`${SETTINGS}&r=${width}#tab=logs&section=activity`);
-    const filters = page.locator('.sf-filter-bar');
+    const filters = page.locator('.sf-kit-filter-bar');
     await expect(filters).toBeVisible();
     const box = await filters.evaluate((el) => {
       const s = getComputedStyle(el);

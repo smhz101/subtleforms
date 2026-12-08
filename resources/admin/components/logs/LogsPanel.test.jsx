@@ -102,10 +102,10 @@ describe('Logs', () => {
 
   test('the level and form filters have visible labels and sit above Activity and Webhooks only', async () => {
     await mount();
-    expect(container.querySelectorAll('.sf-filter-bar select')).toHaveLength(2);
-    expect(container.querySelector('.sf-filter-bar label.components-visually-hidden')).toBeNull();
+    expect(container.querySelectorAll('.sf-kit-filter-bar select')).toHaveLength(2);
+    expect(container.querySelector('.sf-kit-filter-bar label.components-visually-hidden')).toBeNull();
     await click('API');
-    expect(container.querySelector('.sf-filter-bar')).toBeNull();
+    expect(container.querySelector('.sf-kit-filter-bar')).toBeNull();
   });
 
   test('an old ?section=api link opens API', async () => {
@@ -127,7 +127,7 @@ describe('Logs', () => {
     await mount();
     const card = container.querySelector('.sf-card');
     expect(card.querySelectorAll('.sf-card__header select')).toHaveLength(0);
-    expect(card.querySelectorAll('.sf-card__body > .sf-filter-bar select')).toHaveLength(2);
+    expect(card.querySelectorAll('.sf-card__body > .sf-kit-filter-bar select')).toHaveLength(2);
     expect(card.querySelector('.sf-card__body table')).not.toBeNull();
     expect(container.querySelectorAll('.sf-card')).toHaveLength(1);
   });
