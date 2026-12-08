@@ -75,18 +75,20 @@ export default function ProBanner() {
         <p className='sf-em-pro__body'>
           {__('Pro adds several lists per form, sending only when conditions match, interest groups and marketing permissions, tags from answers, and retries with a delivery log.', 'subtleforms')}
         </p>
-        <a className='sf-em-pro__link' href={url} target='_blank' rel='noopener noreferrer'>
-          {__('Learn about SubtleForms Pro', 'subtleforms')}
-          <span className='sf-sr-only'> {__('(opens in a new tab)', 'subtleforms')}</span>
-        </a>
       </div>
-      <Button
-        className='sf-em-pro__dismiss'
-        icon={<Icon.Close size={16} aria-hidden='true' />}
-        label={__('Dismiss', 'subtleforms')}
-        size='small'
-        onClick={dismiss}
-      />
+      <div className='sf-em-pro__actions'>
+        <a className='sf-em-pro__link' href={url} target='_blank' rel='noopener noreferrer'>
+            {__('Learn about SubtleForms Pro', 'subtleforms')}
+            <span className='sf-sr-only'> {__('(opens in a new tab)', 'subtleforms')}</span>
+          </a>
+        <Button
+          className='sf-em-pro__dismiss'
+          icon={<Icon.Close size={16} aria-hidden='true' />}
+          label={__('Dismiss', 'subtleforms')}
+          size='small'
+          onClick={dismiss}
+        />
+      </div>
     </aside>
   );
 }

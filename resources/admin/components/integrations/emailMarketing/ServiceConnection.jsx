@@ -1,12 +1,13 @@
 import { useState } from '@wordpress/element';
 import { Button, TextControl } from '../../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
-import Icon from '../../../ui/Icon';
+import { Card, InlineNotice } from '../../../ui/settings';
+import useConfirm from '../../../ui/modals/useConfirm';
 import { announceService, pageData } from './api';
 import { useConnectService, useDisconnectService, useTestService } from './queries';
 import { uiFor } from './serviceUi';
 import { stepsFor } from './serviceSteps';
-import ConnectionSteps from '../ConnectionSteps';
+import GuideCard from '../screen/GuideCard';
 import './emailMarketing.scss';
 
 const BADGES = {
@@ -54,6 +55,7 @@ export function StatusBadge({ status }) {
  */
 export default function ServiceConnection({ service, label, state, onState }) {
   const ui = uiFor(service);
+  const ask = useConfirm();
   const [editing, setEditing] = useState(false);
   const [key, setKey] = useState('');
   const settingFields = pageData().services[service]?.settings || [];
@@ -99,6 +101,22 @@ export default function ServiceConnection({ service, label, state, onState }) {
   };
 
   const disconnect = async () => {
+    const yes = await ask({
+      title: sprintf(
+        /* translators: %s: service name */
+        __('Disconnect %s?', 'subtleforms'),
+        label
+      ),
+      message: sprintf(
+        /* translators: %s: service name */
+        __('The saved API key is removed from this site. Forms stop sending contacts to %s until you connect it again.', 'subtleforms'),
+        label
+      ),
+      confirmLabel: __('Disconnect', 'subtleforms'),
+      cancelLabel: __('Cancel', 'subtleforms'),
+      destructive: true,
+    });
+    if (!yes) return;
     setResult({ tone: '', text: '' });
     try {
       apply(await disconnectMutation.mutateAsync());
@@ -134,104 +152,106 @@ export default function ServiceConnection({ service, label, state, onState }) {
   );
 
   return (
-    <section className='sf-em-card' aria-labelledby={titleId}>
-      <header className='sf-em-card__head'>
-        <h3 id={titleId} className='sf-em-card__title'>
-          {__('Connection', 'subtleforms')}
-        </h3>
-        <StatusBadge status={state.status} />
-      </header>
-      {!(result.text && result.tone === 'ok') && <p className='sf-em-card__summary'>{summary}</p>}
+    <Card title={__('Connection', 'subtleforms')} titleId={titleId} actions={<StatusBadge status={state.status} />}>
+      <div className='sf-em-card'>
+        {!(result.text && result.tone === 'ok') && <p className='sf-em-card__summary'>{summary}</p>}
 
-      {showField && guide && <ConnectionSteps id={`sf-steps-${service}`} title={guideTitle} {...guide} />}
-
-      {showField ? (
-        <div className='sf-em-card__key'>
-          {settingFields.map((f) => (
+        {showField ? (
+          <div className='sf-em-card__key'>
+            {settingFields.map((f) => (
+              <TextControl
+                key={f.name}
+                label={f.label}
+                type={f.type === 'url' ? 'url' : 'text'}
+                value={values[f.name] || ''}
+                onChange={(v) => setValues((current) => ({ ...current, [f.name]: v }))}
+                help={f.help || undefined}
+                required={!!f.required}
+              />
+            ))}
             <TextControl
-              key={f.name}
-              label={f.label}
-              type={f.type === 'url' ? 'url' : 'text'}
-              value={values[f.name] || ''}
-              onChange={(v) => setValues((current) => ({ ...current, [f.name]: v }))}
-              help={f.help || undefined}
-              required={!!f.required}
+              label={__('API key', 'subtleforms')}
+              type='password'
+              autoComplete='new-password'
+              data-1p-ignore='true'
+              data-lpignore='true'
+              data-bwignore='true'
+              data-form-type='other'
+              value={key}
+              onChange={setKey}
+              placeholder={ui.keyPlaceholder}
+              help={(!guide && ui.keyHelp) || undefined}
             />
-          ))}
-          <TextControl
-            label={__('API key', 'subtleforms')}
-            type='password'
-            autoComplete='off'
-            value={key}
-            onChange={setKey}
-            placeholder={ui.keyPlaceholder}
-            help={(!guide && ui.keyHelp) || undefined}
-          />
-          {!guide && ui.keyLink && (
-            <p className='sf-em-card__link'>
-              <a href={ui.keyLink} target='_blank' rel='noopener noreferrer'>
-                {ui.keyLinkText}
-                <span className='sf-sr-only'> {__('(opens in a new tab)', 'subtleforms')}</span>
-              </a>
-            </p>
-          )}
-          <div className='sf-em-card__actions'>
-            <Button variant='primary' onClick={save} isBusy={busy === 'save'} disabled={!key.trim() || !!busy || settingFields.some((f) => f.required && !String(values[f.name] || '').trim())}>
-              {__('Save and connect', 'subtleforms')}
-            </Button>
-            {state.has_key && (
-              <Button
-                variant='tertiary'
-                onClick={() => {
-                  setEditing(false);
-                  setKey('');
-                  setResult({ tone: '', text: '' });
-                }}
-                disabled={!!busy}>
-                {__('Cancel', 'subtleforms')}
-              </Button>
+            {!guide && ui.keyLink && (
+              <p className='sf-em-card__link'>
+                <a href={ui.keyLink} target='_blank' rel='noopener noreferrer'>
+                  {ui.keyLinkText}
+                  <span className='sf-sr-only'> {__('(opens in a new tab)', 'subtleforms')}</span>
+                </a>
+              </p>
             )}
+            <div className='sf-em-card__actions'>
+              <Button variant='primary' onClick={save} isBusy={busy === 'save'} disabled={!key.trim() || !!busy || settingFields.some((f) => f.required && !String(values[f.name] || '').trim())}>
+                {__('Save and connect', 'subtleforms')}
+              </Button>
+              {state.has_key && (
+                <Button
+                  variant='tertiary'
+                  onClick={() => {
+                    setEditing(false);
+                    setKey('');
+                    setResult({ tone: '', text: '' });
+                  }}
+                  disabled={!!busy}>
+                  {__('Cancel', 'subtleforms')}
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
-      ) : (
-        <div className='sf-em-card__key'>
-          <p className='sf-em-card__masked'>
-            <span className='sf-em-card__masked-label'>{__('API key', 'subtleforms')}</span>
-            <span
-              className='sf-em-card__masked-value'
-              aria-label={sprintf(
-                /* translators: %s: last four characters of the saved key */
-                __('Saved key ending in %s', 'subtleforms'),
-                state.last4
-              )}>
-              {'•'.repeat(16)}
-              {state.last4}
-            </span>
-          </p>
-          <div className='sf-em-card__actions'>
-            <Button variant='secondary' onClick={test} isBusy={busy === 'test'} disabled={!!busy}>
-              {__('Test connection', 'subtleforms')}
-            </Button>
-            <Button variant='tertiary' onClick={() => setEditing(true)} disabled={!!busy}>
-              {__('Change key', 'subtleforms')}
-            </Button>
-            <Button variant='tertiary' isDestructive onClick={disconnect} disabled={!!busy}>
-              {__('Disconnect', 'subtleforms')}
-            </Button>
+        ) : (
+          <div className='sf-em-card__key'>
+            <p className='sf-em-card__masked'>
+              <span className='sf-em-card__masked-label'>{__('API key', 'subtleforms')}</span>
+              <span
+                className='sf-em-card__masked-value'
+                aria-label={sprintf(
+                  /* translators: %s: last four characters of the saved key */
+                  __('Saved key ending in %s', 'subtleforms'),
+                  state.last4
+                )}>
+                {'•'.repeat(16)}
+                {state.last4}
+              </span>
+            </p>
+            <div className='sf-em-card__actions'>
+              <Button variant='secondary' onClick={test} isBusy={busy === 'test'} disabled={!!busy}>
+                {__('Test connection', 'subtleforms')}
+              </Button>
+              <Button variant='tertiary' onClick={() => setEditing(true)} disabled={!!busy}>
+                {__('Change key', 'subtleforms')}
+              </Button>
+              <Button variant='tertiary' isDestructive onClick={disconnect} disabled={!!busy}>
+                {__('Disconnect', 'subtleforms')}
+              </Button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {!showField && guide && (
-        <ConnectionSteps id={`sf-steps-${service}`} title={guideTitle} {...guide} />
-      )}
+        {result.text && (
+          <InlineNotice status={result.tone === 'ok' ? 'success' : 'error'}>{result.text}</InlineNotice>
+        )}
 
-      {result.text && (
-        <p role='status' className={`sf-em-card__result sf-em-card__result--${result.tone}`}>
-          {result.tone === 'ok' ? <Icon.CheckCircle size={14} aria-hidden='true' /> : <Icon.AlertCircle size={14} aria-hidden='true' />}
-          <span>{result.text}</span>
-        </p>
-      )}
-    </section>
+        {guide && (
+          <GuideCard
+            embedded
+            key={String(!!state.has_key)}
+            id={`sf-steps-${service}`}
+            title={guideTitle}
+            defaultOpen={!state.has_key}
+            {...guide}
+          />
+        )}
+      </div>
+    </Card>
   );
 }

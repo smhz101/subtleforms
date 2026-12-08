@@ -323,6 +323,7 @@ export const SECTIONS = {
       ['empty', <SecretDemo help='Add the key from your provider.' />],
       ['focus', <SecretDemo initial='********' />],
       ['open', <SecretDemo startOpen />],
+      ['open with Generate', <SecretDemo startOpen generate={() => '0123456789abcdef0123456789abcdef01234567'} />],
       ['unreadable', <SecretDemo unreadableMessage='Your secret key could not be read. Please enter it again.' />],
       ['error', <SecretDemo initial='********' error='This key is not valid.' />],
       ['long text', <SecretDemo initial='********' help={LONG} label={LONG} replaceLabel={LONG} />],

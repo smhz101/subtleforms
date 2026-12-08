@@ -66,7 +66,7 @@ async function mount(data = pageData(), hash = '#tab=extensions&ext=email_market
 const tile = (slug) => container.querySelector(`.sf-svc-tile[data-service="${slug}"]`);
 const toggleOf = (slug) => tile(slug).querySelector('input[type="checkbox"]');
 const open = async (slug) => act(async () => tile(slug).querySelector('.sf-svc-tile__open').click());
-const back = () => container.querySelector('button[aria-label="Back to email marketing"]');
+const back = () => container.querySelector('.sf-em-detail a.sf-ext-back');
 
 afterEach(() => {
   act(() => root.unmount());
@@ -79,7 +79,7 @@ afterEach(() => {
 });
 
 describe('the grid', () => {
-  test('shows a tile for Mailchimp, Brevo, Kit and MailPoet in that order, each named for assistive technology only', async () => {
+  test('shows a tile for Mailchimp, Brevo, Kit and MailPoet in that order, each with its name written on the tile', async () => {
     await mount();
     const tiles = [...container.querySelectorAll('.sf-svc-tile')];
     expect(tiles.map((t) => t.getAttribute('data-service'))).toEqual(['mailchimp', 'brevo', 'kit', 'mailpoet']);
@@ -88,13 +88,14 @@ describe('the grid', () => {
       const slug = t.getAttribute('data-service');
       const button = t.querySelector('.sf-svc-tile__open');
       expect(button.textContent.trim()).toBe(names[slug]);
-      expect(button.querySelector('.sf-sr-only')).not.toBeNull();
     });
   });
 
-  test('a logo is drawn as one full-colour artwork; Brevo, with no official file, is its name in the brand green', async () => {
+  test('a square logo is drawn as one full-colour artwork; a wide wordmark is a letter on the brand colour', async () => {
     await mount();
-    ['mailchimp', 'brevo', 'kit', 'mailpoet'].forEach((slug) => {
+    // The wide wordmarks (Brevo, MailPoet) are drawn as a letter on the brand colour in the square tile.
+    ['brevo', 'mailpoet'].forEach((slug) => expect(tile(slug).querySelector('.sf-svc-letter')).not.toBeNull());
+    ['mailchimp', 'kit'].forEach((slug) => {
       const svg = tile(slug).querySelector('.sf-svc-logo svg');
       expect(svg.getAttribute('aria-hidden')).toBe('true');
       expect(svg.querySelector('path')).not.toBeNull();
@@ -108,43 +109,38 @@ describe('the grid', () => {
     await mount();
     ['Mailchimp', 'Brevo', 'Kit', 'MailPoet'].forEach((label, i) => {
       const slug = ['mailchimp', 'brevo', 'kit', 'mailpoet'][i];
-      expect(toggleOf(slug).getAttribute('aria-label')).toBe(`Enable ${label}`);
+      expect(container.querySelector(`label[for="${toggleOf(slug).id}"]`).textContent).toBe(`Enable ${label}`);
       expect(tile(slug).querySelector('.sf-svc-tile__open').contains(toggleOf(slug))).toBe(false);
     });
   });
 
-  test('the layout has no gap and one line between tiles: 4, 2 and 1 columns by the width of the screen, 120px tall', () => {
+  test('the tiles fill the Services card: columns of at least 250px, a status line and the switch under the name', async () => {
     const scss = fs.readFileSync(path.join(__dirname, '../serviceTiles/serviceTiles.scss'), 'utf8');
-    const grid = scss.slice(scss.indexOf('.sf-svc-grid {'), scss.indexOf('.sf-svc-tile {'));
-    expect(grid).toMatch(/grid-template-columns:\s*repeat\(var\(--sf-svc-cols, 4\), minmax\(0, 1fr\)\)/);
-    expect(grid).toMatch(/gap:\s*0;/);
-    expect(grid).toMatch(/@container sf-svc \(max-width: 719px\)[\s\S]*repeat\(var\(--sf-svc-cols-medium, 2\), /);
-    expect(grid).toMatch(/@container sf-svc \(max-width: 399px\)[\s\S]*grid-template-columns:\s*1fr/);
-    expect(scss).toMatch(/\.sf-svc-grid-wrap \{[^}]*container-type:\s*inline-size/);
-    const tileRule = scss.slice(scss.indexOf('.sf-svc-tile {'), scss.indexOf('&__open'));
-    expect(tileRule).toMatch(/min-height:\s*120px/);
-    expect(tileRule).toMatch(/border-right:\s*1px solid/);
-    expect(tileRule).toMatch(/border-bottom:\s*1px solid/);
-    expect(tileRule).not.toMatch(/border-left|border-top|margin/);
+    expect(scss).toMatch(/\.sf-svc-grid \{[^}]*repeat\(auto-fill, minmax\(250px, 1fr\)\)/);
+    await mount();
+    expect(container.querySelector('.sf-card__title').textContent).toBe('Services');
+    expect(container.querySelector('.sf-card .sf-svc-grid')).not.toBeNull();
+    expect(tile('mailchimp').querySelector('.sf-svc-tile__foot .sf-svc-tile__status').textContent).toBe('Off');
+    expect(tile('mailchimp').querySelector('.sf-svc-tile__foot input[type="checkbox"]')).not.toBeNull();
   });
 
   test('an enabled service is marked, and only its logo keeps full colour', async () => {
     const data = pageData();
-    data.emailMarketing.services.brevo.enabled = true;
+    data.emailMarketing.services.kit.enabled = true;
     await mount(data);
-    expect(tile('brevo').classList.contains('is-on')).toBe(true);
+    expect(tile('kit').classList.contains('is-on')).toBe(true);
     expect(tile('mailchimp').classList.contains('is-on')).toBe(false);
-    expect(tile('brevo').querySelector('.sf-svc-logo').classList.contains('sf-svc-logo--colour')).toBe(true);
+    expect(tile('kit').querySelector('.sf-svc-logo').classList.contains('sf-svc-logo--colour')).toBe(true);
     expect(tile('mailchimp').querySelector('.sf-svc-logo').classList.contains('sf-svc-logo--grey')).toBe(true);
-    expect(toggleOf('brevo').checked).toBe(true);
+    expect(toggleOf('kit').checked).toBe(true);
   });
 
-  test('MailPoet says under its logo when it is not installed or not active, and nothing when it is ready', async () => {
+  test('MailPoet says on its tile when it is not installed or not active, and the usual status when it is ready', async () => {
     const data = pageData();
     data.emailMarketing.services.mailpoet.local_state = 'not_installed';
     await mount(data);
     expect(tile('mailpoet').querySelector('.sf-svc-tile__status').textContent).toBe('Not installed');
-    expect(tile('mailchimp').querySelector('.sf-svc-tile__status')).toBeNull();
+    expect(tile('mailchimp').querySelector('.sf-svc-tile__status').textContent).toBe('Off');
     act(() => root.unmount());
     container.remove();
     const inactive = pageData();
@@ -154,7 +150,7 @@ describe('the grid', () => {
     act(() => root.unmount());
     container.remove();
     await mount(pageData());
-    expect(tile('mailpoet').querySelector('.sf-svc-tile__status')).toBeNull();
+    expect(tile('mailpoet').querySelector('.sf-svc-tile__status').textContent).toBe('Off');
   });
 
 
@@ -219,17 +215,15 @@ describe('the grid', () => {
 });
 
 describe('a service screen', () => {
-  test('has a header with a back arrow only, the logo, the name and the switch', async () => {
+  test('has a back link, then a header row with the logo, the name and the switch', async () => {
     const data = pageData();
     data.emailMarketing.services.mailchimp.enabled = true;
     await mount(data);
     await open('mailchimp');
-    const head = container.querySelector('.sf-svc-head');
-    expect(back().textContent.trim()).toBe('');
-    expect(back().querySelector('svg')).not.toBeNull();
-    expect(head.querySelector('.sf-svc-head__logo svg')).not.toBeNull();
-    expect(head.querySelector('.sf-svc-head__logo .sf-svc-logo').classList.contains('sf-svc-logo--colour')).toBe(true);
-    expect(head.querySelector('h3').textContent).toBe('Mailchimp');
+    expect(back().textContent).toBe('Email marketing');
+    const head = container.querySelector('.sf-ext-head');
+    expect(head.querySelector('.sf-ext-head__icon svg')).not.toBeNull();
+    expect(head.querySelector('h2').textContent).toBe('Mailchimp');
     const toggle = head.querySelector('input[type="checkbox"]');
     expect(toggle.checked).toBe(true);
     expect(head.querySelector(`label[for="${toggle.id}"]`).textContent).toBe('Enabled');
@@ -252,7 +246,7 @@ describe('a service screen', () => {
     expect(container.textContent).toContain('Page people see after they confirm');
   });
 
-  test('the back arrow returns to the grid', async () => {
+  test('the back link returns to the grid', async () => {
     await mount();
     await open('mailchimp');
     await act(async () => back().click());
@@ -266,7 +260,7 @@ describe('a service screen', () => {
     data.emailMarketing.services.mailchimp.enabled = true;
     await mount(data);
     await open('mailchimp');
-    await act(async () => container.querySelector('.sf-svc-head input[type="checkbox"]').click());
+    await act(async () => container.querySelector('.sf-ext-head input[type="checkbox"]').click());
     expect(emailMarketingApi.setEnabled).toHaveBeenCalledWith('mailchimp', false);
     expect(emailMarketingApi.disconnect).not.toHaveBeenCalled();
     expect(container.querySelector('.sf-svc-grid')).not.toBeNull();
@@ -325,7 +319,7 @@ describe('the registry', () => {
     data.emailMarketing.services.acme = { slug: 'acme', label: 'Acme Mail', available: true, enabled: false, configured: false };
     await mount(data);
     expect([...container.querySelectorAll('.sf-svc-tile')].map((t) => t.getAttribute('data-service'))).toEqual(['mailchimp', 'brevo', 'kit', 'mailpoet', 'acme']);
-    expect(tile('acme').querySelector('.sf-svc-logo__wordmark').textContent).toBe('Acme Mail');
+    expect(tile('acme').querySelector('.sf-svc-tile__open').textContent).toBe('Acme Mail');
     await open('acme');
     expect(container.querySelector('[data-testid="acme"]').textContent).toBe('Acme screen');
   });
@@ -334,7 +328,7 @@ describe('the registry', () => {
     const data = pageData();
     data.emailMarketing.services.acme = { slug: 'acme', label: 'Acme Mail', available: true, enabled: false, configured: false, builtin: false, core: true };
     await mount(data);
-    expect(tile('acme').querySelector('.sf-svc-logo__wordmark').textContent).toBe('Acme Mail');
+    expect(tile('acme').querySelector('.sf-svc-tile__open').textContent).toBe('Acme Mail');
     await open('acme');
     expect(container.querySelector('.sf-em-settings')).not.toBeNull();
     expect(container.textContent).toContain('Acme Studio');
@@ -377,7 +371,7 @@ describe('the note about Pro', () => {
   test('is shown under the grid and again at the bottom of a service screen', async () => {
     await mount();
     expect(container.querySelectorAll('.sf-em-pro')).toHaveLength(1);
-    expect(container.querySelector('.sf-svc-grid-wrap').nextElementSibling.classList.contains('sf-em-pro')).toBe(true);
+    expect(container.querySelector('.sf-card').nextElementSibling.classList.contains('sf-em-pro')).toBe(true);
     await open('brevo');
     expect(container.querySelectorAll('.sf-em-pro')).toHaveLength(1);
     expect(container.querySelector('.sf-em-detail').lastElementChild.classList.contains('sf-em-pro')).toBe(true);
@@ -424,14 +418,14 @@ describe('the note about Pro', () => {
   });
 });
 
-describe('section header', () => {
-  test('the grid has the standard header: a title, one description and no icon, and nothing explains itself in the body', async () => {
+describe('top of the screen', () => {
+  test('the grid has a back link to Integrations, a header row and the Services card, and nothing explains itself in the body', async () => {
     await mount();
-    const header = container.querySelector('.sf-section-header');
+    expect(container.querySelector('a.sf-ext-back').textContent).toBe('Integrations');
+    const header = container.querySelector('.sf-ext-head');
     expect(header.querySelector('h2').textContent).toBe('Email marketing');
     expect(header.querySelectorAll('p')).toHaveLength(1);
-    expect(header.querySelector('.sf-section-header__text svg')).toBeNull();
-    expect(container.querySelector('.sf-ext-panel__header')).toBeNull();
-    expect(container.querySelectorAll('.sf-section-header')).toHaveLength(1);
+    expect(container.querySelectorAll('.sf-ext-head')).toHaveLength(1);
+    expect(container.querySelector('.sf-card__description').textContent).toBe('Switch a service on to connect it. Open it to add your key and choose its options.');
   });
 });

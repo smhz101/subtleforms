@@ -55,7 +55,7 @@ async function shot(page, name, locator) {
   await target.screenshot({ path: path.join(SHOTS, `${name}.png`) });
 }
 
-const content = (page) => page.locator('.sf-section-panel__content');
+const content = (page) => page.locator('.sf-ext-stack').first();
 const tile = (page, slug) => page.locator(`.sf-svc-tile[data-service="${slug}"]`);
 
 test.beforeAll(async () => {
@@ -84,19 +84,19 @@ if (SHOTS) test.use({ viewport: { width: Number(process.env.SF_SHOT_WIDTH || 128
 
 test('Grid: one Email marketing entry, four tiles, all off, and one plain note about Pro', async ({ page }) => {
   await loginPage(page);
-  await page.goto(SETTINGS);
+  await page.goto(SETTINGS.replace('&ext=email_marketing', ''));
+  await page.reload();
 
-  const nav = page.locator('.sf-section-panel__sidebar');
-  await expect(nav.getByText('Email marketing', { exact: true })).toBeVisible({ timeout: 30000 });
-  await expect(nav.getByText('Webhooks', { exact: true })).toBeVisible();
-  await expect(nav.getByText('Mailchimp', { exact: true })).toHaveCount(0);
+  await expect(page.locator('.sf-hub__tile[data-ext="email_marketing"]')).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('.sf-hub__tile[data-ext="webhooks"]')).toBeVisible();
+  await expect(page.locator('.sf-hub__name', { hasText: 'Mailchimp' })).toHaveCount(0);
+  await page.locator('.sf-hub__tile[data-ext="email_marketing"]').click();
 
   await expect(page.locator('.sf-svc-tile')).toHaveCount(4);
   for (const label of ['Mailchimp', 'Brevo', 'Kit', 'MailPoet']) {
     await expect(page.getByLabel(`Enable ${label}`)).not.toBeChecked();
   }
-  // Names are text for screen readers only; the logos are the tiles.
-  await expect(tile(page, 'mailchimp').locator('.sf-sr-only')).toHaveText('Mailchimp');
+  await expect(tile(page, 'mailchimp').locator('.sf-svc-tile__open')).toHaveText('Mailchimp');
 
   const note = page.locator('.sf-em-pro');
   await expect(note).toHaveCount(1);
@@ -117,7 +117,7 @@ test('Turning Mailchimp on opens it; connect with a key, see the account, test t
   const detail = page.locator('.sf-em-detail[data-service="mailchimp"]');
   await expect(detail.getByRole('heading', { name: 'Mailchimp', exact: true })).toBeVisible();
   const card = detail.locator('.sf-em-card');
-  await expect(card.getByText('Not set up')).toBeVisible();
+  await expect(detail.getByText('Not set up')).toBeVisible();
   await shot(page, 'free-detail-not-connected', content(page));
 
   await card.getByLabel('API key').fill(KEYS.mailchimp);
@@ -148,7 +148,7 @@ test('The note shows at the bottom of a service, one dismissal hides it everywhe
   await expect(page.locator('.sf-em-detail > :last-child')).toHaveClass(/sf-em-pro/);
   await shot(page, 'free-detail-with-note', content(page));
 
-  await page.getByRole('button', { name: 'Back to email marketing' }).click();
+  await page.getByRole('link', { name: 'Email marketing', exact: true }).click();
   await expect(page).not.toHaveURL(/service=/);
   await expect(page.locator('.sf-svc-tile')).toHaveCount(4);
   await expect(tile(page, 'mailchimp').locator('input[type="checkbox"]')).toBeChecked();
@@ -173,14 +173,14 @@ test('The note shows at the bottom of a service, one dismissal hides it everywhe
 test('Switching a service off keeps its key; switching it on restores it', async ({ page }) => {
   await loginPage(page);
   await page.goto(`${SETTINGS}&service=mailchimp`);
-  await page.locator('.sf-svc-head').getByRole('checkbox').click();
+  await page.locator('.sf-ext-head').getByRole('checkbox').click();
   await expect(page).not.toHaveURL(/service=/);
   await expect(page.getByLabel('Enable Mailchimp')).not.toBeChecked();
 
   await page.getByLabel('Enable Mailchimp').click();
   await expect(page.locator('.sf-em-card__masked-value')).toContainText('us21');
   // Leave it on for the form test; grid-only off keeps it too.
-  await page.getByRole('button', { name: 'Back to email marketing' }).click();
+  await page.getByRole('link', { name: 'Email marketing', exact: true }).click();
   await page.getByLabel('Enable Mailchimp').click();
   await expect(page.getByLabel('Enable Mailchimp')).not.toBeChecked();
   await page.getByLabel('Enable Mailchimp').click();
@@ -197,12 +197,12 @@ test('Brevo and Kit connect the same way', async ({ page }) => {
     await expect(card.getByText('Connected to Acme Studio (owner@example.com).')).toHaveCount(1);
     expect(await page.content()).not.toContain(KEYS[slug]);
     // Switch it on from its header; the screen stays.
-    await page.locator('.sf-svc-head').getByRole('checkbox').click();
-    await expect(page.locator('.sf-svc-head').getByRole('checkbox')).toBeChecked();
+    await page.locator('.sf-ext-head').getByRole('checkbox').click();
+    await expect(page.locator('.sf-ext-head').getByRole('checkbox')).toBeChecked();
   }
   // Leave Kit on; switching Brevo off from its header returns to the grid.
   await page.goto(`${SETTINGS}&service=brevo`);
-  await page.locator('.sf-svc-head').getByRole('checkbox').click();
+  await page.locator('.sf-ext-head').getByRole('checkbox').click();
   await expect(page.locator('.sf-svc-tile')).toHaveCount(4);
   await expect(page.getByLabel('Enable Brevo')).not.toBeChecked();
   await expect(page.getByLabel('Enable Kit')).toBeChecked();

@@ -127,7 +127,20 @@
 		color: var(--sf-text-muted);
 	}
 
-	&__notice.components-notice { margin: 0; }
+	&__notice {
+		margin: 0;
+
+		// Text on the left, Dismiss on the right, one row.
+		.sf-inline-notice {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px 16px;
+			padding-block: 6px;
+		}
+
+		.sf-inline-notice__actions { margin-top: 0; }
+	}
 
 	&__panel {
 		display: flex;

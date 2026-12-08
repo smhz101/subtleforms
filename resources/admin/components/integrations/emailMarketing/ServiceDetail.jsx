@@ -1,9 +1,11 @@
 import { useState } from '@wordpress/element';
-import { Spinner } from '@wordpress/components';
+import PanelSkeleton from '../screen/PanelSkeleton';
+import { InlineNotice } from '../../../ui/settings';
 import { __ } from '@wordpress/i18n';
 import ServiceDetailHeader from '../serviceTiles/ServiceDetailHeader';
 import ExtensionSlot from '../../ExtensionSlot';
 import ProBanner from './ProBanner';
+import { serviceDescription } from '../serviceTiles/serviceInfo';
 import ServiceSettings from './ServiceSettings';
 import { announceService, isConnected, pageData } from './api';
 import { useServiceState, useSetServiceEnabled, useStoreServiceState } from './queries';
@@ -49,32 +51,25 @@ export default function ServiceDetail({ service, onBack, onToggle, enabled }) {
   const connected = !!connection && isConnected(connection);
 
   return (
-    <div className='sf-em-detail' data-service={service.slug}>
+    <div className='sf-ext-stack sf-em-detail' data-service={service.slug}>
       <ServiceDetailHeader
         id={toggleId}
         label={service.label}
+        description={serviceDescription(service)}
         logo={service.icon || pageData().services[service.slug]?.logo || undefined}
         brandColor={service.brandColor}
         enabled={!!enabled}
         busy={busy}
-        backLabel={__('Back to email marketing', 'subtleforms')}
+        backText={__('Email marketing', 'subtleforms')}
         onBack={onBack}
         onToggle={toggle}
       />
 
-      {error && (
-        <p role='alert' className='sf-em-detail__error'>
-          {error}
-        </p>
-      )}
+      {error && <InlineNotice status='error'>{error}</InlineNotice>}
 
       <div className='sf-em-detail__body'>
-        {loadError && <p className='sf-em-card__error'>{loadError}</p>}
-        {!loadError && !connection && (
-          <p role='status' className='sf-em-card__loading'>
-            <Spinner /> {__('Loading…', 'subtleforms')}
-          </p>
-        )}
+        {loadError && <InlineNotice status='error'>{loadError}</InlineNotice>}
+        {!loadError && !connection && <PanelSkeleton title={__('Connection', 'subtleforms')} />}
         {connection && Settings && (
           <Settings service={service.slug} connection={connection} onConnection={setConnection} />
         )}

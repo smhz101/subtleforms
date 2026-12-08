@@ -208,3 +208,34 @@ describe('setPropertyRow', () => {
     expect(setPropertyRow(rows, 'jobtitle', '')).toEqual([{ field: 'town', property: 'city' }]);
   });
 });
+
+describe('the CRM screens in the new layout', () => {
+  const scss = require('fs').readFileSync(require('path').join(__dirname, '../screen/screen.scss'), 'utf8');
+
+  test('the grid has a back link to Integrations, a Services card and the Pro card, all full width', async () => {
+    await mount(<CrmSettings />);
+    expect(container.querySelector('a.sf-ext-back').textContent).toBe('Integrations');
+    expect(container.querySelector('.sf-card__title').textContent).toBe('Services');
+    expect(container.querySelector('.sf-card .sf-svc-grid')).not.toBeNull();
+    expect(container.querySelector('.sf-em-pro')).not.toBeNull();
+    // No extra right-hand space: the stack and its cards set no margin or padding on the right.
+    const stack = scss.slice(scss.indexOf('.sf-ext-stack {'), scss.indexOf('}', scss.indexOf('.sf-ext-stack {')));
+    expect(stack).not.toMatch(/margin|padding|max-width/);
+    // Pro's style sheet gives a `.sf-crm` element a 760px maximum width; this screen must not carry that class.
+    expect(container.querySelector('.sf-crm-screen')).not.toBeNull();
+    expect(container.querySelector('.sf-crm')).toBeNull();
+  });
+
+  test('the HubSpot screen has "<- CRM", the header row, Connection and the guide as cards; the back link returns to the grid', async () => {
+    await mount(<CrmSettings />, pageData(), '#tab=extensions&ext=crm&service=hubspot', undefined, { ...CONNECTED, has_key: false, status: 'none' });
+    expect(container.querySelector('a.sf-ext-back').textContent).toBe('CRM');
+    expect(container.querySelector('.sf-ext-head h2').textContent).toBe('HubSpot');
+    const titles = [...container.querySelectorAll('.sf-card__title, .sf-guide__title')].map((el) => el.textContent);
+    expect(titles).toContain('Connection');
+    expect(titles).toContain('How to connect HubSpot');
+    expect(container.querySelector('.sf-guide').classList.contains('is-open')).toBe(true);
+    await act(async () => container.querySelector('a.sf-ext-back').click());
+    expect(container.querySelector('.sf-svc-grid')).not.toBeNull();
+    expect(window.location.hash).not.toContain('service=');
+  });
+});

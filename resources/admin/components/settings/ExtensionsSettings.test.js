@@ -11,6 +11,7 @@ jest.mock('../integrations/emailMarketing/EmailMarketingSettings', () => {
   const BuiltIn = () => <p>Built-in Email marketing panel</p>;
   return BuiltIn;
 });
+import { hrefForExtension } from './extensions/extensionNav';
 import ExtensionsSettings, { extensionStatus, listedExtensions } from './ExtensionsSettings';
 
 global.IS_REACT_ACT_ENVIRONMENT = true;
@@ -112,17 +113,14 @@ describe('Email marketing', () => {
     expect(listedExtensions({ webhooks: WEBHOOKS, email_marketing: { label: 'Email marketing', available: true } })).toEqual(['webhooks']);
   });
 
-  test('choosing another integration drops the service from the address', async () => {
-    await mount({ webhooks: WEBHOOKS, email_marketing: EM });
+  test('the address of another screen drops the service of the old one', () => {
     window.location.hash = '#tab=extensions&ext=email_marketing&service=brevo';
-    const webhooks = [...container.querySelectorAll('button')].find((b) => b.textContent.includes('Webhooks'));
-    await act(async () => webhooks.click());
-    expect(window.location.hash).toContain('ext=webhooks');
-    expect(window.location.hash).not.toContain('service=');
+    expect(hrefForExtension('webhooks')).toBe('#tab=extensions&ext=webhooks');
+    expect(hrefForExtension('')).toBe('#tab=extensions');
   });
 });
 
-describe('sections an add-on brings', () => {
+describe('the hub and the integration screens', () => {
   let container;
   let root;
   const WEBHOOKS = { slug: 'webhooks', label: 'Webhooks', available: true, enabled: true, configured: true };
@@ -136,74 +134,172 @@ describe('sections an add-on brings', () => {
     window.location.hash = '';
   });
 
-  async function mount(extensions) {
+  async function mount(extensions, hash = '#tab=extensions') {
     window.subtleformsAdmin = { extensions };
-    window.location.hash = '#tab=extensions';
+    window.location.hash = hash;
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
     await act(async () => root.render(<ExtensionsSettings settings={{}} updateSetting={() => {}} />));
   }
 
-  const dotOf = (label) =>
-    [...container.querySelectorAll('.sf-section-panel__item')].find((b) => b.textContent.startsWith(label)).querySelector('.sf-ext-status');
+  const tile = (slug) => container.querySelector(`.sf-hub__tile[data-ext="${slug}"]`);
 
-  test('the list is a section panel: Webhooks first, the add-on section after it', async () => {
+  test('with no ext the tab is one Connections card of tiles, Webhooks first, the add-on after it', async () => {
     window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'crm', { component: () => <p className='crm-body'>CRM body</p> });
     await mount({ webhooks: WEBHOOKS, crm: CRM });
-    expect(container.querySelector('.sf-section-panel')).not.toBeNull();
-    expect([...container.querySelectorAll('.sf-section-panel__item-label')].map((el) => el.textContent)).toEqual(['Webhooks', 'CRM']);
+    expect(container.querySelector('.sf-card__title').textContent).toBe('Connections');
+    expect(container.querySelector('.sf-card__description').textContent).toBe('Choose a connection to set it up. Add-ons add their own here.');
+    expect(container.querySelector('.sf-section-panel')).toBeNull();
+    expect([...container.querySelectorAll('.sf-hub__tile')].map((a) => a.getAttribute('data-ext'))).toEqual(['webhooks', 'crm']);
+    expect(tile('webhooks').textContent).toContain('Send each entry as JSON to any URL.');
+    expect(tile('crm').textContent).toContain('Create contacts in HubSpot and others.');
+    expect(container.querySelector('.crm-body')).toBeNull();
   });
 
-  test('a slot item with a title gets the standard header, with the description from the list when it gives none', async () => {
-    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'crm', { component: () => <p className='crm-body'>CRM body</p>, title: 'CRM connections' });
-    window.location.hash = '#tab=extensions&ext=crm';
-    await mount({ webhooks: WEBHOOKS, crm: CRM });
-    window.location.hash = '#tab=extensions&ext=crm';
-    const crm = [...container.querySelectorAll('.sf-section-panel__item')].find((b) => b.textContent.startsWith('CRM'));
-    await act(async () => crm.click());
-    expect(container.querySelector('.sf-section-header h2').textContent).toBe('CRM connections');
-    expect(container.querySelector('.sf-section-header p').textContent).toBe('Send entries to a CRM.');
-    expect(container.querySelector('.crm-body')).not.toBeNull();
-  });
-
-  test('a slot item without a title gets no header from Settings, its panel draws its own', async () => {
-    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'crm', { component: () => <p className='crm-body'>CRM body</p> });
-    await mount({ webhooks: WEBHOOKS, crm: CRM });
-    const crm = [...container.querySelectorAll('.sf-section-panel__item')].find((b) => b.textContent.startsWith('CRM'));
-    await act(async () => crm.click());
-    expect(container.querySelector('.sf-section-header')).toBeNull();
-    expect(container.querySelector('.crm-body')).not.toBeNull();
-  });
-
-  test('the dot follows the list: on, needs setup, off', async () => {
+  test('a tile shows the status label, and the Pro tag when the item says so', async () => {
     window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'crm', { component: () => null });
-    await mount({ webhooks: WEBHOOKS, crm: CRM });
-    expect(dotOf('Webhooks').className).toContain('sf-ext-status--active');
-    expect(dotOf('CRM').className).toContain('sf-ext-status--warning');
-    act(() => root.unmount());
-    container.remove();
-    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'crm', { component: () => null });
-    await mount({ webhooks: WEBHOOKS, crm: { ...CRM, enabled: false } });
-    expect(dotOf('CRM').className).toContain('sf-ext-status--inactive');
+    await mount({ webhooks: WEBHOOKS, crm: { ...CRM, pro: true } });
+    expect(tile('webhooks').querySelector('.sf-hub__status').textContent).toBe('Active');
+    expect(tile('webhooks').querySelector('.sf-hub__dot--on')).not.toBeNull();
+    expect(tile('crm').querySelector('.sf-hub__status').textContent).toBe('Needs setup');
+    expect(tile('crm').querySelector('.sf-hub__pro').textContent).toBe('Pro');
+    expect(tile('webhooks').querySelector('.sf-hub__pro')).toBeNull();
   });
 
   test('a status on the slot item sets the dot, as a value or a function', async () => {
     window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'crm', { component: () => null, status: 'on' });
     await mount({ webhooks: WEBHOOKS, crm: { ...CRM, enabled: false } });
-    expect(dotOf('CRM').className).toContain('sf-ext-status--active');
+    expect(tile('crm').querySelector('.sf-hub__dot--on')).not.toBeNull();
     act(() => root.unmount());
     container.remove();
     window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'crm', { component: () => null, status: () => 'warn' });
     await mount({ webhooks: WEBHOOKS, crm: { ...CRM, enabled: false } });
-    expect(dotOf('CRM').className).toContain('sf-ext-status--warning');
+    expect(tile('crm').querySelector('.sf-hub__dot--warn')).not.toBeNull();
   });
 
-  test('the chosen section is kept in the ext parameter of the address', async () => {
-    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'crm', { component: () => null });
+  test('a tile sets ext in the address and opens the screen, and the back link clears it', async () => {
+    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'crm', { component: () => <p className='crm-body'>CRM body</p> });
     await mount({ webhooks: WEBHOOKS, crm: CRM });
-    const crm = [...container.querySelectorAll('.sf-section-panel__item')].find((b) => b.textContent.startsWith('CRM'));
-    await act(async () => crm.click());
+    await act(async () => tile('crm').click());
     expect(window.location.hash).toContain('ext=crm');
+    expect(container.querySelector('.crm-body')).not.toBeNull();
+    expect(container.querySelector('.sf-hub')).toBeNull();
+    const back = container.querySelector('a.sf-ext-back');
+    expect(back.textContent).toBe('Integrations');
+    await act(async () => back.click());
+    expect(window.location.hash).not.toContain('ext=');
+    expect(tile('crm')).not.toBeNull();
+  });
+
+  test('an old ?ext= link opens the same screen, with the header row for a slot item that sets shell', async () => {
+    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'crm', { component: () => <p className='crm-body'>CRM body</p>, title: 'CRM connections', shell: true });
+    await mount({ webhooks: WEBHOOKS, crm: CRM }, '#tab=extensions&ext=crm');
+    expect(container.querySelector('.sf-ext-head h2').textContent).toBe('CRM connections');
+    expect(container.querySelector('.sf-ext-head p').textContent).toBe('Send entries to a CRM.');
+    expect(container.querySelector('.crm-body')).not.toBeNull();
+  });
+
+  test('a slot item always gets the back link; the header row only with shell: true', async () => {
+    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'crm', { component: () => <p className='crm-body'>CRM body</p> });
+    await mount({ webhooks: WEBHOOKS, crm: CRM }, '#tab=extensions&ext=crm');
+    expect(container.querySelector('a.sf-ext-back')).not.toBeNull();
+    expect(container.querySelector('.sf-ext-head')).toBeNull();
+    expect(container.querySelector('.crm-body')).not.toBeNull();
+    act(() => root.unmount());
+    container.remove();
+    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'crm', { component: () => <p className='crm-body'>CRM body</p>, shell: true });
+    await mount({ webhooks: WEBHOOKS, crm: CRM }, '#tab=extensions&ext=crm');
+    expect(container.querySelector('.sf-ext-head h2').textContent).toBe('CRM');
+    expect(container.querySelector('.sf-ext-head p').textContent).toBe('Send entries to a CRM.');
+  });
+
+  test('an ext that is not listed shows the hub', async () => {
+    await mount({ webhooks: WEBHOOKS }, '#tab=extensions&ext=gone');
+    expect(container.querySelector('.sf-hub')).not.toBeNull();
+  });
+});
+
+describe('a panel that is still loading', () => {
+  test('shows a card skeleton, never a full-panel spinner', async () => {
+    const Lazy = require('react').lazy(() => new Promise(() => {}));
+    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'slow', { component: Lazy, shell: true });
+    window.subtleformsAdmin = { extensions: { slow: { slug: 'slow', label: 'Slow', description: 'Takes a while.', available: true, enabled: true, configured: true } } };
+    window.location.hash = '#tab=extensions&ext=slow';
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    await act(async () => root.render(<ExtensionsSettings settings={{}} updateSetting={() => {}} />));
+    expect(container.querySelector('.sf-ext-head h2').textContent).toBe('Slow');
+    expect(container.querySelector('.sf-panel-skeleton')).not.toBeNull();
+    expect(container.querySelector('.components-spinner')).toBeNull();
+    act(() => root.unmount());
+    container.remove();
+    delete window.subtleformsAdmin;
+    delete window.__subtleformsExtend.slots['settings.extensions'];
+    window.location.hash = '';
+  });
+});
+
+describe('useIntegrationShell', () => {
+  require('../integrations/serviceTiles/expose');
+  const { useIntegrationShell } = require('./extensions/integrationShell');
+  const { useEffect } = require('react');
+  const A = { slug: 'aa', label: 'Aa', description: 'About aa.', available: true, enabled: true, configured: true };
+  const B = { slug: 'bb', label: 'Bb', description: 'About bb.', available: true, enabled: true, configured: true };
+  let container;
+  let root;
+
+  const Hider = () => {
+    const { setHeaderHidden } = useIntegrationShell();
+    useEffect(() => {
+      setHeaderHidden(true);
+    }, [setHeaderHidden]);
+    return <p className='hider'>own header</p>;
+  };
+
+  afterEach(() => {
+    if (root) act(() => root.unmount());
+    if (container) container.remove();
+    root = null;
+    container = null;
+    delete window.subtleformsAdmin;
+    delete window.__subtleformsExtend.slots['settings.extensions'];
+    window.location.hash = '';
+  });
+
+  async function mount(hash) {
+    window.subtleformsAdmin = { extensions: { aa: A, bb: B } };
+    window.location.hash = hash;
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => root.render(<ExtensionsSettings settings={{}} updateSetting={() => {}} />));
+  }
+
+  test('is on window.SubtleFormsExtend, and does nothing outside a screen', () => {
+    expect(window.SubtleFormsExtend.useIntegrationShell).toBe(useIntegrationShell);
+  });
+
+  test('while hidden, the back link and the header row are gone; the add-on draws its own', async () => {
+    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'aa', { component: Hider, shell: true });
+    await mount('#tab=extensions&ext=aa');
+    expect(container.querySelector('.hider')).not.toBeNull();
+    expect(container.querySelector('a.sf-ext-back')).toBeNull();
+    expect(container.querySelector('.sf-ext-head')).toBeNull();
+  });
+
+  test('the next integration starts with both drawn again', async () => {
+    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'aa', { component: Hider, shell: true });
+    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'bb', { component: () => <p className='plain'>plain</p>, shell: true });
+    await mount('#tab=extensions&ext=aa');
+    expect(container.querySelector('a.sf-ext-back')).toBeNull();
+    await act(async () => {
+      window.location.hash = '#tab=extensions&ext=bb';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    expect(container.querySelector('.plain')).not.toBeNull();
+    expect(container.querySelector('a.sf-ext-back')).not.toBeNull();
+    expect(container.querySelector('.sf-ext-head h2').textContent).toBe('Bb');
   });
 });

@@ -130,11 +130,37 @@ test('a refused key shows the reason and keeps the card open', async () => {
   expect(container.textContent).toContain('Not set up');
 });
 
-test('Disconnect returns the card to Not set up', async () => {
+const dialogButton = (label) => [...document.querySelectorAll('.components-modal__frame button')].find((b) => b.textContent.trim() === label);
+
+test('Disconnect asks first and only deletes after Disconnect is confirmed', async () => {
   await mount(CONNECTED);
   emailMarketingApi.disconnect.mockResolvedValue(NONE);
   await act(async () => button('Disconnect').click());
+  expect(document.body.textContent).toContain('Disconnect Mailchimp?');
+  expect(document.body.textContent).toContain('Forms stop sending contacts to Mailchimp until you connect it again.');
+  expect(emailMarketingApi.disconnect).not.toHaveBeenCalled();
+  await act(async () => dialogButton('Disconnect').click());
+  expect(emailMarketingApi.disconnect).toHaveBeenCalledTimes(1);
   expect(container.textContent).toContain('Not set up');
+});
+
+test('Cancel in the Disconnect question keeps the key', async () => {
+  await mount(CONNECTED);
+  await act(async () => button('Disconnect').click());
+  await act(async () => dialogButton('Cancel').click());
+  expect(emailMarketingApi.disconnect).not.toHaveBeenCalled();
+  expect(container.textContent).toContain('Connected');
+  expect(button('Change key')).toBeDefined();
+});
+
+test('the key input tells password managers to leave it alone', async () => {
+  await mount(NONE);
+  const input = container.querySelector('input[type="password"]');
+  expect(input.getAttribute('autocomplete')).toBe('new-password');
+  expect(input.getAttribute('data-1p-ignore')).toBe('true');
+  expect(input.getAttribute('data-lpignore')).toBe('true');
+  expect(input.getAttribute('data-bwignore')).toBe('true');
+  expect(input.getAttribute('data-form-type')).toBe('other');
 });
 
 test('the page data and the sidebar dot follow a successful test', async () => {
@@ -164,18 +190,34 @@ test.each([
   expect(container.querySelector('input[type="password"]').getAttribute('placeholder')).toContain(label);
 });
 
-test('a connected card keeps the steps in a closed accordion', async () => {
+test('a connected service has its guide inside the Connection card, below the actions, closed behind Show steps', async () => {
   await mount(CONNECTED);
-  const toggle = container.querySelector('button.sf-steps__toggle');
-  expect(toggle).not.toBeNull();
+  const card = container.querySelector('.sf-card');
+  const guide = card.querySelector('.sf-guide--embedded');
+  expect(guide.querySelector('.sf-guide__title').textContent).toBe('How to connect Mailchimp');
+  const toggle = guide.querySelector('button.sf-guide__toggle');
+  expect(toggle.textContent).toBe('Show steps');
   expect(toggle.getAttribute('aria-expanded')).toBe('false');
-  expect(container.querySelector('.sf-steps__panel').hasAttribute('hidden')).toBe(true);
-  expect(container.querySelector('ol.sf-steps__list')).not.toBeNull();
+  expect(guide.querySelector('.sf-guide__body').hasAttribute('hidden')).toBe(true);
+  const actions = card.querySelector('.sf-em-card__actions');
+  expect(actions.compareDocumentPosition(guide) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  await act(async () => toggle.click());
+  expect(toggle.textContent).toBe('Hide steps');
+  expect(guide.querySelector('.sf-guide__body').hasAttribute('hidden')).toBe(false);
 });
 
-test('a card with no key also starts with the steps closed', async () => {
+test('a service with no key starts with the steps open, and closes them once a key is saved', async () => {
   await mount(NONE);
-  expect(container.querySelector('button.sf-steps__toggle').getAttribute('aria-expanded')).toBe('false');
+  expect(container.querySelector('button.sf-guide__toggle').getAttribute('aria-expanded')).toBe('true');
+  emailMarketingApi.connect.mockResolvedValue(CONNECTED);
+  const input = container.querySelector('input[type="password"]');
+  await act(async () => {
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+    setter.call(input, 'k'.repeat(20));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await act(async () => button('Save and connect').click());
+  expect(container.querySelector('button.sf-guide__toggle').getAttribute('aria-expanded')).toBe('false');
 });
 
 test('the typed key is sent to the right service route', async () => {

@@ -1,10 +1,10 @@
 import { useState } from '@wordpress/element';
 import { useMutation } from '@tanstack/react-query';
-import { Spinner } from '@wordpress/components';
 import { Button } from '../../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
-import Icon from '../../../ui/Icon';
+import { Spinner } from '../../../ui/loading';
+import { InlineNotice } from '../../../ui/settings';
 import './extensions.scss';
 
 /**
@@ -79,21 +79,13 @@ export default function ConnectionTest({
         onClick={run}
         disabled={disabled || state.status === 'busy'}
         aria-describedby={state.message ? `${path}-result` : undefined}>
-        {state.status === 'busy' ? <Spinner /> : null}
+        {state.status === 'busy' ? <Spinner size='small' /> : null}
         {label}
       </Button>
       {state.message && (
-        <p
-          id={`${path}-result`}
-          role='status'
-          className={`sf-conn-test__result sf-conn-test__result--${state.status}`}>
-          {state.status === 'ok' ? (
-            <Icon.CheckCircle size={14} aria-hidden='true' />
-          ) : (
-            <Icon.AlertCircle size={14} aria-hidden='true' />
-          )}
-          <span>{state.message}</span>
-        </p>
+        <div id={`${path}-result`} className='sf-conn-test__result'>
+          <InlineNotice status={state.status === 'ok' ? 'success' : 'error'}>{state.message}</InlineNotice>
+        </div>
       )}
     </div>
   );

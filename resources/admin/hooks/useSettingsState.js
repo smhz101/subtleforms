@@ -86,6 +86,11 @@ export default function useSettingsState() {
 	// Read inside the refresh below, which started before the edit did.
 	const hasChangesRef = useRef( false );
 	hasChangesRef.current = hasChanges;
+	// Value each edited setting had before the first edit, so changing one back
+	// (a cancelled secret, a typed value deleted again) leaves the form clean.
+	const editedFrom = useRef( {} );
+	const settingsRef = useRef( settings );
+	settingsRef.current = settings;
 	const [ fieldErrors, setFieldErrors ] = useState( {} );
 	// Initialise from URL hash (e.g. #tab=extensions) so page reloads can
 	// land on a specific tab.
@@ -119,6 +124,7 @@ export default function useSettingsState() {
 			if ( response.success && ( force || ! hasChangesRef.current ) ) {
 				setSettings( normalizeSettings( response.data ) );
 				if ( force ) {
+					editedFrom.current = {};
 					setHasChanges( false );
 				}
 			}
@@ -176,8 +182,16 @@ export default function useSettingsState() {
 			[ key ]: isValid ? [] : [ error ],
 		} ) );
 
+		const from = editedFrom.current;
+		if ( ! ( key in from ) ) {
+			from[ key ] = settingsRef.current?.[ key ];
+		}
+		settingsRef.current = { ...settingsRef.current, [ key ]: finalValue };
+		if ( JSON.stringify( from[ key ] ) === JSON.stringify( finalValue ) ) {
+			delete from[ key ];
+		}
 		setSettings( ( prev ) => ( { ...prev, [ key ]: finalValue } ) );
-		setHasChanges( true );
+		setHasChanges( Object.keys( from ).length > 0 );
 	}, [] );
 
 	// ── Save ─────────────────────────────────────────────────────────────
@@ -227,6 +241,7 @@ export default function useSettingsState() {
 							'subtleforms'
 						),
 				} );
+				editedFrom.current = {};
 				setHasChanges( false );
 				setSettings( normalizeSettings( response.data ) );
 				publishInboxDefaults( response.data );
@@ -285,6 +300,7 @@ export default function useSettingsState() {
 				} );
 				setSettings( normalizeSettings( response.data ) );
 				publishInboxDefaults( response.data );
+				editedFrom.current = {};
 				setHasChanges( false );
 				storeSaved( response );
 			}

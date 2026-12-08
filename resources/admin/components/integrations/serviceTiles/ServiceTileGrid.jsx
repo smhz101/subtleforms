@@ -1,6 +1,6 @@
-import { FormToggle } from '@wordpress/components';
+import { ToggleControl } from '../../../ui/controls';
 import { __, sprintf } from '@wordpress/i18n';
-import ServiceLogo from './ServiceLogo';
+import { ServiceMark } from './ServiceLogo';
 import './serviceTiles.scss';
 
 /**
@@ -18,60 +18,64 @@ export function enableLabel(label) {
 }
 
 /**
- * A grid of service tiles: one cell per service with no gap and one shared
- * line between cells, the logo in the middle (in colour while the service is
- * on, grey while it is off, in colour again on hover or focus) and the switch
- * in the top right corner. Four columns, two on a tablet, one on a phone.
+ * A grid of service tiles, drawn inside a card: one bordered tile per service
+ * with the logo and name on top (opening the service), and below a line with
+ * the status on the left and the on and off switch on the right. The columns
+ * fill the card, at least 250px each.
  *
- * The tile is a button that opens the service. The switch is a separate
- * control next to it, so it works on its own.
+ * The whole tile opens the service: the name is a button whose clickable area
+ * is stretched over the tile. The switch is a separate control above it, so it
+ * works on its own and never opens the screen.
  *
  * Public: add-ons reach it as `window.SubtleFormsExtend.ServiceTileGrid`.
  *
- * The column count is min(tiles, 4) on a wide screen and min(tiles, 2) on a tablet, so a grid
- * of three has three equal columns and never leaves an empty cell.
- *
  * @param {Object}   props
- * @param {Array}    props.services    [{ slug, label, logo, brandColor, enabled, statusLabel }].
+ * @param {Array}    props.services    [{ slug, label, logo, brandColor, enabled, statusLabel, status, tag }].
  *                                     `logo` is a component receiving { size } or an element; without
- *                                     one the label is written in `brandColor`. `statusLabel` is a small
- *                                     muted line under the logo.
+ *                                     one the first letter is drawn on `brandColor`. `statusLabel` is the
+ *                                     words beside the dot (default Active or Off); `status` ('on', 'warn' or 'off') picks its
+ *                                     colour (default: on while the service is on). `tag` is a small
+ *                                     label next to the name (for example "Pro").
  * @param {Function} props.onOpen      Called with the slug when a tile is clicked.
  * @param {Function} props.onToggle    Called with (slug, enabled) when a switch is used.
  * @param {Object}   props.busy        Map of slug to true while its switch is being saved.
  * @param {Function} props.toggleLabel Optional (label) => accessible name of a switch.
  */
-export function columnCounts(count) {
-  const n = Math.max(1, Number(count) || 1);
-  return { wide: Math.min(n, 4), medium: Math.min(n, 2) };
-}
-
 export default function ServiceTileGrid({ services = [], onOpen, onToggle, busy = {}, toggleLabel = enableLabel }) {
-  const { wide, medium } = columnCounts(services.length);
   return (
-    <div className='sf-svc-grid-wrap'>
-      <ul className={`sf-svc-grid sf-svc-grid--cols-${wide}`} style={{ '--sf-svc-cols': wide, '--sf-svc-cols-medium': medium }}>
-        {services.map((service) => {
-          const on = !!service.enabled;
-          return (
-            <li key={service.slug} className={`sf-svc-tile${on ? ' is-on' : ''}`} data-service={service.slug}>
+    <ul className='sf-svc-grid'>
+      {services.map((service) => {
+        const on = !!service.enabled;
+        const status = service.status || (on ? 'on' : 'off');
+        // Every tile says where it stands; a caller that gives no words gets Active or Off.
+        const statusLabel = service.statusLabel || (on ? __('Active', 'subtleforms') : __('Off', 'subtleforms'));
+        return (
+          <li key={service.slug} className={`sf-svc-tile${on ? ' is-on' : ''}`} data-service={service.slug}>
+            <div className='sf-svc-tile__top'>
+              <ServiceMark logo={service.logo} label={service.label} brandColor={service.brandColor} enabled={on} />
               <button type='button' className='sf-svc-tile__open' onClick={() => onOpen && onOpen(service.slug)}>
-                <ServiceLogo logo={service.logo} label={service.label} brandColor={service.brandColor} enabled={on} />
-                {service.statusLabel ? <span className='sf-svc-tile__status'>{service.statusLabel}</span> : null}
-                <span className='sf-sr-only'>{service.label}</span>
+                {service.label}
               </button>
-              <span className='sf-svc-tile__toggle'>
-                <FormToggle
+              {service.tag ? <span className='sf-svc-tile__tag'>{service.tag}</span> : null}
+            </div>
+            <div className='sf-svc-tile__foot'>
+              <span className='sf-svc-tile__status' data-status={status}>
+                <span className={`sf-svc-tile__dot sf-svc-tile__dot--${status}`} aria-hidden='true' />
+                {statusLabel}
+              </span>
+              <span className='sf-svc-tile__toggle' onClick={(event) => event.stopPropagation()}>
+                <ToggleControl
+                  __nextHasNoMarginBottom
+                  label={<span className='screen-reader-text'>{toggleLabel(service.label)}</span>}
                   checked={on}
                   disabled={!!busy[service.slug]}
-                  aria-label={toggleLabel(service.label)}
-                  onChange={(e) => onToggle && onToggle(service.slug, e.target.checked)}
+                  onChange={(checked) => onToggle && onToggle(service.slug, checked)}
                 />
               </span>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

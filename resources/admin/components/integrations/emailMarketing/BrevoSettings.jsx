@@ -1,6 +1,7 @@
 import { useEffect, useState } from '@wordpress/element';
 import { Button, SelectControl, TextControl } from '../../../ui/controls';
 import { __ } from '@wordpress/i18n';
+import { Card, Field, FieldGrid, InlineNotice } from '../../../ui/settings';
 import { useQueryClient } from '@tanstack/react-query';
 import { fetchBrevoTemplates, useSaveServiceSettings } from './queries';
 import './emailMarketing.scss';
@@ -59,42 +60,39 @@ export default function BrevoSettings({ connection, onState }) {
   }
 
   return (
-    <section className='sf-em-card' aria-labelledby='sf-em-brevo-doi'>
-      <header className='sf-em-card__head'>
-        <h3 id='sf-em-brevo-doi' className='sf-em-card__title'>
-          {__('Double opt-in', 'subtleforms')}
-        </h3>
-      </header>
-      <p className='sf-em-card__summary'>
-        {__('Used by forms that turn double opt-in on. Brevo emails the template below to new contacts; the contact joins the list when they click the link in it. The template must contain the confirmation link, {{ params.DOIurl }}.', 'subtleforms')}
-      </p>
-      <div className='sf-em-card__key'>
-        <SelectControl
-          label={__('Confirmation email template', 'subtleforms')}
-          value={template}
-          options={options}
-          onChange={setTemplate}
-          disabled={!connected || busy}
-        />
-        <TextControl
-          label={__('Page people see after they confirm', 'subtleforms')}
-          type='url'
-          value={redirect}
-          onChange={setRedirect}
-          placeholder='https://example.com/thanks'
-          disabled={!connected || busy}
-        />
+    <Card title={__('Double opt-in', 'subtleforms')} titleId='sf-em-brevo-doi'>
+      <div className='sf-em-card'>
+        <p className='sf-em-card__summary'>
+          {__('Used by forms that turn double opt-in on. Brevo emails the template below to new contacts; the contact joins the list when they click the link in it. The template must contain the confirmation link, {{ params.DOIurl }}.', 'subtleforms')}
+        </p>
+        <FieldGrid>
+          <Field label={__('Confirmation email template', 'subtleforms')}>
+            <SelectControl
+              __nextHasNoMarginBottom
+              value={template}
+              options={options}
+              onChange={setTemplate}
+              disabled={!connected || busy}
+            />
+          </Field>
+          <Field label={__('Page people see after they confirm', 'subtleforms')}>
+            <TextControl
+              __nextHasNoMarginBottom
+              type='url'
+              value={redirect}
+              onChange={setRedirect}
+              placeholder='https://example.com/thanks'
+              disabled={!connected || busy}
+            />
+          </Field>
+        </FieldGrid>
         <div className='sf-em-card__actions'>
           <Button variant='secondary' onClick={save} isBusy={busy} disabled={!connected || busy}>
             {__('Save double opt-in settings', 'subtleforms')}
           </Button>
         </div>
-        {note.text && (
-          <p role='status' className={`sf-em-card__result sf-em-card__result--${note.tone}`}>
-            <span>{note.text}</span>
-          </p>
-        )}
+        {note.text && <InlineNotice status={note.tone === 'ok' ? 'success' : 'error'}>{note.text}</InlineNotice>}
       </div>
-    </section>
+    </Card>
   );
 }
