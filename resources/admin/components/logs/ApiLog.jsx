@@ -26,7 +26,7 @@ export default function ApiLog({ title, description }) {
   ];
 
   return (
-    <Card className='sf-logs-card' title={title} description={description}>
+    <Card className='sf-logs-card sf-logs-card--flush' title={title} description={description}>
       <DataTable
         caption={title}
         columns={columns}

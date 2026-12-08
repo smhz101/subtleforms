@@ -365,6 +365,11 @@ export const SECTIONS = {
       ['many tabs overflow', <div style={NARROW}><kit.SectionTabs label='Logs' value='a' items={Array.from({ length: 10 }, (_, i) => ({ id: `t${i}`, label: `Section number ${i + 1}`, content: <p>Body</p> })).map((t, i) => (i === 0 ? { ...t, id: 'a' } : t))} /></div>],
       ['long text', <div style={NARROW}><kit.SectionTabs label='Logs' value='a' items={[{ id: 'a', label: LONG, content: <p>Body</p> }, { id: 'b', label: 'Webhooks', content: <p>Body</p> }]} /></div>],
     ]),
+  FilterBar: () =>
+    states([
+      ['default', <kit.FilterBar filters={[{ id: 'level', label: 'Level', value: '', options: OPTIONS, onChange: NOOP }, { id: 'form', label: 'Form', value: '', options: OPTIONS, onChange: NOOP }]} />],
+      ['long text', <div style={NARROW}><kit.FilterBar filters={[{ id: 'level', label: LONG, value: '', options: OPTIONS, onChange: NOOP }]} /></div>],
+    ]),
   RadioCards: () =>
     states([
       ['default', <kit.RadioCards label='Plugin' options={CARDS} value='cf7' onChange={NOOP} />],

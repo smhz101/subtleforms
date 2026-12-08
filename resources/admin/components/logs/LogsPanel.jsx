@@ -1,5 +1,6 @@
 import { useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import clsx from 'clsx';
 import { useToolsForms } from '../../data/queries/tools';
 import { getSlotItems } from '../../../shared/extend';
 import { SectionTabs } from '../../ui/navigation';
@@ -77,7 +78,7 @@ export default function LogsPanel() {
           status: null,
           order: 100 + (item.order ?? 100) + index / 100,
           render: () => (
-            <Card className='sf-logs-card' title={item.title || item.label || item.id} description={item.description}>
+            <Card className={clsx('sf-logs-card', { 'sf-logs-card--flush': item.flush })} title={item.title || item.label || item.id} description={item.description}>
               <Body />
             </Card>
           ),
