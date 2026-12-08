@@ -192,27 +192,26 @@ describe('the hub and the integration screens', () => {
     expect(tile('crm')).not.toBeNull();
   });
 
-  test('an old ?ext= link opens the same screen, with the header row for a titled slot item', async () => {
-    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'crm', { component: () => <p className='crm-body'>CRM body</p>, title: 'CRM connections' });
+  test('an old ?ext= link opens the same screen, with the header row for a slot item that sets shell', async () => {
+    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'crm', { component: () => <p className='crm-body'>CRM body</p>, title: 'CRM connections', shell: true });
     await mount({ webhooks: WEBHOOKS, crm: CRM }, '#tab=extensions&ext=crm');
     expect(container.querySelector('.sf-ext-head h2').textContent).toBe('CRM connections');
     expect(container.querySelector('.sf-ext-head p').textContent).toBe('Send entries to a CRM.');
     expect(container.querySelector('.crm-body')).not.toBeNull();
   });
 
-  test('a slot item without a title gets the header row from the list entry, and ownHeading opts out', async () => {
+  test('a slot item always gets the back link; the header row only with shell: true', async () => {
     window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'crm', { component: () => <p className='crm-body'>CRM body</p> });
     await mount({ webhooks: WEBHOOKS, crm: CRM }, '#tab=extensions&ext=crm');
     expect(container.querySelector('a.sf-ext-back')).not.toBeNull();
-    expect(container.querySelector('.sf-ext-head h2').textContent).toBe('CRM');
-    expect(container.querySelector('.sf-ext-head p').textContent).toBe('Send entries to a CRM.');
+    expect(container.querySelector('.sf-ext-head')).toBeNull();
     expect(container.querySelector('.crm-body')).not.toBeNull();
     act(() => root.unmount());
     container.remove();
-    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'crm', { component: () => <p className='crm-body'>CRM body</p>, ownHeading: true });
+    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'crm', { component: () => <p className='crm-body'>CRM body</p>, shell: true });
     await mount({ webhooks: WEBHOOKS, crm: CRM }, '#tab=extensions&ext=crm');
-    expect(container.querySelector('.sf-ext-head')).toBeNull();
-    expect(container.querySelector('a.sf-ext-back')).not.toBeNull();
+    expect(container.querySelector('.sf-ext-head h2').textContent).toBe('CRM');
+    expect(container.querySelector('.sf-ext-head p').textContent).toBe('Send entries to a CRM.');
   });
 
   test('an ext that is not listed shows the hub', async () => {
@@ -224,7 +223,7 @@ describe('the hub and the integration screens', () => {
 describe('a panel that is still loading', () => {
   test('shows a card skeleton, never a full-panel spinner', async () => {
     const Lazy = require('react').lazy(() => new Promise(() => {}));
-    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'slow', { component: Lazy });
+    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'slow', { component: Lazy, shell: true });
     window.subtleformsAdmin = { extensions: { slow: { slug: 'slow', label: 'Slow', description: 'Takes a while.', available: true, enabled: true, configured: true } } };
     window.location.hash = '#tab=extensions&ext=slow';
     const container = document.createElement('div');

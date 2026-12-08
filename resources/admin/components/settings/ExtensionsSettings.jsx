@@ -190,10 +190,10 @@ function Hub({ tiles }) {
  * whatever an add-on lists). A tile opens that integration's screen: a back
  * link, a header row and the cards of the integration.
  *
- * Every screen gets the back link and the header row (icon, title, description)
- * from the slot item (`title`, `description`, `icon`) or, without them, from the
- * integration's entry in the list. An add-on that draws its own heading sets
- * `ownHeading: true` on the slot item.
+ * Every screen gets the back link. The header row (icon, title, description)
+ * is drawn for this plugin's own screens and, for an add-on, only when its slot
+ * item sets `shell: true`; the text comes from the slot item (`title`,
+ * `description`, `icon`) or the integration's entry in the list.
  *
  * @param {Object}   props
  * @param {Object}   props.settings      - Full settings object from useSettingsState
@@ -230,10 +230,11 @@ export default function ExtensionsSettings({ settings, updateSetting, fieldError
     const item = slotItemFor(openSlug);
     const meta = BUILT_IN[openSlug];
     const ownTop = OWN_TOP.includes(openSlug) && ext?.builtin === true;
-    // The header row comes from the slot item, or from the list entry (label and description) when the add-on gives no title.
-    // An add-on that draws its own heading sets `ownHeading: true` on the slot item.
+    // The back link is always drawn. The header row is drawn for this plugin's own screens, and for an add-on's
+    // only when its slot item sets `shell: true` (it then draws no heading of its own). The text comes from the
+    // slot item, or from the list entry (label and description).
     const title = item?.title || item?.label || ext.label || openSlug;
-    const drawsHeader = !ownTop && item?.ownHeading !== true;
+    const drawsHeader = !ownTop && (!item || item.shell === true || openSlug === 'webhooks');
     return (
       <div className='sf-ext-stack' data-ext={openSlug}>
         {!ownTop && <BackLink label={__('Integrations', 'subtleforms')} href={hrefForExtension('')} onBack={() => goToExtension('')} />}
