@@ -170,7 +170,9 @@
     // Width fits the chosen text, up to 200px; never stretched.
     .components-input-control,
     .components-input-control__container,
-    .components-select-control { width: auto; max-width: 200px; }
+    .components-select-control { width: auto; min-width: 96px; max-width: 200px; }
+
+    .components-base-control__field > .components-input-control { flex: 0 0 auto; }
 
     .components-input-control .components-select-control__input,
     select.components-select-control__input {
