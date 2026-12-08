@@ -267,6 +267,8 @@ test.describe('Settings Integrations', () => {
     await expect(page.getByRole('button', { name: 'Change key' })).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });
     await shot(page, 'brevo-390');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect(await page.evaluate(() => { const a = document.querySelector('.sf-ext-head__aside'); return !a || a.getBoundingClientRect().right <= window.innerWidth; })).toBe(true);
     await page.unrouteAll({ behavior: 'ignoreErrors' });
   });
 });

@@ -4,6 +4,7 @@ import ServiceDetailHeader from './ServiceDetailHeader';
 import { BackLink, ScreenHeader } from '../screen/ScreenHeader';
 import GuideCard from '../screen/GuideCard';
 import PanelSkeleton from '../screen/PanelSkeleton';
+import { useIntegrationShell } from '../../settings/extensions/integrationShell';
 
 /**
  * Put the shared tile grid and service header on the public extension object
@@ -21,6 +22,7 @@ export function exposeServiceTiles(target = typeof window !== 'undefined' ? wind
     target.BackLink = BackLink;
     target.GuideCard = GuideCard;
     target.PanelSkeleton = PanelSkeleton;
+    target.useIntegrationShell = useIntegrationShell;
   }
   return target;
 }

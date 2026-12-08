@@ -8,6 +8,7 @@ import { Card } from '../../ui/settings';
 import Icon from '../../ui/Icon';
 import { BackLink, ScreenHeader } from '../integrations/screen/ScreenHeader';
 import PanelSkeleton from '../integrations/screen/PanelSkeleton';
+import { IntegrationShellContext } from './extensions/integrationShell';
 import { currentExtension, EXT_EVENT, goToExtension, hrefForExtension } from './extensions/extensionNav';
 import { getSlotItems } from '../../../shared/extend';
 import './extensions/hub.scss';
@@ -185,6 +186,43 @@ function Hub({ tiles }) {
 }
 
 /**
+ * One integration's screen: the back link, the header row where it is drawn and the panel.
+ * The panel can hide the first two with `useIntegrationShell().setHeaderHidden(true)`; the
+ * choice is forgotten when another integration is opened (the screen is keyed by slug).
+ */
+function ExtensionScreen({ slug, ext, settings, updateSetting, fieldErrors }) {
+  const [hidden, setHidden] = useState(false);
+  const Panel = panelFor(slug, ext);
+  const item = slotItemFor(slug);
+  const meta = BUILT_IN[slug];
+  const ownTop = OWN_TOP.includes(slug) && ext?.builtin === true;
+  // The back link is always drawn. The header row is drawn for this plugin's own screens, and for an add-on's
+  // only when its slot item sets `shell: true` (it then draws no heading of its own). The text comes from the
+  // slot item, or from the list entry (label and description).
+  const title = item?.title || item?.label || ext.label || slug;
+  const drawsHeader = !ownTop && (!item || item.shell === true || slug === 'webhooks');
+  return (
+    <IntegrationShellContext.Provider value={{ setHeaderHidden: setHidden }}>
+      <div className='sf-ext-stack' data-ext={slug}>
+        {!ownTop && !hidden && <BackLink label={__('Integrations', 'subtleforms')} href={hrefForExtension('')} onBack={() => goToExtension('')} />}
+        {drawsHeader && !hidden ? (
+          <ScreenHeader
+            icon={iconFor(item?.icon ?? ext.icon ?? meta?.icon)}
+            title={title}
+            description={meta?.header?.() || item?.description || ext.description}
+          />
+        ) : null}
+        {Panel ? (
+          <Suspense fallback={<PanelSkeleton />}>
+            <Panel settings={settings} updateSetting={updateSetting} fieldErrors={fieldErrors} />
+          </Suspense>
+        ) : null}
+      </div>
+    </IntegrationShellContext.Provider>
+  );
+}
+
+/**
  * ExtensionsSettings, the Integrations tab of Settings. With no `ext` in the
  * address it is the hub, a card of tiles (Webhooks, Email marketing, CRM and
  * whatever an add-on lists). A tile opens that integration's screen: a back
@@ -225,32 +263,15 @@ export default function ExtensionsSettings({ settings, updateSetting, fieldError
   }, []);
 
   if (openSlug && listed.includes(openSlug)) {
-    const ext = extensions[openSlug];
-    const Panel = panelFor(openSlug, ext);
-    const item = slotItemFor(openSlug);
-    const meta = BUILT_IN[openSlug];
-    const ownTop = OWN_TOP.includes(openSlug) && ext?.builtin === true;
-    // The back link is always drawn. The header row is drawn for this plugin's own screens, and for an add-on's
-    // only when its slot item sets `shell: true` (it then draws no heading of its own). The text comes from the
-    // slot item, or from the list entry (label and description).
-    const title = item?.title || item?.label || ext.label || openSlug;
-    const drawsHeader = !ownTop && (!item || item.shell === true || openSlug === 'webhooks');
     return (
-      <div className='sf-ext-stack' data-ext={openSlug}>
-        {!ownTop && <BackLink label={__('Integrations', 'subtleforms')} href={hrefForExtension('')} onBack={() => goToExtension('')} />}
-        {drawsHeader ? (
-          <ScreenHeader
-            icon={iconFor(item?.icon ?? ext.icon ?? meta?.icon)}
-            title={title}
-            description={meta?.header?.() || item?.description || ext.description}
-          />
-        ) : null}
-        {Panel ? (
-          <Suspense fallback={<PanelSkeleton />}>
-            <Panel settings={settings} updateSetting={updateSetting} fieldErrors={fieldErrors} />
-          </Suspense>
-        ) : null}
-      </div>
+      <ExtensionScreen
+        key={openSlug}
+        slug={openSlug}
+        ext={extensions[openSlug]}
+        settings={settings}
+        updateSetting={updateSetting}
+        fieldErrors={fieldErrors}
+      />
     );
   }
 

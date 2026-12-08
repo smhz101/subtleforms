@@ -83,7 +83,8 @@
 	flex-wrap: wrap;
 
 	@media (max-width: 600px) {
-		&__aside { flex-basis: 100%; margin-inline-start: 54px; }
+		// The switch wraps under the text, at the start, inside the row.
+		&__aside { flex: 1 1 100%; max-width: 100%; justify-content: flex-start; }
 	}
 }
 

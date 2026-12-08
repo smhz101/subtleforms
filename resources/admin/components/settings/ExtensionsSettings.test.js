@@ -240,3 +240,66 @@ describe('a panel that is still loading', () => {
     window.location.hash = '';
   });
 });
+
+describe('useIntegrationShell', () => {
+  require('../integrations/serviceTiles/expose');
+  const { useIntegrationShell } = require('./extensions/integrationShell');
+  const { useEffect } = require('react');
+  const A = { slug: 'aa', label: 'Aa', description: 'About aa.', available: true, enabled: true, configured: true };
+  const B = { slug: 'bb', label: 'Bb', description: 'About bb.', available: true, enabled: true, configured: true };
+  let container;
+  let root;
+
+  const Hider = () => {
+    const { setHeaderHidden } = useIntegrationShell();
+    useEffect(() => {
+      setHeaderHidden(true);
+    }, [setHeaderHidden]);
+    return <p className='hider'>own header</p>;
+  };
+
+  afterEach(() => {
+    if (root) act(() => root.unmount());
+    if (container) container.remove();
+    root = null;
+    container = null;
+    delete window.subtleformsAdmin;
+    delete window.__subtleformsExtend.slots['settings.extensions'];
+    window.location.hash = '';
+  });
+
+  async function mount(hash) {
+    window.subtleformsAdmin = { extensions: { aa: A, bb: B } };
+    window.location.hash = hash;
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => root.render(<ExtensionsSettings settings={{}} updateSetting={() => {}} />));
+  }
+
+  test('is on window.SubtleFormsExtend, and does nothing outside a screen', () => {
+    expect(window.SubtleFormsExtend.useIntegrationShell).toBe(useIntegrationShell);
+  });
+
+  test('while hidden, the back link and the header row are gone; the add-on draws its own', async () => {
+    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'aa', { component: Hider, shell: true });
+    await mount('#tab=extensions&ext=aa');
+    expect(container.querySelector('.hider')).not.toBeNull();
+    expect(container.querySelector('a.sf-ext-back')).toBeNull();
+    expect(container.querySelector('.sf-ext-head')).toBeNull();
+  });
+
+  test('the next integration starts with both drawn again', async () => {
+    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'aa', { component: Hider, shell: true });
+    window.SubtleFormsExtend.registerSlotItem('settings.extensions', 'bb', { component: () => <p className='plain'>plain</p>, shell: true });
+    await mount('#tab=extensions&ext=aa');
+    expect(container.querySelector('a.sf-ext-back')).toBeNull();
+    await act(async () => {
+      window.location.hash = '#tab=extensions&ext=bb';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    expect(container.querySelector('.plain')).not.toBeNull();
+    expect(container.querySelector('a.sf-ext-back')).not.toBeNull();
+    expect(container.querySelector('.sf-ext-head h2').textContent).toBe('Bb');
+  });
+});
