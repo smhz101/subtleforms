@@ -2,6 +2,8 @@
  * The WordPress controls of the SubtleForms design system (2.16.0). Free, Pro and
  * the extensions use these instead of importing `@wordpress/components`.
  */
+import './focus.scss';
+
 export { default as Button } from './Button';
 export { default as IconButton } from './IconButton';
 export { default as TextControl } from './TextControl';
