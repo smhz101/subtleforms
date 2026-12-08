@@ -148,3 +148,39 @@
     }
   }
 }
+
+// A toolbar row at the top of a card: inline label and select pairs.
+.sf-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--sf-border);
+
+  .sf-filter-bar__field {
+    margin: 0;
+    min-width: 0;
+
+    .components-base-control__field { margin: 0; align-items: center; gap: 8px; }
+
+    // Same label look as the other Settings fields; the doubled class
+    // outranks the component's own styles.
+    &#{&} .components-input-control__label.components-text,
+    &#{&} .components-base-control__label {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 20px;
+      text-transform: none;
+      color: var(--sf-text);
+    }
+  }
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+    align-items: stretch;
+
+    .sf-filter-bar__field { width: 100%; }
+  }
+}

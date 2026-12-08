@@ -94,10 +94,11 @@ describe('SectionTabs', () => {
     expect(container.querySelector('.body-addon')).not.toBeNull();
   });
 
-  test('is on the public extension object next to SectionPanel', () => {
+  test('is on the public extension object next to SectionPanel (with FilterBar)', () => {
     const target = {};
     exposeSectionPanel(target);
     expect(typeof target.SectionTabs).toBe('function');
+    expect(typeof target.FilterBar).toBe('function');
     expect(typeof target.SectionPanel).toBe('function');
   });
 });

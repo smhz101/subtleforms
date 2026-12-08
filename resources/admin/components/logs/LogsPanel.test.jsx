@@ -102,10 +102,10 @@ describe('Logs', () => {
 
   test('the level and form filters have visible labels and sit above Activity and Webhooks only', async () => {
     await mount();
-    expect(container.querySelectorAll('.sf-logs__filters select')).toHaveLength(2);
-    expect(container.querySelector('.sf-logs__filters label.components-visually-hidden')).toBeNull();
+    expect(container.querySelectorAll('.sf-filter-bar select')).toHaveLength(2);
+    expect(container.querySelector('.sf-filter-bar label.components-visually-hidden')).toBeNull();
     await click('API');
-    expect(container.querySelector('.sf-logs__filters')).toBeNull();
+    expect(container.querySelector('.sf-filter-bar')).toBeNull();
   });
 
   test('an old ?section=api link opens API', async () => {
@@ -123,10 +123,11 @@ describe('Logs', () => {
     expect(container.querySelector('[role="tab"][aria-selected="true"]').textContent).toBe('Webhooks');
   });
 
-  test('the filters sit in the card header and the table is in the same card', async () => {
+  test('the filters are a toolbar row in the card body, under the header, and the table is in the same card', async () => {
     await mount();
     const card = container.querySelector('.sf-card');
-    expect(card.querySelectorAll('.sf-card__header .sf-logs__filters select')).toHaveLength(2);
+    expect(card.querySelectorAll('.sf-card__header select')).toHaveLength(0);
+    expect(card.querySelectorAll('.sf-card__body > .sf-filter-bar select')).toHaveLength(2);
     expect(card.querySelector('.sf-card__body table')).not.toBeNull();
     expect(container.querySelectorAll('.sf-card')).toHaveLength(1);
   });
@@ -160,6 +161,16 @@ describe('Logs', () => {
     expect(container.querySelector('.sf-card__title').textContent).toBe('Integration deliveries');
     expect(container.querySelector('.sf-card__description').textContent).toBe('What was sent to your CRM and email services.');
     expect(container.querySelector('.addon-log').textContent).toBe('Delivery log');
+  });
+
+  test('an add-on section is a padded card unless the item sets flush', async () => {
+    window.SubtleFormsExtend.registerSlotItem('settings.logs', 'padded', { component: () => <p>a</p>, label: 'Padded' });
+    window.SubtleFormsExtend.registerSlotItem('settings.logs', 'edge', { component: () => <p>b</p>, label: 'Edge', flush: true });
+    await mount();
+    await click('Padded');
+    expect(container.querySelector('.sf-logs-card--flush')).toBeNull();
+    await click('Edge');
+    expect(container.querySelector('.sf-logs-card--flush')).not.toBeNull();
   });
 
   test('an add-on cannot replace a built-in section by reusing its id', async () => {

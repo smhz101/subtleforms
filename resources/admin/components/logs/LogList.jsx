@@ -1,9 +1,8 @@
 import { useState } from '@wordpress/element';
-import { SelectControl } from '../../ui/controls';
 import { __ } from '@wordpress/i18n';
 import { useLogList } from '../../data/queries/tools';
 import { formOptionLabel } from '../../utils/toolLabels';
-import { DataTable, StatusBadge } from '../../ui/data';
+import { DataTable, StatusBadge, FilterBar } from '../../ui/data';
 import { Card } from '../../ui/settings';
 import { EmptyState } from '../../ui/loading';
 import Pager from './Pager';
@@ -60,41 +59,37 @@ export default function LogList({ kind, forms, title, description }) {
     },
   ];
 
-  const filters = (
-    <div className='sf-logs__filters'>
-      <SelectControl
-        label={__('Level', 'subtleforms')}
-        value={level}
-        options={[
-          { label: __('Any level', 'subtleforms'), value: '' },
-          { label: __('Info', 'subtleforms'), value: 'info' },
-          { label: __('Warning', 'subtleforms'), value: 'warning' },
-          { label: __('Error', 'subtleforms'), value: 'error' },
-        ]}
-        onChange={(value) => {
-          setPage(1);
-          setLevel(value);
-        }}
-        __nextHasNoMarginBottom
-      />
-      <SelectControl
-        label={__('Form', 'subtleforms')}
-        value={formId}
-        options={[
-          { label: __('Any form', 'subtleforms'), value: '' },
-          ...forms.map((form) => ({ label: formOptionLabel(form), value: String(form.id) })),
-        ]}
-        onChange={(value) => {
-          setPage(1);
-          setFormId(value);
-        }}
-        __nextHasNoMarginBottom
-      />
-    </div>
-  );
+  const filters = [
+    {
+      id: 'level',
+      label: __('Level', 'subtleforms'),
+      value: level,
+      options: [
+        { label: __('Any level', 'subtleforms'), value: '' },
+        { label: __('Info', 'subtleforms'), value: 'info' },
+        { label: __('Warning', 'subtleforms'), value: 'warning' },
+        { label: __('Error', 'subtleforms'), value: 'error' },
+      ],
+      onChange: (value) => {
+        setPage(1);
+        setLevel(value);
+      },
+    },
+    {
+      id: 'form',
+      label: __('Form', 'subtleforms'),
+      value: formId,
+      options: [{ label: __('Any form', 'subtleforms'), value: '' }, ...forms.map((form) => ({ label: formOptionLabel(form), value: String(form.id) }))],
+      onChange: (value) => {
+        setPage(1);
+        setFormId(value);
+      },
+    },
+  ];
 
   return (
-    <Card className='sf-logs-card' title={title} description={description} actions={filters}>
+    <Card className='sf-logs-card sf-logs-card--flush' title={title} description={description}>
+      <FilterBar filters={filters} />
       <DataTable
         caption={title}
         columns={columns}

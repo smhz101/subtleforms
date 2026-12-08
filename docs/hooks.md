@@ -95,6 +95,30 @@ const { SectionPanel, SectionHeader } = window.SubtleFormsExtend;
 
 `window.SubtleFormsExtend.SectionTabs` draws the same sections as a row of tabs with one panel under it (check `typeof SubtleFormsExtend.SectionTabs === 'function'` first). Props: `items` (the shape `SectionPanel` takes for `sections`; `content` may replace `render()`), `value` and `onChange( id )`, `urlParam` and `keepParams` (read and written like `SectionPanel`, so old links keep working), `label` and `className`. It is a WAI-ARIA tab list: arrow keys, Home and End move between tabs. The tab row scrolls sideways on a narrow screen and never shows a vertical scrollbar.
 
+#### Log sections (`settings.logs`)
+
+Settings draws one card per section: the header holds your `title` and `description`, and your `component` renders the body. Do not draw a border, card or panel of your own inside it.
+
+- Default: the body has the normal card padding (24px), for forms and text.
+- `flush: true` on the slot item: the body runs edge to edge, like Free's tables. Use it when the body is `FilterBar` plus a table.
+
+```js
+const { FilterBar, DataTable } = window.SubtleFormsExtend.ui;
+
+registerSlotItem( 'settings.logs', 'integrations', {
+	label: 'Integrations', title: 'Integration deliveries', description: 'What was sent to your CRM and email services.',
+	order: 10, flush: true,
+	component: () => <>
+		<FilterBar filters={ [ { id: 'status', label: 'Status', value, options: [ { label: 'Any status', value: '' } ], onChange } ] } />
+		<DataTable caption="Integrations" columns={ columns } rows={ rows } loading={ isLoading } onRowClick={ open } />
+	</>,
+} );
+```
+
+`ui.FilterBar` (also `window.SubtleFormsExtend.FilterBar`, since 2.16.0) props: `filters` (`{ id, label, value, options: [{ label, value }], onChange( value ) }`, drawn as inline label and select pairs, labels visible and tied to the select), `children` (extra controls after the selects) and `className`. It has its own 12px 24px padding and a bottom rule, so use it in a `flush` section. `ui.DataTable` props: `columns` (`{ key, label, width, render( row ), align }`), `rows`, `rowKey`, `loading` (skeleton rows, never a spinner), `empty`, `onRowClick`, `caption`.
+
+Loading: use skeletons (`ui.DataTable` `loading`), never a circular spinner. A button that runs an action shows busy text and is disabled.
+
 `window.SubtleFormsExtend.registerAdminPage( slug, { component, title, description } )` draws a submenu page an add-on added through `subtleforms/admin_menu` inside the SubtleForms frame (top bar, page header and stage). The menu callback prints `<div class="wrap subtleforms-admin"><div id="subtleforms-admin-app" data-page="addon"></div></div>` and the slug is the menu slug, which must start with `subtleforms-`. Print that mount point only when `apply_filters( 'subtleforms/admin_pages_supported', false )` is true; with an older SubtleForms the filter stays false, and the add-on draws its own mount point. The component takes no props.
 
 `window.SubtleFormsExtend.registerSettingsRedirect( from, to )` sends an old Settings address to a new one before Settings picks a tab, for example `registerSettingsRedirect( { tab: 'ecommerce' }, { tab: 'extensions', ext: 'woocommerce' } )`. Every key of `from` must match (a string or an array of accepted strings); the other parameters of the old address are kept.
@@ -459,7 +483,7 @@ Screen slots for `registerSlotItem( slot, id, { component, order } )` that the a
 | `form.integrations` | A form's Integrations tab (see `registerFormIntegration`) | see above |
 | `settings.extensions` | The panel of an integration listed through `subtleforms/admin/integrations`; the slot item id is the integration slug. Optional keys on the item: `title` and `description` (Settings then draws the standard section header above the panel, and the panel must not draw its own), `label` (the name in the section list) and `status` (`'on'`, `'warn'` or `'off'`, or a function returning one, for the dot in the list; default: from the integration's `enabled` and `configured`). | none |
 | `settings.tools` | A section of Settings > Tools, after Transfer and Migrate. The slot item id is the section id; give `label` (name in the list), `title` and `description` (Settings draws the header) and `order`. Since 2.7.5 | none |
-| `settings.logs` | A section of Settings > Logs, after Activity, Webhooks and API. The slot item id is the section id; give `label` (name in the list), `title` and `description` (Settings draws the header) and `order` | none |
+| `settings.logs` | A section of Settings > Logs, after Activity, Webhooks and API. The slot item id is the section id; give `label` (name in the tab), `title` and `description` (Settings draws the card and its header), `order` and optionally `flush: true` (see "Log sections") | none |
 | `email_marketing.service.settings` | More controls below a service's connection in Settings > Integrations > Email marketing. An add-on that registers anything here counts as adding extras, so this plugin hides its note about SubtleForms Pro | `{ service, connected }` (`service` is the slug, `connected` is true once the service accepted its key) |
 | `email_marketing.service.form` | More controls at the end of a service's block in a form's Email marketing panel (Form settings > Integrations). They keep their values in the form's `metadata.integrations`, under a key of the add-on's own | `{ service, connected, schema, config, patch( values ), isReadOnly, fieldOptions }` (`config` is the service's settings of the form, `patch` merges values into them) |
 | `crm.service.settings` | More controls below a CRM's connection in Settings > Integrations > CRM. An add-on that registers anything here counts as adding extras, so this plugin hides its note about SubtleForms Pro. Since 2.8.1 | `{ service, connected }` |
