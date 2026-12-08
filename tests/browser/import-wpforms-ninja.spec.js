@@ -31,7 +31,7 @@ function wp(args) {
 async function openMigrate(page) {
   await page.goto(MIGRATE);
   const offer = page.getByRole('dialog', { name: 'Import your existing forms?' });
-  const sections = page.getByRole('navigation', { name: 'Tools' });
+  const sections = page.getByRole('tablist', { name: 'Tools sections' });
   await expect(offer.or(sections)).toBeVisible({ timeout: 30000 });
   if (await offer.isVisible()) {
     // The fresh-site offer lists the two new plugins too.
@@ -40,7 +40,7 @@ async function openMigrate(page) {
     await offer.getByRole('button', { name: 'Import forms' }).click();
     await expect(offer).toBeHidden();
   }
-  await sections.getByRole('button', { name: 'Migrate' }).click();
+  await sections.getByRole('tab', { name: 'Migrate' }).click();
   await expect(page.getByRole('heading', { name: 'From this site' })).toBeVisible({ timeout: 30000 });
 }
 

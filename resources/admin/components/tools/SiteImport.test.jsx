@@ -161,7 +161,7 @@ describe('one-click import', () => {
     expect(button).toBeTruthy();
     click(button);
     await flush();
-    expect(container.querySelector('[role="status"]').textContent).toContain('Importing 1 of 2');
+    expect(container.querySelector('.sf-import__status [role="status"]').textContent).toContain('Importing 1 of 2');
     expect(container.querySelector('.sf-import__forms').disabled).toBe(true);
     await act(async () => { release(); });
     await flush();
@@ -177,7 +177,7 @@ describe('one-click import', () => {
     expect(done.querySelector('details summary').textContent).toBe('Show the report');
     expect(done.querySelector('details li.is-skipped').textContent).toContain('Not copied');
     expect(document.activeElement.textContent).toBe('Import results');
-    expect(container.querySelector('[role="status"]').textContent).toBe('');
+    expect(container.querySelector('.sf-import__status').textContent).toBe('');
     unmount();
   });
 

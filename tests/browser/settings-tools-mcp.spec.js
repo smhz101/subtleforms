@@ -21,17 +21,17 @@ test('Settings lists Tools, no License or MCP tab, and Tools keeps its sections'
 
   await nav(page).getByRole('button', { name: /^Tools/ }).click();
   await expect(page.locator('.sf-settings__title')).toHaveText('Tools');
-  const sections = page.getByRole('navigation', { name: 'Tools' });
+  const sections = page.getByRole('tablist', { name: 'Tools sections' });
   for (const name of ['Transfer', 'Migrate']) {
-    await expect(sections.getByRole('button', { name })).toBeVisible();
+    await expect(sections.getByRole('tab', { name })).toBeVisible();
   }
   // The three logs have their own Logs tab.
   for (const name of ['Activity', 'Webhooks', 'API']) {
-    await expect(sections.getByRole('button', { name, exact: true })).toHaveCount(0);
+    await expect(sections.getByRole('tab', { name, exact: true })).toHaveCount(0);
   }
   await expect(page.getByRole('button', { name: 'Import forms', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /Export/ }).first()).toBeVisible();
-  await sections.getByRole('button', { name: 'Migrate' }).click();
+  await sections.getByRole('tab', { name: 'Migrate' }).click();
   await expect(page.locator('.sf-tools__body')).toBeVisible();
   // Tools has its own controls: no Save button on the tab.
   await expect(page.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0);
@@ -43,8 +43,8 @@ test('a Tools link to a log opens that section of the Logs tab', async ({ page }
   await page.goto(`${SETTINGS}#tab=tools&section=webhooks`);
   await expect(page.locator('.sf-settings__title')).toHaveText('Logs', { timeout: 30000 });
   await expect(page).toHaveURL(/#tab=logs&section=webhooks/);
-  await expect(page.locator('.sf-section-panel__item--active')).toContainText('Webhooks');
-  await expect(page.locator('.sf-section-header h2')).toHaveText('Webhooks');
+  await expect(page.getByRole('tab', { selected: true })).toContainText('Webhooks');
+  await expect(page.locator('.sf-logs-card .sf-card__title')).toHaveText('Webhooks');
 });
 
 test('the old Tools URL opens the Tools tab of Settings', async ({ page }) => {
