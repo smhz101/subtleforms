@@ -169,9 +169,15 @@
 
     // Width fits the chosen text, up to 200px; never stretched.
     .components-input-control,
+    .components-input-control__container,
     .components-select-control { width: auto; max-width: 200px; }
 
-    select { font-size: 13px; }
+    .components-input-control .components-select-control__input,
+    select.components-select-control__input {
+      max-width: 200px;
+      font-size: 13px;
+      text-overflow: ellipsis;
+    }
   }
 }
 
