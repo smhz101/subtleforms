@@ -60,9 +60,17 @@ test.beforeAll(async ({ playwright }) => {
   });
   const anon = await playwright.request.newContext({ baseURL: process.env.SF_BASE_URL || 'http://localhost:8899' });
   for (const name of ['Ada', 'Grace', 'Linus', 'Khan']) {
-    const res = await anon.post('/wp-json/subtleforms/v1/submit', {
-      data: { form_id: form.id, data: { name, form_rendered_at: await spamToken(anon, form.id) } },
-    });
+    // /submit allows 10 posts a minute per address and earlier specs share it,
+    // so on a 429 wait out the window the server names and send again.
+    let res;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      res = await anon.post('/wp-json/subtleforms/v1/submit', {
+        data: { form_id: form.id, data: { name, form_rendered_at: await spamToken(anon, form.id) } },
+      });
+      if (res.status() !== 429) break;
+      const wait = Number(res.headers()['retry-after']) || 60;
+      await new Promise((resolve) => setTimeout(resolve, Math.min(wait, 65) * 1000));
+    }
     expect(res.status(), await res.text()).toBe(200);
   }
   await anon.dispose();
