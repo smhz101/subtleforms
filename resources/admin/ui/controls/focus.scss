@@ -19,3 +19,15 @@ $sf-ring: 2px solid var(--wp-admin-theme-color, #3858e9);
   outline-offset: 2px;
   box-shadow: none;
 }
+
+// WordPress 7.2 draws the label and the disabled border of text-like controls
+// with its own hashed classes: the error label turned the normal text colour and
+// the disabled border a pale grey. The kit pins both (#325).
+.sf-control.has-error .components-input-control__label,
+.sf-control.has-error .components-base-control__label {
+  color: var(--sf-danger);
+}
+
+.sf-control .components-input-control__container[disabled] .components-input-control__backdrop {
+  border-color: var(--sf-border-strong);
+}
