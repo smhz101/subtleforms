@@ -4,7 +4,7 @@ Tags: form builder, contact form, conversational form, multi-step form, conditio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.16.0
+Stable tag: 2.16.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -198,6 +198,19 @@ Each entry is sent as JSON only to the URL the administrator enters.
 6. The form preview with appearance presets.
 
 == Changelog ==
+
+= 2.16.1 - 2026-12-10 =
+* Change: Admin screens have softer corners and a clearer focus ring, and use your admin colour scheme throughout.
+* Change: Settings > Display is grouped into clear cards.
+* Change: Settings > Email is grouped into clear cards.
+* Change: Settings > General is grouped into clear cards.
+* Change: Settings > Integrations is a hub of tiles that open each connection on its own screen, made of full-width cards like the other Settings tabs. The webhook signing secret is a row with a status badge and is never shown after saving, and disconnecting a service asks first.
+* Change: Settings > Logs shows each log as a tab with one card: filters, the table and the pages together, and a detail view for each entry. Add-on log sections get the same card, with padding, or edge to edge with `flush`.
+* Change: Settings > Security and privacy is grouped into clear cards, and saved secret keys stay hidden until you choose Replace, so password managers no longer fill them.
+* Change: Settings > Tools is rebuilt as a row of tabs with full-width cards: a scrolling forms list with Select all and a live count, a plugin chooser with a scrolling forms list, and a centred drop zone for export files.
+* Fix: The label of a field with an error is red again, on WordPress 7.2.
+* Fix: Text on SubtleForms accent buttons is pure white again, so it is readable on every admin colour scheme.
+* Fix: The focus ring on admin fields, checkboxes, radios and switches looks the same on WordPress 7.2 as on earlier versions.
 
 = 2.16.0 - 2026-12-05 =
 * New: Add-on settings tabs can use the shared save bar, and Settings warns before leaving unsaved changes. The Settings header and section list stay in view while you scroll.
