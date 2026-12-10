@@ -2,24 +2,23 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Content-Transfer-Encoding: 8bit\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"MIME-Version: 1.0\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-05T11:17:05+00:00\n"
-"Project-Id-Version: SubtleForms 2.16.0\n"
+"Project-Id-Version: SubtleForms 2.16.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/subtleforms\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-10T08:18:56+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: subtleforms\n"
-"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
 #. Author of the plugin
-#: subtleforms.php:4
-#: subtleforms.php:7
-#: src/Admin/AdminMenu.php:887
-#: src/Admin/AdminMenu.php:1457
+#: subtleforms.php
+#: src/Admin/AdminMenu.php:899
+#: src/Admin/AdminMenu.php:1489
 #: resources/admin/components/AdminFooter.jsx:27
 #: resources/blocks/form/edit.jsx:178
 #: resources/blocks/form/edit.jsx:324
@@ -27,12 +26,12 @@ msgid "SubtleForms"
 msgstr ""
 
 #. Description of the plugin
-#: subtleforms.php:5
+#: subtleforms.php
 msgid "Build contact, multi-step and conversational forms on a visual canvas, then read every entry in a clean inbox. Spam protection built in."
 msgstr ""
 
 #. Author URI of the plugin
-#: subtleforms.php:8
+#: subtleforms.php
 msgid "https://subtleforms.com/"
 msgstr ""
 
@@ -75,7 +74,7 @@ msgstr[1] ""
 #: resources/admin/components/TrendChart.jsx:43
 #: resources/admin/pages/SubmissionDetailPage.jsx:1209
 #: resources/admin/pages/SubmissionsPage.jsx:350
-#: resources/admin/pages/ToolsPage.jsx:309
+#: resources/admin/pages/ToolsPage.jsx:330
 msgid "Submissions"
 msgstr ""
 
@@ -111,8 +110,8 @@ msgstr ""
 msgid "Reports"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:435
-#: src/Admin/AdminMenu.php:436
+#: src/Admin/AdminMenu.php:447
+#: src/Admin/AdminMenu.php:448
 #: src/Extensions/Catalog.php:174
 #: resources/admin/app/AdminApp.jsx:207
 #: resources/admin/components/AppNav.jsx:55
@@ -123,63 +122,64 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:444
-#: src/Admin/AdminMenu.php:445
+#: src/Admin/AdminMenu.php:456
+#: src/Admin/AdminMenu.php:457
 #: resources/admin/app/AdminApp.jsx:209
 #: resources/admin/pages/ExtensionsPage.jsx:245
 msgid "Extensions"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:461
-#: src/Admin/AdminMenu.php:492
-#: src/Admin/AdminMenu.php:501
+#: src/Admin/AdminMenu.php:473
+#: src/Admin/AdminMenu.php:504
+#: src/Admin/AdminMenu.php:513
 msgid "Upgrade to Pro"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:716
+#: src/Admin/AdminMenu.php:728
 msgid "Are you sure you want to delete this item?"
 msgstr ""
 
-#: src/Admin/AdminMenu.php:717
+#: src/Admin/AdminMenu.php:729
 #: src/Support/DefaultTexts.php:55
 msgid "An error occurred. Please try again."
 msgstr ""
 
-#: src/Admin/AdminMenu.php:718
+#: src/Admin/AdminMenu.php:730
 msgid "Action completed successfully."
 msgstr ""
 
-#: src/Admin/AdminMenu.php:1140
+#: src/Admin/AdminMenu.php:1152
 msgid "Security check failed."
 msgstr ""
 
-#: src/Admin/AdminMenu.php:1164
-#: src/Admin/AdminMenu.php:1177
-#: src/Admin/AdminMenu.php:1196
-#: src/Admin/AdminMenu.php:1219
-#: src/Admin/AdminMenu.php:1282
-#: src/Admin/AdminMenu.php:1292
-#: src/Admin/AdminMenu.php:1302
+#: src/Admin/AdminMenu.php:1176
+#: src/Admin/AdminMenu.php:1189
+#: src/Admin/AdminMenu.php:1208
+#: src/Admin/AdminMenu.php:1231
+#: src/Admin/AdminMenu.php:1294
+#: src/Admin/AdminMenu.php:1314
+#: src/Admin/AdminMenu.php:1324
+#: src/Admin/AdminMenu.php:1334
 msgid "You do not have permission to access this page."
 msgstr ""
 
-#: src/Admin/AdminMenu.php:1207
-#: src/Admin/AdminMenu.php:1357
+#: src/Admin/AdminMenu.php:1219
+#: src/Admin/AdminMenu.php:1389
 msgid "Form not found."
 msgstr ""
 
-#: src/Admin/AdminMenu.php:1330
-#: src/Admin/AdminMenu.php:1352
-#: src/Admin/AdminMenu.php:1385
+#: src/Admin/AdminMenu.php:1362
+#: src/Admin/AdminMenu.php:1384
+#: src/Admin/AdminMenu.php:1417
 msgid "Invalid request."
 msgstr ""
 
-#: src/Admin/AdminMenu.php:1414
+#: src/Admin/AdminMenu.php:1446
 msgid "This screen could not be loaded."
 msgstr ""
 
-#: src/Admin/AdminMenu.php:1434
-#: src/Admin/AdminMenu.php:1439
+#: src/Admin/AdminMenu.php:1466
+#: src/Admin/AdminMenu.php:1471
 msgid "WordPress Admin"
 msgstr ""
 
@@ -321,20 +321,21 @@ msgstr ""
 msgid "Add a service key first."
 msgstr ""
 
+#. translators: %s: HubSpot account name and portal ID
 #. translators: %s: account name
 #: src/Api/CrmApi.php:246
-#: resources/admin/components/integrations/crm/CrmConnection.jsx:16
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:31
-#, js-format,php-format
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:17
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:32
+#, php-format,js-format
 msgid "Connected to %s."
 msgstr ""
 
 #: src/Api/CrmApi.php:247
 #: src/Api/EmailMarketingApi.php:311
-#: resources/admin/components/integrations/crm/CrmConnection.jsx:13
-#: resources/admin/components/integrations/crm/CrmConnection.jsx:68
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:27
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:95
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:14
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:100
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:28
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:97
 #: resources/admin/components/settings/extensions/ConnectionTest.jsx:58
 msgid "Connected."
 msgstr ""
@@ -364,7 +365,7 @@ msgstr[1] ""
 #. translators: %d: number of minutes
 #: src/Api/DashboardApi.php:245
 #: resources/admin/utils/formatDate.js:133
-#, js-format,php-format
+#, php-format,js-format
 msgid "%d minute ago"
 msgid_plural "%d minutes ago"
 msgstr[0] ""
@@ -373,7 +374,7 @@ msgstr[1] ""
 #. translators: %d: number of hours
 #: src/Api/DashboardApi.php:249
 #: resources/admin/utils/formatDate.js:101
-#, js-format,php-format
+#, php-format,js-format
 msgid "%d hour ago"
 msgid_plural "%d hours ago"
 msgstr[0] ""
@@ -382,7 +383,7 @@ msgstr[1] ""
 #. translators: %d: number of days
 #: src/Api/DashboardApi.php:253
 #: resources/admin/utils/formatDate.js:143
-#, js-format,php-format
+#, php-format,js-format
 msgid "%d day ago"
 msgid_plural "%d days ago"
 msgstr[0] ""
@@ -402,8 +403,8 @@ msgstr ""
 
 #. translators: 1: account name, 2: account email
 #: src/Api/EmailMarketingApi.php:310
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:34
-#, js-format,php-format
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:35
+#, php-format,js-format
 msgid "Connected to %1$s (%2$s)."
 msgstr ""
 
@@ -527,7 +528,7 @@ msgstr ""
 #: src/Api/FormsApi.php:1258
 #: src/Tools/Import/Importer.php:210
 #: resources/admin/components/FormsList.jsx:508
-#, js-format,php-format
+#, php-format,js-format
 msgid "%s (copy)"
 msgstr ""
 
@@ -832,7 +833,8 @@ msgstr ""
 #: resources/admin/components/FormsList.jsx:289
 #: resources/admin/components/FormsList.jsx:998
 #: resources/admin/components/integrations/emailMarketing/MailPoetStatus.jsx:92
-#: resources/admin/components/logs/ApiLog.jsx:38
+#: resources/admin/components/logs/ApiLog.jsx:23
+#: resources/admin/components/logs/LogDetail.jsx:17
 #: resources/admin/components/SubmissionsTable.jsx:63
 #: resources/admin/components/SubmissionsTable.jsx:822
 msgid "Status"
@@ -849,7 +851,7 @@ msgid "The file could not be read."
 msgstr ""
 
 #: src/Api/ToolsApi.php:223
-#: resources/admin/pages/ToolsPage.jsx:204
+#: resources/admin/pages/ToolsPage.jsx:210
 msgid "Choose a form to export."
 msgstr ""
 
@@ -894,11 +896,13 @@ msgstr ""
 msgid "The request could not be sent: %s"
 msgstr ""
 
+#. translators: 1: HTTP status code, 2: milliseconds
 #: src/Api/WebhooksApi.php:176
 #, php-format
 msgid "Delivered. The endpoint answered HTTP %1$d in %2$d ms."
 msgstr ""
 
+#. translators: %d: HTTP status code
 #: src/Api/WebhooksApi.php:178
 #, php-format
 msgid "The endpoint answered HTTP %d, so real entries would be retried."
@@ -987,14 +991,14 @@ msgstr ""
 #. translators: %s: earliest allowed date
 #: src/Engine/DateRules.php:206
 #: resources/shared/dateLimits.js:59
-#, js-format,php-format
+#, php-format,js-format
 msgid "Pick a date on or after %s."
 msgstr ""
 
 #. translators: %s: latest allowed date
 #: src/Engine/DateRules.php:210
 #: resources/shared/dateLimits.js:63
-#, js-format,php-format
+#, php-format,js-format
 msgid "Pick a date on or before %s."
 msgstr ""
 
@@ -1006,21 +1010,21 @@ msgstr ""
 #. translators: %s: weekday name, for example Monday.
 #: src/Engine/DateRules.php:220
 #: resources/shared/dateLimits.js:73
-#, js-format,php-format
+#, php-format,js-format
 msgid "Not available on a %s."
 msgstr ""
 
 #. translators: 1: earliest time, 2: latest time
 #: src/Engine/DateRules.php:244
 #: resources/shared/dateLimits.js:96
-#, js-format,php-format
+#, php-format,js-format
 msgid "Pick a time between %1$s and %2$s."
 msgstr ""
 
 #. translators: %s: matrix row label
 #: src/Engine/FieldValidator.php:164
 #: resources/frontend/utils/fieldValidation.js:248
-#, js-format,php-format
+#, php-format,js-format
 msgid "Please answer the \"%s\" row."
 msgstr ""
 
@@ -1078,35 +1082,35 @@ msgstr ""
 #. translators: %d: maximum number of characters
 #: src/Engine/FieldValidator.php:1247
 #: resources/frontend/utils/fieldValidation.js:303
-#, js-format,php-format
+#, php-format,js-format
 msgid "Must be %d characters or fewer."
 msgstr ""
 
 #. translators: %d: minimum number of characters
 #: src/Engine/FieldValidator.php:1252
 #: resources/frontend/utils/fieldValidation.js:296
-#, js-format,php-format
+#, php-format,js-format
 msgid "Must be at least %d characters."
 msgstr ""
 
 #. translators: %s: minimum value
 #: src/Engine/FieldValidator.php:1278
 #: resources/frontend/utils/fieldValidation.js:334
-#, js-format,php-format
+#, php-format,js-format
 msgid "Must be at least %s."
 msgstr ""
 
 #. translators: %s: maximum value
 #: src/Engine/FieldValidator.php:1283
 #: resources/frontend/utils/fieldValidation.js:338
-#, js-format,php-format
+#, php-format,js-format
 msgid "Must be no more than %s."
 msgstr ""
 
 #. translators: %s: step increment
 #: src/Engine/FieldValidator.php:1294
 #: resources/frontend/utils/fieldValidation.js:347
-#, js-format,php-format
+#, php-format,js-format
 msgid "Must match the step of %s."
 msgstr ""
 
@@ -1161,7 +1165,7 @@ msgstr ""
 #. translators: %s: list of missing password parts, such as "a number, a symbol"
 #: src/Engine/FieldValidator.php:1559
 #: resources/frontend/components/fields/PasswordHints.jsx:21
-#, js-format,php-format
+#, php-format,js-format
 msgid "Your password needs: %s."
 msgstr ""
 
@@ -1191,7 +1195,7 @@ msgstr ""
 #. translators: %d: minimum number of selections
 #: src/Engine/FieldValidator.php:1784
 #: resources/frontend/utils/fieldValidation.js:401
-#, js-format,php-format
+#, php-format,js-format
 msgid "Select at least %d option."
 msgid_plural "Select at least %d options."
 msgstr[0] ""
@@ -1200,7 +1204,7 @@ msgstr[1] ""
 #. translators: %d: maximum number of selections
 #: src/Engine/FieldValidator.php:1788
 #: resources/frontend/utils/fieldValidation.js:408
-#, js-format,php-format
+#, php-format,js-format
 msgid "Select no more than %d option."
 msgid_plural "Select no more than %d options."
 msgstr[0] ""
@@ -1252,7 +1256,9 @@ msgstr ""
 
 #: src/Extensions/Catalog.php:38
 #: resources/admin/components/builder/FormSettings.jsx:120
-#: resources/admin/components/settings/ExtensionsSettings.jsx:158
+#: resources/admin/components/integrations/crm/CrmSettings.jsx:227
+#: resources/admin/components/integrations/emailMarketing/EmailMarketingSettings.jsx:125
+#: resources/admin/components/settings/ExtensionsSettings.jsx:207
 #: resources/admin/pages/SettingsPage.jsx:60
 msgid "Integrations"
 msgstr ""
@@ -1422,9 +1428,13 @@ msgid "Automatic"
 msgstr ""
 
 #: src/Fields/CoreFields.php:36
+#: resources/admin/components/integrations/serviceTiles/ServiceTileGrid.jsx:51
+#: resources/admin/components/integrations/serviceTiles/tileStatus.js:14
 #: resources/admin/components/sectionPanel/SectionPanel.jsx:9
+#: resources/admin/components/settings/ExtensionsSettings.jsx:131
 #: resources/admin/pages/DashboardPage.jsx:204
 #: resources/admin/pages/DashboardPage.jsx:208
+#: resources/admin/ui/navigation/SectionTabs.jsx:10
 #: resources/shared/autocomplete.js:24
 #: resources/shared/logicFields.js:49
 msgid "Off"
@@ -1707,6 +1717,7 @@ msgid "Custom"
 msgstr ""
 
 #: src/Fields/CoreFields.php:349
+#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:98
 msgid "URL"
 msgstr ""
 
@@ -1976,7 +1987,8 @@ msgid "Today"
 msgstr ""
 
 #: src/Fields/CoreFields.php:932
-#: resources/admin/components/logs/ApiLog.jsx:40
+#: resources/admin/components/logs/ApiLog.jsx:25
+#: resources/admin/components/logs/LogDetail.jsx:19
 #: resources/admin/pages/SubmissionDetailPage.jsx:1032
 #: resources/frontend/components/fields/DateTimeField.jsx:928
 msgid "Time"
@@ -2154,12 +2166,14 @@ msgid "Style"
 msgstr ""
 
 #: src/Fields/CoreFields.php:1416
-#: resources/admin/components/logs/LogList.jsx:43
+#: resources/admin/components/logs/LogDetail.jsx:5
+#: resources/admin/components/logs/LogList.jsx:69
 msgid "Info"
 msgstr ""
 
 #: src/Fields/CoreFields.php:1420
-#: resources/admin/components/logs/LogList.jsx:44
+#: resources/admin/components/logs/LogDetail.jsx:5
+#: resources/admin/components/logs/LogList.jsx:70
 msgid "Warning"
 msgstr ""
 
@@ -2374,6 +2388,7 @@ msgstr ""
 #: src/Fields/FieldSettings.php:76
 #: src/Tools/Import/FluentMapper.php:262
 #: src/Tools/Import/WPFormsMapper.php:230
+#: resources/admin/components/logs/LogDetail.jsx:26
 msgid "Address"
 msgstr ""
 
@@ -2408,9 +2423,7 @@ msgstr ""
 #: src/Fields/CoreFields.php:1944
 #: src/Fields/CoreFields.php:1973
 #: src/Fields/CoreFields.php:2002
-#: resources/admin/components/settings/AdvancedSettings.jsx:302
-#: resources/admin/components/settings/AdvancedSettings.jsx:390
-#: resources/admin/components/settings/AdvancedSettings.jsx:481
+#: resources/admin/components/settings/AdvancedSettings.jsx:144
 msgid "Site Key"
 msgstr ""
 
@@ -2427,7 +2440,7 @@ msgid "Used to check the answer. Leave blank to use the key saved in Settings fo
 msgstr ""
 
 #: src/Fields/CoreFields.php:1960
-#: resources/admin/components/settings/AdvancedSettings.jsx:358
+#: resources/admin/components/settings/AdvancedSettings.jsx:93
 msgid "hCaptcha"
 msgstr ""
 
@@ -2452,7 +2465,8 @@ msgstr ""
 #: src/Fields/CoreFields.php:2053
 #: src/Fields/FieldsV2.php:65
 #: resources/admin/components/builder/ActionsPanel.jsx:329
-#: resources/admin/components/integrations/serviceTiles/ServiceDetailHeader.jsx:43
+#: resources/admin/components/integrations/serviceTiles/ServiceDetailHeader.jsx:51
+#: resources/admin/components/integrations/serviceTiles/ServiceDetailHeader.jsx:55
 msgid "Enabled"
 msgstr ""
 
@@ -4036,7 +4050,7 @@ msgid "Let visitors add rows"
 msgstr ""
 
 #: src/Fields/FieldSettings.php:854
-#: resources/admin/components/settings/AdvancedSettings.jsx:237
+#: resources/admin/components/settings/AdvancedSettings.jsx:92
 msgid "Google reCAPTCHA"
 msgstr ""
 
@@ -4045,7 +4059,7 @@ msgid "hCaptcha challenge"
 msgstr ""
 
 #: src/Fields/FieldSettings.php:856
-#: resources/admin/components/settings/AdvancedSettings.jsx:446
+#: resources/admin/components/settings/AdvancedSettings.jsx:94
 msgid "Cloudflare Turnstile"
 msgstr ""
 
@@ -4073,7 +4087,8 @@ msgid "Default state"
 msgstr ""
 
 #: src/Fields/FieldsV2.php:64
-#: resources/admin/components/integrations/serviceTiles/ServiceDetailHeader.jsx:43
+#: resources/admin/components/integrations/serviceTiles/ServiceDetailHeader.jsx:51
+#: resources/admin/components/integrations/serviceTiles/ServiceDetailHeader.jsx:57
 msgid "Disabled"
 msgstr ""
 
@@ -4170,20 +4185,21 @@ msgstr ""
 #. translators: %s: format such as DD/MM/YYYY
 #: src/Fields/InputMask.php:354
 #: resources/frontend/components/fields/maskField.jsx:70
-#, js-format,php-format
+#, php-format,js-format
 msgid "Enter the date as %s."
 msgstr ""
 
+#. translators: %s: sentence such as "Enter the date as DD/MM/YYYY."
 #: src/Fields/InputMask.php:361
 #: resources/frontend/components/fields/maskField.jsx:71
-#, js-format,php-format
+#, php-format,js-format
 msgid "That date does not exist. %s"
 msgstr ""
 
 #. translators: %s: format such as HH:MM
 #: src/Fields/InputMask.php:368
 #: resources/frontend/components/fields/maskField.jsx:75
-#, js-format,php-format
+#, php-format,js-format
 msgid "Enter the time as %s (24-hour)."
 msgstr ""
 
@@ -4195,7 +4211,7 @@ msgstr ""
 #. translators: %s: format such as AA-9999
 #: src/Fields/InputMask.php:377
 #: resources/frontend/components/fields/maskField.jsx:81
-#, js-format,php-format
+#, php-format,js-format
 msgid "Enter this in the format %s."
 msgstr ""
 
@@ -4249,6 +4265,7 @@ msgstr ""
 msgid "HubSpot rejected the key. If you rotated it, paste the new key."
 msgstr ""
 
+#. translators: %s: text from HubSpot
 #: src/Integrations/Crm/HubSpotClient.php:177
 #, php-format
 msgid "HubSpot refused the request, the service key may be missing a scope: %s"
@@ -4276,6 +4293,7 @@ msgstr ""
 msgid "HubSpot account %s"
 msgstr ""
 
+#. translators: %s: text from HubSpot
 #: src/Integrations/Crm/HubSpotClient.php:411
 #, php-format
 msgid "HubSpot did not save the contact: %s"
@@ -4530,8 +4548,7 @@ msgid "Unknown email marketing service."
 msgstr ""
 
 #: src/Integrations/Registry.php:43
-#: resources/admin/components/logs/LogsPanel.jsx:25
-#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:51
+#: resources/admin/components/logs/LogsPanel.jsx:26
 msgid "Webhooks"
 msgstr ""
 
@@ -4541,7 +4558,8 @@ msgstr ""
 
 #: src/Integrations/Registry.php:88
 #: resources/admin/components/integrations/emailMarketing/EmailMarketingFormPanel.jsx:69
-#: resources/admin/components/integrations/emailMarketing/EmailMarketingSettings.jsx:119
+#: resources/admin/components/integrations/emailMarketing/EmailMarketingSettings.jsx:128
+#: resources/admin/components/integrations/emailMarketing/ServiceDetail.jsx:63
 msgid "Email marketing"
 msgstr ""
 
@@ -4551,13 +4569,14 @@ msgstr ""
 
 #: src/Integrations/Registry.php:117
 #: resources/admin/components/integrations/crm/CrmFormPanel.jsx:60
-#: resources/admin/components/integrations/crm/CrmSettings.jsx:224
+#: resources/admin/components/integrations/crm/CrmSettings.jsx:95
+#: resources/admin/components/integrations/crm/CrmSettings.jsx:230
 #: resources/admin/pages/SubmissionDetailPage.jsx:38
 msgid "CRM"
 msgstr ""
 
 #: src/Integrations/Registry.php:118
-#: resources/admin/components/integrations/crm/CrmSettings.jsx:231
+#: resources/admin/components/integrations/crm/CrmSettings.jsx:237
 msgid "Send contacts to HubSpot from the forms you choose."
 msgstr ""
 
@@ -4765,7 +4784,7 @@ msgstr ""
 #. translators: %d: maximum number of entries
 #: src/Support/Repeater.php:341
 #: resources/frontend/utils/fieldValidation.js:488
-#, js-format,php-format
+#, php-format,js-format
 msgid "Add no more than %d entry."
 msgid_plural "Add no more than %d entries."
 msgstr[0] ""
@@ -5796,7 +5815,7 @@ msgstr ""
 #: resources/admin/components/builder/schema/commands/steps.js:35
 #: resources/admin/components/builder/StepNavigator.jsx:95
 #: resources/frontend/components/StepNavigation.jsx:17
-#, js-format,php-format
+#, php-format,js-format
 msgid "Step %d"
 msgstr ""
 
@@ -5963,7 +5982,7 @@ msgid "This file is from \"%s\", not the form you chose."
 msgstr ""
 
 #: src/Tools/TransferService.php:446
-#: resources/admin/pages/ToolsPage.jsx:220
+#: resources/admin/pages/ToolsPage.jsx:226
 msgid "Choose a form to import into."
 msgstr ""
 
@@ -6134,9 +6153,12 @@ msgstr ""
 #: src/Uploads/UploadsExposure.php:316
 #: resources/admin/components/builder/layout/BuilderHeaderBar.jsx:218
 #: resources/admin/components/ImportOfferNotice.jsx:73
-#: resources/admin/components/integrations/crm/CrmProBanner.jsx:86
-#: resources/admin/components/integrations/emailMarketing/ProBanner.jsx:86
+#: resources/admin/components/integrations/crm/CrmProBanner.jsx:87
+#: resources/admin/components/integrations/emailMarketing/ProBanner.jsx:87
 #: resources/admin/components/MoreFeaturesCard.jsx:44
+#: resources/admin/components/settings/AdvancedSettings.jsx:76
+#: resources/admin/components/settings/SettingsNotice.jsx:59
+#: resources/admin/pages/ToolsPage.jsx:83
 #: resources/admin/ui/ReviewPrompt.jsx:52
 #: resources/frontend/components/fields/FileUpload.jsx:529
 msgid "Dismiss"
@@ -6210,7 +6232,7 @@ msgstr ""
 #: resources/admin/components/AppNav.jsx:28
 #: resources/admin/pages/FormsPage.jsx:134
 #: resources/admin/pages/SettingsPage.jsx:31
-#: resources/admin/pages/ToolsPage.jsx:264
+#: resources/admin/pages/ToolsPage.jsx:268
 msgid "Forms"
 msgstr ""
 
@@ -6276,10 +6298,9 @@ msgid "Rename"
 msgstr ""
 
 #: resources/admin/components/AdminShell.jsx:86
-#: resources/admin/components/integrations/crm/CrmSettings.jsx:104
-#: resources/admin/components/integrations/emailMarketing/ServiceDetail.jsx:75
+#: resources/admin/components/integrations/screen/PanelSkeleton.jsx:24
 #: resources/admin/components/RouteTransition.jsx:23
-#: resources/admin/pages/SettingsPage.jsx:362
+#: resources/admin/pages/SettingsPage.jsx:354
 #: resources/frontend/components/fields/lazyFields.jsx:234
 msgid "Loading…"
 msgstr ""
@@ -6369,12 +6390,16 @@ msgstr ""
 
 #: resources/admin/components/builder/ActionsPanel.jsx:315
 #: resources/admin/components/sectionPanel/SectionPanel.jsx:8
+#: resources/admin/components/settings/ExtensionsSettings.jsx:130
+#: resources/admin/ui/navigation/SectionTabs.jsx:9
 msgid "Needs setup"
 msgstr ""
 
 #: resources/admin/components/builder/ActionsPanel.jsx:341
 #: resources/admin/components/integrations/crm/HubSpotFormPanel.jsx:163
 #: resources/admin/components/integrations/emailMarketing/MappingTable.jsx:155
+#: resources/admin/ui/settings/SecretField.jsx:31
+#: resources/admin/ui/settings/SecretField.jsx:94
 #: resources/frontend/components/fields/RepeaterField.jsx:191
 msgid "Remove"
 msgstr ""
@@ -6579,8 +6604,9 @@ msgstr ""
 #: resources/admin/components/builder/appearance/FieldAppearancePanel.jsx:237
 #: resources/admin/components/builder/FormSettings.jsx:93
 #: resources/admin/components/builder/webhook/webhookModel.js:264
-#: resources/admin/components/logs/LogList.jsx:54
-#: resources/admin/components/logs/LogList.jsx:81
+#: resources/admin/components/logs/LogDetail.jsx:24
+#: resources/admin/components/logs/LogList.jsx:44
+#: resources/admin/components/logs/LogList.jsx:80
 #: resources/admin/components/SubmissionsFormFilter.jsx:47
 #: resources/admin/components/SubmissionsTable.jsx:62
 #: resources/admin/components/SubmissionsTable.jsx:810
@@ -6592,7 +6618,7 @@ msgstr ""
 #: resources/admin/pages/ReportsPage.jsx:281
 #: resources/admin/pages/ReportsPage.jsx:315
 #: resources/admin/pages/SubmissionDetailPage.jsx:1135
-#: resources/admin/pages/ToolsPage.jsx:319
+#: resources/admin/pages/ToolsPage.jsx:338
 #: resources/blocks/form/FormPicker.jsx:80
 #: resources/blocks/form/FormPicker.jsx:90
 #: resources/frontend/components/FormRenderer.jsx:1369
@@ -6642,7 +6668,7 @@ msgstr ""
 
 #: resources/admin/components/builder/appearance/AppearanceControls.jsx:224
 #: resources/admin/components/builder/appearance/FormAppearancePanel.jsx:254
-#: resources/admin/components/settings/GeneralSettings.jsx:120
+#: resources/admin/components/settings/GeneralSettings.jsx:143
 #: resources/admin/pages/SubmissionsPage.jsx:484
 msgid "Default"
 msgstr ""
@@ -6794,13 +6820,13 @@ msgstr ""
 
 #: resources/admin/components/builder/appearance/FormAppearancePanel.jsx:410
 #: resources/admin/components/builder/appearance/labels.js:114
-#: resources/admin/components/settings/GeneralSettings.jsx:121
+#: resources/admin/components/settings/GeneralSettings.jsx:144
 #: resources/admin/pages/SubmissionsPage.jsx:485
 msgid "Compact"
 msgstr ""
 
 #: resources/admin/components/builder/appearance/FormAppearancePanel.jsx:411
-#: resources/admin/components/settings/GeneralSettings.jsx:119
+#: resources/admin/components/settings/GeneralSettings.jsx:142
 #: resources/admin/pages/SubmissionsPage.jsx:483
 msgid "Comfortable"
 msgstr ""
@@ -6917,7 +6943,9 @@ msgstr ""
 
 #: resources/admin/components/builder/appearance/labels.js:21
 #: resources/admin/components/builder/appearance/tokenDefs.js:107
-#: resources/admin/components/logs/LogList.jsx:45
+#: resources/admin/components/logs/LogDetail.jsx:5
+#: resources/admin/components/logs/LogDetail.jsx:37
+#: resources/admin/components/logs/LogList.jsx:71
 #: resources/admin/pages/SubmissionDetailPage.jsx:189
 msgid "Error"
 msgstr ""
@@ -7557,7 +7585,7 @@ msgstr ""
 #: resources/admin/components/builder/ContainerWrapper.jsx:77
 #: resources/admin/components/builder/FieldInspector.jsx:395
 #: resources/admin/components/builder/layout/BuilderModalsController.jsx:62
-#: resources/admin/ui/kit/index.jsx:155
+#: resources/admin/ui/kit/index.jsx:159
 msgid "Delete"
 msgstr ""
 
@@ -7613,19 +7641,22 @@ msgstr ""
 #: resources/admin/components/builder/layout/BuilderModalsController.jsx:104
 #: resources/admin/components/CreateFormWizard.jsx:185
 #: resources/admin/components/FormsList.jsx:1009
-#: resources/admin/components/integrations/crm/CrmConnection.jsx:141
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:191
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:119
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:185
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:116
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:206
 #: resources/admin/modals/CreateFormModal.jsx:396
 #: resources/admin/pages/CreateFormPage.jsx:250
 #: resources/admin/ui/modals/ConfirmModal.jsx:29
+#: resources/admin/ui/settings/SecretField.jsx:105
 #: resources/admin/utils/confirmDialog.js:33
 #: resources/frontend/components/fields/FileUpload.jsx:511
 msgid "Cancel"
 msgstr ""
 
 #: resources/admin/components/builder/ConversationalCanvas.jsx:239
-#: resources/admin/components/logs/Pager.jsx:9
-#: resources/admin/ui/kit/index.jsx:149
+#: resources/admin/components/logs/Pager.jsx:19
+#: resources/admin/ui/kit/index.jsx:153
 #: resources/frontend/components/FormRenderer.jsx:1455
 msgid "Previous"
 msgstr ""
@@ -7644,9 +7675,9 @@ msgstr ""
 #: resources/admin/components/builder/ConversationalCanvas.jsx:283
 #: resources/admin/components/BuilderTour.jsx:384
 #: resources/admin/components/CreateFormWizard.jsx:50
-#: resources/admin/components/logs/Pager.jsx:20
+#: resources/admin/components/logs/Pager.jsx:22
 #: resources/admin/components/OnboardingWizard.jsx:581
-#: resources/admin/ui/kit/index.jsx:150
+#: resources/admin/ui/kit/index.jsx:154
 #: resources/frontend/components/ConversationalFormRenderer.jsx:670
 #: resources/frontend/components/FormRenderer.jsx:1473
 msgid "Next"
@@ -7708,6 +7739,7 @@ msgstr ""
 #: resources/admin/components/builder/FieldInspector.jsx:644
 #: resources/admin/components/builder/FormSettings.jsx:125
 #: resources/admin/components/builder/FormSettings.jsx:127
+#: resources/admin/ui/settings/AdvancedCard.jsx:6
 #: resources/blocks/form/edit.jsx:283
 msgid "Advanced"
 msgstr ""
@@ -7718,6 +7750,7 @@ msgstr ""
 
 #: resources/admin/components/builder/FieldDock.jsx:26
 #: resources/admin/components/builder/FormSettings.jsx:112
+#: resources/admin/components/settings/AdvancedSettings.jsx:253
 msgid "Spam protection"
 msgstr ""
 
@@ -7894,7 +7927,8 @@ msgid "Validation"
 msgstr ""
 
 #: resources/admin/components/builder/FieldInspector.jsx:573
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:14
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:15
+#: resources/admin/components/integrations/serviceTiles/tileStatus.js:15
 #: resources/admin/pages/DashboardPage.jsx:191
 #: resources/admin/pages/DashboardPage.jsx:390
 msgid "Needs attention"
@@ -7974,6 +8008,8 @@ msgstr ""
 
 #: resources/admin/components/builder/FieldKeyEditor.jsx:169
 #: resources/admin/components/integrations/ConnectionSteps.jsx:25
+#: resources/admin/ui/data/CodeBlock.jsx:33
+#: resources/admin/ui/settings/SecretField.jsx:132
 msgid "Copied"
 msgstr ""
 
@@ -8328,7 +8364,7 @@ msgstr ""
 
 #: resources/admin/components/builder/FormEditorHeader.jsx:89
 #: resources/admin/pages/BuilderPage.jsx:658
-#: resources/admin/pages/SettingsPage.jsx:392
+#: resources/admin/pages/SettingsPage.jsx:384
 msgid "Unsaved changes"
 msgstr ""
 
@@ -8379,6 +8415,7 @@ msgid "What visitors see after they submit, and the submit button."
 msgstr ""
 
 #: resources/admin/components/builder/FormSettings.jsx:104
+#: resources/admin/components/settings/EmailSettings.jsx:91
 msgid "Notifications"
 msgstr ""
 
@@ -8399,6 +8436,7 @@ msgid "Stop robots quietly, without a puzzle for your visitors."
 msgstr ""
 
 #: resources/admin/components/builder/FormSettings.jsx:117
+#: resources/admin/components/settings/ExtensionsSettings.jsx:157
 msgid "Connections"
 msgstr ""
 
@@ -8594,6 +8632,7 @@ msgid "The lists you have now will be replaced by this file. This cannot be undo
 msgstr ""
 
 #: resources/admin/components/builder/inspector/controls/ChainedCsvControl.jsx:113
+#: resources/admin/ui/settings/SecretField.jsx:28
 #: resources/frontend/components/fields/FileUpload.jsx:444
 msgid "Replace"
 msgstr ""
@@ -9179,7 +9218,7 @@ msgid "Publishing this form will make it visible on the frontend. Are you ready 
 msgstr ""
 
 #: resources/admin/components/builder/layout/BuilderModalsController.jsx:95
-#: resources/admin/pages/SettingsPage.jsx:395
+#: resources/admin/pages/SettingsPage.jsx:387
 msgid "You have unsaved changes"
 msgstr ""
 
@@ -9777,7 +9816,7 @@ msgstr ""
 #: resources/admin/components/DataTable.jsx:516
 #: resources/admin/components/DataTable.jsx:529
 #: resources/admin/components/DataTable.jsx:636
-#: resources/admin/components/tools/SiteImport.jsx:350
+#: resources/admin/components/tools/SiteImport.jsx:356
 msgid "Select all"
 msgstr ""
 
@@ -9990,7 +10029,7 @@ msgstr ""
 
 #: resources/admin/components/BuilderTour.jsx:371
 #: resources/admin/components/CreateFormWizard.jsx:181
-#: resources/admin/components/integrations/serviceTiles/ServiceDetailHeader.jsx:34
+#: resources/admin/components/integrations/serviceTiles/ServiceDetailHeader.jsx:83
 #: resources/admin/components/OnboardingWizard.jsx:570
 #: resources/admin/pages/CreateFormPage.jsx:434
 #: resources/frontend/components/ConversationalFormRenderer.jsx:567
@@ -10132,7 +10171,7 @@ msgstr ""
 #. translators: %1$d: Current page number, %2$d: Total pages
 #. translators: 1: current page, 2: page count
 #: resources/admin/components/DataTable.jsx:291
-#: resources/admin/components/logs/Pager.jsx:14
+#: resources/admin/components/logs/Pager.jsx:12
 #, js-format
 msgid "Page %1$d of %2$d"
 msgstr ""
@@ -10192,6 +10231,7 @@ msgid "Starter"
 msgstr ""
 
 #: resources/admin/components/extensions/catalog.js:12
+#: resources/admin/components/settings/ExtensionsSettings.jsx:173
 msgid "Pro"
 msgstr ""
 
@@ -10220,8 +10260,11 @@ msgid "Run SubtleForms your way."
 msgstr ""
 
 #: resources/admin/components/extensions/ExtensionCard.jsx:26
+#: resources/admin/components/integrations/serviceTiles/ServiceTileGrid.jsx:51
 #: resources/admin/components/sectionPanel/SectionPanel.jsx:7
+#: resources/admin/components/settings/ExtensionsSettings.jsx:129
 #: resources/admin/pages/ExtensionsPage.jsx:209
+#: resources/admin/ui/navigation/SectionTabs.jsx:8
 msgid "Active"
 msgstr ""
 
@@ -10253,9 +10296,10 @@ msgstr ""
 
 #: resources/admin/components/extensions/ExtensionCard.jsx:73
 #: resources/admin/components/integrations/ConnectionSteps.jsx:107
-#: resources/admin/components/integrations/crm/CrmProBanner.jsx:80
-#: resources/admin/components/integrations/emailMarketing/ProBanner.jsx:80
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:174
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:41
+#: resources/admin/components/integrations/crm/CrmProBanner.jsx:82
+#: resources/admin/components/integrations/emailMarketing/ProBanner.jsx:82
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:189
 #: resources/admin/components/MoreFeaturesCard.jsx:61
 #: resources/admin/pages/SubmissionDetailPage.jsx:162
 #: resources/admin/ui/ReviewPrompt.jsx:67
@@ -10601,14 +10645,14 @@ msgid "Change Status"
 msgstr ""
 
 #: resources/admin/components/FormsList.jsx:1002
-#: resources/admin/components/settings/GeneralSettings.jsx:26
+#: resources/admin/components/settings/GeneralSettings.jsx:37
 #: resources/admin/pages/FormsPage.jsx:127
 #: resources/admin/utils/formMeta.js:164
 msgid "Draft"
 msgstr ""
 
 #: resources/admin/components/FormsList.jsx:1003
-#: resources/admin/components/settings/GeneralSettings.jsx:28
+#: resources/admin/components/settings/GeneralSettings.jsx:39
 #: resources/admin/pages/FormsPage.jsx:126
 #: resources/admin/utils/formMeta.js:170
 msgid "Published"
@@ -10663,7 +10707,7 @@ msgstr ""
 
 #: resources/admin/components/ImportOfferModal.jsx:81
 #: resources/admin/components/ImportOfferNotice.jsx:68
-#: resources/admin/pages/ToolsPage.jsx:302
+#: resources/admin/pages/ToolsPage.jsx:325
 msgid "Import forms"
 msgstr ""
 
@@ -10690,6 +10734,8 @@ msgid "You can import forms from other form plugins on this site."
 msgstr ""
 
 #: resources/admin/components/integrations/ConnectionSteps.jsx:25
+#: resources/admin/ui/data/CodeBlock.jsx:40
+#: resources/admin/ui/settings/SecretField.jsx:132
 msgid "Copy"
 msgstr ""
 
@@ -10701,70 +10747,88 @@ msgstr ""
 msgid "Open the page"
 msgstr ""
 
-#: resources/admin/components/integrations/crm/CrmConnection.jsx:59
-#: resources/admin/components/integrations/crm/CrmConnection.jsx:68
-#: resources/admin/components/integrations/crm/CrmConnection.jsx:70
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:86
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:95
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:91
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:100
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:102
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:88
 #: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:97
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:99
 #: resources/admin/components/settings/extensions/ConnectionTest.jsx:58
 #: resources/admin/components/settings/extensions/ConnectionTest.jsx:69
 msgid "The connection failed."
 msgstr ""
 
-#: resources/admin/components/integrations/crm/CrmConnection.jsx:80
+#. translators: %s: service name
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:110
 #: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:107
+#, js-format
+msgid "Disconnect %s?"
+msgstr ""
+
+#. translators: %s: service name
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:115
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:112
+#, js-format
+msgid "The saved API key is removed from this site. Forms stop sending contacts to %s until you connect it again."
+msgstr ""
+
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:118
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:213
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:115
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:234
+msgid "Disconnect"
+msgstr ""
+
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:128
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:125
 msgid "Could not remove the key."
 msgstr ""
 
 #. translators: %s: service name
-#: resources/admin/components/integrations/crm/CrmConnection.jsx:86
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:134
 #, js-format
 msgid "Add a %s service key to connect this site to your account."
 msgstr ""
 
 #. translators: %s: service name
-#: resources/admin/components/integrations/crm/CrmConnection.jsx:96
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:123
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:144
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:141
 #, js-format
 msgid "%s did not accept the saved key. Test the connection or change the key."
 msgstr ""
 
-#: resources/admin/components/integrations/crm/CrmConnection.jsx:102
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:151
 msgid "Service key"
 msgstr ""
 
-#: resources/admin/components/integrations/crm/CrmConnection.jsx:109
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:140
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:153
+#: resources/admin/components/integrations/crm/CrmSettings.jsx:104
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:155
+#: resources/admin/components/integrations/emailMarketing/ServiceDetail.jsx:72
 msgid "Connection"
 msgstr ""
 
-#: resources/admin/components/integrations/crm/CrmConnection.jsx:130
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:180
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:174
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:195
 msgid "Save and connect"
 msgstr ""
 
 #. translators: %s: last four characters of the saved key
-#: resources/admin/components/integrations/crm/CrmConnection.jsx:154
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:204
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:198
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:219
 #, js-format
 msgid "Saved key ending in %s"
 msgstr ""
 
-#: resources/admin/components/integrations/crm/CrmConnection.jsx:163
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:213
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:207
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:228
 #: resources/admin/components/settings/extensions/ConnectionTest.jsx:41
 msgid "Test connection"
 msgstr ""
 
-#: resources/admin/components/integrations/crm/CrmConnection.jsx:166
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:216
+#: resources/admin/components/integrations/crm/CrmConnection.jsx:210
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:231
 msgid "Change key"
-msgstr ""
-
-#: resources/admin/components/integrations/crm/CrmConnection.jsx:169
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:219
-msgid "Disconnect"
 msgstr ""
 
 #: resources/admin/components/integrations/crm/CrmFormPanel.jsx:64
@@ -10804,29 +10868,34 @@ msgstr ""
 msgid "Pro adds deals, companies, lifecycle stage and owner, notes on the contact, sending only when conditions match, and a delivery log with retries to HubSpot, plus Salesforce, Pipedrive and Close."
 msgstr ""
 
-#: resources/admin/components/integrations/crm/CrmProBanner.jsx:79
-#: resources/admin/components/integrations/emailMarketing/ProBanner.jsx:79
+#: resources/admin/components/integrations/crm/CrmProBanner.jsx:81
+#: resources/admin/components/integrations/emailMarketing/ProBanner.jsx:81
 msgid "Learn about SubtleForms Pro"
 msgstr ""
 
-#: resources/admin/components/integrations/crm/CrmSettings.jsx:64
-#: resources/admin/components/integrations/emailMarketing/ServiceDetail.jsx:31
+#: resources/admin/components/integrations/crm/CrmSettings.jsx:69
+#: resources/admin/components/integrations/emailMarketing/ServiceDetail.jsx:33
 msgid "Could not load the connection."
 msgstr ""
 
-#: resources/admin/components/integrations/crm/CrmSettings.jsx:76
-#: resources/admin/components/integrations/crm/CrmSettings.jsx:188
-#: resources/admin/components/integrations/emailMarketing/EmailMarketingSettings.jsx:97
-#: resources/admin/components/integrations/emailMarketing/ServiceDetail.jsx:45
+#: resources/admin/components/integrations/crm/CrmSettings.jsx:81
+#: resources/admin/components/integrations/crm/CrmSettings.jsx:186
+#: resources/admin/components/integrations/emailMarketing/EmailMarketingSettings.jsx:100
+#: resources/admin/components/integrations/emailMarketing/ServiceDetail.jsx:47
 msgid "Could not change the switch."
 msgstr ""
 
-#: resources/admin/components/integrations/crm/CrmSettings.jsx:89
-msgid "Back to CRM"
+#: resources/admin/components/integrations/crm/CrmSettings.jsx:233
+msgid "Send contacts to your CRM from the forms you choose."
 msgstr ""
 
-#: resources/admin/components/integrations/crm/CrmSettings.jsx:227
-msgid "Send contacts to your CRM from the forms you choose."
+#: resources/admin/components/integrations/crm/CrmSettings.jsx:245
+#: resources/admin/components/integrations/emailMarketing/EmailMarketingSettings.jsx:135
+msgid "Services"
+msgstr ""
+
+#: resources/admin/components/integrations/crm/CrmSettings.jsx:246
+msgid "Switching one on opens its screen, where the key goes. Each form then chooses whether it sends contacts."
 msgstr ""
 
 #: resources/admin/components/integrations/crm/HubSpotFormPanel.jsx:13
@@ -10960,16 +11029,17 @@ msgstr ""
 msgid "How to connect HubSpot"
 msgstr ""
 
+#: resources/admin/components/integrations/crm/HubSpotSettings.jsx:14
+#: resources/admin/components/integrations/crm/hubspotSteps.js:31
+msgid "Open HubSpot"
+msgstr ""
+
 #: resources/admin/components/integrations/crm/hubspotSteps.js:26
 msgid "SubtleForms signs in to HubSpot with a service key. You create it once in your HubSpot account and it takes about three minutes."
 msgstr ""
 
 #: resources/admin/components/integrations/crm/hubspotSteps.js:29
 msgid "Open your HubSpot account and sign in. You must be a super admin, or have the \"Developer tools access\" permission."
-msgstr ""
-
-#: resources/admin/components/integrations/crm/hubspotSteps.js:31
-msgid "Open HubSpot"
 msgstr ""
 
 #: resources/admin/components/integrations/crm/hubspotSteps.js:34
@@ -11010,40 +11080,40 @@ msgstr ""
 msgid "A legacy private app access token also works in the same field. HubSpot now lists private apps under \"Legacy apps\" and is switching off the creation of new ones. A service key can be rotated: if HubSpot rotates yours, paste the new key here and press \"Save and connect\"."
 msgstr ""
 
-#: resources/admin/components/integrations/emailMarketing/BrevoSettings.jsx:46
+#: resources/admin/components/integrations/emailMarketing/BrevoSettings.jsx:47
 msgid "Saved."
 msgstr ""
 
-#: resources/admin/components/integrations/emailMarketing/BrevoSettings.jsx:48
+#: resources/admin/components/integrations/emailMarketing/BrevoSettings.jsx:49
 msgid "Could not save."
 msgstr ""
 
-#: resources/admin/components/integrations/emailMarketing/BrevoSettings.jsx:54
+#: resources/admin/components/integrations/emailMarketing/BrevoSettings.jsx:55
 msgid "Choose a template"
 msgstr ""
 
-#: resources/admin/components/integrations/emailMarketing/BrevoSettings.jsx:54
+#: resources/admin/components/integrations/emailMarketing/BrevoSettings.jsx:55
 msgid "Loading templates…"
 msgstr ""
 
-#: resources/admin/components/integrations/emailMarketing/BrevoSettings.jsx:65
+#: resources/admin/components/integrations/emailMarketing/BrevoSettings.jsx:63
 #: resources/admin/components/integrations/emailMarketing/ServiceFormPanel.jsx:181
 msgid "Double opt-in"
 msgstr ""
 
-#: resources/admin/components/integrations/emailMarketing/BrevoSettings.jsx:69
+#: resources/admin/components/integrations/emailMarketing/BrevoSettings.jsx:66
 msgid "Used by forms that turn double opt-in on. Brevo emails the template below to new contacts; the contact joins the list when they click the link in it. The template must contain the confirmation link, {{ params.DOIurl }}."
 msgstr ""
 
-#: resources/admin/components/integrations/emailMarketing/BrevoSettings.jsx:73
+#: resources/admin/components/integrations/emailMarketing/BrevoSettings.jsx:69
 msgid "Confirmation email template"
 msgstr ""
 
-#: resources/admin/components/integrations/emailMarketing/BrevoSettings.jsx:80
+#: resources/admin/components/integrations/emailMarketing/BrevoSettings.jsx:78
 msgid "Page people see after they confirm"
 msgstr ""
 
-#: resources/admin/components/integrations/emailMarketing/BrevoSettings.jsx:89
+#: resources/admin/components/integrations/emailMarketing/BrevoSettings.jsx:91
 msgid "Save double opt-in settings"
 msgstr ""
 
@@ -11061,8 +11131,12 @@ msgstr ""
 msgid "Add people who submit this form to %s"
 msgstr ""
 
-#: resources/admin/components/integrations/emailMarketing/EmailMarketingSettings.jsx:120
+#: resources/admin/components/integrations/emailMarketing/EmailMarketingSettings.jsx:129
 msgid "Add people who fill in a form to your email list. Switch a service on, connect your account, then turn it on for each form under Form settings > Integrations."
+msgstr ""
+
+#: resources/admin/components/integrations/emailMarketing/EmailMarketingSettings.jsx:135
+msgid "Switch a service on to connect it. Open it to add your key and choose its options."
 msgstr ""
 
 #: resources/admin/components/integrations/emailMarketing/MailPoetStatus.jsx:19
@@ -11141,36 +11215,34 @@ msgstr ""
 msgid "Pro adds several lists per form, sending only when conditions match, interest groups and marketing permissions, tags from answers, and retries with a delivery log."
 msgstr ""
 
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:13
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:14
+#: resources/admin/components/integrations/serviceTiles/tileStatus.js:16
 msgid "Connected"
 msgstr ""
 
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:15
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:16
+#: resources/admin/components/integrations/serviceTiles/tileStatus.js:17
 msgid "Not set up"
 msgstr ""
 
 #. translators: %s: service name
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:113
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:131
 #, js-format
 msgid "Add your %s API key to connect this site to your account."
 msgstr ""
 
 #. translators: %s: service name
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:132
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:150
 #, js-format
 msgid "How to connect %s"
 msgstr ""
 
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:162
-#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:199
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:173
+#: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:214
 #: resources/admin/components/integrations/emailMarketing/serviceSteps.js:66
 #: resources/admin/components/integrations/emailMarketing/serviceSteps.js:94
 #: resources/admin/components/integrations/emailMarketing/serviceSteps.js:114
 msgid "API key"
-msgstr ""
-
-#: resources/admin/components/integrations/emailMarketing/ServiceDetail.jsx:60
-msgid "Back to email marketing"
 msgstr ""
 
 #: resources/admin/components/integrations/emailMarketing/ServiceFormPanel.jsx:118
@@ -11213,11 +11285,11 @@ msgstr ""
 msgid "Set them up"
 msgstr ""
 
-#: resources/admin/components/integrations/emailMarketing/ServiceGrid.jsx:15
+#: resources/admin/components/integrations/emailMarketing/ServiceGrid.jsx:17
 msgid "Not installed"
 msgstr ""
 
-#: resources/admin/components/integrations/emailMarketing/ServiceGrid.jsx:17
+#: resources/admin/components/integrations/emailMarketing/ServiceGrid.jsx:19
 msgid "Not active"
 msgstr ""
 
@@ -11559,77 +11631,142 @@ msgstr ""
 msgid "Add people who submit this form"
 msgstr ""
 
+#: resources/admin/components/integrations/screen/GuideCard.jsx:43
+msgid "Hide steps"
+msgstr ""
+
+#: resources/admin/components/integrations/screen/GuideCard.jsx:43
+msgid "Show steps"
+msgstr ""
+
+#: resources/admin/components/integrations/serviceTiles/serviceInfo.js:4
+msgid "Add new contacts to your Brevo lists."
+msgstr ""
+
+#: resources/admin/components/integrations/serviceTiles/serviceInfo.js:5
+msgid "Add new contacts to your Mailchimp audiences."
+msgstr ""
+
+#: resources/admin/components/integrations/serviceTiles/serviceInfo.js:6
+msgid "Add new subscribers to your Kit forms and tags."
+msgstr ""
+
+#: resources/admin/components/integrations/serviceTiles/serviceInfo.js:7
+msgid "Add new subscribers to your MailPoet lists."
+msgstr ""
+
+#: resources/admin/components/integrations/serviceTiles/serviceInfo.js:8
+msgid "Create and update contacts in HubSpot from your forms."
+msgstr ""
+
+#: resources/admin/components/integrations/serviceTiles/serviceInfo.js:34
+msgid "Extension"
+msgstr ""
+
 #. translators: %s: service name
 #: resources/admin/components/integrations/serviceTiles/ServiceTileGrid.jsx:15
 #, js-format
 msgid "Enable %s"
 msgstr ""
 
-#: resources/admin/components/logs/ApiLog.jsx:35
-#: resources/admin/components/logs/LogList.jsx:79
+#: resources/admin/components/logs/ApiLog.jsx:20
+#: resources/admin/components/logs/LogDetail.jsx:14
+#: resources/admin/components/logs/LogDetail.jsx:22
+#: resources/admin/components/logs/LogList.jsx:33
 msgid "When"
 msgstr ""
 
-#: resources/admin/components/logs/ApiLog.jsx:36
-#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:115
+#: resources/admin/components/logs/ApiLog.jsx:21
+#: resources/admin/components/logs/LogDetail.jsx:15
+#: resources/admin/components/logs/LogDetail.jsx:25
+#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:109
 msgid "Method"
 msgstr ""
 
-#: resources/admin/components/logs/ApiLog.jsx:37
+#: resources/admin/components/logs/ApiLog.jsx:22
+#: resources/admin/components/logs/LogDetail.jsx:16
 msgid "Route"
 msgstr ""
 
-#: resources/admin/components/logs/ApiLog.jsx:39
+#: resources/admin/components/logs/ApiLog.jsx:24
+#: resources/admin/components/logs/LogDetail.jsx:18
 msgid "User"
 msgstr ""
 
-#: resources/admin/components/logs/ApiLog.jsx:46
-#: resources/admin/components/logs/LogList.jsx:88
-#: resources/admin/pages/ToolsPage.jsx:281
+#: resources/admin/components/logs/ApiLog.jsx:35
+#: resources/admin/components/logs/LogList.jsx:98
+#: resources/admin/pages/ToolsPage.jsx:303
 msgid "Nothing here yet."
 msgstr ""
 
-#: resources/admin/components/logs/LogList.jsx:38
-#: resources/admin/components/logs/LogList.jsx:80
+#: resources/admin/components/logs/ApiLog.jsx:35
+#: resources/admin/components/logs/LogList.jsx:98
+msgid "Entries appear here as soon as something happens."
+msgstr ""
+
+#: resources/admin/components/logs/LogDetail.jsx:23
+#: resources/admin/components/logs/LogList.jsx:36
+#: resources/admin/components/logs/LogList.jsx:65
 #: resources/admin/pages/SubmissionDetailPage.jsx:1033
 msgid "Level"
 msgstr ""
 
-#: resources/admin/components/logs/LogList.jsx:42
-msgid "Any level"
+#: resources/admin/components/logs/LogDetail.jsx:27
+msgid "HTTP status"
 msgstr ""
 
-#: resources/admin/components/logs/LogList.jsx:58
-msgid "Any form"
+#: resources/admin/components/logs/LogDetail.jsx:28
+msgid "Duration"
 msgstr ""
 
-#: resources/admin/components/logs/LogList.jsx:82
+#: resources/admin/components/logs/LogDetail.jsx:32
+#: resources/admin/components/logs/LogList.jsx:47
 msgid "What happened"
 msgstr ""
 
-#: resources/admin/components/logs/LogsPanel.jsx:19
-msgid "Activity"
+#: resources/admin/components/logs/LogDetail.jsx:33
+msgid "Log entry"
+msgstr ""
+
+#: resources/admin/components/logs/LogDetail.jsx:38
+msgid "Response"
+msgstr ""
+
+#: resources/admin/components/logs/LogList.jsx:68
+msgid "Any level"
+msgstr ""
+
+#: resources/admin/components/logs/LogList.jsx:82
+msgid "Any form"
 msgstr ""
 
 #: resources/admin/components/logs/LogsPanel.jsx:20
+msgid "Activity"
+msgstr ""
+
+#: resources/admin/components/logs/LogsPanel.jsx:21
 msgid "What happened after each entry was sent."
 msgstr ""
 
-#: resources/admin/components/logs/LogsPanel.jsx:26
+#: resources/admin/components/logs/LogsPanel.jsx:27
 msgid "Calls this site made to another address."
 msgstr ""
 
-#: resources/admin/components/logs/LogsPanel.jsx:31
+#: resources/admin/components/logs/LogsPanel.jsx:32
 msgid "API"
 msgstr ""
 
-#: resources/admin/components/logs/LogsPanel.jsx:33
+#: resources/admin/components/logs/LogsPanel.jsx:34
 msgid "SubtleForms REST calls from the last 30 days. The address and the result are stored; the request itself is not."
 msgstr ""
 
-#: resources/admin/components/logs/LogsPanel.jsx:96
+#: resources/admin/components/logs/LogsPanel.jsx:92
 #: resources/admin/pages/SettingsPage.jsx:66
 msgid "Logs"
+msgstr ""
+
+#: resources/admin/components/logs/Pager.jsx:8
+msgid "Pagination"
 msgstr ""
 
 #. translators: %s: setting name, e.g. Subject
@@ -12001,186 +12138,189 @@ msgid "contact support"
 msgstr ""
 
 #: resources/admin/components/sectionPanel/SectionPanel.jsx:139
+#: resources/admin/ui/navigation/SectionTabs.jsx:81
 #: resources/frontend/components/fields/PanelContainer.jsx:371
 msgid "Sections"
 msgstr ""
 
-#: resources/admin/components/settings/AdvancedSettings.jsx:56
+#: resources/admin/components/settings/AdvancedSettings.jsx:73
 msgid "Show the setting"
 msgstr ""
 
-#: resources/admin/components/settings/AdvancedSettings.jsx:62
+#: resources/admin/components/settings/AdvancedSettings.jsx:81
 msgid "This site is behind Cloudflare. SubtleForms reads each visitor address from Cloudflare, so rate limits and spam checks count visitors one by one. Turn on \"Site is behind Cloudflare\" below to make this a fixed setting."
 msgstr ""
 
-#: resources/admin/components/settings/AdvancedSettings.jsx:90
-msgid "Visitor IP behind a proxy"
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:95
-msgid "Site is behind Cloudflare"
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:100
-msgid "Read the visitor address from Cloudflare when the request really comes from Cloudflare. SubtleForms also does this by itself for a request it sees coming from Cloudflare. Leave this off if the site is not behind Cloudflare."
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:108
-msgid "Trusted proxy addresses"
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:115
-msgid "One IP address or range (such as 10.0.0.0/8) per line. Only requests from these addresses may say who the visitor is. Leave empty unless a load balancer or reverse proxy sits in front of the site."
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:148
-msgid "Debug Mode"
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:153
-msgid "Enable detailed logging for troubleshooting"
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:164
-msgid "Spam Protection"
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:167
-msgid "Hidden trap field on new forms"
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:175
-msgid "New forms start with a field that visitors never see and robots fill in. Each form can change this under Form settings, Spam protection."
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:185
-msgid "Too-fast check (seconds)"
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:199
-msgid "Anything sent sooner than this after the form loaded is dropped quietly. 0 turns the check off for new forms and for forms that have no setting of their own."
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:216
-msgid "CAPTCHA"
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:219
-msgid "Enable CAPTCHA"
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:224
-msgid "Require CAPTCHA verification on forms to prevent spam and bot submissions"
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:240
+#: resources/admin/components/settings/AdvancedSettings.jsx:101
 msgid "Enable reCAPTCHA"
 msgstr ""
 
-#: resources/admin/components/settings/AdvancedSettings.jsx:253
-msgid "Allow forms to use Google reCAPTCHA"
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:269
-msgid "reCAPTCHA Version"
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:316
-msgid "Get your keys from https://www.google.com/recaptcha/admin"
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:329
-#: resources/admin/components/settings/AdvancedSettings.jsx:417
-#: resources/admin/components/settings/AdvancedSettings.jsx:508
-msgid "Secret Key"
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:361
+#: resources/admin/components/settings/AdvancedSettings.jsx:102
 msgid "Enable hCaptcha"
 msgstr ""
 
-#: resources/admin/components/settings/AdvancedSettings.jsx:374
-msgid "Allow forms to use hCaptcha"
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:404
-msgid "Get your keys from https://dashboard.hcaptcha.com/"
-msgstr ""
-
-#: resources/admin/components/settings/AdvancedSettings.jsx:452
+#: resources/admin/components/settings/AdvancedSettings.jsx:103
 msgid "Enable Turnstile"
 msgstr ""
 
-#: resources/admin/components/settings/AdvancedSettings.jsx:465
+#: resources/admin/components/settings/AdvancedSettings.jsx:106
+msgid "Allow forms to use Google reCAPTCHA"
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:107
+msgid "Allow forms to use hCaptcha"
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:108
 msgid "Allow forms to use Cloudflare Turnstile"
 msgstr ""
 
-#: resources/admin/components/settings/AdvancedSettings.jsx:495
+#: resources/admin/components/settings/AdvancedSettings.jsx:111
+msgid "Get your keys from https://www.google.com/recaptcha/admin"
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:112
+msgid "Get your keys from https://dashboard.hcaptcha.com/"
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:113
 msgid "Get your keys from https://dash.cloudflare.com/?to=/:account/turnstile"
 msgstr ""
 
-#: resources/admin/components/settings/AdvancedSettings.jsx:539
+#: resources/admin/components/settings/AdvancedSettings.jsx:132
+msgid "reCAPTCHA Version"
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:152
+msgid "Secret Key"
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:157
+msgid "Forms using this provider stop working until you add a key again."
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:184
+msgid "Visitor IP behind a proxy"
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:187
+msgid "Site is behind Cloudflare"
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:190
+msgid "Read the visitor address from Cloudflare when the request really comes from Cloudflare. SubtleForms also does this by itself for a request it sees coming from Cloudflare. Leave this off if the site is not behind Cloudflare."
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:201
+msgid "Trusted proxy addresses"
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:202
+msgid "One IP address or range (such as 10.0.0.0/8) per line. Only requests from these addresses may say who the visitor is. Leave empty unless a load balancer or reverse proxy sits in front of the site."
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:256
+msgid "Hidden trap field on new forms"
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:259
+msgid "New forms start with a field that visitors never see and robots fill in. Each form can change this under Form settings, Spam protection."
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:268
+msgid "Too-fast check (seconds)"
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:269
+msgid "Anything sent sooner than this after the form loaded is dropped quietly. 0 turns the check off for new forms and for forms that have no setting of their own."
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:287
+msgid "CAPTCHA"
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:290
+msgid "Enable CAPTCHA"
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:293
+msgid "Require CAPTCHA verification on forms to prevent spam and bot submissions"
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:303
+msgid "Provider"
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:319
 msgid "Privacy & GDPR"
 msgstr ""
 
-#: resources/admin/components/settings/AdvancedSettings.jsx:542
+#: resources/admin/components/settings/AdvancedSettings.jsx:322
 msgid "Data Retention Period (days)"
 msgstr ""
 
-#: resources/admin/components/settings/AdvancedSettings.jsx:556
+#: resources/admin/components/settings/AdvancedSettings.jsx:323
 msgid "Automatically delete submissions older than this many days. Set to 0 to keep submissions forever. Recommended: 365-730 days for GDPR compliance."
 msgstr ""
 
-#: resources/admin/components/settings/AdvancedSettings.jsx:563
+#: resources/admin/components/settings/AdvancedSettings.jsx:339
 msgid "Empty the entries Trash after (days)"
 msgstr ""
 
-#: resources/admin/components/settings/AdvancedSettings.jsx:571
+#: resources/admin/components/settings/AdvancedSettings.jsx:340
 msgid "Deleted entries stay in the Trash for this many days and can be restored. After that they are deleted permanently, with their uploaded files."
 msgstr ""
 
-#: resources/admin/components/settings/AdvancedSettings.jsx:578
+#: resources/admin/components/settings/AdvancedSettings.jsx:358
 msgid "Keep my data when the plugin is deleted"
 msgstr ""
 
-#: resources/admin/components/settings/AdvancedSettings.jsx:586
+#: resources/admin/components/settings/AdvancedSettings.jsx:361
 msgid "When this is on, deleting SubtleForms from the Plugins screen leaves its forms, entries, settings and uploaded files in place, so reinstalling brings them back. When it is off, deleting removes them for good. Data that other plugins store is never removed."
 msgstr ""
 
-#: resources/admin/components/settings/AdvancedSettings.jsx:593
+#: resources/admin/components/settings/AdvancedSettings.jsx:369
 msgid "Note: Submissions can also be exported or erased via WordPress Privacy Tools (Tools → Export/Erase Personal Data)."
 msgstr ""
 
-#: resources/admin/components/settings/AdvancedSettings.jsx:602
-msgid "Danger Zone"
+#: resources/admin/components/settings/AdvancedSettings.jsx:379
+msgid "Debug"
 msgstr ""
 
-#: resources/admin/components/settings/AdvancedSettings.jsx:604
+#: resources/admin/components/settings/AdvancedSettings.jsx:381
+msgid "Debug Mode"
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:384
+msgid "Enable detailed logging for troubleshooting"
+msgstr ""
+
+#: resources/admin/components/settings/AdvancedSettings.jsx:392
 msgid "Resetting will restore all settings to their default values. This action cannot be undone."
 msgstr ""
 
-#: resources/admin/components/settings/AdvancedSettings.jsx:615
+#: resources/admin/components/settings/AdvancedSettings.jsx:399
 msgid "Reset All Settings"
 msgstr ""
 
-#: resources/admin/components/settings/EmailSettings.jsx:59
-#: resources/admin/components/settings/EmailSettings.jsx:78
+#: resources/admin/components/settings/EmailSettings.jsx:62
+#: resources/admin/components/settings/EmailSettings.jsx:81
 msgid "Failed to send test email."
 msgstr ""
 
-#: resources/admin/components/settings/EmailSettings.jsx:67
+#: resources/admin/components/settings/EmailSettings.jsx:70
 msgid "Test email sent to your admin email address."
 msgstr ""
 
-#: resources/admin/components/settings/EmailSettings.jsx:90
+#: resources/admin/components/settings/EmailSettings.jsx:94
 msgid "Admin Notifications"
 msgstr ""
 
-#: resources/admin/components/settings/EmailSettings.jsx:95
+#: resources/admin/components/settings/EmailSettings.jsx:99
 msgid "Turns admin notification emails on or off for every form. Each form still has its own email action."
 msgstr ""
 
-#: resources/admin/components/settings/EmailSettings.jsx:107
+#: resources/admin/components/settings/EmailSettings.jsx:110
 msgid "User Confirmation Emails"
 msgstr ""
 
@@ -12188,47 +12328,63 @@ msgstr ""
 msgid "Turns the confirmation email on or off for every form. It stays off until you turn this on."
 msgstr ""
 
-#: resources/admin/components/settings/EmailSettings.jsx:127
+#: resources/admin/components/settings/EmailSettings.jsx:126
+msgid "Sender"
+msgstr ""
+
+#: resources/admin/components/settings/EmailSettings.jsx:129
 msgid "Sender Name"
 msgstr ""
 
-#: resources/admin/components/settings/EmailSettings.jsx:132
+#: resources/admin/components/settings/EmailSettings.jsx:130
 msgid "Email sender name (leave empty for site name)"
 msgstr ""
 
-#: resources/admin/components/settings/EmailSettings.jsx:138
+#: resources/admin/components/settings/EmailSettings.jsx:144
 msgid "Your Site"
 msgstr ""
 
-#: resources/admin/components/settings/EmailSettings.jsx:146
+#: resources/admin/components/settings/EmailSettings.jsx:149
 msgid "Sender Email"
 msgstr ""
 
 #. translators: %s: default sender email
-#: resources/admin/components/settings/EmailSettings.jsx:154
+#: resources/admin/components/settings/EmailSettings.jsx:152
 #, js-format
 msgid "Email sender address (leave empty for %s). Using a domain other than your site domain may cause delivery issues."
 msgstr ""
 
 #. translators: 1: sender domain, 2: site domain
-#: resources/admin/components/settings/EmailSettings.jsx:167
+#: resources/admin/components/settings/EmailSettings.jsx:175
 #, js-format
 msgid "The sender domain (%1$s) does not match your site domain (%2$s). Emails may be rejected or marked as spam. Consider using an address @%2$s or configure SPF/DMARC for your sender domain."
 msgstr ""
 
-#: resources/admin/components/settings/EmailSettings.jsx:180
+#: resources/admin/components/settings/EmailSettings.jsx:186
+msgid "Recipient"
+msgstr ""
+
+#: resources/admin/components/settings/EmailSettings.jsx:189
 msgid "Admin Email"
 msgstr ""
 
-#: resources/admin/components/settings/EmailSettings.jsx:186
+#: resources/admin/components/settings/EmailSettings.jsx:190
 msgid "Email to receive admin notifications (leave empty for WordPress admin email)"
 msgstr ""
 
-#: resources/admin/components/settings/EmailSettings.jsx:205
+#: resources/admin/components/settings/EmailSettings.jsx:212
+msgid "Test"
+msgstr ""
+
+#: resources/admin/components/settings/EmailSettings.jsx:215
+msgid "Sends a message to your admin email address."
+msgstr ""
+
+#: resources/admin/components/settings/EmailSettings.jsx:226
 msgid "Sending…"
 msgstr ""
 
-#: resources/admin/components/settings/EmailSettings.jsx:206
+#: resources/admin/components/settings/EmailSettings.jsx:227
 msgid "Send test email"
 msgstr ""
 
@@ -12236,67 +12392,72 @@ msgstr ""
 msgid "This test is provided by an add-on that is not active."
 msgstr ""
 
-#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:16
+#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:18
 msgid "Do not retry"
 msgstr ""
 
-#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:18
+#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:20
 msgid "1 retry (after 1 minute)"
 msgstr ""
 
-#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:19
+#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:21
 msgid "2 retries (1 and 5 minutes)"
 msgstr ""
 
-#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:20
+#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:22
 msgid "3 retries (up to 25 minutes)"
 msgstr ""
 
-#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:21
+#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:23
 msgid "4 retries (up to 2 hours)"
 msgstr ""
 
-#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:22
+#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:24
 msgid "5 retries (up to 10 hours)"
 msgstr ""
 
-#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:52
-msgid "Send each entry as JSON to any URL. Add a webhook to a form under Form settings > Notifications; the settings below apply to every webhook action."
-msgstr ""
-
-#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:60
+#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:57
 msgid "How to send entries to a webhook"
 msgstr ""
 
-#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:65
+#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:59
+msgid "Delivery"
+msgstr ""
+
+#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:61
 msgid "Retry failed deliveries"
 msgstr ""
 
-#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:69
+#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:62
 msgid "Webhooks are sent in the background, so visitors never wait. When the endpoint is down or answers with an error, SubtleForms tries again with growing gaps. Every attempt is listed in the entry's activity log."
 msgstr ""
 
-#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:80
+#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:75
 msgid "Default signing secret"
 msgstr ""
 
-#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:85
-msgid "Used by webhook actions that have HMAC-SHA256 signing on but no secret of their own. The signature is sent in the X-SubtleForms-Signature header as sha256=HMAC of the body."
+#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:81
+msgid "Used by webhook actions that have HMAC-SHA256 signing on but no secret of their own."
 msgstr ""
 
-#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:94
+#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:83
+#: resources/admin/ui/settings/SecretField.jsx:37
 msgid "Generate"
 msgstr ""
 
-#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:103
+#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:88
+msgid "Each request carries the header"
+msgstr ""
+
+#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:95
 msgid "Test an endpoint"
 msgstr ""
 
-#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:109
+#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:119
 msgid "Sends a sample entry to this URL and shows the response. Nothing is saved. The default body contains the form and entry IDs, every answer keyed by field and with its label, and a link to the entry; choose a custom JSON body, method, headers and signing on each webhook action."
 msgstr ""
 
-#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:125
+#: resources/admin/components/settings/extensions/WebhooksPanel.jsx:127
 msgid "Send test request"
 msgstr ""
 
@@ -12332,116 +12493,165 @@ msgstr ""
 msgid "Each attempt, including retries, is written to the entry's activity log."
 msgstr ""
 
-#: resources/admin/components/settings/FrontendSettings.jsx:24
-msgid "Success Message"
+#: resources/admin/components/settings/ExtensionsSettings.jsx:34
+msgid "Send each entry as JSON to any URL."
+msgstr ""
+
+#: resources/admin/components/settings/ExtensionsSettings.jsx:36
+msgid "Send each entry as JSON to any URL. Add a webhook to a form under Form settings > Notifications; the settings below apply to every webhook action."
+msgstr ""
+
+#: resources/admin/components/settings/ExtensionsSettings.jsx:41
+msgid "Add contacts to Brevo, Mailchimp and more."
+msgstr ""
+
+#: resources/admin/components/settings/ExtensionsSettings.jsx:42
+msgid "Create contacts in HubSpot and others."
+msgstr ""
+
+#: resources/admin/components/settings/ExtensionsSettings.jsx:157
+msgid "Choose a connection to set it up. Add-ons add their own here."
+msgstr ""
+
+#: resources/admin/components/settings/FrontendSettings.jsx:26
+msgid "Messages"
 msgstr ""
 
 #: resources/admin/components/settings/FrontendSettings.jsx:29
+msgid "Success Message"
+msgstr ""
+
+#: resources/admin/components/settings/FrontendSettings.jsx:30
 msgid "Message shown after successful submission"
 msgstr ""
 
-#: resources/admin/components/settings/FrontendSettings.jsx:39
+#: resources/admin/components/settings/FrontendSettings.jsx:45
 msgid "Error Message"
 msgstr ""
 
-#: resources/admin/components/settings/FrontendSettings.jsx:44
+#: resources/admin/components/settings/FrontendSettings.jsx:46
 msgid "Generic error message shown on submission failure"
 msgstr ""
 
-#: resources/admin/components/settings/FrontendSettings.jsx:54
+#: resources/admin/components/settings/FrontendSettings.jsx:63
+msgid "After submit"
+msgstr ""
+
+#: resources/admin/components/settings/FrontendSettings.jsx:67
 msgid "Redirect After Submit (URL)"
 msgstr ""
 
-#: resources/admin/components/settings/FrontendSettings.jsx:62
+#: resources/admin/components/settings/FrontendSettings.jsx:71
 msgid "Optional URL to redirect after submission (leave empty to show message)"
 msgstr ""
 
-#: resources/admin/components/settings/FrontendSettings.jsx:73
-msgid "Enable Submission Limit"
-msgstr ""
-
-#: resources/admin/components/settings/FrontendSettings.jsx:81
-msgid "Limit submissions per user/IP address"
+#: resources/admin/components/settings/FrontendSettings.jsx:89
+msgid "Submission limit"
 msgstr ""
 
 #: resources/admin/components/settings/FrontendSettings.jsx:92
+msgid "Enable Submission Limit"
+msgstr ""
+
+#: resources/admin/components/settings/FrontendSettings.jsx:93
+msgid "Limit submissions per user/IP address"
+msgstr ""
+
+#: resources/admin/components/settings/FrontendSettings.jsx:107
 msgid "Maximum Submissions"
 msgstr ""
 
-#: resources/admin/components/settings/FrontendSettings.jsx:103
+#: resources/admin/components/settings/FrontendSettings.jsx:108
 msgid "Maximum number of submissions allowed per user"
 msgstr ""
 
 #: resources/admin/components/settings/GeneralSettings.jsx:23
+msgid "New forms"
+msgstr ""
+
+#: resources/admin/components/settings/GeneralSettings.jsx:26
 msgid "Default New Form Status"
 msgstr ""
 
-#: resources/admin/components/settings/GeneralSettings.jsx:35
+#: resources/admin/components/settings/GeneralSettings.jsx:27
 msgid "Default status when creating new forms"
 msgstr ""
 
-#: resources/admin/components/settings/GeneralSettings.jsx:45
+#: resources/admin/components/settings/GeneralSettings.jsx:51
+#: resources/admin/pages/DashboardPage.jsx:207
+msgid "Autosave"
+msgstr ""
+
+#: resources/admin/components/settings/GeneralSettings.jsx:54
 msgid "Enable Autosave"
 msgstr ""
 
-#: resources/admin/components/settings/GeneralSettings.jsx:50
+#: resources/admin/components/settings/GeneralSettings.jsx:55
 msgid "Automatically save form changes while editing"
 msgstr ""
 
-#: resources/admin/components/settings/GeneralSettings.jsx:61
+#: resources/admin/components/settings/GeneralSettings.jsx:69
 msgid "Autosave Interval (seconds)"
 msgstr ""
 
-#: resources/admin/components/settings/GeneralSettings.jsx:72
+#: resources/admin/components/settings/GeneralSettings.jsx:70
 msgid "Time between autosave triggers (1-60 seconds)"
 msgstr ""
 
-#: resources/admin/components/settings/GeneralSettings.jsx:83
-msgid "Delete Behavior"
-msgstr ""
-
-#: resources/admin/components/settings/GeneralSettings.jsx:87
-msgid "Soft Delete (Move to Trash)"
+#: resources/admin/components/settings/GeneralSettings.jsx:91
+msgid "Deleting"
 msgstr ""
 
 #: resources/admin/components/settings/GeneralSettings.jsx:94
-msgid "Hard Delete (Permanent)"
+msgid "Delete Behavior"
 msgstr ""
 
-#: resources/admin/components/settings/GeneralSettings.jsx:104
+#: resources/admin/components/settings/GeneralSettings.jsx:95
 msgid "How forms and submissions are deleted"
 msgstr ""
 
-#: resources/admin/components/settings/GeneralSettings.jsx:116
+#: resources/admin/components/settings/GeneralSettings.jsx:106
+msgid "Soft Delete (Move to Trash)"
+msgstr ""
+
+#: resources/admin/components/settings/GeneralSettings.jsx:113
+msgid "Hard Delete (Permanent)"
+msgstr ""
+
+#: resources/admin/components/settings/GeneralSettings.jsx:128
+msgid "Submissions list"
+msgstr ""
+
+#: resources/admin/components/settings/GeneralSettings.jsx:131
 msgid "Submissions list density"
 msgstr ""
 
-#: resources/admin/components/settings/GeneralSettings.jsx:124
+#: resources/admin/components/settings/GeneralSettings.jsx:132
 msgid "Row padding on the submissions list. An admin who chooses on that page keeps their own choice."
 msgstr ""
 
-#: resources/admin/components/settings/GeneralSettings.jsx:133
+#: resources/admin/components/settings/GeneralSettings.jsx:150
 #: resources/admin/pages/SubmissionsPage.jsx:500
 msgid "Reading pane"
 msgstr ""
 
-#: resources/admin/components/settings/GeneralSettings.jsx:136
+#: resources/admin/components/settings/GeneralSettings.jsx:151
+msgid "Where an entry opens. Right of the list is the default. No split opens the full entry page."
+msgstr ""
+
+#: resources/admin/components/settings/GeneralSettings.jsx:161
 #: resources/admin/pages/SubmissionsPage.jsx:504
 msgid "Right of inbox"
 msgstr ""
 
-#: resources/admin/components/settings/GeneralSettings.jsx:137
+#: resources/admin/components/settings/GeneralSettings.jsx:162
 #: resources/admin/pages/SubmissionsPage.jsx:505
 msgid "Below inbox"
 msgstr ""
 
-#: resources/admin/components/settings/GeneralSettings.jsx:138
+#: resources/admin/components/settings/GeneralSettings.jsx:163
 #: resources/admin/pages/SubmissionsPage.jsx:506
 msgid "No split"
-msgstr ""
-
-#: resources/admin/components/settings/GeneralSettings.jsx:141
-msgid "Where an entry opens. Right of the list is the default. No split opens the full entry page."
 msgstr ""
 
 #: resources/admin/components/SiteNotices.jsx:66
@@ -12684,7 +12894,7 @@ msgstr ""
 
 #: resources/admin/components/SubmissionsTable.jsx:733
 #: resources/admin/components/SubmissionsTable.jsx:788
-#: resources/admin/ui/kit/index.jsx:276
+#: resources/admin/ui/kit/index.jsx:280
 msgid "Anonymous"
 msgstr ""
 
@@ -12852,7 +13062,7 @@ msgstr ""
 
 #. translators: %d: number of fields
 #: resources/admin/components/tools/SiteImport.jsx:94
-#: resources/admin/components/tools/SiteImport.jsx:365
+#: resources/admin/components/tools/SiteImport.jsx:371
 #, js-format
 msgid "%d field"
 msgid_plural "%d fields"
@@ -12887,11 +13097,11 @@ msgstr ""
 msgid "Copy forms you made with Contact Form 7, Gravity Forms, Fluent Forms, WPForms or Ninja Forms. The other plugin does not need to be active."
 msgstr ""
 
-#: resources/admin/components/tools/SiteImport.jsx:296
+#: resources/admin/components/tools/SiteImport.jsx:294
 msgid "Forms are copied as drafts with their fields, required rules, choices, email notifications and thank-you message. Payment settings are not imported, no emails are sent, and your original forms are not changed. Entries are copied only if you tick the box below."
 msgstr ""
 
-#: resources/admin/components/tools/SiteImport.jsx:302
+#: resources/admin/components/tools/SiteImport.jsx:300
 msgid "No Contact Form 7, Gravity Forms, Fluent Forms, WPForms or Ninja Forms forms were found on this site."
 msgstr ""
 
@@ -12899,105 +13109,114 @@ msgstr ""
 msgid "Plugin"
 msgstr ""
 
-#: resources/admin/components/tools/SiteImport.jsx:319
+#: resources/admin/components/tools/SiteImport.jsx:315
 msgid "No forms found"
 msgstr ""
 
 #. translators: %d: number of forms
-#: resources/admin/components/tools/SiteImport.jsx:322
+#: resources/admin/components/tools/SiteImport.jsx:318
 #, js-format
 msgid "%d form"
 msgid_plural "%d forms"
 msgstr[0] ""
 msgstr[1] ""
 
-#: resources/admin/components/tools/SiteImport.jsx:326
+#: resources/admin/components/tools/SiteImport.jsx:322
 msgid "plugin not active"
 msgstr ""
 
 #. translators: %s: plugin name
-#: resources/admin/components/tools/SiteImport.jsx:341
+#: resources/admin/components/tools/SiteImport.jsx:338
 #, js-format
 msgid "Forms in %s"
 msgstr ""
 
+#. translators: 1: number of forms ticked, 2: number of forms
+#: resources/admin/components/tools/SiteImport.jsx:344
+#: resources/admin/pages/ToolsPage.jsx:295
+#, js-format
+msgid "%1$d of %2$d ticked"
+msgid_plural "%1$d of %2$d ticked"
+msgstr[0] ""
+msgstr[1] ""
+
 #. translators: %s: number of entries
-#: resources/admin/components/tools/SiteImport.jsx:373
+#: resources/admin/components/tools/SiteImport.jsx:379
 #, js-format
 msgid "%s entry"
 msgid_plural "%s entries"
 msgstr[0] ""
 msgstr[1] ""
 
-#: resources/admin/components/tools/SiteImport.jsx:379
+#: resources/admin/components/tools/SiteImport.jsx:386
 msgid "Imported before"
 msgstr ""
 
 #. translators: 1: entries copied, 2: entries to copy
-#: resources/admin/components/tools/SiteImport.jsx:404
+#: resources/admin/components/tools/SiteImport.jsx:414
 #, js-format
 msgid "Copying entries: %1$s of %2$s"
 msgstr ""
 
 #. translators: 1: forms done, 2: forms to import
-#: resources/admin/components/tools/SiteImport.jsx:415
+#: resources/admin/components/tools/SiteImport.jsx:420
 #, js-format
 msgid "Importing %1$d of %2$d"
 msgstr ""
 
-#: resources/admin/components/tools/SiteImport.jsx:426
+#: resources/admin/components/tools/SiteImport.jsx:429
 msgid "Import results"
 msgstr ""
 
 #. translators: %d: number of forms
-#: resources/admin/components/tools/SiteImport.jsx:451
+#: resources/admin/components/tools/SiteImport.jsx:454
 #, js-format
 msgid "Import %d form"
 msgid_plural "Import %d forms"
 msgstr[0] ""
 msgstr[1] ""
 
-#: resources/admin/components/tools/SiteImport.jsx:454
+#: resources/admin/components/tools/SiteImport.jsx:457
 msgid "Import"
 msgstr ""
 
-#: resources/admin/components/tools/SiteImport.jsx:456
+#: resources/admin/components/tools/SiteImport.jsx:459
 msgid "Entries are copied only if you tick the box."
 msgstr ""
 
 #. translators: %s: number of files
-#: resources/admin/components/tools/SiteImport.jsx:471
+#: resources/admin/components/tools/SiteImport.jsx:474
 #, js-format
 msgid "%s uploaded file was not copied. Its address is kept in the answer."
 msgid_plural "%s uploaded files were not copied. Their addresses are kept in the answers."
 msgstr[0] ""
 msgstr[1] ""
 
-#: resources/admin/components/tools/SiteImport.jsx:493
+#: resources/admin/components/tools/SiteImport.jsx:496
 msgid "Open in the builder"
 msgstr ""
 
-#: resources/admin/components/tools/SiteImport.jsx:500
+#: resources/admin/components/tools/SiteImport.jsx:503
 msgid "Show the report"
 msgstr ""
 
-#: resources/admin/components/tools/SiteImport.jsx:521
+#: resources/admin/components/tools/SiteImport.jsx:524
 msgid "This form was imported before as"
 msgstr ""
 
-#: resources/admin/components/tools/SiteImport.jsx:523
+#: resources/admin/components/tools/SiteImport.jsx:526
 msgid "Import again as a copy?"
 msgstr ""
 
-#: resources/admin/components/tools/SiteImport.jsx:529
+#: resources/admin/components/tools/SiteImport.jsx:532
 msgid "Import a copy"
 msgstr ""
 
-#: resources/admin/components/tools/SiteImport.jsx:532
+#: resources/admin/components/tools/SiteImport.jsx:535
 msgid "Keep the one I have"
 msgstr ""
 
-#: resources/admin/components/tools/SiteImport.jsx:542
+#: resources/admin/components/tools/SiteImport.jsx:545
 msgid "This form could not be imported."
 msgstr ""
 
@@ -13136,39 +13355,39 @@ msgstr ""
 msgid "Form deleted"
 msgstr ""
 
-#: resources/admin/hooks/useSettingsState.js:129
+#: resources/admin/hooks/useSettingsState.js:135
 msgid "Failed to load settings. Please try again."
 msgstr ""
 
-#: resources/admin/hooks/useSettingsState.js:165
+#: resources/admin/hooks/useSettingsState.js:171
 msgid "Must be a valid number"
 msgstr ""
 
-#: resources/admin/hooks/useSettingsState.js:206
+#: resources/admin/hooks/useSettingsState.js:220
 msgid "Please fix the validation errors below before saving."
 msgstr ""
 
-#: resources/admin/hooks/useSettingsState.js:225
+#: resources/admin/hooks/useSettingsState.js:239
 msgid "Settings saved successfully!"
 msgstr ""
 
-#: resources/admin/hooks/useSettingsState.js:241
+#: resources/admin/hooks/useSettingsState.js:256
 msgid "Failed to save settings. Please try again."
 msgstr ""
 
-#: resources/admin/hooks/useSettingsState.js:257
+#: resources/admin/hooks/useSettingsState.js:272
 msgid "Reset settings"
 msgstr ""
 
-#: resources/admin/hooks/useSettingsState.js:258
+#: resources/admin/hooks/useSettingsState.js:273
 msgid "Are you sure you want to reset all settings to defaults? This cannot be undone."
 msgstr ""
 
-#: resources/admin/hooks/useSettingsState.js:281
+#: resources/admin/hooks/useSettingsState.js:296
 msgid "Settings reset successfully!"
 msgstr ""
 
-#: resources/admin/hooks/useSettingsState.js:295
+#: resources/admin/hooks/useSettingsState.js:311
 msgid "Failed to reset settings. Please try again."
 msgstr ""
 
@@ -13281,6 +13500,7 @@ msgid "Your changes are kept in this tab."
 msgstr ""
 
 #: resources/admin/pages/BuilderPage.jsx:657
+#: resources/admin/ui/settings/SecretField.jsx:29
 #: resources/admin/utils/submissionStatus.js:10
 msgid "Saved"
 msgstr ""
@@ -13498,10 +13718,6 @@ msgstr ""
 #: resources/admin/pages/DashboardPage.jsx:208
 #: resources/shared/logicFields.js:48
 msgid "On"
-msgstr ""
-
-#: resources/admin/pages/DashboardPage.jsx:207
-msgid "Autosave"
 msgstr ""
 
 #: resources/admin/pages/DashboardPage.jsx:224
@@ -13771,7 +13987,7 @@ msgstr ""
 #: resources/admin/pages/ReportsPage.jsx:268
 #: resources/admin/pages/SubmissionsPage.jsx:438
 #: resources/admin/pages/SubmissionsPage.jsx:464
-#: resources/admin/pages/ToolsPage.jsx:334
+#: resources/admin/pages/ToolsPage.jsx:353
 msgid "Export CSV"
 msgstr ""
 
@@ -13885,7 +14101,6 @@ msgid "What happened after each entry was sent, which webhooks were called and w
 msgstr ""
 
 #: resources/admin/pages/SettingsPage.jsx:72
-#: resources/admin/pages/ToolsPage.jsx:137
 msgid "Tools"
 msgstr ""
 
@@ -13917,24 +14132,24 @@ msgstr ""
 msgid "Site-wide defaults. Each form can override most of these in its own settings."
 msgstr ""
 
-#: resources/admin/pages/SettingsPage.jsx:377
+#: resources/admin/pages/SettingsPage.jsx:369
 msgid "Discard unsaved changes?"
 msgstr ""
 
-#: resources/admin/pages/SettingsPage.jsx:378
+#: resources/admin/pages/SettingsPage.jsx:370
 msgid "Your changes on this tab have not been saved."
 msgstr ""
 
-#: resources/admin/pages/SettingsPage.jsx:379
-#: resources/admin/pages/SettingsPage.jsx:399
+#: resources/admin/pages/SettingsPage.jsx:371
+#: resources/admin/pages/SettingsPage.jsx:391
 msgid "Discard"
 msgstr ""
 
-#: resources/admin/pages/SettingsPage.jsx:380
+#: resources/admin/pages/SettingsPage.jsx:372
 msgid "Keep editing"
 msgstr ""
 
-#: resources/admin/pages/SettingsPage.jsx:402
+#: resources/admin/pages/SettingsPage.jsx:394
 msgid "Save changes"
 msgstr ""
 
@@ -14054,7 +14269,7 @@ msgid "Loading submission…"
 msgstr ""
 
 #: resources/admin/pages/SubmissionDetailPage.jsx:656
-#: resources/admin/ui/kit/index.jsx:168
+#: resources/admin/ui/kit/index.jsx:172
 #: resources/frontend/components/fields/DateTimeField.jsx:796
 msgid "Close"
 msgstr ""
@@ -14356,136 +14571,163 @@ msgstr ""
 msgid "e.g. john@example.com"
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:24
+#: resources/admin/pages/ToolsPage.jsx:23
 msgid "Transfer"
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:25
+#: resources/admin/pages/ToolsPage.jsx:24
 msgid "Move SubtleForms forms and submissions between sites."
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:30
+#: resources/admin/pages/ToolsPage.jsx:29
 msgid "Migrate"
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:31
+#: resources/admin/pages/ToolsPage.jsx:30
 msgid "Bring forms across from Contact Form 7, Gravity Forms, Fluent Forms, WPForms or Ninja Forms."
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:62
+#: resources/admin/pages/ToolsPage.jsx:61
 msgid "That did not work. Check the file and try again."
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:171
+#: resources/admin/pages/ToolsPage.jsx:133
+msgid "Tools sections"
+msgstr ""
+
+#: resources/admin/pages/ToolsPage.jsx:177
 msgid "Forms exported."
 msgstr ""
 
 #. translators: 1: number of forms, 2: reason
-#: resources/admin/pages/ToolsPage.jsx:185
+#: resources/admin/pages/ToolsPage.jsx:191
 #, js-format
 msgid "%1$d forms imported. %2$s"
 msgstr ""
 
 #. translators: %d: number of forms
-#: resources/admin/pages/ToolsPage.jsx:192
+#: resources/admin/pages/ToolsPage.jsx:198
 #, js-format
 msgid "%d forms imported."
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:197
-#: resources/admin/pages/ToolsPage.jsx:245
+#: resources/admin/pages/ToolsPage.jsx:203
+#: resources/admin/pages/ToolsPage.jsx:251
 msgid "That file is not JSON."
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:215
+#: resources/admin/pages/ToolsPage.jsx:221
 msgid "Submissions exported."
 msgstr ""
 
 #. translators: 1: number of submissions, 2: reason
-#: resources/admin/pages/ToolsPage.jsx:233
+#: resources/admin/pages/ToolsPage.jsx:239
 #, js-format
 msgid "%1$d submissions imported. %2$s"
 msgstr ""
 
 #. translators: %d: number of submissions
-#: resources/admin/pages/ToolsPage.jsx:240
+#: resources/admin/pages/ToolsPage.jsx:246
 #, js-format
 msgid "%d submissions imported."
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:255
+#: resources/admin/pages/ToolsPage.jsx:261
 msgid "CSV export failed."
 msgstr ""
 
+#: resources/admin/pages/ToolsPage.jsx:269
+msgid "Find a form"
+msgstr ""
+
 #. translators: %s: plugin name
-#: resources/admin/pages/ToolsPage.jsx:267
+#: resources/admin/pages/ToolsPage.jsx:272
 #, js-format
 msgid "Forms are exported as %s JSON. Import creates new forms and keeps them published or draft."
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:274
-msgid "Find a form"
+#. translators: %d: number of forms
+#: resources/admin/pages/ToolsPage.jsx:286
+#, js-format
+msgid "Select all shown (%d)"
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:298
+#: resources/admin/pages/ToolsPage.jsx:286
+#, js-format
+msgid "Select all (%d)"
+msgstr ""
+
+#: resources/admin/pages/ToolsPage.jsx:292
+msgid "None ticked: every form is exported"
+msgstr ""
+
+#: resources/admin/pages/ToolsPage.jsx:303
+msgid "No forms match."
+msgstr ""
+
+#: resources/admin/pages/ToolsPage.jsx:321
 msgid "Leave them all unticked to export every form. More than 100 must be exported in groups."
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:301
+#: resources/admin/pages/ToolsPage.jsx:324
 msgid "Export forms"
 msgstr ""
 
 #. translators: %s: plugin name
-#: resources/admin/pages/ToolsPage.jsx:312
+#: resources/admin/pages/ToolsPage.jsx:333
 #, js-format
 msgid "JSON import and export move entries between %s sites. Passwords are left out. Notes, IP address, browser, uploaded files, logs and unpublished draft changes are not in the file. Status, read and starred state, and all other saved entry data, including data added by other plugins, are kept. Importing the same file again skips entries that are already there. A file from another form still imports and says which form it came from. A form with more than 2,000 submissions is not exported in part. Export CSV makes a spreadsheet file."
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:322
+#: resources/admin/pages/ToolsPage.jsx:341
 msgid "Choose a form"
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:331
+#: resources/admin/pages/ToolsPage.jsx:350
 msgid "Export submissions"
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:332
+#: resources/admin/pages/ToolsPage.jsx:351
 msgid "Import submissions"
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:397
+#: resources/admin/pages/ToolsPage.jsx:416
 msgid "That file could not be read."
 msgstr ""
 
 #. translators: %d: number of forms
-#: resources/admin/pages/ToolsPage.jsx:416
+#: resources/admin/pages/ToolsPage.jsx:435
 #, js-format
 msgid "%d draft forms created. Open Forms to review them."
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:427
+#: resources/admin/pages/ToolsPage.jsx:444
 msgid "From an export file"
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:428
+#: resources/admin/pages/ToolsPage.jsx:445
 msgid "A Gravity Forms, Fluent Forms or WPForms JSON export, or a Ninja Forms .nff file, for forms made on another site."
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:432
+#: resources/admin/pages/ToolsPage.jsx:448
 msgid "Upload the export file. You will see what will be created, and what is left out, before anything is saved. New forms are drafts."
 msgstr ""
 
+#: resources/admin/pages/ToolsPage.jsx:449
+msgid "Choose export file"
+msgstr ""
+
+#: resources/admin/pages/ToolsPage.jsx:460
+msgid "Or drop the file here."
+msgstr ""
+
 #. translators: %d: number of fields
-#: resources/admin/pages/ToolsPage.jsx:440
+#: resources/admin/pages/ToolsPage.jsx:469
 #, js-format
 msgid "%d fields"
 msgstr ""
 
-#: resources/admin/pages/ToolsPage.jsx:454
-msgid "Choose export file"
-msgstr ""
-
-#: resources/admin/pages/ToolsPage.jsx:456
+#: resources/admin/pages/ToolsPage.jsx:484
 msgid "Create draft forms"
 msgstr ""
 
@@ -14535,6 +14777,16 @@ msgstr ""
 
 #: resources/admin/ui/ContextualTip.jsx:59
 msgid "Dismiss tip"
+msgstr ""
+
+#: resources/admin/ui/data/CodeBlock.jsx:33
+msgid "Could not copy. Select the text and copy it."
+msgstr ""
+
+#. translators: %s: the first cells of the row
+#: resources/admin/ui/data/DataTable.jsx:79
+#, js-format
+msgid "Open %s"
 msgstr ""
 
 #: resources/admin/ui/ErrorState.jsx:19
@@ -14603,11 +14855,15 @@ msgstr ""
 msgid "Request failed with status %d"
 msgstr ""
 
-#: resources/admin/ui/kit/index.jsx:151
+#: resources/admin/ui/inputs/DropZone.jsx:54
+msgid "That file type is not supported."
+msgstr ""
+
+#: resources/admin/ui/kit/index.jsx:155
 msgid "Browse entries"
 msgstr ""
 
-#: resources/admin/ui/kit/index.jsx:153
+#: resources/admin/ui/kit/index.jsx:157
 msgid "Entry actions"
 msgstr ""
 
@@ -14637,6 +14893,46 @@ msgstr ""
 
 #: resources/admin/ui/ReviewPrompt.jsx:73
 msgid "I already did"
+msgstr ""
+
+#: resources/admin/ui/settings/DangerZone.jsx:8
+msgid "Danger zone"
+msgstr ""
+
+#: resources/admin/ui/settings/SecretField.jsx:27
+msgid "Add secret key"
+msgstr ""
+
+#: resources/admin/ui/settings/SecretField.jsx:30
+msgid "Not added yet"
+msgstr ""
+
+#: resources/admin/ui/settings/SecretField.jsx:33
+msgid "Remove the saved secret key?"
+msgstr ""
+
+#: resources/admin/ui/settings/SecretField.jsx:34
+msgid "Anything that uses this key stops working until you add a new one."
+msgstr ""
+
+#: resources/admin/ui/settings/SecretField.jsx:95
+msgid "Keep"
+msgstr ""
+
+#: resources/admin/ui/settings/SecretField.jsx:119
+msgid "Paste or type a secret"
+msgstr ""
+
+#: resources/admin/ui/settings/SecretField.jsx:137
+msgid "Generate again"
+msgstr ""
+
+#: resources/admin/ui/settings/SecretField.jsx:144
+msgid "Copy this secret now. After you save, it is not shown again."
+msgstr ""
+
+#: resources/admin/ui/settings/SecretField.jsx:156
+msgid "Needs a new secret"
 msgstr ""
 
 #: resources/admin/utils/addonFields.js:110
