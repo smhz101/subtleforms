@@ -19,3 +19,10 @@ $sf-ring: 2px solid var(--wp-admin-theme-color, #3858e9);
   outline-offset: 2px;
   box-shadow: none;
 }
+
+// WordPress 7.2 draws the label of text-like controls with its own hashed class,
+// so the error label lost its red; the kit pins it (#325).
+.sf-control.has-error .components-input-control__label,
+.sf-control.has-error .components-base-control__label {
+  color: var(--sf-danger);
+}
