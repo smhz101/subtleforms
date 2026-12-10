@@ -11,6 +11,7 @@ test.use({ reducedMotion: 'reduce', timezoneId: 'UTC', locale: 'en-US' });
 
 // Tighter than the global 0.2% ratio and 0.2 per-pixel threshold, which let a
 // text colour change from #eff0f2 to #ffffff pass (#315).
+// Soft, so one differing section does not hide the rest.
 const SHOT = { threshold: 0.05, maxDiffPixels: 100, maxDiffPixelRatio: undefined };
 
 for (const width of [1440, 390]) {
@@ -36,7 +37,7 @@ for (const width of [1440, 390]) {
         await page.keyboard.press('Shift');
         await focusState.locator('button, input, textarea, select, [tabindex]').first().focus();
       }
-      await expect(section).toHaveScreenshot(`${name}-${width}.png`, SHOT);
+      await expect.soft(section).toHaveScreenshot(`${name}-${width}.png`, SHOT);
       await page.evaluate(() => document.activeElement && document.activeElement.blur());
 
       // Modals and confirm dialogs: open each in turn.
@@ -45,7 +46,7 @@ for (const width of [1440, 390]) {
         await openers.nth(i).click();
         const dialog = page.locator('.components-modal__frame');
         await expect(dialog).toBeVisible();
-        await expect(dialog).toHaveScreenshot(`${name}-dialog-${i + 1}-${width}.png`, SHOT);
+        await expect.soft(dialog).toHaveScreenshot(`${name}-dialog-${i + 1}-${width}.png`, SHOT);
         await page.keyboard.press('Escape');
         await expect(dialog).toBeHidden();
       }
