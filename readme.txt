@@ -4,7 +4,7 @@ Tags: form builder, contact form, conversational form, multi-step form, conditio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.16.1
+Stable tag: 2.16.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -198,6 +198,9 @@ Each entry is sent as JSON only to the URL the administrator enters.
 6. The form preview with appearance presets.
 
 == Changelog ==
+
+= 2.16.2 - 2026-12-11 =
+* Fix: Export CSV on an empty, fully loaded Submissions tab shows the "Nothing to export" dialog at once, without a trip to the server.
 
 = 2.16.1 - 2026-12-10 =
 * Change: Admin screens have softer corners and a clearer focus ring, and use your admin colour scheme throughout.

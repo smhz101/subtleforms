@@ -4,6 +4,9 @@ This file keeps the full release history. readme.txt lists only the latest versi
 
 == Changelog ==
 
+= 2.16.2 - 2026-12-11 =
+* Fix: Export CSV on an empty, fully loaded Submissions tab shows the "Nothing to export" dialog at once, without a trip to the server.
+
 = 2.16.1 - 2026-12-10 =
 * Change: Admin screens have softer corners and a clearer focus ring, and use your admin colour scheme throughout.
 * Change: Settings > Display is grouped into clear cards.
