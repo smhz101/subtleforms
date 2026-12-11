@@ -115,7 +115,8 @@ test('an export with nothing to write says so and stays on the tab', async ({ pa
   await loginPage(page);
   // The Spam tab has no entries: the screen says so and starts no download.
   await page.goto(`/wp-admin/admin.php?page=subtleforms-submissions&form_id=${form.id}&tab=spam`);
-  await expect(page.locator('.sf-data-table__table tbody tr')).toHaveCount(0, { timeout: 20000 });
+  // Wait for the empty state: the loading skeleton also has no rows.
+  await expect(page.locator('.sf-data-table__empty')).toBeVisible({ timeout: 20000 });
   await page.getByRole('button', { name: 'Export CSV' }).click();
   await expect(page.getByRole('dialog')).toContainText(NOTHING);
   await page.keyboard.press('Escape');

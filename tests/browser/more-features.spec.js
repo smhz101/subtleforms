@@ -8,7 +8,7 @@
 const path = require('path');
 const { execSync } = require('child_process');
 const { test, expect } = require('@playwright/test');
-const { loginPage } = require('./helpers');
+const { loginPage, addonsActive } = require('./helpers');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHOTS = path.join(ROOT, 'test-results', 'screens-2.7.2');
@@ -28,6 +28,7 @@ test.beforeAll(resetCard);
 test.afterAll(resetCard);
 
 test('the Dashboard shows the More features card once, at the bottom, with one link', async ({ page }) => {
+  test.skip(await addonsActive(), 'Needs a site with no add-ons active.');
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await loginPage(page);
@@ -64,6 +65,7 @@ test('no other screen has the card, an upgrade link or a plan chip', async ({ pa
 });
 
 test('dismissing the card is remembered for the user', async ({ page }) => {
+  test.skip(await addonsActive(), 'Needs a site with no add-ons active.');
   await page.setViewportSize({ width: 1280, height: 900 });
   await loginPage(page);
   await page.goto('/wp-admin/admin.php?page=subtleforms');

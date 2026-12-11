@@ -140,6 +140,9 @@ const SubmissionsTable = forwardRef(
     // How many entries match the filters, once the list has loaded them.
     const matchCountRef = useRef(null);
     matchCountRef.current = loading || error ? null : totalItems;
+    // Finished loading without an error and showing no rows.
+    const emptyRef = useRef(false);
+    emptyRef.current = !loading && !error && buffer.length === 0;
     perPageRef.current = perPage;
     pagesLoadedRef.current = pagesLoaded;
     // Each fresh load starts a new generation; answers from an older one
@@ -349,6 +352,8 @@ const SubmissionsTable = forwardRef(
         // Entries matching the current filters, or null while the list is
         // loading or could not load (the export button asks before it starts).
         matchCount: () => matchCountRef.current,
+        // True once the list has loaded and shows no rows.
+        isEmpty: () => emptyRef.current,
       }),
       [loadFresh]
     );

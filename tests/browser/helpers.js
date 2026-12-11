@@ -229,3 +229,18 @@ async function spamToken(api, formId) {
   return token;
 }
 module.exports.spamToken = spamToken;
+
+/**
+ * Whether any SubtleForms add-on (Pro or an extension) is active on the site.
+ * Specs that describe a site with no add-ons skip when it is true.
+ *
+ * @param {Object} [client] adminApi() result; one is made when omitted.
+ * @return {Promise<boolean>}
+ */
+async function addonsActive(client) {
+  const api = client || (await adminApi());
+  const res = await api.call('GET', '/wp/v2/plugins?status=active&per_page=100');
+  return (Array.isArray(res.body) ? res.body : []).some((p) => /^subtleforms-[^/]+\//.test(p.plugin));
+}
+
+module.exports.addonsActive = addonsActive;
