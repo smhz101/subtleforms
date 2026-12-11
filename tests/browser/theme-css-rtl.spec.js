@@ -4,7 +4,7 @@
  * the RTL stylesheet exists next to the LTR one.
  */
 const { test, expect } = require('@playwright/test');
-const { adminApi, cleanup, publishForm, waitForForm, BASE } = require('./helpers');
+const { adminApi, cleanup, publishForm, waitForForm, BASE, addonsActive } = require('./helpers');
 
 const fields = [
   { id: 'a', key: 'name', type: 'text', label: 'Your name' },
@@ -42,6 +42,7 @@ test.afterAll(async () => {
 });
 
 test('a theme form loads no plugin stylesheet and only layout rules apply', async ({ page }) => {
+  test.skip(await addonsActive(client), 'Needs a site with no add-ons active.');
   const theme = await publishForm(client, { title: `Theme ${Date.now()}`, metadata: { appearance: { preset: 'theme' } }, fields });
   made.push(theme);
   const url = await pageWith([theme]);

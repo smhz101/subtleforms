@@ -38,14 +38,18 @@ function wp(args) {
 }
 
 async function openMigrate(page) {
+  // The offer modal opens once this request answers, so wait for the answer.
+  const answered = page.waitForResponse((r) => r.url().includes('import-offer') && r.request().method() === 'GET', { timeout: 30000 });
   await page.goto(MIGRATE);
+  const offerState = (await (await answered).json())?.data?.offer;
   // On a site with no forms and other form plugins' data, the import offer
   // opens as a modal and hides the page from assistive technology until it is
   // answered. Take its "Import forms" action, which lands on this same screen.
   const offer = page.getByRole('dialog', { name: 'Import your existing forms?' });
   const sections = page.getByRole('tablist', { name: 'Tools sections' });
   await expect(offer.or(sections)).toBeVisible({ timeout: 30000 });
-  if (await offer.isVisible()) {
+  if (offerState === 'modal') {
+    await expect(offer).toBeVisible({ timeout: 30000 });
     await offer.getByRole('button', { name: 'Import forms' }).click();
     await expect(offer).toBeHidden();
   }

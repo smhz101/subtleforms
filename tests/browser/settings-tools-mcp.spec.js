@@ -4,12 +4,13 @@
  * registers it, and nothing in Settings links to an upgrade.
  */
 const { test, expect } = require('@playwright/test');
-const { loginPage } = require('./helpers');
+const { loginPage, addonsActive } = require('./helpers');
 
 const SETTINGS = '/wp-admin/admin.php?page=subtleforms-settings';
 const nav = (page) => page.getByRole('navigation', { name: 'Settings sections' });
 
 test('Settings lists Tools, no License or MCP tab, and Tools keeps its sections', async ({ page }) => {
+  test.skip(await addonsActive(), 'Needs a site with no add-ons active.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await loginPage(page);
   await page.goto(SETTINGS);
@@ -66,6 +67,7 @@ test('there is no separate Tools item in the menus', async ({ page }) => {
 });
 
 test('an old tab=mcp or tab=license link opens the first tab, with no upgrade link', async ({ page }) => {
+  test.skip(await addonsActive(), 'Needs a site with no add-ons active.');
   await page.setViewportSize({ width: 1440, height: 900 });
   await loginPage(page);
   for (const tab of ['mcp', 'license']) {

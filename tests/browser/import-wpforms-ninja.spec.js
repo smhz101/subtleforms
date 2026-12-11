@@ -29,11 +29,15 @@ function wp(args) {
 }
 
 async function openMigrate(page) {
+  // The offer modal opens once this request answers, so wait for the answer.
+  const answered = page.waitForResponse((r) => r.url().includes('import-offer') && r.request().method() === 'GET', { timeout: 30000 });
   await page.goto(MIGRATE);
+  const offerState = (await (await answered).json())?.data?.offer;
   const offer = page.getByRole('dialog', { name: 'Import your existing forms?' });
   const sections = page.getByRole('tablist', { name: 'Tools sections' });
   await expect(offer.or(sections)).toBeVisible({ timeout: 30000 });
-  if (await offer.isVisible()) {
+  if (offerState === 'modal') {
+    await expect(offer).toBeVisible({ timeout: 30000 });
     // The fresh-site offer lists the two new plugins too.
     await expect(offer).toContainText('WPForms');
     await expect(offer).toContainText('Ninja Forms');

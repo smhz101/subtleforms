@@ -17,7 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { adminApi, publishForm, cleanup, waitForForm, loginPage, openBuilder, openPanel, entries } = require('./helpers');
+const { adminApi, publishForm, cleanup, waitForForm, loginPage, openBuilder, openPanel, entries, addonsActive } = require('./helpers');
 
 const SHOTS = path.join(process.cwd(), 'test-results', 'shots', 'addon-fallbacks');
 const WIDTHS = [1280, 390];
@@ -69,6 +69,7 @@ test.afterAll(async () => {
 test.describe('builder without the add-on', () => {
   for (const width of BUILDER_WIDTHS) {
     test(`no locked tiles or notes at ${width}px`, async ({ page }) => {
+    test.skip(await addonsActive(client), 'Needs a site with no add-ons active.');
       await page.setViewportSize({ width, height: 900 });
       await loginPage(page);
       await openBuilder(page, form.id);
@@ -114,6 +115,7 @@ test.describe('builder without the add-on', () => {
 test.describe('saved form without the add-on', () => {
   for (const width of WIDTHS) {
     test(`renders and sends at ${width}px`, async ({ page }) => {
+    test.skip(await addonsActive(client), 'Needs a site with no add-ons active.');
       await page.setViewportSize({ width, height: 900 });
       await page.goto(form.url);
       await waitForForm(page);
@@ -137,6 +139,7 @@ test.describe('saved form without the add-on', () => {
   }
 
   test('the server keeps an answer to the plain radio group', async ({ page }) => {
+    test.skip(await addonsActive(client), 'Needs a site with no add-ons active.');
     await page.goto(form.url);
     await waitForForm(page);
     await page.fill('#subtleforms-field-name', 'Ada');

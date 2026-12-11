@@ -416,6 +416,10 @@ export default function SubmissionsPage({ formId }) {
   // so here instead of starting a download that would fail.
   const exportSubmissions = async () => {
     setExporting(true);
+    const table = submissionsTableRef.current;
+    // An unknown count with a loaded, empty table is an empty export too.
+    const known = table?.matchCount?.() ?? null;
+    const total = known === null && table?.isEmpty?.() ? 0 : known;
     const outcome = await startCsvDownload(
       {
         form_id: selectedFormId !== 'all' ? parseInt(selectedFormId) : null,
@@ -424,7 +428,7 @@ export default function SubmissionsPage({ formId }) {
         search: search || null,
         range: dateRange !== 'all' ? dateRange : null,
       },
-      { total: submissionsTableRef.current?.matchCount?.() ?? null }
+      { total }
     );
     if (outcome === 'started') {
       // The download runs outside the page, so there is nothing to wait for.
