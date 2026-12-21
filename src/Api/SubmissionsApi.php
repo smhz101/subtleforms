@@ -769,8 +769,17 @@ final class SubmissionsApi {
 					}
 				}
 			}
-			foreach ( array( 'children', 'fields', 'columns' ) as $nested ) {
+			foreach ( array( 'children', 'fields' ) as $nested ) {
 				$out = array_merge( $out, self::richTextKeys( $node[ $nested ] ?? null ), self::richTextKeys( $config[ $nested ] ?? null ) );
+			}
+			// A column is a list of fields, or holds them under fields or children.
+			foreach ( array( $node['columns'] ?? null, $config['columns'] ?? null ) as $columns ) {
+				foreach ( is_array( $columns ) ? $columns : array() as $column ) {
+					if ( ! is_array( $column ) ) {
+						continue;
+					}
+					$out = array_merge( $out, self::richTextKeys( $column ), self::richTextKeys( $column['fields'] ?? null ), self::richTextKeys( $column['children'] ?? null ) );
+				}
 			}
 		}
 		return array_values( array_unique( $out ) );

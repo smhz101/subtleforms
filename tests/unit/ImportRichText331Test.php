@@ -77,20 +77,30 @@ final class ImportRichText331Test extends TestCase {
 				array( 'type' => 'rich_text', 'config' => array( 'key' => 'only_cfg' ) ),
 				array( 'type' => 'rich_text', 'key' => 'top', 'config' => array( 'key' => 'cfg' ) ),
 				array( 'type' => 'group', 'children' => array( array( 'type' => 'rich_text', 'config' => array( 'key' => 'nested' ) ) ) ),
+				array(
+					'type'    => 'columns',
+					'columns' => array(
+						array( array( 'type' => 'rich_text', 'key' => 'in_col' ) ),
+						array( 'fields' => array( array( 'type' => 'rich_text', 'config' => array( 'key' => 'in_col_fields' ) ) ) ),
+					),
+				),
 			),
 		);
 		$entry  = SubmissionsApi::cleanRichAnswers(
 			array(
 				'schema'  => $schema,
-				'payload' => array( 'only_cfg' => $bad, 'top' => $bad, 'cfg' => $bad, 'nested' => $bad ),
+				'payload' => array( 'only_cfg' => $bad, 'top' => $bad, 'cfg' => $bad, 'nested' => $bad, 'in_col' => $bad, 'in_col_fields' => $bad ),
 			)
 		);
 		foreach ( $entry['payload'] as $value ) {
 			$this->assertSafe( $value );
 			$this->assertStringContainsString( '<b>x</b>', $value );
 		}
-		$imported = TransferService::cleanPayload( array( 'only_cfg' => $bad ), $schema );
+		$this->assertCount( 6, $entry['payload'] );
+		$imported = TransferService::cleanPayload( array( 'only_cfg' => $bad, 'in_col' => $bad ), $schema );
 		$this->assertSafe( $imported['only_cfg'] );
+		$this->assertSafe( $imported['in_col'] );
+		$this->assertStringContainsString( '<b>x</b>', $imported['in_col'] );
 	}
 
 	public function test_entry_detail_calls_the_cleaner(): void {
