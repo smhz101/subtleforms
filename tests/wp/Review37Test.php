@@ -19,23 +19,24 @@ final class Review37Test extends TestCase {
 	}
 
 	public function test_a_classic_outcome_is_read_once_for_its_own_form(): void {
-		$token = ClassicResult::store(
-			ClassicResult::outcome( 422, array( 'error' => array( 'message' => 'Nope' ) ), 41, array( 'name' => 'Ada', 'h-captcha-response' => 'x' ) )
+		$formId = $this->publish( array( array( 'id' => 'f1', 'key' => 'name', 'type' => 'text', 'config' => array( 'label' => 'Name' ) ) ) );
+		$token  = ClassicResult::store(
+			ClassicResult::outcome( 422, array( 'error' => array( 'message' => 'Nope' ) ), $formId, array( 'name' => 'Ada', 'h-captcha-response' => 'x' ) )
 		);
 		$this->assertStringContainsString( ClassicResult::QUERY . '=' . $token, ClassicResult::returnUrl( 'https://example.com/page/?' . ClassicResult::QUERY . '=old&a=1', $token ) );
 		$this->assertStringNotContainsString( '=old', ClassicResult::returnUrl( 'https://example.com/page/?' . ClassicResult::QUERY . '=old&a=1', $token ) );
 
 		$_GET[ ClassicResult::QUERY ] = $token;
-		$this->assertNull( ClassicResult::forForm( 42 ), 'Another form on the page gets nothing.' );
-		$read = ClassicResult::forForm( 41 );
+		$this->assertNull( ClassicResult::forForm( $formId + 1 ), 'Another form on the page gets nothing.' );
+		$read = ClassicResult::forForm( $formId );
 		$this->assertFalse( $read['ok'] );
 		$this->assertSame( 'Nope', $read['body']['error']['message'] );
 		$this->assertSame( array( 'name' => 'Ada' ), $read['values'] );
 		$this->assertFalse( get_transient( 'subtleforms_classic_' . $token ), 'The stored copy is removed once read.' );
-		$this->assertNotNull( ClassicResult::forForm( 41 ), 'A second render in the same request still sees it.' );
+		$this->assertNotNull( ClassicResult::forForm( $formId ), 'A second render in the same request still sees it.' );
 
 		$_GET[ ClassicResult::QUERY ] = 'unknown' . $token;
-		$this->assertNull( ClassicResult::forForm( 41 ) );
+		$this->assertNull( ClassicResult::forForm( $formId ) );
 	}
 
 	public function test_the_block_hands_the_outcome_to_the_renderer_only_without_ajax(): void {

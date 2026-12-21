@@ -39,6 +39,25 @@ final class EntryValues {
 	public const SECRET_TYPES = array( 'password' );
 
 	/**
+	 * Field types whose answers are not handed back to the page after a post
+	 * without AJAX (secrets, uploads, signatures and payment fields). Separate
+	 * from SECRET_TYPES, which also decides what is emailed and saved.
+	 */
+	public const REDISPLAY_EXCLUDED_TYPES = array(
+		'password',
+		'file_upload',
+		'image_upload',
+		'signature',
+		'payment_product',
+		'payment_choice',
+		'payment_amount',
+		'payment_summary',
+		'payment_coupon',
+		'payment_hidden_price',
+		'payment_card',
+	);
+
+	/**
 	 * Read a setting from a field, flat or under `config`.
 	 *
 	 * @param array  $field Field node.
@@ -153,6 +172,50 @@ final class EntryValues {
 			}
 		}
 		return $keys;
+	}
+
+	/**
+	 * Keys of fields whose answers must not be handed back to the page, with
+	 * the `_confirm` twin of each. Repeater children are not listed here, see
+	 * withoutRedisplayExcluded().
+	 *
+	 * @param array $schema Form schema.
+	 * @return string[]
+	 */
+	public static function redisplayExcludedKeys( array $schema ): array {
+		$keys = array();
+		foreach ( FieldMapper::fields( $schema ) as $entry ) {
+			if ( in_array( $entry['type'], self::REDISPLAY_EXCLUDED_TYPES, true ) ) {
+				$keys[] = $entry['key'];
+				$keys[] = $entry['key'] . '_confirm';
+			}
+		}
+		return $keys;
+	}
+
+	/**
+	 * Answers without the ones that must not be handed back to the page,
+	 * also inside Repeater rows.
+	 *
+	 * @param array $schema Form schema.
+	 * @param array $values Answers.
+	 * @return array
+	 */
+	public static function withoutRedisplayExcluded( array $schema, array $values ): array {
+		$values = array_diff_key( $values, array_flip( self::redisplayExcludedKeys( $schema ) ) );
+		foreach ( FieldMapper::fields( $schema ) as $entry ) {
+			$key = $entry['key'];
+			if ( ! Repeater::isRepeater( $entry['field'] ) || ! isset( $values[ $key ] ) || ! is_array( $values[ $key ] ) ) {
+				continue;
+			}
+			$child = array( 'fields' => Repeater::children( $entry['field'] ) );
+			foreach ( $values[ $key ] as $i => $row ) {
+				if ( is_array( $row ) ) {
+					$values[ $key ][ $i ] = self::withoutRedisplayExcluded( $child, $row );
+				}
+			}
+		}
+		return $values;
 	}
 
 	/**
