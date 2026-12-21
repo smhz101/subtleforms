@@ -704,6 +704,7 @@ final class SubmissionsApi {
 		if ( is_array( $submission['meta'] ?? null ) ) {
 			$submission['meta'] = \SubtleForms\Support\EntrySchema::stripCopy( $submission['meta'] );
 		}
+		$submission = self::cleanRichAnswers( $submission );
 		// Answers as the entry screen shows them, from the same formatter as
 		// emails, CSV, PDF and integrations (2.4.0).
 		$submission['display'] = \SubtleForms\Support\AnswerFormatter::display(
@@ -722,6 +723,26 @@ final class SubmissionsApi {
 		$etag     = $this->generateETag( $submission, 'submission' );
 		$response = ApiResponse::success( $submission );
 		return ApiResponse::withHeaders( $response, array( 'ETag' => $etag ) );
+	}
+
+	/**
+	 * Run rich text answers through the submitted-text allowlist, so entries
+	 * stored before imports were cleaned show safe markup too. Stored data is
+	 * left as it is.
+	 *
+	 * @param array $submission Entry row with its schema.
+	 * @return array
+	 */
+	public static function cleanRichAnswers( array $submission ): array {
+		if ( ! is_array( $submission['payload'] ?? null ) || ! is_array( $submission['schema'] ?? null ) ) {
+			return $submission;
+		}
+		foreach ( \SubtleForms\Validation\Sanitizer::fieldKeysOfType( $submission['schema']['fields'] ?? array(), 'rich_text' ) as $key ) {
+			if ( isset( $submission['payload'][ $key ] ) ) {
+				$submission['payload'][ $key ] = \SubtleForms\Validation\Sanitizer::sanitizeRichText( $submission['payload'][ $key ] );
+			}
+		}
+		return $submission;
 	}
 
 	/**

@@ -161,7 +161,7 @@ final class TransferService {
 			if ( ! is_string( $value ) ) {
 				return is_scalar( $value ) || null === $value ? $value : '';
 			}
-			return $keepMarkup ? wp_kses_post( $value ) : sanitize_textarea_field( $value );
+			return $keepMarkup ? \SubtleForms\Validation\Sanitizer::sanitizeRichText( $value ) : sanitize_textarea_field( $value );
 		};
 		$out = array();
 		foreach ( $payload as $key => $value ) {
