@@ -2,7 +2,7 @@
 // phpcs:disable -- Integration test; not shipped in production plugin.
 /**
  * #330: a post without AJAX keeps plain answers for redisplay, but not
- * secret, upload, signature or payment answers.
+ * secret, upload or signature answers (payment types are covered in the unit test).
  *
  * @package SubtleForms\Tests\WP
  */
@@ -28,7 +28,6 @@ final class ClassicResultValues330Test extends TestCase {
 				$f( 'doc', 'file_upload' ),
 				$f( 'pic', 'image_upload' ),
 				$f( 'sig', 'signature' ),
-				$f( 'item', 'payment_product' ),
 				array( 'id' => 'r', 'key' => 'people', 'type' => 'repeat_container', 'children' => array( $f( 'who', 'text' ), $f( 'secret', 'password' ) ) ),
 			)
 		);
@@ -42,7 +41,6 @@ final class ClassicResultValues330Test extends TestCase {
 			'doc'        => 'doc-secret.pdf',
 			'pic'        => 'pic-secret.png',
 			'sig'        => 'data:image/png;base64,SIGSECRET',
-			'item'       => 'item-secret',
 			'people'     => array( array( 'who' => 'Bob', 'secret' => 'row-secret' ) ),
 		);
 	}
