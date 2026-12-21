@@ -737,12 +737,43 @@ final class SubmissionsApi {
 		if ( ! is_array( $submission['payload'] ?? null ) || ! is_array( $submission['schema'] ?? null ) ) {
 			return $submission;
 		}
-		foreach ( \SubtleForms\Validation\Sanitizer::fieldKeysOfType( $submission['schema']['fields'] ?? array(), 'rich_text' ) as $key ) {
+		foreach ( self::richTextKeys( $submission['schema']['fields'] ?? array() ) as $key ) {
 			if ( isset( $submission['payload'][ $key ] ) ) {
 				$submission['payload'][ $key ] = \SubtleForms\Validation\Sanitizer::sanitizeRichText( $submission['payload'][ $key ] );
 			}
 		}
 		return $submission;
+	}
+
+	/**
+	 * Keys of rich_text fields, as the entry screen finds them: both the
+	 * top-level key and config.key count, in children, fields and columns.
+	 *
+	 * @param mixed $fields Schema fields.
+	 * @return string[]
+	 */
+	public static function richTextKeys( $fields ): array {
+		$out = array();
+		if ( ! is_array( $fields ) ) {
+			return $out;
+		}
+		foreach ( $fields as $node ) {
+			if ( ! is_array( $node ) ) {
+				continue;
+			}
+			$config = is_array( $node['config'] ?? null ) ? $node['config'] : array();
+			if ( 'rich_text' === ( $config['type'] ?? $node['type'] ?? '' ) || 'rich_text' === ( $node['type'] ?? '' ) ) {
+				foreach ( array( $config['key'] ?? '', $node['key'] ?? '' ) as $key ) {
+					if ( is_string( $key ) && '' !== $key ) {
+						$out[] = $key;
+					}
+				}
+			}
+			foreach ( array( 'children', 'fields', 'columns' ) as $nested ) {
+				$out = array_merge( $out, self::richTextKeys( $node[ $nested ] ?? null ), self::richTextKeys( $config[ $nested ] ?? null ) );
+			}
+		}
+		return array_values( array_unique( $out ) );
 	}
 
 	/**

@@ -70,6 +70,29 @@ final class ImportRichText331Test extends TestCase {
 		$this->assertSame( 'a & b', $entry['payload']['note'] );
 	}
 
+	public function test_entry_output_covers_config_keys(): void {
+		$bad    = '<b>x</b><img src=x on' . 'error=alert(1)>';
+		$schema = array(
+			'fields' => array(
+				array( 'type' => 'rich_text', 'config' => array( 'key' => 'only_cfg' ) ),
+				array( 'type' => 'rich_text', 'key' => 'top', 'config' => array( 'key' => 'cfg' ) ),
+				array( 'type' => 'group', 'children' => array( array( 'type' => 'rich_text', 'config' => array( 'key' => 'nested' ) ) ) ),
+			),
+		);
+		$entry  = SubmissionsApi::cleanRichAnswers(
+			array(
+				'schema'  => $schema,
+				'payload' => array( 'only_cfg' => $bad, 'top' => $bad, 'cfg' => $bad, 'nested' => $bad ),
+			)
+		);
+		foreach ( $entry['payload'] as $value ) {
+			$this->assertSafe( $value );
+			$this->assertStringContainsString( '<b>x</b>', $value );
+		}
+		$imported = TransferService::cleanPayload( array( 'only_cfg' => $bad ), $schema );
+		$this->assertSafe( $imported['only_cfg'] );
+	}
+
 	public function test_entry_detail_calls_the_cleaner(): void {
 		$src = file_get_contents( dirname( __DIR__, 2 ) . '/src/Api/SubmissionsApi.php' );
 		$this->assertMatchesRegularExpression( '/function get_submission\\b.*?self::cleanRichAnswers\\( \\$submission \\);.*?AnswerFormatter::display/s', $src );

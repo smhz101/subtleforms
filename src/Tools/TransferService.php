@@ -144,12 +144,7 @@ final class TransferService {
 	 * @return array
 	 */
 	public static function cleanPayload( array $payload, array $schema ): array {
-		$rich = array();
-		foreach ( \SubtleForms\Support\SchemaFields::flat( $schema ) as $field ) {
-			if ( ( $field['type'] ?? '' ) === 'rich_text' && ! empty( $field['key'] ) ) {
-				$rich[] = (string) $field['key'];
-			}
-		}
+		$rich = \SubtleForms\Api\SubmissionsApi::richTextKeys( $schema['fields'] ?? array() );
 		$clean = static function ( $value, bool $keepMarkup ) use ( &$clean ) {
 			if ( is_array( $value ) ) {
 				$out = array();
