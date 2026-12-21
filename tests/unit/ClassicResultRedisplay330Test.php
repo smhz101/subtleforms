@@ -72,6 +72,39 @@ final class ClassicResultRedisplay330Test extends TestCase {
 		);
 	}
 
+	public function test_config_keys_and_no_answer_add_on_types_are_covered(): void {
+		$GLOBALS['sf_test_filters']['subtleforms/fields/no_answer_types'] = static fn() => array( 'payment_card', 'payment_summary' );
+		$schema = array(
+			'fields' => array(
+				array( 'type' => 'text', 'key' => 'name' ),
+				array( 'type' => 'password', 'key' => 'top_pw', 'config' => array( 'key' => 'posted_pw' ) ),
+				array( 'type' => 'password', 'config' => array( 'key' => 'cfg_only_pw' ) ),
+				array(
+					'type'    => 'columns',
+					'columns' => array(
+						array( array( 'type' => 'payment_card', 'key' => 'col_card' ) ),
+						array( 'fields' => array( array( 'type' => 'payment_summary', 'config' => array( 'key' => 'col_sum' ) ) ) ),
+					),
+				),
+			),
+		);
+		$out = EntryValues::withoutRedisplayExcluded(
+			$schema,
+			array(
+				'name'                => 'Ada',
+				'top_pw'              => 'a',
+				'posted_pw'           => 'b',
+				'posted_pw_confirm'   => 'b',
+				'cfg_only_pw'         => 'c',
+				'cfg_only_pw_confirm' => 'c',
+				'col_card'            => 'tok',
+				'col_sum'             => '10',
+			)
+		);
+		unset( $GLOBALS['sf_test_filters']['subtleforms/fields/no_answer_types'] );
+		$this->assertSame( array( 'name' => 'Ada' ), $out );
+	}
+
 	public function test_no_schema_means_no_values_are_kept(): void {
 		$outcome = ClassicResult::outcome( 422, array(), 99, array( 'name' => 'Ada', 'pw' => 'hunter2' ) );
 		$this->assertSame( array(), $outcome['values'] );

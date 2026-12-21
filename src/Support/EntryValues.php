@@ -176,7 +176,10 @@ final class EntryValues {
 
 	/**
 	 * Keys of fields whose answers must not be handed back to the page, with
-	 * the `_confirm` twin of each. Repeater children are not listed here, see
+	 * the `_confirm` twin of each. Walks the schema itself rather than
+	 * FieldMapper::fields(), so add-on types listed as holding no answer are
+	 * still found, and every key a field can post under counts (key,
+	 * config.key and name). Repeater children are handled per row, see
 	 * withoutRedisplayExcluded().
 	 *
 	 * @param array $schema Form schema.
@@ -184,13 +187,18 @@ final class EntryValues {
 	 */
 	public static function redisplayExcludedKeys( array $schema ): array {
 		$keys = array();
-		foreach ( FieldMapper::fields( $schema ) as $entry ) {
-			if ( in_array( $entry['type'], self::REDISPLAY_EXCLUDED_TYPES, true ) ) {
-				$keys[] = $entry['key'];
-				$keys[] = $entry['key'] . '_confirm';
+		foreach ( self::schemaNodes( $schema['fields'] ?? array() ) as $node ) {
+			$config = is_array( $node['config'] ?? null ) ? $node['config'] : array();
+			$type   = (string) ( $node['type'] ?? ( $config['type'] ?? '' ) );
+			if ( ! in_array( $type, self::REDISPLAY_EXCLUDED_TYPES, true ) ) {
+				continue;
+			}
+			foreach ( self::nodeKeys( $node ) as $key ) {
+				$keys[] = $key;
+				$keys[] = $key . '_confirm';
 			}
 		}
-		return $keys;
+		return array_values( array_unique( $keys ) );
 	}
 
 	/**
@@ -203,19 +211,74 @@ final class EntryValues {
 	 */
 	public static function withoutRedisplayExcluded( array $schema, array $values ): array {
 		$values = array_diff_key( $values, array_flip( self::redisplayExcludedKeys( $schema ) ) );
-		foreach ( FieldMapper::fields( $schema ) as $entry ) {
-			$key = $entry['key'];
-			if ( ! Repeater::isRepeater( $entry['field'] ) || ! isset( $values[ $key ] ) || ! is_array( $values[ $key ] ) ) {
+		foreach ( self::schemaNodes( $schema['fields'] ?? array() ) as $node ) {
+			if ( ! Repeater::isRepeater( $node ) ) {
 				continue;
 			}
-			$child = array( 'fields' => Repeater::children( $entry['field'] ) );
-			foreach ( $values[ $key ] as $i => $row ) {
-				if ( is_array( $row ) ) {
-					$values[ $key ][ $i ] = self::withoutRedisplayExcluded( $child, $row );
+			$child = array( 'fields' => Repeater::children( $node ) );
+			foreach ( self::nodeKeys( $node ) as $key ) {
+				if ( ! isset( $values[ $key ] ) || ! is_array( $values[ $key ] ) ) {
+					continue;
+				}
+				foreach ( $values[ $key ] as $i => $row ) {
+					$values[ $key ][ $i ] = is_array( $row ) ? self::withoutRedisplayExcluded( $child, $row ) : $row;
 				}
 			}
 		}
 		return $values;
+	}
+
+	/**
+	 * Every field node in a list, at any depth, except inside Repeaters
+	 * (their children are answered per row). Columns may be lists of fields
+	 * or hold them under fields or children.
+	 *
+	 * @param mixed $list Field list.
+	 * @return array[]
+	 */
+	private static function schemaNodes( $list ): array {
+		$out = array();
+		if ( ! is_array( $list ) ) {
+			return $out;
+		}
+		foreach ( $list as $node ) {
+			if ( ! is_array( $node ) ) {
+				continue;
+			}
+			$out[] = $node;
+			if ( Repeater::isRepeater( $node ) ) {
+				continue;
+			}
+			$config = is_array( $node['config'] ?? null ) ? $node['config'] : array();
+			foreach ( array( $node, $config ) as $from ) {
+				foreach ( array( 'fields', 'children' ) as $nested ) {
+					$out = array_merge( $out, self::schemaNodes( $from[ $nested ] ?? null ) );
+				}
+				foreach ( is_array( $from['columns'] ?? null ) ? $from['columns'] : array() as $column ) {
+					if ( is_array( $column ) ) {
+						$out = array_merge( $out, self::schemaNodes( $column ), self::schemaNodes( $column['fields'] ?? null ), self::schemaNodes( $column['children'] ?? null ) );
+					}
+				}
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Every key a field's answer can be posted under.
+	 *
+	 * @param array $node Field node.
+	 * @return string[]
+	 */
+	private static function nodeKeys( array $node ): array {
+		$config = is_array( $node['config'] ?? null ) ? $node['config'] : array();
+		$keys   = array();
+		foreach ( array( $node['key'] ?? '', $config['key'] ?? '', $node['name'] ?? '' ) as $key ) {
+			if ( is_string( $key ) && '' !== $key ) {
+				$keys[] = $key;
+			}
+		}
+		return array_values( array_unique( $keys ) );
 	}
 
 	/**
