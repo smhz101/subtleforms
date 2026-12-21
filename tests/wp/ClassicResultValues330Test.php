@@ -52,7 +52,7 @@ final class ClassicResultValues330Test extends TestCase {
 		$stored  = wp_json_encode( get_transient( 'subtleforms_classic_' . $token ) );
 		$this->assertSame( 'Ada', $outcome['values']['name'] );
 		$this->assertSame( array( array( 'who' => 'Bob' ) ), $outcome['values']['people'] );
-		foreach ( array( 'secret', 'SIGSECRET', 'pw_confirm' ) as $needle ) {
+		foreach ( array( 'hunter2-secret', 'doc-secret', 'pic-secret', 'SIGSECRET', 'row-secret', 'pw_confirm' ) as $needle ) {
 			$this->assertStringNotContainsString( $needle, $stored );
 		}
 	}
@@ -60,14 +60,14 @@ final class ClassicResultValues330Test extends TestCase {
 	public function test_a_failed_post_keeps_plain_answers_only_in_the_transient_and_the_page(): void {
 		$formId = $this->form();
 		$token  = ClassicResult::store( ClassicResult::outcome( 422, array( 'error' => array( 'message' => 'Nope' ) ), $formId, $this->posted() ) );
-		$this->assertStringNotContainsString( 'secret', wp_json_encode( get_transient( 'subtleforms_classic_' . $token ) ) );
+		$this->assertStringNotContainsString( 'hunter2-secret', wp_json_encode( get_transient( 'subtleforms_classic_' . $token ) ) );
 
 		$_GET[ ClassicResult::QUERY ] = $token;
 		$html = SubtleFormsBlock::render_block( array( 'formId' => $formId, 'ajax' => false ) );
 		preg_match( '/data-classic-result="([^"]+)"/', $html, $m );
 		$data = json_decode( html_entity_decode( $m[1], ENT_QUOTES ), true );
 		$this->assertSame( 'Ada', $data['values']['name'] );
-		foreach ( array( 'secret', 'SIGSECRET' ) as $needle ) {
+		foreach ( array( 'hunter2-secret', 'doc-secret', 'pic-secret', 'SIGSECRET', 'row-secret' ) as $needle ) {
 			$this->assertStringNotContainsString( $needle, $html );
 		}
 		$this->assertArrayNotHasKey( 'pw_confirm', $data['values'] );
