@@ -160,7 +160,29 @@ if ( ! function_exists( 'wp_kses' ) ) {
 			return trim( strip_tags( $value ) );
 		}
 		$tag_list = '<' . implode( '><', array_map( 'strval', array_keys( $allowed ) ) ) . '>';
-		return trim( strip_tags( $value, $tag_list ) );
+		$value    = strip_tags( $value, $tag_list );
+		// Keep only allowed attributes, and only hrefs with an allowed protocol.
+		$value = preg_replace_callback(
+			'#<(\w+)((?:\s+[^>]*)?)>#',
+			static function ( $m ) use ( $allowed, $protocols ) {
+				$tag   = strtolower( $m[1] );
+				$attrs = '';
+				if ( preg_match_all( '#([\w-]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|(\S+))#', $m[2], $found, PREG_SET_ORDER ) ) {
+					foreach ( $found as $f ) {
+						$name  = strtolower( $f[1] );
+						$val   = $f[2] . ( $f[3] ?? '' ) . ( $f[4] ?? '' );
+						$ok    = isset( $allowed[ $tag ][ $name ] );
+						$proto = preg_match( '#^([a-z][a-z0-9+.-]*):#i', trim( $val ), $p ) ? strtolower( $p[1] ) : '';
+						if ( $ok && ( 'href' !== $name || '' === $proto || in_array( $proto, (array) $protocols, true ) ) ) {
+							$attrs .= ' ' . $name . '="' . $val . '"';
+						}
+					}
+				}
+				return '<' . $tag . $attrs . '>';
+			},
+			$value
+		);
+		return trim( $value );
 	}
 }
 

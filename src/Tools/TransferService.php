@@ -144,7 +144,7 @@ final class TransferService {
 	 * @return array
 	 */
 	public static function cleanPayload( array $payload, array $schema ): array {
-		$rich = array();
+		$rich = \SubtleForms\Api\SubmissionsApi::richTextKeys( $schema['fields'] ?? array() );
 		foreach ( \SubtleForms\Support\SchemaFields::flat( $schema ) as $field ) {
 			if ( ( $field['type'] ?? '' ) === 'rich_text' && ! empty( $field['key'] ) ) {
 				$rich[] = (string) $field['key'];
@@ -161,7 +161,7 @@ final class TransferService {
 			if ( ! is_string( $value ) ) {
 				return is_scalar( $value ) || null === $value ? $value : '';
 			}
-			return $keepMarkup ? wp_kses_post( $value ) : sanitize_textarea_field( $value );
+			return $keepMarkup ? \SubtleForms\Validation\Sanitizer::sanitizeRichText( $value ) : sanitize_textarea_field( $value );
 		};
 		$out = array();
 		foreach ( $payload as $key => $value ) {

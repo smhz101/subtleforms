@@ -704,6 +704,7 @@ final class SubmissionsApi {
 		if ( is_array( $submission['meta'] ?? null ) ) {
 			$submission['meta'] = \SubtleForms\Support\EntrySchema::stripCopy( $submission['meta'] );
 		}
+		$submission = self::cleanRichAnswers( $submission );
 		// Answers as the entry screen shows them, from the same formatter as
 		// emails, CSV, PDF and integrations (2.4.0).
 		$submission['display'] = \SubtleForms\Support\AnswerFormatter::display(
@@ -722,6 +723,66 @@ final class SubmissionsApi {
 		$etag     = $this->generateETag( $submission, 'submission' );
 		$response = ApiResponse::success( $submission );
 		return ApiResponse::withHeaders( $response, array( 'ETag' => $etag ) );
+	}
+
+	/**
+	 * Run rich text answers through the submitted-text allowlist, so entries
+	 * stored before imports were cleaned show safe markup too. Stored data is
+	 * left as it is.
+	 *
+	 * @param array $submission Entry row with its schema.
+	 * @return array
+	 */
+	public static function cleanRichAnswers( array $submission ): array {
+		if ( ! is_array( $submission['payload'] ?? null ) || ! is_array( $submission['schema'] ?? null ) ) {
+			return $submission;
+		}
+		foreach ( self::richTextKeys( $submission['schema']['fields'] ?? array() ) as $key ) {
+			if ( isset( $submission['payload'][ $key ] ) ) {
+				$submission['payload'][ $key ] = \SubtleForms\Validation\Sanitizer::sanitizeRichText( $submission['payload'][ $key ] );
+			}
+		}
+		return $submission;
+	}
+
+	/**
+	 * Keys of rich_text fields, as the entry screen finds them: both the
+	 * top-level key and config.key count, in children, fields and columns.
+	 *
+	 * @param mixed $fields Schema fields.
+	 * @return string[]
+	 */
+	public static function richTextKeys( $fields ): array {
+		$out = array();
+		if ( ! is_array( $fields ) ) {
+			return $out;
+		}
+		foreach ( $fields as $node ) {
+			if ( ! is_array( $node ) ) {
+				continue;
+			}
+			$config = is_array( $node['config'] ?? null ) ? $node['config'] : array();
+			if ( 'rich_text' === ( $config['type'] ?? $node['type'] ?? '' ) || 'rich_text' === ( $node['type'] ?? '' ) ) {
+				foreach ( array( $config['key'] ?? '', $node['key'] ?? '' ) as $key ) {
+					if ( is_string( $key ) && '' !== $key ) {
+						$out[] = $key;
+					}
+				}
+			}
+			foreach ( array( 'children', 'fields' ) as $nested ) {
+				$out = array_merge( $out, self::richTextKeys( $node[ $nested ] ?? null ), self::richTextKeys( $config[ $nested ] ?? null ) );
+			}
+			// A column is a list of fields, or holds them under fields or children.
+			foreach ( array( $node['columns'] ?? null, $config['columns'] ?? null ) as $columns ) {
+				foreach ( is_array( $columns ) ? $columns : array() as $column ) {
+					if ( ! is_array( $column ) ) {
+						continue;
+					}
+					$out = array_merge( $out, self::richTextKeys( $column ), self::richTextKeys( $column['fields'] ?? null ), self::richTextKeys( $column['children'] ?? null ) );
+				}
+			}
+		}
+		return array_values( array_unique( $out ) );
 	}
 
 	/**
