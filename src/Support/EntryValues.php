@@ -39,6 +39,25 @@ final class EntryValues {
 	public const SECRET_TYPES = array( 'password' );
 
 	/**
+	 * Field types whose answers are not handed back to the page after a post
+	 * without AJAX (secrets, uploads, signatures and payment fields). Separate
+	 * from SECRET_TYPES, which also decides what is emailed and saved.
+	 */
+	public const REDISPLAY_EXCLUDED_TYPES = array(
+		'password',
+		'file_upload',
+		'image_upload',
+		'signature',
+		'payment_product',
+		'payment_choice',
+		'payment_amount',
+		'payment_summary',
+		'payment_coupon',
+		'payment_hidden_price',
+		'payment_card',
+	);
+
+	/**
 	 * Read a setting from a field, flat or under `config`.
 	 *
 	 * @param array  $field Field node.
@@ -153,6 +172,113 @@ final class EntryValues {
 			}
 		}
 		return $keys;
+	}
+
+	/**
+	 * Keys of fields whose answers must not be handed back to the page, with
+	 * the `_confirm` twin of each. Walks the schema itself rather than
+	 * FieldMapper::fields(), so add-on types listed as holding no answer are
+	 * still found, and every key a field can post under counts (key,
+	 * config.key and name). Repeater children are handled per row, see
+	 * withoutRedisplayExcluded().
+	 *
+	 * @param array $schema Form schema.
+	 * @return string[]
+	 */
+	public static function redisplayExcludedKeys( array $schema ): array {
+		$keys = array();
+		foreach ( self::schemaNodes( $schema['fields'] ?? array() ) as $node ) {
+			$config = is_array( $node['config'] ?? null ) ? $node['config'] : array();
+			$type   = (string) ( $node['type'] ?? ( $config['type'] ?? '' ) );
+			if ( ! in_array( $type, self::REDISPLAY_EXCLUDED_TYPES, true ) ) {
+				continue;
+			}
+			foreach ( self::nodeKeys( $node ) as $key ) {
+				$keys[] = $key;
+				$keys[] = $key . '_confirm';
+			}
+		}
+		return array_values( array_unique( $keys ) );
+	}
+
+	/**
+	 * Answers without the ones that must not be handed back to the page,
+	 * also inside Repeater rows.
+	 *
+	 * @param array $schema Form schema.
+	 * @param array $values Answers.
+	 * @return array
+	 */
+	public static function withoutRedisplayExcluded( array $schema, array $values ): array {
+		$values = array_diff_key( $values, array_flip( self::redisplayExcludedKeys( $schema ) ) );
+		foreach ( self::schemaNodes( $schema['fields'] ?? array() ) as $node ) {
+			if ( ! Repeater::isRepeater( $node ) ) {
+				continue;
+			}
+			$child = array( 'fields' => Repeater::children( $node ) );
+			foreach ( self::nodeKeys( $node ) as $key ) {
+				if ( ! isset( $values[ $key ] ) || ! is_array( $values[ $key ] ) ) {
+					continue;
+				}
+				foreach ( $values[ $key ] as $i => $row ) {
+					$values[ $key ][ $i ] = is_array( $row ) ? self::withoutRedisplayExcluded( $child, $row ) : $row;
+				}
+			}
+		}
+		return $values;
+	}
+
+	/**
+	 * Every field node in a list, at any depth, except inside Repeaters
+	 * (their children are answered per row). Columns may be lists of fields
+	 * or hold them under fields or children.
+	 *
+	 * @param mixed $list Field list.
+	 * @return array[]
+	 */
+	private static function schemaNodes( $list ): array {
+		$out = array();
+		if ( ! is_array( $list ) ) {
+			return $out;
+		}
+		foreach ( $list as $node ) {
+			if ( ! is_array( $node ) ) {
+				continue;
+			}
+			$out[] = $node;
+			if ( Repeater::isRepeater( $node ) ) {
+				continue;
+			}
+			$config = is_array( $node['config'] ?? null ) ? $node['config'] : array();
+			foreach ( array( $node, $config ) as $from ) {
+				foreach ( array( 'fields', 'children' ) as $nested ) {
+					$out = array_merge( $out, self::schemaNodes( $from[ $nested ] ?? null ) );
+				}
+				foreach ( is_array( $from['columns'] ?? null ) ? $from['columns'] : array() as $column ) {
+					if ( is_array( $column ) ) {
+						$out = array_merge( $out, self::schemaNodes( $column ), self::schemaNodes( $column['fields'] ?? null ), self::schemaNodes( $column['children'] ?? null ) );
+					}
+				}
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Every key a field's answer can be posted under.
+	 *
+	 * @param array $node Field node.
+	 * @return string[]
+	 */
+	private static function nodeKeys( array $node ): array {
+		$config = is_array( $node['config'] ?? null ) ? $node['config'] : array();
+		$keys   = array();
+		foreach ( array( $node['key'] ?? '', $config['key'] ?? '', $node['name'] ?? '' ) as $key ) {
+			if ( is_string( $key ) && '' !== $key ) {
+				$keys[] = $key;
+			}
+		}
+		return array_values( array_unique( $keys ) );
 	}
 
 	/**

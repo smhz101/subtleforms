@@ -18,7 +18,7 @@ final class Review37Test extends TestCase {
 		parent::tearDown();
 	}
 
-	public function test_a_rejected_classic_post_is_not_a_success_and_keeps_its_errors_and_answers(): void {
+	public function test_a_rejected_classic_post_is_not_a_success_and_keeps_its_errors(): void {
 		$body    = array(
 			'error' => array(
 				'code'    => 'validation_error',
@@ -43,7 +43,8 @@ final class Review37Test extends TestCase {
 		$this->assertFalse( $outcome['ok'] );
 		$this->assertSame( '', $outcome['redirect'] );
 		$this->assertSame( $body, $outcome['body'] );
-		$this->assertSame( array( 'email' => 'not-an-email' ), $outcome['values'] );
+		// No schema in unit stubs, so no answers are kept (#330).
+		$this->assertSame( array(), $outcome['values'] );
 		$this->assertSame( 7, $outcome['form_id'] );
 	}
 

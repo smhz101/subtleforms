@@ -57,7 +57,7 @@ final class WporgP0CInputSanitizationTest extends TestCase {
 		$this->assertSame( array( 'first' => 'Ada', 'last' => 'Lovelace' ), $parsed['data']['name_parts'] );
 	}
 
-	public function test_classic_result_sanitizes_values_before_they_would_be_stored(): void {
+	public function test_classic_result_keeps_no_values_without_a_schema(): void {
 		$outcome = ClassicResult::outcome(
 			422,
 			array( 'error' => array( 'message' => 'Nope' ) ),
@@ -72,14 +72,9 @@ final class WporgP0CInputSanitizationTest extends TestCase {
 			)
 		);
 		$this->assertFalse( $outcome['ok'] );
-		$this->assertSame( "Hello\nWorld", $outcome['values']['bio'] );
-		$this->assertSame( 'ada@example.com', $outcome['values']['email'] );
-		$this->assertSame( 3, $outcome['values']['count'] );
-		$this->assertSame( '2026-01-02', $outcome['values']['when'] );
-		// No schema in unit stubs → plain strip; nested city is not rich_text.
-		$this->assertSame( array( 'city' => 'London' ), $outcome['values']['address'] );
-		$this->assertArrayNotHasKey( 'g-recaptcha-response', $outcome['values'] );
-		$this->assertStringNotContainsString( '<script>', (string) wp_json_encode( $outcome['values'] ) );
+		// No schema in unit stubs, so no answers are kept (#330). The plain
+		// strip is covered in tests/wp/ClassicResultValues330Test.php.
+		$this->assertSame( array(), $outcome['values'] );
 	}
 
 	public function test_sanitizer_preserves_multiline_and_strips_malicious_html(): void {
