@@ -8,7 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Project-Id-Version: SubtleForms 2.16.2\n"
+"POT-Creation-Date: 2026-12-22T17:24:20+00:00\n"
+"Project-Id-Version: SubtleForms 2.16.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/subtleforms\n"
 "X-Domain: subtleforms\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -280,7 +281,7 @@ msgstr ""
 #: src/Api/OnboardingApi.php:395
 #: src/Api/SettingsApi.php:307
 #: src/Api/SettingsApi.php:378
-#: src/Api/SubmissionsApi.php:1427
+#: src/Api/SubmissionsApi.php:1488
 #: src/Api/WebhooksApi.php:102
 msgid "You are not allowed to perform this action."
 msgstr ""
@@ -714,117 +715,117 @@ msgid "Unknown Form"
 msgstr ""
 
 #: src/Api/SubmissionsApi.php:677
-#: src/Api/SubmissionsApi.php:744
-#: src/Api/SubmissionsApi.php:934
-#: src/Api/SubmissionsApi.php:981
-#: src/Api/SubmissionsApi.php:1037
-#: src/Api/SubmissionsApi.php:1084
-#: src/Api/SubmissionsApi.php:1116
-#: src/Api/SubmissionsApi.php:1137
+#: src/Api/SubmissionsApi.php:805
+#: src/Api/SubmissionsApi.php:995
+#: src/Api/SubmissionsApi.php:1042
+#: src/Api/SubmissionsApi.php:1098
+#: src/Api/SubmissionsApi.php:1145
+#: src/Api/SubmissionsApi.php:1177
+#: src/Api/SubmissionsApi.php:1198
 #: resources/admin/pages/SubmissionDetailPage.jsx:648
 #: resources/admin/pages/SubmissionDetailPage.jsx:666
 msgid "Submission not found"
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:771
+#: src/Api/SubmissionsApi.php:832
 msgid "No valid changes provided"
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:775
+#: src/Api/SubmissionsApi.php:836
 msgid "Restore this entry from the Trash first."
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:801
+#: src/Api/SubmissionsApi.php:862
 msgid "Choose entries or a view."
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:808
+#: src/Api/SubmissionsApi.php:869
 msgid "That is more than 20,000 entries. Narrow the view and try again."
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:813
+#: src/Api/SubmissionsApi.php:874
 msgid "Select 500 entries or fewer at a time."
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:926
+#: src/Api/SubmissionsApi.php:987
 msgid "Write a note first."
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:947
+#: src/Api/SubmissionsApi.php:1008
 msgid "Note not found"
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:960
+#: src/Api/SubmissionsApi.php:1021
 #: resources/admin/pages/SubmissionDetailPage.jsx:1079
 msgid "Unknown user"
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:985
+#: src/Api/SubmissionsApi.php:1046
 msgid "Restore this entry from the Trash before resending its notifications."
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:992
+#: src/Api/SubmissionsApi.php:1053
 msgid "This entry’s form could not be loaded."
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:1006
+#: src/Api/SubmissionsApi.php:1067
 msgid "This form has no email notifications to send."
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:1020
+#: src/Api/SubmissionsApi.php:1081
 #: resources/admin/pages/SubmissionDetailPage.jsx:516
 msgid "The notifications could not be sent."
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:1049
+#: src/Api/SubmissionsApi.php:1110
 msgid "The submission could not be moved to the Trash."
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:1060
+#: src/Api/SubmissionsApi.php:1121
 msgid "The submission could not be deleted."
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:1087
+#: src/Api/SubmissionsApi.php:1148
 msgid "This entry is not in the Trash."
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:1091
+#: src/Api/SubmissionsApi.php:1152
 #: resources/admin/pages/SubmissionDetailPage.jsx:592
 msgid "The entry could not be restored. Please try again."
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:1211
+#: src/Api/SubmissionsApi.php:1272
 msgid "Error fetching unread count"
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:1244
-#: src/Api/SubmissionsApi.php:1442
+#: src/Api/SubmissionsApi.php:1305
+#: src/Api/SubmissionsApi.php:1503
 #: resources/admin/components/SubmissionsTable.jsx:619
 #: resources/admin/components/SubmissionsTable.jsx:654
 msgid "No submissions to export"
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:1433
+#: src/Api/SubmissionsApi.php:1494
 msgid "The export link expired. Reload the page and try again."
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:1457
+#: src/Api/SubmissionsApi.php:1518
 #: resources/admin/pages/SubmissionsPage.jsx:443
 #: resources/admin/utils/csvExport.js:199
 msgid "Nothing to export for these filters."
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:1615
+#: src/Api/SubmissionsApi.php:1676
 #: resources/admin/components/SubmissionsTable.jsx:61
 msgid "ID"
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:1616
+#: src/Api/SubmissionsApi.php:1677
 #: resources/admin/components/builder/webhook/webhookModel.js:266
 msgid "Form ID"
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:1617
+#: src/Api/SubmissionsApi.php:1678
 #: src/Privacy/PrivacyExporter.php:102
 #: resources/admin/components/builder/layout/BuilderHeaderBar.jsx:301
 #: resources/admin/components/builder/webhook/webhookModel.js:276
@@ -839,7 +840,7 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
-#: src/Api/SubmissionsApi.php:1618
+#: src/Api/SubmissionsApi.php:1679
 msgid "Submitted At"
 msgstr ""
 
@@ -4752,11 +4753,11 @@ msgstr ""
 msgid "Form submission"
 msgstr ""
 
-#: src/Support/EntryValues.php:137
+#: src/Support/EntryValues.php:156
 msgid "Password provided (stored as a hash)"
 msgstr ""
 
-#: src/Support/EntryValues.php:139
+#: src/Support/EntryValues.php:158
 msgid "Password provided"
 msgstr ""
 
