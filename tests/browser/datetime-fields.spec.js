@@ -323,6 +323,8 @@ test.describe('limits, small screens, axe and Preview', () => {
     await waitForForm(page);
     await page.locator('#subtleforms-field-when').click();
     await expect(page.locator('[role="dialog"]')).toBeVisible();
+    // The popover can scroll the page under a resting pointer, and a tick then shows its hover tint.
+    await page.mouse.move(0, 0);
     const fills = await page.evaluate(() => [...document.querySelectorAll('.subtleforms-picker__open, .subtleforms-picker__nav, .subtleforms-picker__title, .subtleforms-picker__tick:not(.is-selected), .subtleforms-picker__text-button')]
       .map((b) => ({ cls: b.className, bg: getComputedStyle(b).backgroundColor })));
     expect(fills.length).toBeGreaterThan(10);
