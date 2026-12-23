@@ -97,6 +97,35 @@ try {
 			);
 			$sf_result = array( 'version' => $version );
 			break;
+		case 'submit':
+			// A visitor's submission through the public REST route.
+			// Arguments: form ID, visitor IP, and a submit token ('-' for a
+			// token of this worker's own).
+			$_SERVER['REMOTE_ADDR'] = $sf_args[1];
+			wp_set_current_user( 0 );
+			$sf_token = ( isset( $sf_args[2] ) && '-' !== $sf_args[2] )
+				? $sf_args[2]
+				: \SubtleForms\Engine\SpamProtection::issue_token( (int) $sf_args[0], time() - 60 - ( getmypid() % 1000 ) );
+			$sf_request = new WP_REST_Request( 'POST', '/subtleforms/v1/submit' );
+			$sf_request->set_header( 'content-type', 'application/json' );
+			$sf_request->set_body(
+				wp_json_encode(
+					array(
+						'form_id' => (int) $sf_args[0],
+						'data'    => array(
+							'name'             => 'Ada',
+							'form_rendered_at' => $sf_token,
+						),
+					)
+				)
+			);
+			$sf_response = rest_do_request( $sf_request );
+			$sf_data     = $sf_response->get_data();
+			$sf_result   = array(
+				'status'  => $sf_response->get_status(),
+				'message' => is_array( $sf_data ) ? ( $sf_data['error']['message'] ?? $sf_data['message'] ?? $sf_data['data']['message'] ?? null ) : null,
+			);
+			break;
 		default:
 			$sf_result = array( 'error' => 'unknown action' );
 	}
@@ -104,4 +133,5 @@ try {
 	$sf_result = array( 'error' => $e->getMessage() );
 }
 
-echo wp_json_encode( $sf_result );
+// On a line of its own: database notices may be printed before it.
+echo "\n" . wp_json_encode( $sf_result );

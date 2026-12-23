@@ -422,6 +422,9 @@ final class Activator {
 		$results['logs']        = dbDelta( $logs_sql );
 		\SubtleForms\Tools\ApiLog::install();
 		\SubtleForms\Security\RateLimitStore::install();
+		// Not part of "complete": without this table, used submit tokens are
+		// marked in transients, so it never holds back the stored version.
+		\SubtleForms\Security\TokenClaims::install();
 		update_option( 'subtleforms_api_log_table', '1', false );
 
 		// Verify tables were created

@@ -349,32 +349,8 @@ final class PublicSubmitApi {
 
 		// Check submission limit
 		$settings = get_option( 'subtleforms_settings', array() );
-		if ( empty( $isPreview ) && ! empty( $settings['submission_limit_enabled'] ) ) {
-			$limit   = isset( $settings['submission_limit'] ) ? (int) $settings['submission_limit'] : 1;
-			$user_id = get_current_user_id();
-
-			// Identify the submitter by account when logged in, otherwise by IP.
-			// These must never be OR'd together: user_id is 0 for every guest, so
-			// matching on it would count all guests as a single submitter and lock
-			// the form for everyone once the limit is reached.
-			$count = null;
-
-			if ( $user_id > 0 ) {
-				// The user_id column arrives with the schema upgrade (2.7.1).
-				// Until it has run there is nothing to count by account, so the
-				// query is not sent (it would fail and read as zero).
-				if ( \SubtleForms\Privacy\PrivacyLookup::hasUserIdColumn() ) {
-					$count = $this->countSubmissionsBy( $formId, 'user_id = %d', $user_id );
-				}
-			} elseif ( $ip !== '' ) {
-				$count = $this->countSubmissionsBy( $formId, 'ip_address = %s', $ip );
-			}
-
-			if ( $count !== null && $count >= $limit ) {
-				return ApiResponse::forbidden(
-					__( 'You have reached the maximum number of submissions for this form.', 'subtleforms' )
-				);
-			}
+		if ( empty( $isPreview ) && $this->visitorLimitReached( $formId, $ip, $settings ) ) {
+			return ApiResponse::forbidden( self::visitorLimitMessage() );
 		}
 
 		// Resolve active schema version
@@ -538,10 +514,30 @@ final class PublicSubmitApi {
 		// The language the form was submitted in (2.13.0), for the visitor's receipt.
 		$submitLocale = self::submitLocale();
 
-		// Create submission record
+		// A form with an entry limit, or a site with the per-visitor limit,
+		// counts again and stores the entry while it holds the form's entry
+		// lock, so two entries at the same moment cannot both pass the
+		// count above. The lock covers only the count and the insert.
+		$rulesSchema = $activeSchema['schema'] ?? $activeSchema;
+		$limited     = empty( $isPreview ) && ( \SubtleForms\Engine\FormRestrictions::hasEntryLimit( $rulesSchema ) || $this->visitorLimitOn( $settings ) );
+		$entryLock   = $limited ? \SubtleForms\Engine\EntryLock::acquire( $formId ) : null;
 		try {
-			$submissionId = $this->submissionsRepo->create(
-				array(
+			if ( $limited ) {
+				$refused = \SubtleForms\Engine\FormRestrictions::entryLimitReason( $formId, $rulesSchema );
+				if ( null === $refused && $this->visitorLimitReached( $formId, $ip, $settings ) ) {
+					$refused = self::visitorLimitMessage();
+				}
+				if ( null !== $refused ) {
+					SpamProtection::release_token( $claimedToken );
+					// The entry is not stored: release an add-on's hold.
+					$abandon();
+					return ApiResponse::forbidden( $refused );
+				}
+			}
+
+			// Create submission record
+			try {
+				$entry = array(
 					'form_id'        => $formId,
 					'schema_version' => $formVersion,
 					// Passwords are reduced before anything is written, so even
@@ -550,22 +546,23 @@ final class PublicSubmitApi {
 					'status'         => 'processing',
 					'ip_address'     => $ip ?: null,
 					'user_agent'     => isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : null,
-				)
-			);
-		} catch ( \RuntimeException $e ) {
-			Logger::error( 'Failed to create submission record: %s', $e->getMessage() );
-			SpamProtection::release_token( $claimedToken );
-			// The entry was not saved: release an add-on's hold.
-			$abandon();
-			return ApiResponse::server_error( __( 'Failed to create submission record', 'subtleforms' ) );
-		}
-
-		// Remember which account sent the entry, for the per-user limit and
-		// for privacy requests. Only once the column exists.
-		if ( get_current_user_id() > 0 && \SubtleForms\Privacy\PrivacyLookup::hasUserIdColumn() ) {
-			global $wpdb;
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Single column update on the entry just created.
-			$wpdb->update( $wpdb->prefix . 'subtleforms_submissions', array( 'user_id' => get_current_user_id() ), array( 'id' => (int) $submissionId ), array( '%d' ), array( '%d' ) );
+				);
+				// Which account sent the entry, for the per-user limit and for
+				// privacy requests. Stored with the entry, so the per-user count
+				// sees it at once. Only once the column exists.
+				if ( get_current_user_id() > 0 && \SubtleForms\Privacy\PrivacyLookup::hasUserIdColumn() ) {
+					$entry['user_id'] = get_current_user_id();
+				}
+				$submissionId = $this->submissionsRepo->create( $entry );
+			} catch ( \RuntimeException $e ) {
+				Logger::error( 'Failed to create submission record: %s', $e->getMessage() );
+				SpamProtection::release_token( $claimedToken );
+				// The entry was not saved: release an add-on's hold.
+				$abandon();
+				return ApiResponse::server_error( __( 'Failed to create submission record', 'subtleforms' ) );
+			}
+		} finally {
+			\SubtleForms\Engine\EntryLock::release( $entryLock );
 		}
 
 		// Build submission context
@@ -1273,6 +1270,53 @@ final class PublicSubmitApi {
 				}
 			)
 		);
+	}
+
+	/**
+	 * Whether the per-visitor submission limit is on for the site.
+	 *
+	 * @param mixed $settings The subtleforms_settings option.
+	 */
+	private function visitorLimitOn( $settings ): bool {
+		return is_array( $settings ) && ! empty( $settings['submission_limit_enabled'] );
+	}
+
+	/**
+	 * Whether this visitor has reached the per-visitor submission limit.
+	 *
+	 * The visitor is identified by account when logged in, otherwise by IP.
+	 * These must never be OR'd together: user_id is 0 for every guest, so
+	 * matching on it would count all guests as a single submitter and lock
+	 * the form for everyone once the limit is reached.
+	 *
+	 * @param int    $formId   Form ID.
+	 * @param string $ip       Visitor IP ('' when unknown).
+	 * @param mixed  $settings The subtleforms_settings option.
+	 */
+	private function visitorLimitReached( int $formId, string $ip, $settings ): bool {
+		if ( ! $this->visitorLimitOn( $settings ) ) {
+			return false;
+		}
+		$limit   = isset( $settings['submission_limit'] ) ? (int) $settings['submission_limit'] : 1;
+		$user_id = get_current_user_id();
+		$count   = null;
+
+		if ( $user_id > 0 ) {
+			// The user_id column arrives with the schema upgrade (2.7.1).
+			// Until it has run there is nothing to count by account, so the
+			// query is not sent (it would fail and read as zero).
+			if ( \SubtleForms\Privacy\PrivacyLookup::hasUserIdColumn() ) {
+				$count = $this->countSubmissionsBy( $formId, 'user_id = %d', $user_id );
+			}
+		} elseif ( '' !== $ip ) {
+			$count = $this->countSubmissionsBy( $formId, 'ip_address = %s', $ip );
+		}
+
+		return null !== $count && $count >= $limit;
+	}
+
+	private static function visitorLimitMessage(): string {
+		return __( 'You have reached the maximum number of submissions for this form.', 'subtleforms' );
 	}
 
 	private function countSubmissionsBy( int $formId, string $predicate, $value ): int {

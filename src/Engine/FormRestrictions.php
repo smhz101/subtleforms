@@ -74,15 +74,43 @@ final class FormRestrictions {
 		}
 
 		// Total entry limit.
-		$limit = isset( $rules['entryLimit'] ) ? (int) $rules['entryLimit'] : 0;
+		return self::entryLimitReason( $formId, $schema );
+	}
+
+	/**
+	 * Whether the form has a total entry limit.
+	 *
+	 * @param mixed $schema Form schema.
+	 */
+	public static function hasEntryLimit( $schema ): bool {
+		return self::entryLimit( $schema ) > 0;
+	}
+
+	/**
+	 * The message for a form whose total entry limit is reached, or null.
+	 * Only this rule is checked: the submit path calls it again while it
+	 * holds the form's entry lock (EntryLock).
+	 *
+	 * @param int   $formId Form ID.
+	 * @param mixed $schema Form schema.
+	 */
+	public static function entryLimitReason( int $formId, $schema ): ?string {
+		$limit = self::entryLimit( $schema );
 		if ( $limit > 0 && self::countEntries( $formId ) >= $limit ) {
 			return self::message(
-				$rules['limitMessage'] ?? '',
+				$schema['metadata']['restrictions']['limitMessage'] ?? '',
 				__( 'This form has reached its maximum number of entries.', 'subtleforms' )
 			);
 		}
-
 		return null;
+	}
+
+	/**
+	 * @param mixed $schema Form schema.
+	 */
+	private static function entryLimit( $schema ): int {
+		$rules = is_array( $schema ) ? ( $schema['metadata']['restrictions'] ?? array() ) : array();
+		return is_array( $rules ) && isset( $rules['entryLimit'] ) ? (int) $rules['entryLimit'] : 0;
 	}
 
 	/**
