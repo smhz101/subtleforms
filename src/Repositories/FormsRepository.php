@@ -511,51 +511,69 @@ final class FormsRepository {
 
 		global $wpdb;
 
-		// Determine next version
-		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Table name is safe. Direct query needed for versioning.
-		$max = (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(version) FROM {$this->schemas_table} WHERE form_id = %d", $formId ) );
+		// Two saves at the same moment can read the same highest version. The
+		// unique (form_id, version) index (2.17.0) refuses the second insert,
+		// and that save reads the highest version again and takes the next one.
+		//
+		// The read and the insert run in one transaction, and the read locks
+		// the form's rows. The upgrade's renumbering locks the same rows, so
+		// either it waits until this version is stored, or this save waits
+		// and then reads the renumbered versions. A number cannot be handed
+		// out twice even before the index exists.
+		$forUpdate = ( defined( 'DB_ENGINE' ) && 'sqlite' === DB_ENGINE ) ? '' : ' FOR UPDATE';
+		$saveError = '';
+		$next      = 0;
+		for ( $attempt = 1; ; $attempt++ ) {
+			$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-		if ( $wpdb->last_error ) {
-			$error = sprintf(
-				'Database error determining next schema version for form %d: %s',
-				$formId,
-				$wpdb->last_error
-			);
-			Logger::error( '' . $error );
-			throw new \RuntimeException( $error ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+			// A refused duplicate or a deadlock between two saves is expected
+			// and retried here, so it is not printed. Any other error is
+			// reported as before.
+			$suppress = $wpdb->suppress_errors( true );
+			// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Table name is safe. Direct query needed for versioning.
+			$max      = (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(version) FROM {$this->schemas_table} WHERE form_id = %d{$forUpdate}", $formId ) );
+			$inserted = false;
+			if ( ! $wpdb->last_error ) {
+				$next = $max ? $max + 1 : 1;
+				// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Direct insert; no caching for write operations.
+				$inserted = $wpdb->insert(
+					$this->schemas_table,
+					array(
+						'form_id'     => $formId,
+						'version'     => $next,
+						'schema_data' => wp_json_encode( $schema ),
+						'active'      => $activate ? 1 : 0,
+						'created_at'  => current_time( 'mysql', true ),
+					),
+					array( '%d', '%d', '%s', '%d', '%s' )
+				);
+				// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			}
+			$wpdb->suppress_errors( $suppress );
+
+			if ( false !== $inserted && ! $wpdb->last_error ) {
+				$committed = $wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$saveError = false === $committed ? (string) $wpdb->last_error : '';
+				break;
+			}
+
+			$saveError = (string) ( $wpdb->last_error ?: 'Unknown database error' );
+			$retry     = self::isDuplicateVersion( $wpdb ) || self::isDeadlock( $wpdb );
+			if ( ! $retry ) {
+				$wpdb->print_error();
+			}
+			$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			if ( ! $retry || $attempt >= self::SAVE_ATTEMPTS ) {
+				break;
+			}
 		}
 
-		$next = $max ? $max + 1 : 1;
-
-		// Development: Uncomment to debug schema versioning
-		// if ($activate) {
-		// error_log(sprintf(
-		// 'SubtleForms: Activating schema version %d for form %d',
-		// $next,
-		// $formId
-		// ));
-		// }
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Direct insert; no caching for write operations.
-		$inserted = $wpdb->insert(
-			$this->schemas_table,
-			array(
-				'form_id'     => $formId,
-				'version'     => $next,
-				'schema_data' => wp_json_encode( $schema ),
-				'active'      => $activate ? 1 : 0,
-				'created_at'  => current_time( 'mysql', true ),
-			),
-			array( '%d', '%d', '%s', '%d', '%s' )
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-
-		if ( $inserted === false || $wpdb->last_error ) {
+		if ( '' !== $saveError ) {
 			$error = sprintf(
 				'Failed to save schema version %d for form %d: %s',
 				$next,
 				$formId,
-				$wpdb->last_error ?: 'Unknown database error'
+				$saveError
 			);
 			Logger::error( '' . $error );
 			throw new \RuntimeException( $error ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
@@ -572,6 +590,39 @@ final class FormsRepository {
 		}
 
 		return $next;
+	}
+
+	/**
+	 * How many times a save tries the next version number when another save
+	 * took the same number at the same moment.
+	 */
+	const SAVE_ATTEMPTS = 5;
+
+	/**
+	 * Whether the last query ended in a deadlock (MySQL error 1213). The
+	 * database has already rolled the transaction back; the save tries again.
+	 *
+	 * @param \wpdb $wpdb Database.
+	 */
+	private static function isDeadlock( $wpdb ): bool {
+		return false !== stripos( (string) $wpdb->last_error, 'Deadlock found' );
+	}
+
+	/**
+	 * Whether the last query was refused by the unique (form_id, version)
+	 * index. Only that error is retried.
+	 *
+	 * @param \wpdb $wpdb Database object.
+	 */
+	private static function isDuplicateVersion( $wpdb ): bool {
+		$error = (string) $wpdb->last_error;
+		$index = \SubtleForms\Support\SchemaVersionIndex::INDEX;
+		// MySQL and MariaDB (error 1062): "Duplicate entry '3-7' for key '[table.]form_version'".
+		if ( 1 === preg_match( '/^Duplicate entry .+ for key \S*' . $index . '/i', $error ) ) {
+			return true;
+		}
+		// The SQLite integration: "UNIQUE constraint failed: <table>.form_id, <table>.version".
+		return 1 === preg_match( '/UNIQUE constraint failed: \S*\.form_id, \S*\.version/i', $error );
 	}
 
 	/**

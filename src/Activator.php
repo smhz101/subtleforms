@@ -40,24 +40,84 @@ final class Activator {
 			return false;
 		}
 
+		// After a failed attempt the automatic upgrade waits before it tries
+		// again, so a host that refuses a step is not asked on every admin
+		// request. A newer version, or activating the plugin, tries at once.
+		if ( self::waiting_to_retry( $current ) ) {
+			return false;
+		}
+
 		if ( ! self::acquire_upgrade_lock() ) {
 			return false;
 		}
 
+		self::$target_version = $current;
 		try {
-			self::activate();
-			update_option( 'subtleforms_db_version', $current );
-			update_option( 'subtleforms_version', $current );
+			// activate() stores the database version itself, and only once the
+			// tables are complete. When they are not, the stored version stays
+			// as it was and the next admin page load tries again.
+			if ( self::activate() ) {
+				update_option( 'subtleforms_version', $current );
+			}
 		} finally {
-			delete_option( self::UPGRADE_LOCK );
+			self::$target_version = null;
+			self::release_upgrade_lock();
 		}
 		return true;
 	}
 
 	/**
-	 * Option that holds the upgrade lock (value: unix time it was taken).
+	 * Option that holds the upgrade lock (value: "<unix time>:<random>").
 	 */
 	const UPGRADE_LOCK = 'subtleforms_upgrade_lock';
+
+	/**
+	 * How long a lock is honoured before another request may take it over.
+	 */
+	const UPGRADE_LOCK_SECONDS = 300;
+
+	/**
+	 * Option that holds the wait after a failed upgrade:
+	 * array{version: string, until: int}.
+	 */
+	const UPGRADE_RETRY = 'subtleforms_upgrade_retry';
+
+	/**
+	 * How long the automatic upgrade waits after a failed attempt.
+	 */
+	const UPGRADE_RETRY_SECONDS = 3600;
+
+	/**
+	 * Whether a failed upgrade to this version is still waiting.
+	 */
+	private static function waiting_to_retry( string $version ): bool {
+		$wait = get_option( self::UPGRADE_RETRY );
+		return is_array( $wait )
+			&& ( $wait['version'] ?? null ) === $version
+			&& (int) ( $wait['until'] ?? 0 ) > time();
+	}
+
+	/**
+	 * Whether the last create_tables() left the schemas table to the request
+	 * that holds the upgrade lock.
+	 *
+	 * @var bool
+	 */
+	private static $deferred_to_lock_holder = false;
+
+	/**
+	 * Value of the upgrade lock this request holds, or null.
+	 *
+	 * @var string|null
+	 */
+	private static $lock_value = null;
+
+	/**
+	 * Version maybe_upgrade() is upgrading to, or null for SUBTLEFORMS_VERSION.
+	 *
+	 * @var string|null
+	 */
+	private static $target_version = null;
 
 	/**
 	 * Whether this request may run schema upgrades on its own.
@@ -68,26 +128,75 @@ final class Activator {
 	}
 
 	/**
-	 * Take the upgrade lock. add_option() fails when the row exists, so two
-	 * concurrent requests cannot both pass. A lock older than five minutes is
-	 * treated as left behind by a crashed request.
+	 * Take the upgrade lock. Each step is one SQL statement on the options
+	 * row, so of two requests at the same moment exactly one succeeds:
+	 *
+	 * - INSERT IGNORE creates the row only when no lock exists.
+	 * - A lock older than UPGRADE_LOCK_SECONDS (left behind by a request that
+	 *   stopped) is taken over by an UPDATE that matches only while the lock is
+	 *   still that old; the second request's UPDATE then matches nothing.
 	 */
 	private static function acquire_upgrade_lock(): bool {
-		if ( add_option( self::UPGRADE_LOCK, time(), '', false ) ) {
-			return true;
+		global $wpdb;
+		if ( null !== self::$lock_value ) {
+			return false;
 		}
-		$taken = (int) get_option( self::UPGRADE_LOCK, 0 );
-		if ( $taken > 0 && ( time() - $taken ) > 300 ) {
-			delete_option( self::UPGRADE_LOCK );
-			return (bool) add_option( self::UPGRADE_LOCK, time(), '', false );
+		$now   = time();
+		$value = $now . ':' . bin2hex( random_bytes( 8 ) );
+
+		$suppress = $wpdb->suppress_errors( true );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The lock needs one atomic statement; the options API reads first.
+		$taken = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'off')", self::UPGRADE_LOCK, $value ) );
+		if ( 1 !== $taken ) {
+			// The stored value starts with the unix time the lock was taken
+			// (older builds stored only the time).
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic takeover of a lock left behind.
+			$taken = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND CAST(SUBSTRING_INDEX(option_value, ':', 1) AS UNSIGNED) < %d", $value, self::UPGRADE_LOCK, $now - self::UPGRADE_LOCK_SECONDS ) );
 		}
-		return false;
+		$wpdb->suppress_errors( $suppress );
+		self::forget_lock_cache();
+
+		if ( 1 !== $taken ) {
+			return false;
+		}
+		self::$lock_value = $value;
+		return true;
+	}
+
+	/**
+	 * Release the upgrade lock, only if this request holds it.
+	 */
+	private static function release_upgrade_lock(): void {
+		global $wpdb;
+		if ( null === self::$lock_value ) {
+			return;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Deletes the lock only when it is still ours.
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value = %s", self::UPGRADE_LOCK, self::$lock_value ) );
+		self::$lock_value = null;
+		self::forget_lock_cache();
+	}
+
+	/**
+	 * The lock row is written without the options API, so drop what the
+	 * options cache may remember about it.
+	 */
+	private static function forget_lock_cache(): void {
+		wp_cache_delete( self::UPGRADE_LOCK, 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
 	}
 
 	/**
 	 * Activate the plugin.
+	 *
+	 * The database version is stored only when the tables are complete,
+	 * including the unique version index of the form schemas table. When they
+	 * are not, it is left as it was (a new install stores "0"), so the next
+	 * admin page load runs these steps again.
+	 *
+	 * @return bool Whether the tables are complete.
 	 */
-	public static function activate(): void {
+	public static function activate(): bool {
 		// Check PHP version requirement
 		if ( version_compare( PHP_VERSION, '8.1', '<' ) ) {
 			deactivate_plugins( SUBTLEFORMS_PLUGIN_BASENAME );
@@ -120,8 +229,40 @@ final class Activator {
 		// Read before the tables store the database version (2.6.0).
 		$fresh_install = \SubtleForms\Support\SpamDefaults::isFreshInstall();
 
-		// Create database tables
-		self::create_tables();
+		// The activation hook runs without the upgrade lock. Take it here so
+		// existing schema rows are only changed by one request at a time.
+		$own_lock = null === self::$lock_value && self::acquire_upgrade_lock();
+		try {
+			// Create database tables
+			$complete = self::create_tables( null !== self::$lock_value );
+		} finally {
+			if ( $own_lock ) {
+				self::release_upgrade_lock();
+			}
+		}
+
+		$version = self::$target_version ?? SUBTLEFORMS_VERSION;
+		if ( $complete ) {
+			update_option( 'subtleforms_db_version', $version );
+			delete_option( self::UPGRADE_RETRY );
+		} elseif ( ! self::$deferred_to_lock_holder ) {
+			// A real failure. (Leaving the table to the request that holds the
+			// lock is not one: that request finishes the job.)
+			if ( $fresh_install ) {
+				// Installed, tables not complete: "0" is not a fresh install any
+				// more, and it differs from every release, so a later admin page
+				// load finishes the job.
+				update_option( 'subtleforms_db_version', '0' );
+			}
+			update_option(
+				self::UPGRADE_RETRY,
+				array(
+					'version' => $version,
+					'until'   => time() + self::UPGRADE_RETRY_SECONDS,
+				),
+				false
+			);
+		}
 
 		// Migrate data if needed
 		self::migrate_submissions_table();
@@ -158,12 +299,39 @@ final class Activator {
 
 		// Store activation timestamp
 		update_option( 'subtleforms_activated_at', time() );
+
+		return $complete;
+	}
+
+	/**
+	 * The CREATE TABLE statement of the form schemas table, for dbDelta.
+	 *
+	 * @param string $table           Table name.
+	 * @param string $charset_collate Charset and collation clause.
+	 */
+	public static function schemas_table_sql( string $table, string $charset_collate = '' ): string {
+		return "CREATE TABLE {$table} (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  form_id bigint(20) unsigned NOT NULL,
+  version int unsigned NOT NULL,
+  schema_data longtext NOT NULL,
+  active tinyint(1) NOT NULL DEFAULT 0,
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY  (id),
+  UNIQUE KEY form_version (form_id,version),
+  KEY form_id (form_id),
+  KEY version (version),
+  KEY active (active)
+) {$charset_collate};";
 	}
 
 	/**
 	 * Create plugin database tables.
+	 *
+	 * @param bool $holds_lock Whether this request holds the upgrade lock.
+	 * @return bool Whether the tables are complete.
 	 */
-	private static function create_tables(): void {
+	private static function create_tables( bool $holds_lock ): bool {
 		global $wpdb;
 		$charset_collate = $wpdb->get_charset_collate();
 
@@ -212,18 +380,23 @@ final class Activator {
 
 		// Schemas table (versioned form schemas)
 		$schemas_table = $wpdb->prefix . 'subtleforms_form_schemas';
-		$schemas_sql   = "CREATE TABLE {$schemas_table} (
-  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  form_id bigint(20) unsigned NOT NULL,
-  version int unsigned NOT NULL,
-  schema_data longtext NOT NULL,
-  active tinyint(1) NOT NULL DEFAULT 0,
-  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY  (id),
-  KEY form_id (form_id),
-  KEY version (version),
-  KEY active (active)
-) {$charset_collate};";
+		$schemas_sql   = self::schemas_table_sql( $schemas_table, $charset_collate );
+
+		// dbDelta would try to add the unique version index to an existing
+		// table on its own and fail without a word when two rows share a
+		// version. So an existing table is prepared first (duplicate rows
+		// renumbered, index added and confirmed), and only by the request
+		// that holds the upgrade lock. Otherwise dbDelta leaves it alone.
+		$version_index = new \SubtleForms\Support\SchemaVersionIndex( $schemas_table, $forms_table );
+		$schemas_ready                 = true;
+		self::$deferred_to_lock_holder = false;
+		if ( $version_index->tableExists() ) {
+			$schemas_ready = $version_index->hasIndex() || ( $holds_lock && $version_index->prepare() );
+			if ( ! $schemas_ready && ! $holds_lock ) {
+				self::$deferred_to_lock_holder = true;
+				Logger::info( 'SubtleForms: another request holds the upgrade lock; the form schemas table is upgraded on the next admin page load.' );
+			}
+		}
 
 		// Logs table
 		$logs_table = $wpdb->prefix . 'subtleforms_logs';
@@ -245,7 +418,7 @@ final class Activator {
 		$results                = array();
 		$results['forms']       = dbDelta( $forms_sql );
 		$results['submissions'] = dbDelta( $submissions_sql );
-		$results['schemas']     = dbDelta( $schemas_sql );
+		$results['schemas']     = $schemas_ready ? dbDelta( $schemas_sql ) : array();
 		$results['logs']        = dbDelta( $logs_sql );
 		\SubtleForms\Tools\ApiLog::install();
 		\SubtleForms\Security\RateLimitStore::install();
@@ -289,8 +462,14 @@ final class Activator {
 			);
 		}
 
-		// Store database version
-		update_option( 'subtleforms_db_version', SUBTLEFORMS_VERSION );
+		if ( ! $schemas_ready ) {
+			return false;
+		}
+		if ( ! $version_index->hasIndex() ) {
+			Logger::error( 'SubtleForms: the unique version index of %s is missing after the upgrade; it is tried again on the next admin page load.', $schemas_table );
+			return false;
+		}
+		return true;
 	}
 
 	/**
