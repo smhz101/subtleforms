@@ -88,7 +88,8 @@ final class ScratchDatabase {
 	 * Run a PHP worker for each action at the same moment, each in its own
 	 * process with its own database connection, and return what each printed.
 	 *
-	 * @param string[] $actions Worker actions (see fixtures/scratch-worker.php).
+	 * @param array    $actions Worker actions (see fixtures/scratch-worker.php):
+	 *                          a name, or array( name, ...own arguments ).
 	 * @param string[] $args    Extra arguments for every worker.
 	 * @return array<int, mixed> Decoded JSON results, in the order given.
 	 */
@@ -110,7 +111,8 @@ final class ScratchDatabase {
 		$worker  = __DIR__ . '/fixtures/scratch-worker.php';
 		$running = array();
 		foreach ( $actions as $i => $action ) {
-			$cmd = array_merge( array( PHP_BINARY, $worker, $this->name, $go, $action ), $args );
+			// An action is a name, or an array of the name and this worker's own arguments.
+			$cmd = array_merge( array( PHP_BINARY, $worker, $this->name, $go ), is_array( $action ) ? array_map( 'strval', $action ) : array_merge( array( $action ), $args ) );
 			$proc = proc_open( $cmd, array( 1 => array( 'pipe', 'w' ), 2 => array( 'pipe', 'w' ) ), $pipes );
 			$running[ $i ] = array( $proc, $pipes );
 		}
@@ -151,7 +153,8 @@ final class ScratchDatabase {
 			$out           = stream_get_contents( $run[1][1] );
 			$err           = stream_get_contents( $run[1][2] );
 			proc_close( $run[0] );
-			$decoded       = json_decode( trim( (string) $out ), true );
+			$lines         = preg_split( '/\R/', trim( (string) $out ) );
+			$decoded       = json_decode( (string) end( $lines ), true );
 			$results[ $i ] = null === $decoded ? array( 'error' => trim( $out . ' ' . $err ) ) : $decoded;
 		}
 		unlink( $go );

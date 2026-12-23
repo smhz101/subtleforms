@@ -296,7 +296,9 @@ final class SpamProtection {
 	/**
 	 * Use a token once. Returns false when it was used before. The mark is
 	 * kept in the object cache (atomic) when there is a persistent one, else
-	 * in a transient keyed on the token's hash.
+	 * in the token claims table (one atomic insert). When that table cannot
+	 * be used (not created yet, or a database error), it falls back to a
+	 * transient keyed on the token's hash.
 	 *
 	 * @param mixed    $token   Token from the submission.
 	 * @param int|null $time    Issue time of the token, to size the mark.
@@ -316,6 +318,13 @@ final class SpamProtection {
 		if ( function_exists( 'wp_using_ext_object_cache' ) && wp_using_ext_object_cache() ) {
 			return (bool) wp_cache_add( $key, 1, 'subtleforms', $ttl );
 		}
+
+		$claimed = \SubtleForms\Security\TokenClaims::claim( md5( $token ), $now + $ttl, $now );
+		if ( null !== $claimed ) {
+			// A mark made through the transient fallback still counts.
+			return $claimed && false === get_transient( $key );
+		}
+
 		if ( false !== get_transient( $key ) ) {
 			return false;
 		}
@@ -338,6 +347,7 @@ final class SpamProtection {
 			wp_cache_delete( $key, 'subtleforms' );
 			return;
 		}
+		\SubtleForms\Security\TokenClaims::release( md5( $token ) );
 		delete_transient( $key );
 	}
 

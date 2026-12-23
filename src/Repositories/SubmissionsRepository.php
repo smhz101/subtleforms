@@ -217,24 +217,29 @@ final class SubmissionsRepository {
 
 		$data = wp_parse_args( $data, $defaults );
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional direct insert; no caching needed for write operations.
-		$inserted = $wpdb->insert(
-			$this->table,
-			array(
-				'form_id'        => intval( Helpers::safe_array_get( $data, 'form_id', 0 ) ),
-				'schema_version' => isset( $data['schema_version'] ) ? intval( $data['schema_version'] ) : null,
-				'payload'        => $this->encodeColumn( Helpers::safe_array_get( $data, 'payload', array() ), 'payload' ),
-				'meta'           => $this->encodeColumn( Helpers::safe_array_get( $data, 'meta', array() ), 'meta' ),
-				'status'         => Helpers::safe_array_get( $data, 'status', 'unread' ),
-				// wpdb::insert() refuses a value longer than its column and the
-				// whole entry is lost, so request data is cut to fit.
-				'ip_address'     => self::fit( Helpers::safe_array_get( $data, 'ip_address', '' ), self::IP_LENGTH ),
-				'user_agent'     => self::fit( Helpers::safe_array_get( $data, 'user_agent', '' ), self::USER_AGENT_LENGTH ),
-				// Stored in UTC so every reader can convert to the viewer's time.
-				'created_at'     => current_time( 'mysql', true ),
-			),
-			array( '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%s' )
+		$row = array(
+			'form_id'        => intval( Helpers::safe_array_get( $data, 'form_id', 0 ) ),
+			'schema_version' => isset( $data['schema_version'] ) ? intval( $data['schema_version'] ) : null,
+			'payload'        => $this->encodeColumn( Helpers::safe_array_get( $data, 'payload', array() ), 'payload' ),
+			'meta'           => $this->encodeColumn( Helpers::safe_array_get( $data, 'meta', array() ), 'meta' ),
+			'status'         => Helpers::safe_array_get( $data, 'status', 'unread' ),
+			// wpdb::insert() refuses a value longer than its column and the
+			// whole entry is lost, so request data is cut to fit.
+			'ip_address'     => self::fit( Helpers::safe_array_get( $data, 'ip_address', '' ), self::IP_LENGTH ),
+			'user_agent'     => self::fit( Helpers::safe_array_get( $data, 'user_agent', '' ), self::USER_AGENT_LENGTH ),
+			// Stored in UTC so every reader can convert to the viewer's time.
+			'created_at'     => current_time( 'mysql', true ),
 		);
+		$formats = array( '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%s' );
+		// The account that sent the entry, when the caller knows it (the
+		// user_id column exists from 2.7.1; the caller checks).
+		if ( ! empty( $data['user_id'] ) ) {
+			$row['user_id'] = (int) $data['user_id'];
+			$formats[]      = '%d';
+		}
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional direct insert; no caching needed for write operations.
+		$inserted = $wpdb->insert( $this->table, $row, $formats );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		if ( $inserted === false || $wpdb->last_error ) {
