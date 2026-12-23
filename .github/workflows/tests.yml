@@ -151,7 +151,7 @@ jobs:
         if: matrix.shard == 1
         run: |
           npx --yes @wordpress/env@10 run cli --env-cwd=wp-content/plugins/subtleforms \
-            bash -c 'SUBTLEFORMS_REQUIRE_SCRATCH_DB=1 WP_LOAD=/var/www/html/wp-load.php WP_HOST=localhost:8888 php vendor/bin/phpunit -c phpunit-wp.xml.dist'
+            bash -c 'SUBTLEFORMS_DISPOSABLE_SITE=1 SUBTLEFORMS_REQUIRE_SCRATCH_DB=1 WP_LOAD=/var/www/html/wp-load.php WP_HOST=localhost:8888 php vendor/bin/phpunit -c phpunit-wp.xml.dist'
 
       - name: Playwright version
         id: pw
