@@ -451,23 +451,21 @@ final class SchemaVersionIndex2170Test extends \PHPUnit\Framework\TestCase {
 	}
 
 	/**
-	 * Make the next $times schema inserts of a form collide: just before each,
-	 * another row takes the version the save is about to use.
+	 * Make the next $times saves read a version number one lower than the
+	 * highest, as a save would that read just before another save stored its
+	 * version, so each of them meets a taken version. (A competing save
+	 * cannot be injected on the same connection: the save's rollback would
+	 * remove it again.)
 	 */
 	private function collide( int $formId, int $times, int &$inserts ): void {
-		$injecting = false;
-		$schemas   = $this->schemas();
+		$schemas = $this->schemas();
 		$this->addFilter(
-			static function ( $sql ) use ( $formId, &$times, &$inserts, &$injecting, $schemas ) {
-				if ( $injecting || 0 !== strpos( $sql, "INSERT INTO `{$schemas}`" ) ) {
-					return $sql;
-				}
-				++$inserts;
-				if ( $times > 0 ) {
+			static function ( $sql ) use ( &$times, &$inserts, $schemas ) {
+				if ( 0 === strpos( $sql, "INSERT INTO `{$schemas}`" ) ) {
+					++$inserts;
+				} elseif ( $times > 0 && 0 === strpos( $sql, "SELECT MAX(version) FROM {$schemas} WHERE form_id" ) ) {
 					--$times;
-					$injecting = true;
-					$GLOBALS['wpdb']->query( $GLOBALS['wpdb']->prepare( "INSERT INTO {$schemas} (form_id, version, schema_data, active) SELECT %d, COALESCE(MAX(version), 0) + 1, '{}', 0 FROM {$schemas} WHERE form_id = %d", $formId, $formId ) );
-					$injecting = false;
+					$sql = str_replace( 'SELECT MAX(version) FROM', 'SELECT MAX(version) - 1 FROM', $sql );
 				}
 				return $sql;
 			}
@@ -482,6 +480,7 @@ final class SchemaVersionIndex2170Test extends \PHPUnit\Framework\TestCase {
 		global $wpdb;
 		$form = $this->addForm( 'published', 1 );
 		$this->addRow( $form, 1, true, 'One' );
+		$this->addRow( $form, 2, false, 'Two' );
 
 		$inserts = 0;
 		$this->collide( $form, 1, $inserts );
