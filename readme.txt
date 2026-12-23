@@ -199,7 +199,7 @@ Each entry is sent as JSON only to the URL the administrator enters.
 
 == Changelog ==
 
-= 2.17.0 - 2026-12-24 =
+= 2.17.0 - 2026-12-28 =
 * Change: The update adds a unique index to the form versions table and a small table for used submit tokens. No saved form or entry is removed.
 * Fix: Every saved version of a form now has its own version number, also when the form is saved twice at the same moment, and the update gives versions that shared a number a new one without removing any saved form or entry.
 * Fix: Entry limits and the per-visitor submission limit now hold when several entries arrive at the same moment, and a form sent twice at the same moment is stored once.
