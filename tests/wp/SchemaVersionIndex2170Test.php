@@ -420,6 +420,36 @@ final class SchemaVersionIndex2170Test extends \PHPUnit\Framework\TestCase {
 		$this->assertLiveFormAgrees( $form, 'Published' );
 	}
 
+	public function test_an_upgrade_that_starts_while_a_publish_is_saving_waits_for_it(): void {
+		$this->dropIndex();
+		$form = $this->addForm( 'published', 2 );
+		$this->addRow( $form, 1, false, 'One' );
+		$live = $this->addRow( $form, 2, true, 'Live' );
+		$copy = $this->addRow( $form, 2, true, 'Copy' );
+		$this->builderShows( $form, $live );
+
+		// The publish has read the highest version (2) and is about to insert 3.
+		$paused = tempnam( sys_get_temp_dir(), 'sfpause' );
+		unlink( $paused );
+		$publish = $this->scratch->start( array( 'publish' ), array( (string) $form, $paused ) );
+		for ( $i = 0; $i < 200 && ! file_exists( $paused ); $i++ ) {
+			usleep( 50000 );
+		}
+		$this->assertFileExists( $paused, 'the publish reached its insert' );
+		unlink( $paused );
+
+		update_option( 'subtleforms_db_version', '2.16.3' );
+		$this->assertTrue( Activator::maybe_upgrade( '2.17.0' ) );
+		$result = $this->scratch->finish( $publish )[0];
+
+		$this->assertArrayNotHasKey( 'error', (array) $result, wp_json_encode( $result ) );
+		$this->assertSame( 3, $result['version'], 'the publish kept the number it read' );
+		$this->assertSame( 4, $this->versionOf( $copy ), 'the renumbering ran after it' );
+		$this->assertTrue( ( new SchemaVersionIndex() )->hasIndex() );
+		$this->assertSame( array(), ( new SchemaVersionIndex() )->duplicateGroups() );
+		$this->assertLiveFormAgrees( $form, 'Published' );
+	}
+
 	/**
 	 * Make the next $times schema inserts of a form collide: just before each,
 	 * another row takes the version the save is about to use.

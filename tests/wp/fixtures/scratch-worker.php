@@ -63,7 +63,23 @@ try {
 			$sf_result = array( 'version' => $version );
 			break;
 		case 'publish':
-			// Save and publish, as the builder's publish does.
+			// Save and publish, as the builder's publish does. With a second
+			// argument, the save pauses after it has read the next version:
+			// it touches that file and waits four seconds before its insert.
+			if ( isset( $sf_args[1] ) ) {
+				$sf_paused = false;
+				add_filter(
+					'query',
+					static function ( $sql ) use ( &$sf_paused, $sf_args ) {
+						if ( ! $sf_paused && 0 === strpos( $sql, 'INSERT INTO `' . $GLOBALS['wpdb']->prefix . 'subtleforms_form_schemas`' ) ) {
+							$sf_paused = true;
+							touch( $sf_args[1] );
+							sleep( 4 );
+						}
+						return $sql;
+					}
+				);
+			}
 			$repo    = new \SubtleForms\Repositories\FormsRepository();
 			$version = $repo->saveSchemaVersion(
 				(int) $sf_args[0],
