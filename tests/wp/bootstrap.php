@@ -39,6 +39,14 @@ if ( $skip ) {
 	);
 }
 
+// The suite runs on a real site: its scheduled jobs are not run by tests.
+$GLOBALS['wp_filter']['pre_get_ready_cron_jobs'][10][] = array(
+	'function'      => static function () {
+		return array();
+	},
+	'accepted_args' => 1,
+);
+
 define( 'WP_USE_THEMES', false );
 require_once $wp_load;
 

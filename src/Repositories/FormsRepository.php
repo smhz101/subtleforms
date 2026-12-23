@@ -511,44 +511,55 @@ final class FormsRepository {
 
 		global $wpdb;
 
-		// Determine next version
-		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Table name is safe. Direct query needed for versioning.
-		$max = (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(version) FROM {$this->schemas_table} WHERE form_id = %d", $formId ) );
+		// Two saves at the same moment can read the same highest version. The
+		// unique (form_id, version) index (2.17.0) refuses the second insert,
+		// and that save reads the highest version again and takes the next one.
+		for ( $attempt = 1; ; $attempt++ ) {
+			// Determine next version
+			// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Table name is safe. Direct query needed for versioning.
+			$max = (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(version) FROM {$this->schemas_table} WHERE form_id = %d", $formId ) );
 
-		if ( $wpdb->last_error ) {
-			$error = sprintf(
-				'Database error determining next schema version for form %d: %s',
-				$formId,
-				$wpdb->last_error
+			if ( $wpdb->last_error ) {
+				$error = sprintf(
+					'Database error determining next schema version for form %d: %s',
+					$formId,
+					$wpdb->last_error
+				);
+				Logger::error( '' . $error );
+				throw new \RuntimeException( $error ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+			}
+
+			$next = $max ? $max + 1 : 1;
+
+			// A refused duplicate is expected and handled here, so it is not
+			// printed. Any other error is reported as before.
+			$suppress = $wpdb->suppress_errors( true );
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Direct insert; no caching for write operations.
+			$inserted = $wpdb->insert(
+				$this->schemas_table,
+				array(
+					'form_id'     => $formId,
+					'version'     => $next,
+					'schema_data' => wp_json_encode( $schema ),
+					'active'      => $activate ? 1 : 0,
+					'created_at'  => current_time( 'mysql', true ),
+				),
+				array( '%d', '%d', '%s', '%d', '%s' )
 			);
-			Logger::error( '' . $error );
-			throw new \RuntimeException( $error ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->suppress_errors( $suppress );
+
+			if ( false !== $inserted && ! $wpdb->last_error ) {
+				break;
+			}
+			if ( ! self::isDuplicateVersion( $wpdb ) ) {
+				$wpdb->print_error();
+				break;
+			}
+			if ( $attempt >= self::SAVE_ATTEMPTS ) {
+				break;
+			}
 		}
-
-		$next = $max ? $max + 1 : 1;
-
-		// Development: Uncomment to debug schema versioning
-		// if ($activate) {
-		// error_log(sprintf(
-		// 'SubtleForms: Activating schema version %d for form %d',
-		// $next,
-		// $formId
-		// ));
-		// }
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Direct insert; no caching for write operations.
-		$inserted = $wpdb->insert(
-			$this->schemas_table,
-			array(
-				'form_id'     => $formId,
-				'version'     => $next,
-				'schema_data' => wp_json_encode( $schema ),
-				'active'      => $activate ? 1 : 0,
-				'created_at'  => current_time( 'mysql', true ),
-			),
-			array( '%d', '%d', '%s', '%d', '%s' )
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		if ( $inserted === false || $wpdb->last_error ) {
 			$error = sprintf(
@@ -572,6 +583,27 @@ final class FormsRepository {
 		}
 
 		return $next;
+	}
+
+	/**
+	 * How many times a save tries the next version number when another save
+	 * took the same number at the same moment.
+	 */
+	const SAVE_ATTEMPTS = 5;
+
+	/**
+	 * Whether the last query was refused by the unique (form_id, version)
+	 * index. Only that error is retried.
+	 *
+	 * @param \wpdb $wpdb Database object.
+	 */
+	private static function isDuplicateVersion( $wpdb ): bool {
+		$dbh = $wpdb->dbh ?? null;
+		if ( $dbh instanceof \mysqli && 1062 === mysqli_errno( $dbh ) ) {
+			return false !== stripos( (string) $wpdb->last_error, \SubtleForms\Support\SchemaVersionIndex::INDEX );
+		}
+		// Database drop-ins without a mysqli handle: match MySQL's message.
+		return 1 === preg_match( '/^Duplicate entry .+ for key .*' . \SubtleForms\Support\SchemaVersionIndex::INDEX . '/i', (string) $wpdb->last_error );
 	}
 
 	/**
