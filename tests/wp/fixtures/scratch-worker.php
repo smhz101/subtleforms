@@ -16,6 +16,11 @@ if ( 'cli' !== PHP_SAPI ) {
 	exit( 1 );
 }
 
+if ( '1' !== getenv( 'SUBTLEFORMS_DISPOSABLE_SITE' ) ) {
+	fwrite( STDERR, "Set SUBTLEFORMS_DISPOSABLE_SITE=1: this worker runs only under the WordPress test suite on a disposable site.\n" );
+	exit( 1 );
+}
+
 list( , $sf_scratch, $sf_go, $sf_action ) = $argv;
 $sf_args = array_slice( $argv, 4 );
 

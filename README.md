@@ -160,7 +160,7 @@ npx @wordpress/env start
 | Command | What it runs |
 | --- | --- |
 | `composer test` | PHP unit tests |
-| `WP_LOAD=/path/to/wp-load.php vendor/bin/phpunit -c phpunit-wp.xml.dist` | PHP tests inside a WordPress install |
+| `SUBTLEFORMS_DISPOSABLE_SITE=1 WP_LOAD=/path/to/wp-load.php vendor/bin/phpunit -c phpunit-wp.xml.dist` | PHP tests inside a WordPress install. They change and delete data, so use a disposable site only (CI uses wp-env) |
 | `npm test` | JavaScript unit tests (Jest) |
 | `npm run lint:js` | ESLint |
 | `npm run test:browser` | Browser tests (Playwright) against a running site |

@@ -4,6 +4,8 @@ namespace SubtleForms\Tests\WP;
 
 use SubtleForms\Activator;
 
+require_once __DIR__ . '/ScratchDatabase.php';
+
 /**
  * Free 2.8.0 follow-ups inside WordPress: the moved payment fields degrade,
  * the proxy settings save and change the visitor IP, the schema upgrade runs
@@ -23,8 +25,6 @@ class IntegrationFollowups280Test extends TestCase {
 	}
 
 	protected function tearDown(): void {
-		// The upgrade test drops a table: always put the schema back.
-		Activator::activate();
 		null === $this->settingsBefore ? delete_option( 'subtleforms_settings' ) : update_option( 'subtleforms_settings', $this->settingsBefore );
 		null === $this->versionBefore ? delete_option( 'subtleforms_db_version' ) : update_option( 'subtleforms_db_version', $this->versionBefore );
 		delete_option( Activator::UPGRADE_LOCK );
@@ -179,28 +179,40 @@ class IntegrationFollowups280Test extends TestCase {
 		$this->assertSame( '10.1.2.3', \SubtleForms\Security\ClientIp::get() );
 	}
 
-	/** A site updated by FTP never ran the activation hook: the first admin page load upgrades it. */
+	/**
+	 * A site updated by FTP never ran the activation hook: the first admin
+	 * page load upgrades it. Runs in a scratch database, so the table it
+	 * drops is never the site's.
+	 */
 	public function test_a_site_updated_by_ftp_gets_its_schema_on_the_first_admin_load() {
-		global $wpdb;
-		$table = $wpdb->prefix . 'subtleforms_form_schemas';
-		$this->assertNotEmpty( $wpdb->get_var( "SHOW TABLES LIKE '{$table}'" ) );
+		$scratch = ScratchDatabase::create( $this );
+		$scratch->enter();
+		try {
+			global $wpdb;
+			$this->assertTrue( Activator::activate(), 'scratch install completes' );
+			$table = $wpdb->prefix . 'subtleforms_form_schemas';
+			$this->assertNotEmpty( $wpdb->get_var( "SHOW TABLES LIKE '{$table}'" ) );
 
-		// Simulate the update: older version stored, one table missing.
-		$wpdb->query( "DROP TABLE {$table}" );
-		update_option( 'subtleforms_db_version', '2.6.0' );
+			// Simulate the update: older version stored, one table missing.
+			$wpdb->query( "DROP TABLE {$table}" );
+			update_option( 'subtleforms_db_version', '2.6.0' );
 
-		// A visitor's request does not touch the schema.
-		set_current_screen( 'front' );
-		Activator::maybe_upgrade(); // What the admin_init hook runs.
-		$this->assertSame( '2.6.0', get_option( 'subtleforms_db_version' ) );
-		$this->assertEmpty( $wpdb->get_var( "SHOW TABLES LIKE '{$table}'" ) );
+			// A visitor's request does not touch the schema.
+			set_current_screen( 'front' );
+			Activator::maybe_upgrade(); // What the admin_init hook runs.
+			$this->assertSame( '2.6.0', get_option( 'subtleforms_db_version' ) );
+			$this->assertEmpty( $wpdb->get_var( "SHOW TABLES LIKE '{$table}'" ) );
 
-		// The first admin page does.
-		set_current_screen( 'dashboard' );
-		Activator::maybe_upgrade(); // What the admin_init hook runs.
-		$this->assertSame( SUBTLEFORMS_VERSION, get_option( 'subtleforms_db_version' ) );
-		$this->assertNotEmpty( $wpdb->get_var( "SHOW TABLES LIKE '{$table}'" ), 'schema table is back' );
-		$this->assertFalse( get_option( Activator::UPGRADE_LOCK ), 'lock released' );
+			// The first admin page does.
+			set_current_screen( 'dashboard' );
+			Activator::maybe_upgrade(); // What the admin_init hook runs.
+			$this->assertSame( SUBTLEFORMS_VERSION, get_option( 'subtleforms_db_version' ) );
+			$this->assertNotEmpty( $wpdb->get_var( "SHOW TABLES LIKE '{$table}'" ), 'schema table is back' );
+			$this->assertFalse( get_option( Activator::UPGRADE_LOCK ), 'lock released' );
+		} finally {
+			$scratch->leave();
+			$scratch->drop();
+		}
 	}
 
 	public function test_the_upgrade_is_hooked_on_admin_init() {
