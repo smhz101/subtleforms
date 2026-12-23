@@ -55,12 +55,12 @@ final class SubmitConcurrency2170Test extends \PHPUnit\Framework\TestCase {
 		add_filter( 'query', $filter );
 	}
 
-	private function form( array $restrictions = array() ): int {
+	private function form( array $restrictions = array(), array $moreFields = array() ): int {
 		$repo   = new FormsRepository();
 		$schema = array(
 			'schema_version' => 1,
 			'metadata'       => array( 'type' => 'regular', 'name' => 'f', 'title' => 'F' ),
-			'fields'         => array( array( 'id' => 'n', 'key' => 'name', 'type' => 'text', 'label' => 'Name' ) ),
+			'fields'         => array_merge( array( array( 'id' => 'n', 'key' => 'name', 'type' => 'text', 'label' => 'Name' ) ), $moreFields ),
 		);
 		if ( $restrictions ) {
 			$schema['metadata']['restrictions'] = $restrictions;
@@ -146,6 +146,16 @@ final class SubmitConcurrency2170Test extends \PHPUnit\Framework\TestCase {
 				$this->assertSame( 'You have reached the maximum number of submissions for this form.', $result['message'] );
 			}
 		}
+	}
+
+	public function test_the_visitor_limit_holds_on_a_form_with_a_captcha_field(): void {
+		update_option( 'subtleforms_settings', array( 'submission_limit_enabled' => true, 'submission_limit' => 1 ) );
+		// A CAPTCHA field without keys is skipped, so the entries go through.
+		$form    = $this->form( array(), array( array( 'id' => 'c', 'key' => 'captcha', 'type' => 'turnstile', 'label' => 'Check' ) ) );
+		$results = $this->scratch->race( array_fill( 0, 5, 'submit' ), array( (string) $form, '203.0.113.10', '-' ) );
+
+		$this->assertSame( 1, $this->entries( $form ), wp_json_encode( $results ) );
+		$this->assertSame( array( 200 => 1, 403 => 4 ), $this->statuses( $results ), wp_json_encode( $results ) );
 	}
 
 	public function test_the_entry_lock_is_free_after_a_stored_a_refused_and_a_failed_entry(): void {

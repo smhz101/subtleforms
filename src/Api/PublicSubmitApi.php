@@ -348,8 +348,8 @@ final class PublicSubmitApi {
 		// CAPTCHA is checked after the schema is loaded, so a field can use its own provider.
 
 		// Check submission limit
-		$settings = get_option( 'subtleforms_settings', array() );
-		if ( empty( $isPreview ) && $this->visitorLimitReached( $formId, $ip, $settings ) ) {
+		$siteSettings = get_option( 'subtleforms_settings', array() );
+		if ( empty( $isPreview ) && $this->visitorLimitReached( $formId, $ip, $siteSettings ) ) {
 			return ApiResponse::forbidden( self::visitorLimitMessage() );
 		}
 
@@ -519,12 +519,12 @@ final class PublicSubmitApi {
 		// lock, so two entries at the same moment cannot both pass the
 		// count above. The lock covers only the count and the insert.
 		$rulesSchema = $activeSchema['schema'] ?? $activeSchema;
-		$limited     = empty( $isPreview ) && ( \SubtleForms\Engine\FormRestrictions::hasEntryLimit( $rulesSchema ) || $this->visitorLimitOn( $settings ) );
+		$limited     = empty( $isPreview ) && ( \SubtleForms\Engine\FormRestrictions::hasEntryLimit( $rulesSchema ) || $this->visitorLimitOn( $siteSettings ) );
 		$entryLock   = $limited ? \SubtleForms\Engine\EntryLock::acquire( $formId ) : null;
 		try {
 			if ( $limited ) {
 				$refused = \SubtleForms\Engine\FormRestrictions::entryLimitReason( $formId, $rulesSchema );
-				if ( null === $refused && $this->visitorLimitReached( $formId, $ip, $settings ) ) {
+				if ( null === $refused && $this->visitorLimitReached( $formId, $ip, $siteSettings ) ) {
 					$refused = self::visitorLimitMessage();
 				}
 				if ( null !== $refused ) {
