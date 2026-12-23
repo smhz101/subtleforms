@@ -4,7 +4,7 @@ Tags: form builder, contact form, conversational form, multi-step form, conditio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.16.3
+Stable tag: 2.17.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -198,6 +198,11 @@ Each entry is sent as JSON only to the URL the administrator enters.
 6. The form preview with appearance presets.
 
 == Changelog ==
+
+= 2.17.0 - 2026-12-28 =
+* Change: The update adds a unique index to the form versions table and a small table for used submit tokens. No saved form or entry is removed.
+* Fix: Every saved version of a form now has its own version number, also when the form is saved twice at the same moment, and the update gives versions that shared a number a new one without removing any saved form or entry.
+* Fix: Entry limits and the per-visitor submission limit now hold when several entries arrive at the same moment, and a form sent twice at the same moment is stored once.
 
 = 2.16.3 - 2026-12-22 =
 * Security: The no-JavaScript submit path no longer keeps sensitive field values.

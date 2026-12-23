@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T17:24:20+00:00\n"
-"Project-Id-Version: SubtleForms 2.16.3\n"
+"POT-Creation-Date: 2026-12-23T20:11:41+00:00\n"
+"Project-Id-Version: SubtleForms 2.17.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/subtleforms\n"
 "X-Domain: subtleforms\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -37,23 +37,23 @@ msgid "https://subtleforms.com/"
 msgstr ""
 
 #. translators: %s: Current PHP version
-#: src/Activator.php:97
+#: src/Activator.php:206
 #, php-format
 msgid "SubtleForms requires PHP 8.1 or higher. Your server is running PHP %s"
 msgstr ""
 
-#: src/Activator.php:100
-#: src/Activator.php:115
+#: src/Activator.php:209
+#: src/Activator.php:224
 msgid "Plugin Activation Error"
 msgstr ""
 
 #. translators: %s: Current WordPress version
-#: src/Activator.php:112
+#: src/Activator.php:221
 #, php-format
 msgid "SubtleForms requires WordPress 6.6 or higher. You are running %s"
 msgstr ""
 
-#: src/Activator.php:287
+#: src/Activator.php:463
 msgid "Database Creation Error"
 msgstr ""
 
@@ -583,20 +583,16 @@ msgid "This form was open for a long time. Please send it again."
 msgstr ""
 
 #: src/Api/PublicSubmitApi.php:343
-#: src/Api/PublicSubmitApi.php:531
+#: src/Api/PublicSubmitApi.php:507
 msgid "Thank you."
 msgstr ""
 
-#: src/Api/PublicSubmitApi.php:375
-msgid "You have reached the maximum number of submissions for this form."
-msgstr ""
-
-#: src/Api/PublicSubmitApi.php:391
+#: src/Api/PublicSubmitApi.php:367
 msgid "This form is temporarily unavailable. Please try again later."
 msgstr ""
 
-#: src/Api/PublicSubmitApi.php:431
-#: src/Api/PublicSubmitApi.php:442
+#: src/Api/PublicSubmitApi.php:407
+#: src/Api/PublicSubmitApi.php:418
 #: src/Support/Captcha/HCaptchaProvider.php:103
 #: src/Support/Captcha/RecaptchaProvider.php:139
 #: src/Support/Captcha/RecaptchaProvider.php:160
@@ -605,30 +601,34 @@ msgstr ""
 msgid "CAPTCHA verification failed."
 msgstr ""
 
-#: src/Api/PublicSubmitApi.php:560
+#: src/Api/PublicSubmitApi.php:562
 msgid "Failed to create submission record"
 msgstr ""
 
-#: src/Api/PublicSubmitApi.php:616
+#: src/Api/PublicSubmitApi.php:613
 msgid "This form could not be processed. Please contact the site owner."
 msgstr ""
 
-#: src/Api/PublicSubmitApi.php:651
-#: src/Api/PublicSubmitApi.php:672
+#: src/Api/PublicSubmitApi.php:648
+#: src/Api/PublicSubmitApi.php:669
 msgid "Form validation failed"
 msgstr ""
 
-#: src/Api/PublicSubmitApi.php:657
+#: src/Api/PublicSubmitApi.php:654
 msgid "Your submission could not be completed. Please try again later."
 msgstr ""
 
-#: src/Api/PublicSubmitApi.php:662
+#: src/Api/PublicSubmitApi.php:659
 #: resources/admin/ui/feedback/normalizeError.js:73
 msgid "An unexpected error occurred"
 msgstr ""
 
-#: src/Api/PublicSubmitApi.php:713
+#: src/Api/PublicSubmitApi.php:710
 msgid "Failed to save submission data"
+msgstr ""
+
+#: src/Api/PublicSubmitApi.php:1319
+msgid "You have reached the maximum number of submissions for this form."
 msgstr ""
 
 #: src/Api/ReportsApi.php:118
@@ -1233,7 +1233,7 @@ msgstr ""
 msgid "This form is closed and no longer accepts entries."
 msgstr ""
 
-#: src/Engine/FormRestrictions.php:81
+#: src/Engine/FormRestrictions.php:102
 #: resources/admin/components/builder/FormBehaviorPanels.jsx:227
 msgid "This form has reached its maximum number of entries."
 msgstr ""
@@ -1242,7 +1242,7 @@ msgstr ""
 msgid "Sent without checking its conditions: SubtleForms Pro, which checks them, is not active."
 msgstr ""
 
-#: src/Engine/SpamProtection.php:460
+#: src/Engine/SpamProtection.php:470
 #: resources/frontend/components/FormRenderer.jsx:1382
 msgid "Leave this field empty"
 msgstr ""
