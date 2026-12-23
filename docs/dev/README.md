@@ -8,8 +8,8 @@
 - `MERGING.md`: what a pull request needs before it is merged.
 - `changes/`: changelog fragments, one new file per pull request (`changes/README.md`). `RELEASING.md`: the release pull request, in order. `ledger-updates/`: one CSV of replacement ledger rows per pull request, merged into `bug-ledger.csv` at release.
 
-Flow: release branch `release/<version>` from main. Each package on `pkg/<ID>` from the release branch, pull request back into it. The release branch gets the full suites (PHPUnit unit and WP, Jest, Playwright with axe, Plugin Check) on a clean site, then it is merged to main, tagged, and the zips are built.
+Flow: ordinary fix and feature work branches `fix/<slug>` or `feat/<slug>` from main, with the pull request into main (see `RULES.md`). Package work (a file in `packages/`) goes on `pkg/<ID>` from the release branch named in the package file, with the pull request back into it. `release/<version>` is branched from main after every pull request for that version is merged. The release branch gets the full suites (PHPUnit unit and WP, Jest, Playwright with axe, Plugin Check) on a clean site, then it is merged to main, tagged, and the zips are built.
 
-Before starting a package, read its rows in `bug-ledger.csv`. Do not redo a bug marked `fixed`; check `fixed_in` first. A bug marked `fixed-no-test` has its fix in place: do not rewrite it, add only the missing regression test and set the status to `fixed`. `partly` and `open` rows are real work; the `note` says what is missing. When a bug is fixed, update its row in the same pull request.
+The ledger applies to package work only. Before starting a package, read its rows in `bug-ledger.csv`. Do not redo a bug marked `fixed`; check `fixed_in` first. A bug marked `fixed-no-test` has its fix in place: do not rewrite it, add only the missing regression test and set the status to `fixed`. `partly` and `open` rows are real work; the `note` says what is missing. When a bug is fixed, update its row in the same pull request.
 
 This folder is for development only and is excluded from the plugin zip and from SVN.
