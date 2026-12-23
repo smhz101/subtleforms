@@ -36,7 +36,12 @@ final class ScratchDatabase {
 		$created  = $wpdb->query( "CREATE DATABASE `{$self->name}`" );
 		$wpdb->suppress_errors( $suppress );
 		if ( false === $created ) {
-			$test->markTestSkipped( 'The database user cannot create a scratch database: ' . $wpdb->last_error );
+			$why = 'The database user cannot create a scratch database: ' . $wpdb->last_error;
+			// CI sets SUBTLEFORMS_REQUIRE_SCRATCH_DB, so these tests cannot pass there by being skipped.
+			if ( getenv( 'SUBTLEFORMS_REQUIRE_SCRATCH_DB' ) ) {
+				$test->fail( $why );
+			}
+			$test->markTestSkipped( $why );
 		}
 		$wpdb->query( "CREATE TABLE `{$self->name}`.`{$wpdb->options}` LIKE `" . DB_NAME . "`.`{$wpdb->options}`" );
 
@@ -88,6 +93,18 @@ final class ScratchDatabase {
 	 * @return array<int, mixed> Decoded JSON results, in the order given.
 	 */
 	public function race( array $actions, array $args = array() ): array {
+		return $this->finish( $this->start( $actions, $args ) );
+	}
+
+	/**
+	 * Start workers and let them go once all have loaded WordPress; does not
+	 * wait for them to finish.
+	 *
+	 * @param string[] $actions Worker actions.
+	 * @param string[] $args    Extra arguments for every worker.
+	 * @return array{go:string, running:array} Handle for finish() and running().
+	 */
+	public function start( array $actions, array $args = array() ): array {
 		$go      = tempnam( sys_get_temp_dir(), 'sfgo' );
 		unlink( $go );
 		$worker  = __DIR__ . '/fixtures/scratch-worker.php';
@@ -106,9 +123,31 @@ final class ScratchDatabase {
 			}
 		}
 		touch( $go );
+		return array(
+			'go'      => $go,
+			'running' => $running,
+		);
+	}
 
+	/** Whether any worker of a start() handle is still running. */
+	public function running( array $handle ): bool {
+		foreach ( $handle['running'] as $run ) {
+			if ( proc_get_status( $run[0] )['running'] ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Wait for the workers of a start() handle.
+	 *
+	 * @return array<int, mixed> Decoded JSON results, in the order given.
+	 */
+	public function finish( array $handle ): array {
+		$go      = $handle['go'];
 		$results = array();
-		foreach ( $running as $i => $run ) {
+		foreach ( $handle['running'] as $i => $run ) {
 			$out           = stream_get_contents( $run[1][1] );
 			$err           = stream_get_contents( $run[1][2] );
 			proc_close( $run[0] );

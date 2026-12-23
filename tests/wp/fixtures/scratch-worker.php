@@ -62,6 +62,20 @@ try {
 			);
 			$sf_result = array( 'version' => $version );
 			break;
+		case 'publish':
+			// Save and publish, as the builder's publish does.
+			$repo    = new \SubtleForms\Repositories\FormsRepository();
+			$version = $repo->saveSchemaVersion(
+				(int) $sf_args[0],
+				array(
+					'schema_version' => 1,
+					'metadata'       => array( 'name' => 'f', 'title' => 'Published', 'type' => 'regular' ),
+					'fields'         => array(),
+				),
+				true
+			);
+			$sf_result = array( 'version' => $version );
+			break;
 		default:
 			$sf_result = array( 'error' => 'unknown action' );
 	}

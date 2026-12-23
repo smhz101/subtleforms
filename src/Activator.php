@@ -40,6 +40,13 @@ final class Activator {
 			return false;
 		}
 
+		// After a failed attempt the automatic upgrade waits before it tries
+		// again, so a host that refuses a step is not asked on every admin
+		// request. A newer version, or activating the plugin, tries at once.
+		if ( self::waiting_to_retry( $current ) ) {
+			return false;
+		}
+
 		if ( ! self::acquire_upgrade_lock() ) {
 			return false;
 		}
@@ -68,6 +75,35 @@ final class Activator {
 	 * How long a lock is honoured before another request may take it over.
 	 */
 	const UPGRADE_LOCK_SECONDS = 300;
+
+	/**
+	 * Option that holds the wait after a failed upgrade:
+	 * array{version: string, until: int}.
+	 */
+	const UPGRADE_RETRY = 'subtleforms_upgrade_retry';
+
+	/**
+	 * How long the automatic upgrade waits after a failed attempt.
+	 */
+	const UPGRADE_RETRY_SECONDS = 3600;
+
+	/**
+	 * Whether a failed upgrade to this version is still waiting.
+	 */
+	private static function waiting_to_retry( string $version ): bool {
+		$wait = get_option( self::UPGRADE_RETRY );
+		return is_array( $wait )
+			&& ( $wait['version'] ?? null ) === $version
+			&& (int) ( $wait['until'] ?? 0 ) > time();
+	}
+
+	/**
+	 * Whether the last create_tables() left the schemas table to the request
+	 * that holds the upgrade lock.
+	 *
+	 * @var bool
+	 */
+	private static $deferred_to_lock_holder = false;
 
 	/**
 	 * Value of the upgrade lock this request holds, or null.
@@ -205,13 +241,27 @@ final class Activator {
 			}
 		}
 
+		$version = self::$target_version ?? SUBTLEFORMS_VERSION;
 		if ( $complete ) {
-			update_option( 'subtleforms_db_version', self::$target_version ?? SUBTLEFORMS_VERSION );
-		} elseif ( $fresh_install ) {
-			// Installed, tables not complete: "0" is not a fresh install any
-			// more, and it differs from every release, so the next admin page
-			// load finishes the job.
-			update_option( 'subtleforms_db_version', '0' );
+			update_option( 'subtleforms_db_version', $version );
+			delete_option( self::UPGRADE_RETRY );
+		} elseif ( ! self::$deferred_to_lock_holder ) {
+			// A real failure. (Leaving the table to the request that holds the
+			// lock is not one: that request finishes the job.)
+			if ( $fresh_install ) {
+				// Installed, tables not complete: "0" is not a fresh install any
+				// more, and it differs from every release, so a later admin page
+				// load finishes the job.
+				update_option( 'subtleforms_db_version', '0' );
+			}
+			update_option(
+				self::UPGRADE_RETRY,
+				array(
+					'version' => $version,
+					'until'   => time() + self::UPGRADE_RETRY_SECONDS,
+				),
+				false
+			);
 		}
 
 		// Migrate data if needed
@@ -338,10 +388,12 @@ final class Activator {
 		// renumbered, index added and confirmed), and only by the request
 		// that holds the upgrade lock. Otherwise dbDelta leaves it alone.
 		$version_index = new \SubtleForms\Support\SchemaVersionIndex( $schemas_table, $forms_table );
-		$schemas_ready = true;
+		$schemas_ready                 = true;
+		self::$deferred_to_lock_holder = false;
 		if ( $version_index->tableExists() ) {
 			$schemas_ready = $version_index->hasIndex() || ( $holds_lock && $version_index->prepare() );
 			if ( ! $schemas_ready && ! $holds_lock ) {
+				self::$deferred_to_lock_holder = true;
 				Logger::info( 'SubtleForms: another request holds the upgrade lock; the form schemas table is upgraded on the next admin page load.' );
 			}
 		}

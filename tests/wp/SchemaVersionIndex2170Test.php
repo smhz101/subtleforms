@@ -294,10 +294,130 @@ final class SchemaVersionIndex2170Test extends \PHPUnit\Framework\TestCase {
 
 		remove_all_filters( 'query' );
 		$this->filters = array();
+		// The next automatic attempt waits an hour.
+		$this->assertFalse( Activator::maybe_upgrade( '2.17.0' ), 'waits after a failed attempt' );
+		$this->assertSame( '2.16.3', get_option( 'subtleforms_db_version' ) );
+		$wait          = get_option( Activator::UPGRADE_RETRY );
+		$wait['until'] = time() - 1;
+		update_option( Activator::UPGRADE_RETRY, $wait, false );
+
 		$this->assertTrue( Activator::maybe_upgrade( '2.17.0' ) );
+		$this->assertFalse( get_option( Activator::UPGRADE_RETRY ), 'wait cleared after success' );
 		$this->assertSame( '2.17.0', get_option( 'subtleforms_db_version' ) );
 		$this->assertTrue( ( new SchemaVersionIndex() )->hasIndex() );
 		$this->assertSame( 'One', $this->served( $form ) );
+	}
+
+	private function schemaData( int $rowId ): string {
+		global $wpdb;
+		return (string) $wpdb->get_var( $wpdb->prepare( "SELECT schema_data FROM {$this->schemas()} WHERE id = %d", $rowId ) );
+	}
+
+	/** Point a form's config and draft at a row, as setActiveSchemaVersion() does. */
+	private function builderShows( int $formId, int $rowId ): void {
+		global $wpdb;
+		$data = $this->schemaData( $rowId );
+		$wpdb->update( $this->forms(), array( 'config' => $data, 'draft_schema' => $data ), array( 'id' => $formId ) );
+	}
+
+	private function formRow( int $formId ): array {
+		global $wpdb;
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$this->forms()} WHERE id = %d", $formId ), ARRAY_A );
+	}
+
+	/** The live form, forms.config and forms.active_version agree. */
+	private function assertLiveFormAgrees( int $formId, string $title ): void {
+		$form   = $this->formRow( $formId );
+		$active = $this->activeRows( $formId );
+		$this->assertCount( 1, $active, 'one active row' );
+		$this->assertSame( $title, $this->served( $formId ), 'live form' );
+		$this->assertSame( $title, json_decode( $form['config'], true )['metadata']['title'] ?? null, 'forms.config' );
+		$this->assertSame( $this->schemaData( $active[0] ), $form['config'] );
+		$this->assertSame( $this->versionOf( $active[0] ), (int) $form['active_version'] );
+	}
+
+	public function test_tied_active_rows_keep_serving_the_copy_the_builder_shows(): void {
+		$this->dropIndex();
+
+		// The builder's copy is the first row of the tie, not the later save.
+		$f  = $this->addForm( 'published', 2 );
+		$this->addRow( $f, 1, false, 'F1' );
+		$f2 = $this->addRow( $f, 2, true, 'Builder' );
+		$f3 = $this->addRow( $f, 2, true, 'Other' );
+		$this->builderShows( $f, $f2 );
+
+		// The builder's copy is the later save.
+		$g  = $this->addForm( 'published', 1 );
+		$g1 = $this->addRow( $g, 1, true, 'Other' );
+		$g2 = $this->addRow( $g, 1, true, 'Builder' );
+		$this->builderShows( $g, $g2 );
+
+		// Neither copy matches forms.config: the later save.
+		$h  = $this->addForm( 'published', 1 );
+		$this->addRow( $h, 1, true, 'Earlier' );
+		$h2 = $this->addRow( $h, 1, true, 'Later' );
+
+		// Both copies match forms.config: the later save.
+		$k  = $this->addForm( 'published', 1 );
+		$this->addRow( $k, 1, true, 'Same' );
+		$k2 = $this->addRow( $k, 1, true, 'Same' );
+		$this->builderShows( $k, $k2 );
+
+		update_option( 'subtleforms_db_version', '2.16.3' );
+		$this->assertTrue( Activator::maybe_upgrade( '2.17.0' ) );
+		$this->assertTrue( ( new SchemaVersionIndex() )->hasIndex() );
+
+		$this->assertSame( array( $f2 ), $this->activeRows( $f ) );
+		$this->assertSame( array( 2, 3 ), array( $this->versionOf( $f2 ), $this->versionOf( $f3 ) ) );
+		$this->assertLiveFormAgrees( $f, 'Builder' );
+
+		$this->assertSame( array( $g2 ), $this->activeRows( $g ) );
+		$this->assertSame( array( 1, 2 ), array( $this->versionOf( $g1 ), $this->versionOf( $g2 ) ) );
+		$this->assertLiveFormAgrees( $g, 'Builder' );
+
+		$this->assertSame( array( $h2 ), $this->activeRows( $h ) );
+		$this->assertSame( 'Later', $this->served( $h ) );
+
+		$this->assertSame( array( $k2 ), $this->activeRows( $k ) );
+		$this->assertLiveFormAgrees( $k, 'Same' );
+	}
+
+	public function test_a_publish_during_the_upgrade_waits_and_stays_published(): void {
+		$this->dropIndex();
+		$form = $this->addForm( 'published', 2 );
+		$this->addRow( $form, 1, false, 'One' );
+		$live = $this->addRow( $form, 2, true, 'Live' );
+		$this->addRow( $form, 2, true, 'Copy' );
+		$this->builderShows( $form, $live );
+
+		// While the upgrade holds this form's rows, a publish of the form starts
+		// in another process.
+		$schemas   = $this->schemas();
+		$scratch   = $this->scratch;
+		$publish   = null;
+		$waited    = null;
+		$this->addFilter(
+			static function ( $sql ) use ( $schemas, $scratch, $form, &$publish, &$waited ) {
+				if ( null === $publish && 0 === strpos( $sql, "UPDATE {$schemas} SET version" ) ) {
+					$publish = $scratch->start( array( 'publish' ), array( (string) $form ) );
+					usleep( 1500000 );
+					$waited = $scratch->running( $publish );
+				}
+				return $sql;
+			}
+		);
+
+		update_option( 'subtleforms_db_version', '2.16.3' );
+		$this->assertTrue( Activator::maybe_upgrade( '2.17.0' ) );
+		$this->assertNotNull( $publish, 'the publish ran during the upgrade' );
+		$result = $scratch->finish( $publish )[0];
+
+		$this->assertTrue( $waited, 'the publish waited for the upgrade' );
+		$this->assertArrayNotHasKey( 'error', (array) $result, wp_json_encode( $result ) );
+		$this->assertSame( 4, $result['version'], 'the publish took the next free number' );
+		$this->assertTrue( ( new SchemaVersionIndex() )->hasIndex() );
+		$this->assertSame( array(), ( new SchemaVersionIndex() )->duplicateGroups() );
+		$this->assertLiveFormAgrees( $form, 'Published' );
 	}
 
 	/**

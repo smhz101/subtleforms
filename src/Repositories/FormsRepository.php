@@ -515,9 +515,12 @@ final class FormsRepository {
 		// unique (form_id, version) index (2.17.0) refuses the second insert,
 		// and that save reads the highest version again and takes the next one.
 		for ( $attempt = 1; ; $attempt++ ) {
-			// Determine next version
+			// Determine next version. A locking read waits while the upgrade
+			// renumbers this form's rows and then sees the new numbers; on its
+			// own (autocommit) the lock ends with the statement.
+			$forUpdate = ( defined( 'DB_ENGINE' ) && 'sqlite' === DB_ENGINE ) ? '' : ' FOR UPDATE';
 			// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Table name is safe. Direct query needed for versioning.
-			$max = (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(version) FROM {$this->schemas_table} WHERE form_id = %d", $formId ) );
+			$max = (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(version) FROM {$this->schemas_table} WHERE form_id = %d{$forUpdate}", $formId ) );
 
 			if ( $wpdb->last_error ) {
 				$error = sprintf(
@@ -598,12 +601,14 @@ final class FormsRepository {
 	 * @param \wpdb $wpdb Database object.
 	 */
 	private static function isDuplicateVersion( $wpdb ): bool {
-		$dbh = $wpdb->dbh ?? null;
-		if ( $dbh instanceof \mysqli && 1062 === mysqli_errno( $dbh ) ) {
-			return false !== stripos( (string) $wpdb->last_error, \SubtleForms\Support\SchemaVersionIndex::INDEX );
+		$error = (string) $wpdb->last_error;
+		$index = \SubtleForms\Support\SchemaVersionIndex::INDEX;
+		// MySQL and MariaDB (error 1062): "Duplicate entry '3-7' for key '[table.]form_version'".
+		if ( 1 === preg_match( '/^Duplicate entry .+ for key \S*' . $index . '/i', $error ) ) {
+			return true;
 		}
-		// Database drop-ins without a mysqli handle: match MySQL's message.
-		return 1 === preg_match( '/^Duplicate entry .+ for key .*' . \SubtleForms\Support\SchemaVersionIndex::INDEX . '/i', (string) $wpdb->last_error );
+		// The SQLite integration: "UNIQUE constraint failed: <table>.form_id, <table>.version".
+		return 1 === preg_match( '/UNIQUE constraint failed: \S*\.form_id, \S*\.version/i', $error );
 	}
 
 	/**
