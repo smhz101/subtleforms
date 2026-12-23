@@ -14,6 +14,9 @@ class SubmitLimitsSite2170Test extends TestCase {
 	private $settingsBefore;
 	private $userIds = array();
 
+	/** @var int Makes each test token different, within the token's lifetime. */
+	private static $sendSeq = 0;
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->settingsBefore = get_option( 'subtleforms_settings', null );
@@ -39,7 +42,7 @@ class SubmitLimitsSite2170Test extends TestCase {
 						'form_id' => $formId,
 						'data'    => array(
 							'name'             => 'Ada',
-							'form_rendered_at' => \SubtleForms\Engine\SpamProtection::issue_token( $formId, time() - 60 - wp_rand( 1, 100000 ) ),
+							'form_rendered_at' => \SubtleForms\Engine\SpamProtection::issue_token( $formId, time() - 60 - ( ++self::$sendSeq ) ),
 						),
 					),
 					$extra
