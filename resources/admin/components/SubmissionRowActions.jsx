@@ -29,7 +29,8 @@ export function SubmissionStar({ submission, onMark }) {
 
 /**
  * The "More actions" menu of a submission row: view, flag, trash (restore and
- * delete permanently in the Trash). The star has its own button.
+ * delete permanently in the Trash). The star has its own button beside the
+ * sender; with that column hidden the menu offers it.
  *
  * @param {Object} props
  * @param {Object} props.submission The entry row.
@@ -39,12 +40,14 @@ export function SubmissionStar({ submission, onMark }) {
  * @param {Function} props.onRestore Restore from the Trash (id).
  * @param {Function} props.onTrash Move to the Trash (id).
  * @param {Function} props.onDelete Ask to delete permanently (id).
+ * @param {boolean} [props.showStar] Offer the star in the menu.
  * @param {boolean} [props.deleteBusy] Waiting for delete notices: the menu button is busy.
  */
-export default function SubmissionRowActions({ submission, hardDelete, onView, onMark, onRestore, onTrash, onDelete, deleteBusy = false }) {
+export default function SubmissionRowActions({ submission, hardDelete, onView, onMark, onRestore, onTrash, onDelete, showStar = false, deleteBusy = false }) {
   const { id, status } = submission;
   const inTrash = status === 'trash';
   const isFlagged = status === 'flagged';
+  const isStarred = parseInt(submission.starred, 10) === 1;
   const remove = {
     key: 'delete',
     label: __('Delete permanently', 'subtleforms'),
@@ -63,6 +66,12 @@ export default function SubmissionRowActions({ submission, hardDelete, onView, o
       busy={deleteBusy}
       items={[
         { key: 'view', label: __('View', 'subtleforms'), icon: <Icon.Eye size={16} />, onClick: () => onView(submission) },
+        showStar && {
+          key: 'star',
+          label: isStarred ? __('Remove star', 'subtleforms') : __('Star', 'subtleforms'),
+          icon: <Icon.Star size={16} />,
+          onClick: () => onMark(id, isStarred ? 'unstar' : 'star'),
+        },
         {
           key: 'flag',
           label: isFlagged ? __('Remove flag', 'subtleforms') : __('Flag', 'subtleforms'),

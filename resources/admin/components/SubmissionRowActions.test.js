@@ -160,6 +160,21 @@ describe('SubmissionRowActions menu', () => {
     expect(labels()).toEqual(['View', 'Flag', 'Move to Trash']);
   });
 
+  test('with showStar the menu can star and unstar the entry', async () => {
+    const p = props({}, { showStar: true });
+    await mount(p);
+    await open();
+    expect(labels()).toEqual(['View', 'Star', 'Flag', 'Move to Trash']);
+    await pick('Star');
+    expect(p.onMark).toHaveBeenCalledWith(7, 'star');
+
+    const q = props({ starred: 1 }, { showStar: true });
+    await mount(q);
+    await open();
+    await pick('Remove star');
+    expect(q.onMark).toHaveBeenCalledWith(7, 'unstar');
+  });
+
   test('a flagged entry offers Remove flag', async () => {
     await mount(props({ status: 'flagged' }));
     await open();

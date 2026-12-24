@@ -742,7 +742,7 @@ const SubmissionsTable = forwardRef(
     const renderStatus = (status) => <StatusBadge tone={submissionTone(status)}>{submissionStatus(status).label}</StatusBadge>;
 
     // The row's other actions: view, flag, trash.
-    const renderActions = (submission) => (
+    const renderActions = (submission, showStar = false) => (
       <SubmissionRowActions
         submission={submission}
         hardDelete={hardDelete}
@@ -751,6 +751,7 @@ const SubmissionsTable = forwardRef(
         onRestore={(id) => restoreEntries([id])}
         onTrash={(id) => trashEntries([id])}
         onDelete={(id) => withNotices(id, { type: 'entries', ids: [id] }, () => setDeleteModal(id))}
+        showStar={showStar}
         deleteBusy={noticesBusy === submission.id}
       />
     );
@@ -869,7 +870,7 @@ const SubmissionsTable = forwardRef(
       {
         key: 'actions',
         title: null,
-        render: (_, submission) => renderActions(submission),
+        render: (_, submission) => renderActions(submission, !isVisible('id')),
       },
     ];
 

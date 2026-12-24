@@ -72,6 +72,27 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
+describe('the star without the Submitter column', () => {
+  const menuLabels = async () => {
+    await act(async () => { host.querySelector('button[aria-label="More actions for entry #1"]').click(); });
+    return [...document.querySelectorAll('[role="menuitem"]')].map((i) => i.textContent);
+  };
+
+  test('hidden Submitter: the row menu offers the star', async () => {
+    render({ visibleColumns: ['number', 'form_title', 'status', 'created_at'] });
+    await flush();
+    expect(host.querySelector('.sf-submissions-table__star-btn')).toBeNull();
+    expect(await menuLabels()).toContain('Star');
+  });
+
+  test('visible Submitter: the star is beside the sender, not in the menu', async () => {
+    render({ visibleColumns: ['id', 'number', 'status', 'created_at'] });
+    await flush();
+    expect(host.querySelector('.sf-submissions-table__star-btn')).toBeTruthy();
+    expect(await menuLabels()).not.toContain('Star');
+  });
+});
+
 describe('ID column sort', () => {
   test('the list starts newest first', async () => {
     render({});
