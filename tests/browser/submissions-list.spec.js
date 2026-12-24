@@ -391,7 +391,8 @@ test('each icon button shows its own tooltip', async ({ page }) => {
   const starBox = await star.boundingBox();
   expect(Math.abs(tipBox.x + tipBox.width / 2 - (starBox.x + starBox.width / 2))).toBeLessThan(starBox.width);
   await menu.click();
-  const items = page.getByRole('menuitem');
+  // The WordPress toolbar has menu items too: look inside the open menu.
+  const items = page.locator('.components-popover').getByRole('menuitem');
   await expect(items.first()).toHaveText('View');
   expect(await items.count()).toBeGreaterThanOrEqual(3);
   await expect(items.filter({ hasText: /^(Flag|Remove flag)$/ })).toHaveCount(1);
