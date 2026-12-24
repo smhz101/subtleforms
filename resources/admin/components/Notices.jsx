@@ -55,7 +55,10 @@ export default function Notices() {
               position: 'fixed',
               bottom: '24px',
               left: `${snackbarLeft}px`,
+              maxWidth: `calc(100vw - ${snackbarLeft + 20}px)`,
               zIndex: 100000,
+              // Only the messages take clicks, not the space around them.
+              pointerEvents: 'none',
             }}>
             <SnackbarList
               className='subtleforms-snackbars'

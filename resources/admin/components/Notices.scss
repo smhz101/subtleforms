@@ -12,6 +12,15 @@
 	margin-bottom: 1rem;
 }
 
+// The fixed wrapper places the list. Core positions the list itself, which
+// left the wrapper without a size and the messages below the window. Two
+// classes, so the order of the stylesheets does not matter.
+.subtleforms-snackbars.components-snackbar-list {
+	position: static;
+	width: auto;
+	min-width: 280px;
+}
+
 // Snackbars are toasts with the core notice look: square corners, a 4px
 // left border in the status colour and core's dark admin surface. They stay
 // compact and do not overflow the viewport.

@@ -15,7 +15,8 @@ import { dispatch } from '@wordpress/data';
 import { useNavigate } from 'react-router-dom';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import AdminShell from '../components/AdminShell';
-import { apiClient } from '../data';
+import { apiClient, useSettings } from '../data';
+import { deletesPermanently } from '../utils/deleteBehavior';
 import Icon from '../ui/Icon';
 import { isSafeHref } from '../components/integrations/ConnectionSteps';
 import EmailActionDetails from '../components/EmailActionDetails';
@@ -547,9 +548,12 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
   };
 
   const [confirmDelete, setConfirmDelete] = useState(false);
-  // In the Trash the entry is deleted for good; otherwise it moves to the
-  // Trash, where it can be restored (2.3.1).
+  // In the Trash, or with the delete behaviour set to Hard, the entry is
+  // deleted for good; otherwise it moves to the Trash, where it can be
+  // restored (2.3.1).
   const isTrashed = submission?.status === 'trash';
+  const { data: siteSettings } = useSettings();
+  const permanent = deletesPermanently(siteSettings?.delete_behavior, isTrashed);
   const handleDelete = async () => {
     setConfirmDelete(false);
     setUpdating(true);
@@ -558,7 +562,7 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
       onEntryChanged?.();
       onEntryUpdated?.(
         submission,
-        isTrashed ? null : { ...submission, status: 'trash', trashed_from: submission.status }
+        permanent ? null : { ...submission, status: 'trash', trashed_from: submission.status }
       );
       onBack();
     } catch (err) {
@@ -845,8 +849,8 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
           onClick: handleNotSpam,
         },
       ].filter( Boolean ) }
-      onDelete={ () => ( isTrashed ? setConfirmDelete( true ) : handleDelete() ) }
-      deleteLabel={ isTrashed ? __( 'Delete permanently', 'subtleforms' ) : __( 'Move to Trash', 'subtleforms' ) }
+      onDelete={ () => ( permanent ? setConfirmDelete( true ) : handleDelete() ) }
+      deleteLabel={ permanent ? __( 'Delete permanently', 'subtleforms' ) : __( 'Move to Trash', 'subtleforms' ) }
       deleteDisabled={ updating }>
       {/* Buttons from add-ons (submission.actions slot). */}
       <ExtensionSlot name='submission.actions' submission={ submission } />
