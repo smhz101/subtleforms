@@ -11,14 +11,25 @@ let client;
 let form;
 let originalBehavior;
 
+/** Save the delete behaviour; wait when the settings route asks to slow down. */
+async function setBehavior(value) {
+  let saved;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    saved = await client.call('PUT', '/settings', { delete_behavior: value });
+    if (saved.status !== 429) break;
+    const seconds = Number(saved.body?.error?.meta?.retry_after) || 30;
+    await new Promise((resolve) => setTimeout(resolve, (seconds + 1) * 1000));
+  }
+  expect(saved.status, JSON.stringify(saved.body)).toBeLessThan(300);
+}
+
 test.beforeAll(async ({ playwright }) => {
   client = await adminApi();
   const current = await client.call('GET', '/settings');
   // The raw answer is { data: { success, data: settings } }.
   originalBehavior = current.body.data.data.delete_behavior;
   expect(['soft', 'hard']).toContain(originalBehavior);
-  const soft = await client.call('PUT', '/settings', { delete_behavior: 'soft' });
-  expect(soft.status, JSON.stringify(soft.body)).toBeLessThan(300);
+  await setBehavior('soft');
 
   form = await publishForm(client, { title: `Snackbar undo ${Date.now()}`, fields: [{ id: 'n', key: 'name', type: 'text', label: 'Name' }] });
   const anon = await playwright.request.newContext({ baseURL: BASE });
@@ -29,21 +40,25 @@ test.beforeAll(async ({ playwright }) => {
 });
 
 test.afterAll(async () => {
-  await client.call('PUT', '/settings', { delete_behavior: originalBehavior });
-  await cleanup(client, form);
+  if (originalBehavior) await setBehavior(originalBehavior);
+  if (form) await cleanup(client, form);
 });
 
 const listUrl = () => `/wp-admin/admin.php?page=subtleforms-submissions&form_id=${form.id}`;
 const rows = (page) => page.locator('.sf-data-table__table tbody tr, .sf-data-table__compact-list > li');
 
-function inside(box, viewport) {
-  expect(box).not.toBeNull();
-  expect(box.x).toBeGreaterThanOrEqual(0);
-  expect(box.y).toBeGreaterThanOrEqual(0);
-  expect(box.width).toBeGreaterThan(0);
-  expect(box.height).toBeGreaterThan(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
-  expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+/** The whole element is in the window, once the slide-in has finished. */
+async function expectInside(locator, viewport) {
+  await expect(async () => {
+    const box = await locator.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box.width).toBeGreaterThan(0);
+    expect(box.height).toBeGreaterThan(0);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+  }).toPass({ timeout: 3000 });
 }
 
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
@@ -58,9 +73,9 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await expect(snackbar).toBeVisible();
     await expect(rows(page)).toHaveCount(0);
 
-    inside(await snackbar.boundingBox(), viewport);
+    await expectInside(snackbar, viewport);
     const undo = snackbar.getByRole('button', { name: 'Undo' });
-    inside(await undo.boundingBox(), viewport);
+    await expectInside(undo, viewport);
 
     // A real click: no force, so anything over the button would fail it.
     await undo.click();
@@ -70,8 +85,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
 }
 
 test('Hard delete behaviour asks first and Cancel keeps the entry', async ({ page }) => {
-  const saved = await client.call('PUT', '/settings', { delete_behavior: 'hard' });
-  expect(saved.status, JSON.stringify(saved.body)).toBeLessThan(300);
+  await setBehavior('hard');
   try {
     await page.setViewportSize({ width: 1440, height: 900 });
     await loginPage(page);
@@ -110,7 +124,7 @@ test('Hard delete behaviour asks first and Cancel keeps the entry', async ({ pag
     await expect(rows(page)).toHaveCount(1);
     expect(await entries(client, form.id)).toHaveLength(1);
   } finally {
-    await client.call('PUT', '/settings', { delete_behavior: 'soft' });
+    await setBehavior('soft');
   }
 });
 
@@ -126,12 +140,11 @@ test.describe('Forms list delete behaviour (#343)', () => {
   }
 
   async function withBehavior(behavior, run) {
-    const saved = await client.call('PUT', '/settings', { delete_behavior: behavior });
-    expect(saved.status, JSON.stringify(saved.body)).toBeLessThan(300);
+    await setBehavior(behavior);
     try {
       await run();
     } finally {
-      await client.call('PUT', '/settings', { delete_behavior: originalBehavior });
+      await setBehavior(originalBehavior);
     }
   }
 
@@ -150,7 +163,7 @@ test.describe('Forms list delete behaviour (#343)', () => {
         await dialog.getByRole('button', { name: 'Move to Trash' }).click();
         await expect(page.locator('tr', { hasText: title })).toHaveCount(0);
         await expect.poll(async () => {
-          const body = (await client.call('GET', '/forms?per_page=100')).body.data;
+          const body = (await client.call('GET', '/forms?status=trash&per_page=100')).body.data;
           const list = Array.isArray(body) ? body : body.items || [];
           return list.find((f) => Number(f.id) === Number(made.id))?.status;
         }).toBe('trash');
