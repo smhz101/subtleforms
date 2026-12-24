@@ -5,13 +5,14 @@ import { __ } from '@wordpress/i18n';
 import AdminShell from '../components/AdminShell';
 import TabBar from '../components/TabBar';
 import { extColumns, isExtKey, withExtVisible, readHiddenExt, saveHiddenExt } from '../utils/submissionExtColumns';
+import { readVisibleColumns, saveVisibleColumns } from '../utils/submissionColumns';
 import SubmissionsTable, { ALL_COLUMNS, DEFAULT_VISIBLE, COLUMN_LABELS } from '../components/SubmissionsTable';
 import useRealTimeUpdates from '../hooks/useRealTimeUpdates';
 import { Icon } from '../ui';
-import { SplitPanel, FilterSelect, SearchInput, IconButton } from '../ui/kit';
+import { SplitPanel, SearchInput, IconButton, ListToolbar, FilterBar, ActiveFilters } from '../ui/kit';
 import { apiPost } from '../utils/api';
 import { useFormTitles, useSettings } from '../data';
-import SubmissionsFormFilter from '../components/SubmissionsFormFilter';
+import { formFilterOptions } from '../utils/formFilterOptions';
 import { deletesPermanently } from '../utils/deleteBehavior';
 import { tabsFor } from '../utils/tabCounts';
 import { isOn } from '../utils/isOn';
@@ -57,14 +58,7 @@ export default function SubmissionsPage({ formId }) {
   const submissionsTableRef = useRef(null);
 
   // Column visibility, persisted to localStorage (domain-scoped, survives logout)
-  const [visibleColumns, setVisibleColumns] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sf_visible_cols');
-      return saved ? JSON.parse(saved) : DEFAULT_VISIBLE;
-    } catch {
-      return DEFAULT_VISIBLE;
-    }
-  });
+  const [visibleColumns, setVisibleColumns] = useState(() => readVisibleColumns(DEFAULT_VISIBLE));
   const [hiddenExt, setHiddenExt] = useState(readHiddenExt);
   const [showColPicker, setShowColPicker] = useState(false);
   const colPickerRef = useRef(null);
@@ -138,9 +132,7 @@ export default function SubmissionsPage({ formId }) {
     }
     setVisibleColumns((prev) => {
       const next = prev.includes(key) ? prev.filter((c) => c !== key) : [...prev, key];
-      try {
-        localStorage.setItem('sf_visible_cols', JSON.stringify(next));
-      } catch { /* no-op */ }
+      saveVisibleColumns(next);
       return next;
     });
   };
@@ -401,7 +393,9 @@ export default function SubmissionsPage({ formId }) {
   };
 
   const clearFilters = () => {
-    dropLinkedParams('range', 'tab');
+    clearTimeout(searchTimerRef.current);
+    clearTimeout(fieldValueTimerRef.current);
+    dropLinkedParams('range', 'tab', 'search');
     setSearch('');
     setStatusFilter('all');
     setSelectedFormId(formId || 'all');
@@ -410,6 +404,71 @@ export default function SubmissionsPage({ formId }) {
     setDebouncedFieldValue('');
     setProcessingStatus('');
   };
+
+  const filters = [
+    {
+      id: 'form',
+      type: 'combobox',
+      label: __('Form', 'subtleforms'),
+      value: selectedFormId,
+      options: formFilterOptions(forms, selectedFormId),
+      onChange: (value) => setSelectedFormId(value || 'all'),
+      reset: () => setSelectedFormId('all'),
+      isActive: selectedFormId !== 'all',
+      width: 220,
+      className: 'sf-form-filter',
+    },
+    {
+      id: 'range',
+      label: __('Date Range', 'subtleforms'),
+      value: dateRange,
+      options: dateRangeOptions,
+      onChange: changeDateRange,
+      reset: () => changeDateRange('all'),
+      isActive: dateRange !== 'all',
+      width: 160,
+    },
+    {
+      id: 'result',
+      label: __('Result', 'subtleforms'),
+      value: processingStatus,
+      options: [
+        { label: __('All results', 'subtleforms'), value: '' },
+        { label: __('Completed', 'subtleforms'), value: 'completed' },
+        { label: __('Failed', 'subtleforms'), value: 'failed' },
+        { label: __('Awaiting Payment', 'subtleforms'), value: 'payment_pending' },
+        { label: __('Processing', 'subtleforms'), value: 'processing' },
+        { label: __('Preview (test entries)', 'subtleforms'), value: 'preview' },
+      ],
+      onChange: setProcessingStatus,
+      reset: () => setProcessingStatus(''),
+      isActive: !!processingStatus,
+      width: 190,
+    },
+    {
+      id: 'field',
+      type: 'text',
+      label: __('Search responses', 'subtleforms'),
+      value: fieldValue,
+      onChange: handleFieldValueChange,
+      reset: () => {
+        clearTimeout(fieldValueTimerRef.current);
+        setFieldValue('');
+        setDebouncedFieldValue('');
+      },
+      isActive: !!fieldValue,
+      placeholder: __('e.g. john@example.com', 'subtleforms'),
+      width: 220,
+    },
+  ].map(({ reset, isActive, ...filter }) => ({ filter, reset, isActive }));
+  const activeFilters = filters
+    .filter((item) => item.isActive)
+    .map(({ filter, reset }) => ({
+      key: filter.id,
+      label: filter.label,
+      value: filter.options?.find((option) => String(option.value) === String(filter.value))?.label ?? filter.value,
+      onRemove: reset,
+    }));
 
   // The server streams the file; the browser saves it as it arrives (2.8.1).
   // The list already knows how many entries match, so a filter with none says
@@ -541,190 +600,153 @@ export default function SubmissionsPage({ formId }) {
             )}
           </div>
         </>
-      }
-      actionBarLeft={
-        <TabBar
-          tabs={tabs}
-          activeTab={activeView ? `view:${activeView.id}` : statusFilter}
-          onTabChange={(key) => {
-            const viewId = key.startsWith('view:') ? key.slice(5) : '';
-            if (!viewId) setStatusFilter(key);
-            setSearchParams((current) => {
-              const params = new URLSearchParams(current);
-              params.delete('view');
-              if (viewId) {
-                params.set('view', viewId);
-                params.delete('tab');
-                params.delete('submission_id');
-              } else if (!key || key === 'all') {
-                params.delete('tab');
-              } else {
-                params.set('tab', key);
-              }
-              return params;
-            }, { replace: true });
-          }}
-        />
-      }
-      actionBarRight={
-        activeView ? null : (
-        <div className='sf-submissions-actions'>
-          <div ref={colPickerRef} className='sf-col-picker'>
-            <Button
-              variant='secondary'
-              onClick={() => setShowColPicker((v) => !v)}
-              className='sf-button-height sf-col-picker__toggle'
-              title={__('Show/hide columns', 'subtleforms')}>
-              <Icon.Columns size={16} />
-              <span>{__('View', 'subtleforms')}</span>
-              <Icon.ChevronDown size={14} />
-            </Button>
-            {showColPicker && (
-              <div className='sf-col-picker__dropdown'>
-                {[
-                  ...ALL_COLUMNS.filter((k) => k !== 'actions').map((key) => ({ key, label: COLUMN_LABELS[key] || key })),
-                  ...extColumns().map((c) => ({ key: c.key, label: c.title })),
-                ].map(({ key, label }) => (
-                  <label key={key} className='sf-col-picker__item'>
-                    <input
-                      type='checkbox'
-                      checked={withExtVisible(visibleColumns, hiddenExt).includes(key)}
-                      onChange={() => toggleColumn(key)}
-                    />
-                    <span>{label}</span>
-                  </label>
-                ))}
-              </div>
-            )}
-          </div>
-          {!formId && (
-            <Button
-              variant='secondary'
-              isPressed={showFilters}
-              icon={<Icon.Sliders size={16} />}
-              onClick={() => setShowFilters(!showFilters)}>
-              {__('Filters', 'subtleforms')}
-              {hasActiveFilters && <span className='sf-filter-dot' aria-hidden='true' />}
-            </Button>
-          )}
-          <SearchInput
-            value={search}
-            onChange={handleSearchChange}
-            placeholder={__('Search submissions', 'subtleforms')}
-          />
-        </div>
-        )
       }>
-      {/* Filter Bar */}
-      {!formId && !activeView && showFilters && (
-        <div className='sf-filter-bar'>
-          <SubmissionsFormFilter forms={forms} value={selectedFormId} onChange={setSelectedFormId} />
-          <FilterSelect
-            label={__('Date Range', 'subtleforms')}
-            value={dateRange}
-            options={dateRangeOptions}
-            onChange={changeDateRange}
-            minWidth={200}
+      <div className='sf-list-card'>
+        <ListToolbar
+          left={
+            <TabBar
+              tabs={tabs}
+              activeTab={activeView ? `view:${activeView.id}` : statusFilter}
+              onTabChange={(key) => {
+                const viewId = key.startsWith('view:') ? key.slice(5) : '';
+                if (!viewId) setStatusFilter(key);
+                setSearchParams((current) => {
+                  const params = new URLSearchParams(current);
+                  params.delete('view');
+                  if (viewId) {
+                    params.set('view', viewId);
+                    params.delete('tab');
+                    params.delete('submission_id');
+                  } else if (!key || key === 'all') {
+                    params.delete('tab');
+                  } else {
+                    params.set('tab', key);
+                  }
+                  return params;
+                }, { replace: true });
+              }}
+            />
+          }
+          right={
+            activeView ? null : (
+              <div className='sf-submissions-actions'>
+                <div ref={colPickerRef} className='sf-col-picker'>
+                  <Button
+                    variant='secondary'
+                    onClick={() => setShowColPicker((v) => !v)}
+                    className='sf-button-height sf-col-picker__toggle'
+                    title={__('Show/hide columns', 'subtleforms')}>
+                    <Icon.Columns size={16} />
+                    <span>{__('View', 'subtleforms')}</span>
+                    <Icon.ChevronDown size={14} />
+                  </Button>
+                  {showColPicker && (
+                    <div className='sf-col-picker__dropdown'>
+                      {[
+                        ...ALL_COLUMNS.filter((k) => k !== 'actions').map((key) => ({ key, label: COLUMN_LABELS[key] || key })),
+                        ...extColumns().map((c) => ({ key: c.key, label: c.title })),
+                      ].map(({ key, label }) => (
+                        <label key={key} className='sf-col-picker__item'>
+                          <input
+                            type='checkbox'
+                            checked={withExtVisible(visibleColumns, hiddenExt).includes(key)}
+                            onChange={() => toggleColumn(key)}
+                          />
+                          <span>{label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {!formId && (
+                  <Button
+                    variant='secondary'
+                    isPressed={showFilters}
+                    aria-expanded={showFilters}
+                    icon={<Icon.Sliders size={16} />}
+                    onClick={() => setShowFilters(!showFilters)}>
+                    {__('Filters', 'subtleforms')}
+                    {hasActiveFilters && <span className='sf-filter-dot' aria-hidden='true' />}
+                  </Button>
+                )}
+                <SearchInput
+                  value={search}
+                  onChange={handleSearchChange}
+                  placeholder={__('Search submissions', 'subtleforms')}
+                />
+              </div>
+            )
+          }
+        />
+        {!formId && !activeView && showFilters && (
+          <FilterBar
+            layout='stacked'
+            className='sf-submissions-filters'
+            filters={filters.map((item) => item.filter)}
+            onClear={hasActiveFilters ? clearFilters : undefined}
           />
-          <FilterSelect
-            label={__('Result', 'subtleforms')}
-            value={processingStatus}
-            options={[
-              { label: __('All results', 'subtleforms'), value: '' },
-              { label: __('Completed', 'subtleforms'), value: 'completed' },
-              { label: __('Failed', 'subtleforms'), value: 'failed' },
-              { label: __('Awaiting Payment', 'subtleforms'), value: 'payment_pending' },
-              { label: __('Processing', 'subtleforms'), value: 'processing' },
-              { label: __('Preview (test entries)', 'subtleforms'), value: 'preview' },
-            ]}
-            onChange={setProcessingStatus}
-            minWidth={180}
-          />
-          {hasActiveFilters && (
-            <Button
-              variant='link'
-              onClick={clearFilters}
-              className='sf-filter-clear-link'
-              style={{ marginTop: '22px' }}>
-              {__('Clear all filters', 'subtleforms')}
-            </Button>
-          )}
-          {showFilters && (
-            <div className='sf-filter-field-search'>
-              <label className='sf-filter-field-search__label'>
-                {__('Search responses', 'subtleforms')}
-              </label>
-              <input
-                type='text'
-                className='sf-filter-field-search__input'
-                aria-label={__('Filter by field value', 'subtleforms')}
-                value={fieldValue}
-                onChange={(e) => handleFieldValueChange(e.target.value)}
-                placeholder={__('e.g. john@example.com', 'subtleforms')}
-              />
-            </div>
-          )}
-        </div>
-      )}
+        )}
+        {!formId && !activeView && !showFilters && <ActiveFilters items={activeFilters} onClear={clearFilters} />}
 
-      {activeView ? (
-        <SlotItemBoundary>
-          <activeView.component />
-        </SlotItemBoundary>
-      ) : (
-      <SplitPanel
-        position={view.reading_pane}
-        open={!!openId}
-        list={
-          <SubmissionsTable
-            ref={submissionsTableRef}
-            formId={selectedFormId !== 'all' ? parseInt(selectedFormId) : formId}
-            showFormColumn={!formId && selectedFormId === 'all'}
-            searchTerm={debouncedSearch}
-            statusFilter={statusFilter}
-            dateRange={dateRange}
-            fieldValue={debouncedFieldValue}
-            processingStatus={processingStatus}
-            visibleColumns={withExtVisible(visibleColumns, hiddenExt)}
-            density={view.density}
-            readingId={split ? openId : null}
-            onNeighbors={split ? onNeighbors : null}
-            onEntriesChanged={entriesChanged}
-            onRowClick={(submission) => {
-              if (!split) {
-                const params = new URLSearchParams(searchParams);
-                params.delete('submission_id');
-                navigate(`/submissions/${submission.id}${params.toString() ? `?${params}` : ''}`);
-                return;
-              }
-              selectEntry(submission.id);
-            }}
-          />
-        }>
-        <Suspense
-          fallback={
-            <div className='sf-inbox-entry sf-inbox-entry--state' role='status'>
-              {__('Loading submission…', 'subtleforms')}
-            </div>
+        {activeView ? (
+          <SlotItemBoundary>
+            <activeView.component />
+          </SlotItemBoundary>
+        ) : (
+        <SplitPanel
+          position={view.reading_pane}
+          open={!!openId}
+          list={
+            <SubmissionsTable
+              ref={submissionsTableRef}
+              formId={selectedFormId !== 'all' ? parseInt(selectedFormId) : formId}
+              showFormColumn={!formId && selectedFormId === 'all'}
+              searchTerm={debouncedSearch}
+              statusFilter={statusFilter}
+              dateRange={dateRange}
+              fieldValue={debouncedFieldValue}
+              processingStatus={processingStatus}
+              visibleColumns={withExtVisible(visibleColumns, hiddenExt)}
+              density={view.density}
+              readingId={split ? openId : null}
+              onNeighbors={split ? onNeighbors : null}
+              onEntriesChanged={entriesChanged}
+              onRowClick={(submission) => {
+                if (!split) {
+                  const params = new URLSearchParams(searchParams);
+                  params.delete('submission_id');
+                  navigate(`/submissions/${submission.id}${params.toString() ? `?${params}` : ''}`);
+                  return;
+                }
+                selectEntry(submission.id);
+              }}
+            />
           }>
-          <SubmissionDetailPage
-            embedded
-            submissionId={openId}
-            formId={selectedFormId !== 'all' ? parseInt(selectedFormId, 10) : formId}
-            onBack={closePane}
-            onEntryChanged={() => submissionsTableRef.current?.removeEntry?.(openId)}
-            onEntryUpdated={entryUpdated}
-            listPatch={listPatch}
-            onBrowse={{
-              hasPrev: neighbors.hasPrev,
-              hasNext: neighbors.hasNext,
-              onPrev: () => browseEntry('prev'),
-              onNext: () => browseEntry('next'),
-            }}
-          />
-        </Suspense>
-      </SplitPanel>
-      )}
+          <Suspense
+            fallback={
+              <div className='sf-inbox-entry sf-inbox-entry--state' role='status'>
+                {__('Loading submission…', 'subtleforms')}
+              </div>
+            }>
+            <SubmissionDetailPage
+              embedded
+              submissionId={openId}
+              formId={selectedFormId !== 'all' ? parseInt(selectedFormId, 10) : formId}
+              onBack={closePane}
+              onEntryChanged={() => submissionsTableRef.current?.removeEntry?.(openId)}
+              onEntryUpdated={entryUpdated}
+              listPatch={listPatch}
+              onBrowse={{
+                hasPrev: neighbors.hasPrev,
+                hasNext: neighbors.hasNext,
+                onPrev: () => browseEntry('prev'),
+                onNext: () => browseEntry('next'),
+              }}
+            />
+          </Suspense>
+        </SplitPanel>
+        )}
+      </div>
     </AdminShell>
   );
 }

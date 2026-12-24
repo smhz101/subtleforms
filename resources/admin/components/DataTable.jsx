@@ -310,6 +310,56 @@ export function FullPagination({ currentPage, totalPages, perPage, totalItems, o
 }
 
 /**
+ * Footer of the `list` look: "20 of 739 entries" and the rows-per-page select,
+ * then worded buttons around "Page 1 of 37".
+ */
+export function ListPagination({ currentPage, totalPages, perPage, totalItems, onPageChange, onPerPageChange, labels = {} }) {
+  const shown = Math.max(0, Math.min(perPage, totalItems - (currentPage - 1) * perPage));
+  return (
+    <div className='sf-data-table__pagination sf-data-table__pagination--list'>
+      <div className='sf-data-table__pagination-info'>
+        <span className='sf-data-table__pagination-info-text' aria-live='polite'>
+          {sprintf(
+            /* translators: 1: entries on this page, 2: all entries */
+            _n('%1$s of %2$s entry', '%1$s of %2$s entries', totalItems, 'subtleforms'),
+            shown.toLocaleString(),
+            Number(totalItems).toLocaleString()
+          )}
+        </span>
+        <div className='sf-data-table__pagination-info-controls'>
+          <SelectControl
+            label={__('Rows per page', 'subtleforms')}
+            labelPosition='side'
+            __nextHasNoMarginBottom
+            __next40pxDefaultSize={false}
+            size='compact'
+            value={String(perPage)}
+            onChange={(value) => onPerPageChange(parseInt(value, 10))}
+            options={PER_PAGE_OPTIONS.map((size) => ({ label: String(size), value: String(size) }))}
+          />
+        </div>
+      </div>
+      <div className='sf-data-table__pagination-buttons'>
+        <Button variant='secondary' size='compact' disabled={currentPage <= 1} accessibleWhenDisabled onClick={() => onPageChange(currentPage - 1)}>
+          {labels.prev || __('Previous', 'subtleforms')}
+        </Button>
+        <span className='sf-data-table__pagination-page-indicator'>
+          {sprintf(
+            /* translators: %1$d: Current page number, %2$d: Total pages */
+            __('Page %1$d of %2$d', 'subtleforms'),
+            currentPage,
+            totalPages
+          )}
+        </span>
+        <Button variant='secondary' size='compact' disabled={currentPage >= totalPages} accessibleWhenDisabled onClick={() => onPageChange(currentPage + 1)}>
+          {labels.next || __('Next', 'subtleforms')}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Cell attributes. On a phone each row is a card and every cell but the
  * first shows its column name before the value (UX2-19).
  *
@@ -353,6 +403,8 @@ const DataTable = memo(function DataTable({
   renderCompactRow = null,
   alwaysShowPagination = false,
   paginationInFooter = false,
+  look = 'default',
+  pageLabels,
   // Off where the table already sits in a scrolling pane (the Submissions
   // inbox): a virtual list needs a fixed-height box of its own, which would
   // be a second scrollbar inside the pane. Pages hold at most 100 rows.
@@ -369,6 +421,7 @@ const DataTable = memo(function DataTable({
   };
 
   const totalPages = Math.ceil(totalItems / perPage);
+  const WidePagination = look === 'list' ? ListPagination : FullPagination;
   
   // Virtualization setup - only for large lists
   const parentRef = useRef(null);
@@ -463,7 +516,7 @@ const DataTable = memo(function DataTable({
     }
     // The footer stays, so the rows-per-page choice can be changed and the
     // page does not change shape between a tab with entries and an empty one.
-    const FooterComponent = compact ? CompactPagination : FullPagination;
+    const FooterComponent = compact ? CompactPagination : WidePagination;
     return (
       <div className={`sf-data-table sf-data-table--empty${compact ? ' sf-data-table--compact' : ''}`}>
         {empty}
@@ -474,6 +527,7 @@ const DataTable = memo(function DataTable({
           totalItems={totalItems}
           onPageChange={onPageChange}
           onPerPageChange={onPerPageChange}
+          {...(FooterComponent === ListPagination ? { labels: pageLabels } : {})}
         />)}
       </div>
     );
@@ -778,7 +832,8 @@ const DataTable = memo(function DataTable({
 
       {totalPages > 0 &&
         placePagination(
-        <FullPagination
+        <WidePagination
+          {...(look === 'list' ? { labels: pageLabels } : {})}
           currentPage={currentPage}
           totalPages={totalPages}
           perPage={perPage}

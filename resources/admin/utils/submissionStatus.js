@@ -4,6 +4,11 @@
  */
 import { __ } from '@wordpress/i18n';
 
+/** The kit's StatusBadge tone for an entry status. */
+export function submissionTone(status) {
+  return /sf-pill--(\w+)/.exec(submissionStatus(status).cls)?.[1] || 'neutral';
+}
+
 export function submissionStatus(status) {
   const map = {
     completed: { label: __('Completed', 'subtleforms'), cls: 'sf-pill--success' },

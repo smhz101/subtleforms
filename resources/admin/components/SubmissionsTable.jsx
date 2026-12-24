@@ -1,4 +1,4 @@
-import { submissionStatus } from '../utils/submissionStatus';
+import { submissionStatus, submissionTone } from '../utils/submissionStatus';
 import { loadUntilFound } from '../utils/loadUntil';
 import { markRowRead } from '../utils/markRowRead';
 import {
@@ -19,7 +19,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { useDispatch } from '@wordpress/data';
 import { store as noticesStore } from '@wordpress/notices';
 import clsx from 'clsx';
-import { ListTable, Avatar, StatusChip, RelativeTime, EmptyState } from '../ui/kit';
+import { ListTable, StatusBadge, RelativeTime, EmptyState } from '../ui/kit';
 import { ConfirmModal } from '../ui/modals';
 import { apiGet } from '../utils/api';
 import { apiClient, useSettings } from '../data';
@@ -33,7 +33,7 @@ import { matchFilters, matchBulkBody, MATCH_ACTIONS, MATCH_DESTRUCTIVE } from '.
 import { entryAfter } from '../utils/tabCounts';
 import useElementWidth from '../hooks/useElementWidth';
 import { chunkPagesFor } from '../utils/listChunks';
-import SubmissionRowActions from './SubmissionRowActions';
+import SubmissionRowActions, { SubmissionStar } from './SubmissionRowActions';
 import ExtensionSlot, { SlotItemBoundary } from './ExtensionSlot';
 import { extColumns, withExtVisible } from '../utils/submissionExtColumns';
 import './SubmissionsTable.scss';
@@ -43,7 +43,7 @@ const COMPACT_BELOW = 960;
 /** Narrower than this (a phone), the second line gives up its indent so it fits. */
 const NARROW_BELOW = 420;
 
-/** Add-on badges for one entry, shown after its title. */
+/** Add-on badges for one entry, shown after its status. */
 const RowBadges = ({ submission }) => (
   <span className='sf-sub-badges'>
     <ExtensionSlot name='submissions.row.badges' submission={submission} />
@@ -55,15 +55,16 @@ const restNonce =
     ? window.subtleformsAdmin.restNonce
     : null;
 
-export const ALL_COLUMNS = ['id', 'form_title', 'status', 'browser', 'device', 'created_at', 'actions'];
-export const DEFAULT_VISIBLE = ['id', 'form_title', 'status', 'created_at', 'actions'];
+export const ALL_COLUMNS = ['id', 'number', 'form_title', 'status', 'browser', 'device', 'created_at', 'actions'];
+export const DEFAULT_VISIBLE = ['id', 'number', 'form_title', 'status', 'created_at', 'actions'];
 export const COLUMN_LABELS = {
-  id: __('ID', 'subtleforms'),
+  id: __('Submitter', 'subtleforms'),
+  number: __('ID', 'subtleforms'),
   form_title: __('Form', 'subtleforms'),
   status: __('Status', 'subtleforms'),
   browser: __('Browser', 'subtleforms'),
   device: __('Device', 'subtleforms'),
-  created_at: __('Submitted', 'subtleforms'),
+  created_at: __('Received', 'subtleforms'),
 };
 
 /** Rows with each entry once, first occurrence kept. */
@@ -685,7 +686,8 @@ const SubmissionsTable = forwardRef(
     };
 
     const handleSort = (column, direction) => {
-      setSortBy(column);
+      // The ID column has its own key; the server sorts entries by `id`.
+      setSortBy(column === 'number' ? 'id' : column);
       setSortDirection(direction);
     };
 
@@ -715,8 +717,32 @@ const SubmissionsTable = forwardRef(
     const summarize = (submission) => entrySender(submission.payload);
 
 
-    // The row's action icons: view, star, flag, trash.
-    const renderActions = (submission) => (
+    const isUnreadRow = (submission) => parseInt(submission.is_read, 10) === 0;
+    const isVisible = (key) => !Array.isArray(visibleColumns) || visibleColumns.includes(key);
+
+    const renderStar = (submission) => (
+      <SubmissionStar submission={submission} onMark={(id, action) => handleBulkMarkStatus([id], action)} />
+    );
+
+    // The row opens on a click anywhere; this button opens it from the keyboard.
+    const renderOpener = (submission, className, text) => (
+      <button
+        type='button'
+        className={clsx('sf-sub-open', className)}
+        title={text}
+        onClick={(event) => {
+          event.stopPropagation();
+          handleRowClick(submission);
+        }}>
+        {text}
+        {isUnreadRow(submission) && <span className='screen-reader-text'> {__('(unread)', 'subtleforms')}</span>}
+      </button>
+    );
+
+    const renderStatus = (status) => <StatusBadge tone={submissionTone(status)}>{submissionStatus(status).label}</StatusBadge>;
+
+    // The row's other actions: view, flag, trash.
+    const renderActions = (submission, showStar = false) => (
       <SubmissionRowActions
         submission={submission}
         hardDelete={hardDelete}
@@ -725,50 +751,38 @@ const SubmissionsTable = forwardRef(
         onRestore={(id) => restoreEntries([id])}
         onTrash={(id) => trashEntries([id])}
         onDelete={(id) => withNotices(id, { type: 'entries', ids: [id] }, () => setDeleteModal(id))}
+        showStar={showStar}
         deleteBusy={noticesBusy === submission.id}
       />
     );
 
-    // Two lines for a narrow pane. Line 1: initial, form title, entry number.
-    // Line 2: result, received time, action icons, under the title.
+    // Two lines for a narrow pane. Line 1: star, form title, sender, entry
+    // number, menu. Line 2: status, add-on badges, received time.
     const renderCompactRow = (submission) => {
-      const isUnread = parseInt(submission.is_read, 10) === 0;
-      const isStarred = parseInt(submission.starred, 10) === 1;
       const { name, email } = summarize(submission);
       const sender = name || email || __('Anonymous', 'subtleforms');
-      const formTitle = submission.form_title || `#${submission.form_id}`;
-      const showsForm = showFormColumn && (!Array.isArray(visibleColumns) || visibleColumns.includes('form_title'));
-      const title = showsForm ? formTitle : sender;
-      const config = submissionStatus(submission.status);
+      const showsForm = showFormColumn && isVisible('form_title');
+      const title = showsForm ? submission.form_title || `#${submission.form_id}` : sender;
       return (
-        <div className={clsx('sf-sub-compact', { 'is-unread': isUnread })}>
+        <div className={clsx('sf-sub-compact', { 'is-unread': isUnreadRow(submission) })}>
           <div className='sf-sub-compact__line'>
             <span className='sf-sub-entry__dot' aria-hidden='true' />
-            <Avatar name={sender} title={sender} />
+            {renderStar(submission)}
             <span className='sf-sub-compact__text'>
-              <span className='sf-sub-compact__title' title={title}>
-                {title}
-                {isUnread && <span className='screen-reader-text'> {__('(unread)', 'subtleforms')}</span>}
-              </span>
-              <RowBadges submission={submission} />
+              {renderOpener(submission, 'sf-sub-compact__title', title)}
               {showsForm && (name || email) && (
                 <span className='sf-sub-compact__sender' title={sender}>
                   {sender}
                 </span>
               )}
             </span>
-            {isStarred && (
-              <span className='sf-sub-compact__star' title={__('Starred', 'subtleforms')}>
-                <Icon.Star size={14} aria-hidden='true' />
-                <span className='screen-reader-text'>{__('Starred', 'subtleforms')}</span>
-              </span>
-            )}
             <span className='sf-sub-entry__id'>#{submission.id}</span>
+            {renderActions(submission)}
           </div>
           <div className='sf-sub-compact__meta'>
-            <StatusChip className={config.cls} label={config.label} />
+            {renderStatus(submission.status)}
+            <RowBadges submission={submission} />
             <RelativeTime date={submission.created_at} />
-            {renderActions(submission)}
           </div>
         </div>
       );
@@ -778,35 +792,27 @@ const SubmissionsTable = forwardRef(
     const allColumns = [
       {
         key: 'id',
-        title: __('Submission', 'subtleforms'),
-        sortable: true,
+        title: COLUMN_LABELS.id,
         render: (id, submission) => {
-          const isUnread = parseInt(submission.is_read, 10) === 0;
           const { name, email } = summarize(submission);
           return (
-            <span
-              className={clsx('sf-sub-entry', { 'is-unread': isUnread })}>
+            <span className={clsx('sf-sub-entry', { 'is-unread': isUnreadRow(submission) })}>
               <span className='sf-sub-entry__dot' aria-hidden='true' />
-              <Avatar name={name || email} />
+              {renderStar(submission)}
               <span className='sf-sub-entry__text'>
-                <span className='sf-sub-entry__name'>
-                  {name || email || __('Anonymous', 'subtleforms')}
-                  {isUnread && (
-                    <span className='screen-reader-text'>
-                      {' '}
-                      {__('(unread)', 'subtleforms')}
-                    </span>
-                  )}
-                </span>
-                <span className='sf-sub-entry__meta'>
-                  {email && name ? <span>{email}</span> : null}
-                  <span className='sf-sub-entry__id'>#{id}</span>
-                  {!(showFormColumn && (!Array.isArray(visibleColumns) || visibleColumns.includes('form_title'))) && <RowBadges submission={submission} />}
-                </span>
+                {renderOpener(submission, 'sf-sub-entry__name', name || email || __('Anonymous', 'subtleforms'))}
+                {email && name ? <span className='sf-sub-entry__meta'>{email}</span> : null}
               </span>
+              {!isVisible('status') && <RowBadges submission={submission} />}
             </span>
           );
         },
+      },
+      {
+        key: 'number',
+        title: COLUMN_LABELS.number,
+        sortable: true,
+        render: (_, submission) => <span className='sf-sub-entry__id'>#{submission.id}</span>,
       },
       ...(showFormColumn
         ? [
@@ -814,9 +820,8 @@ const SubmissionsTable = forwardRef(
               key: 'form_title',
               title: __('Form', 'subtleforms'),
               render: (formTitle, submission) => (
-                <span className='sf-sub-form'>
+                <span className='sf-sub-form' title={formTitle || undefined}>
                   {formTitle || `#${submission.form_id}`}
-                  <RowBadges submission={submission} />
                 </span>
               ),
             },
@@ -826,10 +831,12 @@ const SubmissionsTable = forwardRef(
         key: 'status',
         title: __('Status', 'subtleforms'),
         sortable: true,
-        render: (status) => {
-          const config = submissionStatus(status);
-          return <StatusChip className={config.cls} label={config.label} />;
-        },
+        render: (status, submission) => (
+          <span className='sf-sub-status'>
+            {renderStatus(status)}
+            <RowBadges submission={submission} />
+          </span>
+        ),
       },
       ...extColumns().map(({ key, title, component: Cell }) => ({
         key,
@@ -863,7 +870,7 @@ const SubmissionsTable = forwardRef(
       {
         key: 'actions',
         title: null,
-        render: (_, submission) => renderActions(submission),
+        render: (_, submission) => renderActions(submission, !isVisible('id')),
       },
     ];
 
@@ -916,7 +923,13 @@ const SubmissionsTable = forwardRef(
         totalItems={totalItems}
         currentPage={currentPage}
         perPage={perPage}
-        sort={{ key: sortBy, direction: sortDirection }}
+        look='list'
+        pageLabels={
+          sortBy === 'created_at' && sortDirection === 'desc'
+            ? { prev: __('Newer', 'subtleforms'), next: __('Older', 'subtleforms') }
+            : undefined
+        }
+        sort={{ key: sortBy === 'id' ? 'number' : sortBy, direction: sortDirection }}
         activeRowKey={readingId}
         onSort={handleSort}
         onPageChange={handlePageChange}

@@ -291,7 +291,7 @@ test.describe('Submissions: the footer sits on the bottom edge of the list pane'
     // 50 rows on one page: still only the list scrolls, footer at the bottom.
     await open(page, 1440);
     await page.locator('.sf-inbox__list').getByLabel('Rows per page').selectOption('50');
-    await expect(page.locator('.sf-data-table__pagination-info-text').first()).toContainText('1–50');
+    await expect(page.locator('.sf-data-table__pagination-info-text').first()).toContainText('50 of 60');
     const fifty = await paneEdges(page);
     expect(Math.abs(fifty.footer - fifty.pane), '50 rows per page').toBeLessThanOrEqual(1);
     expect(fifty.nested, 'no scroller inside the list with 50 rows').toBe(0);

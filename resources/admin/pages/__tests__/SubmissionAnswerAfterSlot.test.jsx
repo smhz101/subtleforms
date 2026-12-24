@@ -28,7 +28,7 @@ const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0))
 
 const address = { street_address: '1 Main', city: 'Lahore' };
 
-async function mount() {
+async function mount(extra = {}) {
   apiClient.get.mockImplementation((path) => {
     if (path.endsWith('/logs')) return Promise.resolve([]);
     if (path.includes('/adjacent')) return Promise.resolve({ next: null, prev: null });
@@ -45,7 +45,7 @@ async function mount() {
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
-  await act(async () => { root.render(<SubmissionDetailPage submissionId={7} formId={3} onBack={() => {}} />); });
+  await act(async () => { root.render(<SubmissionDetailPage submissionId={7} formId={3} onBack={() => {}} {...extra} />); });
   await flush();
   return { container, unmount: () => { act(() => root.unmount()); container.remove(); } };
 }
@@ -81,4 +81,29 @@ describe('entry.answer.after slot', () => {
     expect(name.childNodes.length).toBe(0);
     unmount();
   });
+
+  test.each([['full page', {}], ['embedded reading pane', { embedded: true }]])(
+    'calls each item once per answer with every prop the Pro map link reads (%s)',
+    async (_name, extra) => {
+      const calls = [];
+      registerSlotItem('entry.answer.after', 'test-once', {
+        component: (props) => {
+          calls.push(props);
+          return <i className='test-once'>{ props.fieldKey }</i>;
+        },
+      });
+      const { container, unmount } = await mount(extra);
+      const rendered = [...container.querySelectorAll('.test-once')].map((n) => n.textContent);
+      expect(rendered.sort()).toEqual(['addr', 'name']);
+      const addr = calls.find((p) => p.fieldKey === 'addr');
+      const name = calls.find((p) => p.fieldKey === 'name');
+      expect(addr.fieldType).toBe('address_group');
+      expect(addr.value).toEqual(address);
+      expect(addr.field.label).toBe('Address');
+      expect(addr.submission.id).toBe(7);
+      expect(name.fieldType).toBe('text');
+      expect(name.value).toBe('Ada');
+      unmount();
+    }
+  );
 });

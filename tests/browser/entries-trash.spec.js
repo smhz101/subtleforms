@@ -9,6 +9,13 @@ const { adminApi, publishForm, cleanup, entries, loginPage, BASE, spamToken } = 
 let client;
 let form;
 
+/** Open the row's "More actions" menu and choose an item. The menu opens in a popover outside the row. */
+async function pickRowAction(page, row, name) {
+  await row.hover();
+  await row.getByRole('button', { name: /^More actions for entry #/ }).click();
+  await page.getByRole('menuitem', { name, exact: true }).click();
+}
+
 async function submitEntry(api, formId, name) {
   const res = await api.post('/wp-json/subtleforms/v1/submit', {
     data: { form_id: formId, data: { name, form_rendered_at: await spamToken(api, formId) } },
@@ -44,7 +51,7 @@ test('single and bulk trash, Trash tab, restore and delete permanently', async (
   await expect(rows(page)).toHaveCount(3, { timeout: 30000 });
 
   // Single: Move to Trash, no "cannot be undone" warning, with Undo.
-  await rows(page).filter({ hasText: 'Linus' }).getByRole('button', { name: 'Move to Trash' }).click();
+  await pickRowAction(page, rows(page).filter({ hasText: 'Linus' }), 'Move to Trash');
   await expect(page.getByText('1 entry moved to the Trash').first()).toBeVisible();
   await expect(rows(page)).toHaveCount(2);
 
@@ -61,12 +68,15 @@ test('single and bulk trash, Trash tab, restore and delete permanently', async (
   await page.getByRole('tab', { name: /^Trash/ }).click();
   await expect(rows(page)).toHaveCount(3);
   const adaRow = rows(page).filter({ hasText: 'Ada' });
-  await expect(adaRow.getByRole('button', { name: 'Restore' })).toBeVisible();
-  await expect(adaRow.getByRole('button', { name: 'Delete permanently' })).toBeVisible();
+  await adaRow.hover();
+  await adaRow.getByRole('button', { name: /^More actions for entry #/ }).click();
+  await expect(page.getByRole('menuitem', { name: 'Restore', exact: true })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Delete permanently', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.screenshot({ path: 'test-results/shots/free231/entries-trash-tab.png' });
 
   // Restore one: it returns with its previous status.
-  await adaRow.getByRole('button', { name: 'Restore' }).click();
+  await pickRowAction(page, adaRow, 'Restore');
   await expect(rows(page)).toHaveCount(2);
   await expect.poll(async () => (await entries(client, form.id)).length).toBe(1);
   const back = await entries(client, form.id);
@@ -74,7 +84,7 @@ test('single and bulk trash, Trash tab, restore and delete permanently', async (
   expect(back[0].status).toBe(ada.status);
 
   // Delete one permanently, with confirmation.
-  await rows(page).filter({ hasText: 'Grace' }).getByRole('button', { name: 'Delete permanently' }).click();
+  await pickRowAction(page, rows(page).filter({ hasText: 'Grace' }), 'Delete permanently');
   await expect(page.getByRole('dialog')).toContainText('cannot be undone');
   await page.getByRole('dialog').getByRole('button', { name: 'Delete permanently' }).click();
   await expect(rows(page)).toHaveCount(1);

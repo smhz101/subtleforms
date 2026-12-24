@@ -83,19 +83,35 @@ const setWidth = (w) =>
 afterEach(() => jest.restoreAllMocks());
 
 describe('submissions list extension points (#235)', () => {
-  test('badge slot renders in the title cell and the compact row with the row submission', async () => {
+  const perRow = (selector) => Array.from(host.querySelectorAll('tbody tr')).map((tr) => Array.from(tr.querySelectorAll(selector)).map((n) => n.textContent));
+
+  test('badge slot renders once per row in the status cell, with the row submission', async () => {
     registerSlotItem('submissions.row.badges', 'pro', { component: Badge });
     render({ showFormColumn: true });
     await flush();
-    const cells = host.querySelectorAll('.sf-sub-form .t-badge');
-    expect(Array.from(cells).map((n) => n.textContent)).toEqual(['paid 1', 'paid 2']);
-    act(() => root.unmount());
-    host.remove();
+    expect(perRow('.sf-sub-status .t-badge')).toEqual([['paid 1'], ['paid 2']]);
+    expect(perRow('.t-badge')).toEqual([['paid 1'], ['paid 2']]);
+  });
+
+  test('badge slot renders once per row in the compact row', async () => {
+    registerSlotItem('submissions.row.badges', 'pro', { component: Badge });
     setWidth(300);
     render({ showFormColumn: true });
     await flush();
-    const compact = host.querySelectorAll('.sf-sub-compact .t-badge');
-    expect(Array.from(compact).map((n) => n.textContent)).toEqual(['paid 1', 'paid 2']);
+    const rows = Array.from(host.querySelectorAll('.sf-sub-compact'));
+    expect(rows).toHaveLength(2);
+    expect(rows.map((r) => Array.from(r.querySelectorAll('.t-badge')).map((n) => n.textContent))).toEqual([['paid 1'], ['paid 2']]);
+  });
+
+  test('with Status hidden the badge follows the submitter, once per row', async () => {
+    registerSlotItem('submissions.row.badges', 'pro', { component: Badge });
+    render({ showFormColumn: true, visibleColumns: ['id', 'number', 'form_title', 'created_at', 'actions'] });
+    await flush();
+    expect(host.querySelector('.sf-sub-status')).toBeNull();
+    expect(perRow('.sf-sub-entry .t-badge')).toEqual([['paid 1'], ['paid 2']]);
+    expect(perRow('.t-badge')).toEqual([['paid 1'], ['paid 2']]);
+    const entry = host.querySelector('.sf-sub-entry');
+    expect(entry.querySelector('.sf-sub-entry__text').nextElementSibling.querySelector('.t-badge')).toBeTruthy();
   });
 
   test('column slot adds a header with the title and a cell per row', async () => {
