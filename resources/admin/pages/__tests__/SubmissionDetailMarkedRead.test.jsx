@@ -14,6 +14,7 @@ jest.mock('../../components/AdminShell', () => {
 jest.mock('react-router-dom', () => ({ useNavigate: () => () => {} }));
 jest.mock('../../data', () => ({
   apiClient: { get: jest.fn(), put: jest.fn() },
+  useSettings: () => ({ data: { delete_behavior: 'soft' } }),
 }));
 
 import { apiClient } from '../../data';

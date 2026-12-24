@@ -473,7 +473,7 @@ export default function FormsList({
                       }}
                       disabled={noticesBusy === form.id}
                       isDestructive>
-                      {__('Move to Trash', 'subtleforms')}
+                      {hardDelete ? __('Delete permanently', 'subtleforms') : __('Move to Trash', 'subtleforms')}
                     </MenuItem>
                   </>
                 )}
@@ -887,7 +887,7 @@ export default function FormsList({
                   onClick: (ids) => handleBulkStatusChange(ids, 'draft'),
                 },
                 {
-                  label: __('Move to Trash', 'subtleforms'),
+                  label: hardDelete ? __('Delete permanently', 'subtleforms') : __('Move to Trash', 'subtleforms'),
                   onClick: handleBulkDelete,
                   busy: noticesBusy === 'bulk',
                   isDestructive: true,
