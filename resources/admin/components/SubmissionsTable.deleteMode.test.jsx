@@ -1,0 +1,133 @@
+/**
+ * The Delete behaviour setting reaches the entries table through the real
+ * settings query (#343). Only the network is faked: `GET /settings` answers
+ * with the envelope the server sends, so a reader of the wrong shape fails.
+ */
+import { createRoot } from '@wordpress/element';
+import { act } from 'react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { select } from '@wordpress/data';
+import { testClient } from '../../../tests/js/queryWrapper';
+import { fakeServer, settingsAnswer } from '../../../tests/js/fakeServer';
+
+jest.mock('./SubmissionsTable.scss', () => ({}));
+jest.mock('./DataTable.scss', () => ({}));
+jest.mock('@wordpress/notices', () => {
+  const { createReduxStore, register } = require('@wordpress/data');
+  const add = (status) => (content, options = {}) => ({ type: 'ADD', notice: { status, content, ...options } });
+  const store = createReduxStore('core/notices', {
+    reducer: (state = [], action) => (action.type === 'ADD' ? [...state, action.notice] : state),
+    actions: { createSuccessNotice: add('success'), createErrorNotice: add('error') },
+    selectors: { getNotices: (state) => state },
+  });
+  register(store);
+  return { store };
+}, { virtual: true });
+
+import SubmissionsTable from './SubmissionsTable';
+
+global.IS_REACT_ACT_ENVIRONMENT = true;
+
+const flush = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+const row = (id) => ({ id, form_id: 1, form_title: 'Contact', status: 'none', is_read: 0, starred: 0, created_at: '2026-10-01 10:00:00', payload: { name: `Person ${id}` } });
+
+let host;
+let root;
+let calls;
+
+async function mount(behavior) {
+  seenBefore = select('core/notices').getNotices().length;
+  calls = fakeServer((method, path) => {
+    if (path.startsWith('/subtleforms/v1/settings')) return settingsAnswer({ delete_behavior: behavior });
+    if (path.startsWith('/subtleforms/v1/submissions/bulk')) return { data: { updated: [1] } };
+    if (path.startsWith('/subtleforms/v1/submissions')) return { data: [row(1), row(2)], meta: { total: 2 } };
+    if (path.startsWith('/subtleforms/v1/delete-notices')) return { data: { notices: [] } };
+    return {};
+  });
+  host = document.createElement('div');
+  document.body.appendChild(host);
+  root = createRoot(host);
+  await act(async () => root.render(
+    <QueryClientProvider client={testClient()}><SubmissionsTable /></QueryClientProvider>
+  ));
+  await flush();
+  await flush();
+}
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+  document.body.innerHTML = '';
+});
+
+// The table is the compact list in jsdom (no width), a table row otherwise.
+const rowButton = (id, label) => host.querySelector(`input[aria-label="Select row ${id}"]`)
+  ?.closest('li, tr')?.querySelector(`[aria-label="${label}"]`);
+const click = (el) => act(async () => { el.click(); await new Promise((resolve) => setTimeout(resolve, 0)); });
+const bulkBar = () => host.querySelector('.sf-data-table__bulk-actions');
+const bulkButton = (label) => [...bulkBar().querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') || b.textContent).trim() === label);
+const selectRow = (id) => click(host.querySelector(`input[aria-label="Select row ${id}"]`));
+const dialog = () => document.querySelector('[role="dialog"]');
+const bulkPosts = () => calls.filter((c) => c.path.startsWith('/subtleforms/v1/submissions/bulk'));
+const deletes = () => calls.filter((c) => c.method === 'DELETE');
+// The store outlives a test, so count from where this test began.
+let seenBefore = 0;
+const notices = () => select('core/notices').getNotices().slice(seenBefore);
+
+describe('Hard delete behaviour (#343)', () => {
+  test('the row button asks first and sends nothing until confirmed', async () => {
+    await mount('hard');
+    expect(rowButton(1, 'Move to Trash')).toBeFalsy();
+    await click(rowButton(1, 'Delete permanently'));
+    expect(dialog()).toBeTruthy();
+    expect(dialog().textContent).toContain('This cannot be undone');
+    expect(deletes()).toHaveLength(0);
+    expect(bulkPosts()).toHaveLength(0);
+    const cancel = [...dialog().querySelectorAll('button')].find((b) => b.textContent === 'Cancel');
+    await click(cancel);
+    expect(dialog()).toBeFalsy();
+    expect(deletes()).toHaveLength(0);
+    expect(notices()).toHaveLength(0);
+  });
+
+  test('the bulk button asks first, then deletes for good with no Undo', async () => {
+    await mount('hard');
+    await selectRow(1);
+    expect(bulkButton('Move to Trash')).toBeFalsy();
+    await click(bulkButton('Delete permanently'));
+    await flush();
+    expect(dialog()).toBeTruthy();
+    expect(bulkPosts()).toHaveLength(0);
+    const confirm = [...dialog().querySelectorAll('button')].find((b) => b.textContent === 'Delete permanently');
+    await click(confirm);
+    await flush();
+    expect(bulkPosts().map((c) => c.data)).toEqual([{ ids: [1], action: 'delete' }]);
+    expect(notices().flatMap((n) => n.actions || [])).toHaveLength(0);
+  });
+});
+
+describe('Soft delete behaviour (#343)', () => {
+  test('the row button moves to the Trash at once and the snackbar offers a working Undo', async () => {
+    await mount('soft');
+    expect(rowButton(1, 'Delete permanently')).toBeFalsy();
+    await click(rowButton(1, 'Move to Trash'));
+    await flush();
+    expect(dialog()).toBeFalsy();
+    expect(bulkPosts().map((c) => c.data)).toEqual([{ ids: [1], action: 'trash' }]);
+    const [notice] = notices();
+    expect(notice.type).toBe('snackbar');
+    expect(notice.actions.map((a) => a.label)).toEqual(['Undo']);
+    await act(async () => { await notice.actions[0].onClick(); });
+    expect(bulkPosts().map((c) => c.data.action)).toEqual(['trash', 'untrash']);
+    expect(bulkPosts()[1].data.ids).toEqual([1]);
+  });
+
+  test('the bulk button says Move to Trash and sends the trash request at once', async () => {
+    await mount('soft');
+    await selectRow(1);
+    expect(bulkButton('Delete permanently')).toBeFalsy();
+    await click(bulkButton('Move to Trash'));
+    await flush();
+    expect(dialog()).toBeFalsy();
+    expect(bulkPosts().map((c) => c.data)).toEqual([{ ids: [1], action: 'trash' }]);
+  });
+});

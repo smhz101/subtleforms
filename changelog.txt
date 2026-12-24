@@ -8,6 +8,8 @@ This file keeps the full release history. readme.txt lists only the latest versi
 * Change: The update adds a unique index to the form versions table and a small table for used submit tokens. No saved form or entry is removed.
 * Fix: Every saved version of a form now has its own version number, also when the form is saved twice at the same moment, and the update gives versions that shared a number a new one without removing any saved form or entry.
 * Fix: Entry limits and the per-visitor submission limit now hold when several entries arrive at the same moment, and a form sent twice at the same moment is stored once.
+* Fix: With the delete behaviour set to Hard, deleting an entry or a form now says it is permanent and asks first, and the builder follows the autosave settings.
+* Fix: Messages at the bottom of the admin screens, with their Undo button, are inside the window again.
 
 = 2.16.3 - 2026-12-22 =
 * Security: The no-JavaScript submit path no longer keeps sensitive field values.
