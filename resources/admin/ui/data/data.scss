@@ -279,11 +279,8 @@
   .components-base-control__label,
   label { margin: 0 0 6px; line-height: 20px; }
 
-  // The wrappers add their own space around the label; one gap for all types.
-  .components-input-control > *,
-  .components-base-control__field > * { margin-block: 0; padding-block: 0; }
-
-  .components-input-control { gap: 0; }
+  // A select has a gap of its own there; the label's margin is the only one.
+  .components-input-base { gap: 0; }
 }
 
 .sf-active-filters {

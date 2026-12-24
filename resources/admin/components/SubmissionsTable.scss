@@ -557,7 +557,12 @@
 		flex-wrap: wrap;
 
 		.sf-data-table__pagination-buttons {
+			flex-wrap: wrap;
 			gap: 8px;
+		}
+
+		.sf-data-table__pagination-page-indicator {
+			white-space: nowrap;
 		}
 	}
 

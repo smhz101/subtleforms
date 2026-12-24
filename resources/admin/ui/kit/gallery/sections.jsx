@@ -376,7 +376,7 @@ export const SECTIONS = {
       ['long text', <div style={NARROW}><kit.FilterBar filters={[{ id: 'level', label: LONG, value: '', options: OPTIONS, onChange: NOOP }]} /></div>],
       ['stacked', <kit.FilterBar layout='stacked' filters={STACKED_FILTERS} />],
       ['stacked with clear', <kit.FilterBar layout='stacked' onClear={NOOP} filters={STACKED_FILTERS} />],
-      ['stacked disabled', <kit.FilterBar layout='stacked' filters={STACKED_FILTERS.map((f) => ({ ...f, disabled: true }))} />],
+      ['stacked disabled', <kit.FilterBar layout='stacked' filters={STACKED_FILTERS.slice(1).map((f) => ({ ...f, disabled: true }))} />],
       ['stacked long text', <div style={NARROW}><kit.FilterBar layout='stacked' onClear={NOOP} clearLabel={LONG} filters={STACKED_FILTERS.map((f) => ({ ...f, label: LONG }))} /></div>],
     ]),
   RowMenu: () =>
