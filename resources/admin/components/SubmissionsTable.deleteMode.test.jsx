@@ -60,8 +60,9 @@ afterEach(() => {
 });
 
 // The table is the compact list in jsdom (no width), a table row otherwise.
-const rowButton = (id, label) => host.querySelector(`input[aria-label="Select row ${id}"]`)
-  ?.closest('li, tr')?.querySelector(`[aria-label="${label}"]`);
+// Open the row's "More actions" menu, then find an item in its popover.
+const openRowMenu = (id) => act(async () => { host.querySelector(`button[aria-label="More actions for entry #${id}"]`).click(); });
+const menuItem = (label) => [...document.querySelectorAll('[role="menuitem"]')].find((i) => i.textContent.trim() === label);
 const click = (el) => act(async () => { el.click(); await new Promise((resolve) => setTimeout(resolve, 0)); });
 const bulkBar = () => host.querySelector('.sf-data-table__bulk-actions');
 const bulkButton = (label) => [...bulkBar().querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') || b.textContent).trim() === label);
@@ -76,8 +77,9 @@ const notices = () => select('core/notices').getNotices().slice(seenBefore);
 describe('Hard delete behaviour (#343)', () => {
   test('the row button asks first and sends nothing until confirmed', async () => {
     await mount('hard');
-    expect(rowButton(1, 'Move to Trash')).toBeFalsy();
-    await click(rowButton(1, 'Delete permanently'));
+    await openRowMenu(1);
+    expect(menuItem('Move to Trash')).toBeFalsy();
+    await click(menuItem('Delete permanently'));
     expect(dialog()).toBeTruthy();
     expect(dialog().textContent).toContain('This cannot be undone');
     expect(deletes()).toHaveLength(0);
@@ -108,8 +110,9 @@ describe('Hard delete behaviour (#343)', () => {
 describe('Soft delete behaviour (#343)', () => {
   test('the row button moves to the Trash at once and the snackbar offers a working Undo', async () => {
     await mount('soft');
-    expect(rowButton(1, 'Delete permanently')).toBeFalsy();
-    await click(rowButton(1, 'Move to Trash'));
+    await openRowMenu(1);
+    expect(menuItem('Delete permanently')).toBeFalsy();
+    await click(menuItem('Move to Trash'));
     await flush();
     expect(dialog()).toBeFalsy();
     expect(bulkPosts().map((c) => c.data)).toEqual([{ ids: [1], action: 'trash' }]);
