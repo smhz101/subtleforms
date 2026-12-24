@@ -16,6 +16,13 @@ const listUrl = () => `/wp-admin/admin.php?page=subtleforms-submissions&form_id=
 const rowNamed = (page, name) => rows(page).filter({ hasText: name }).first();
 const rows = (page) => page.locator('.sf-data-table__row--compact, .sf-data-table__table tbody tr');
 
+/** Open the row's "More actions" menu and choose an item. The menu opens in a popover outside the row. */
+async function pickRowAction(page, row, name) {
+  await row.hover();
+  await row.getByRole('button', { name: /^More actions for entry #/ }).click();
+  await page.getByRole('menuitem', { name, exact: true }).click();
+}
+
 /** Count shown on a tab, 0 when there is no badge. Read in one step so a badge that goes away mid-read cannot stall the check. */
 async function tabCount(page, label) {
   const tab = page.getByRole('tab', { name: new RegExp(`^${label}`) });
@@ -117,22 +124,19 @@ test('counts follow every action without a reload', async ({ page }) => {
   await expectCounts(page, { Starred: 2 });
 
   // Trash (the newest entry is a read one): leaves All and Read, joins Trash.
-  await first.hover();
-  await first.getByRole('button', { name: 'Move to Trash' }).click();
+  await pickRowAction(page, first, 'Move to Trash');
   await expectCounts(page, { All: 6, Read: 1, Trash: 2 });
 
   // Restore it from the Trash tab.
   await page.getByRole('tab', { name: /^Trash/ }).click();
   await expect(rows(page)).toHaveCount(2, { timeout: 15000 });
   const trashed = rowNamed(page, 'Ada');
-  await trashed.hover();
-  await trashed.getByRole('button', { name: 'Restore' }).click();
+  await pickRowAction(page, trashed, 'Restore');
   await expectCounts(page, { All: 7, Read: 2, Trash: 1 });
 
   // Delete forever the entry that was trashed before.
   const remaining = rowNamed(page, 'Dennis');
-  await remaining.hover();
-  await remaining.getByRole('button', { name: 'Delete permanently' }).click();
+  await pickRowAction(page, remaining, 'Delete permanently');
   await page.getByRole('dialog').getByRole('button', { name: 'Delete permanently' }).click();
   await expectCounts(page, { Trash: 0, All: 7 });
 
@@ -233,12 +237,13 @@ test('a narrow pane shows two-line rows with the actions under the title', async
   await row.hover();
   const geometry = await row.evaluate((el) => {
     const box = (sel) => el.querySelector(sel).getBoundingClientRect();
-    return { title: box('.sf-sub-compact__title'), chip: box('.sf-pill'), time: box('.sf-sub-time'), actions: box('.subtleforms-row-actions') };
+    return { title: box('.sf-sub-compact__title'), chip: box('.sf-status-badge'), time: box('.sf-sub-time'), actions: box('.sf-row-menu') };
   });
   expect(geometry.chip.top).toBeGreaterThan(geometry.title.bottom - 2);
-  expect(geometry.actions.top).toBeGreaterThan(geometry.title.bottom - 2);
+  // The menu sits on the first line, after the title; the status and time are on the second.
+  expect(geometry.actions.top).toBeLessThan(geometry.title.bottom);
   expect(geometry.time.top).toBeGreaterThan(geometry.title.bottom - 2);
-  expect(geometry.actions.left).toBeLessThan(geometry.title.left + 400);
+  expect(geometry.actions.left).toBeGreaterThan(geometry.title.left);
   // Full title in the title attribute, number on the first line.
   await expect(row.locator('.sf-sub-compact__title')).toHaveAttribute('title', /.+/);
   await expect(row.locator('.sf-sub-time')).toHaveAttribute('title', /\d{4}/);
@@ -262,13 +267,13 @@ test('the footer stays at the bottom of the list pane while the rows scroll', as
   await expect(footer.getByLabel('Rows per page')).toBeVisible();
 });
 
-/** The footer of an empty list: "0 results", both page buttons off, the rows-per-page select, pinned to the pane bottom. */
-async function expectEmptyFooter(page, shot) {
+/** The footer of an empty list: "0 results" (wide: "0 of 0 entries"), both page buttons off, the rows-per-page select, pinned to the pane bottom. */
+async function expectEmptyFooter(page, shot, wide = false) {
   await expect(page.locator('.sf-data-table__empty')).toBeVisible({ timeout: 30000 });
   const footer = page.locator('.sf-data-table__pagination').first();
   await expect(footer).toBeVisible();
-  await expect(footer).toContainText('0 results');
-  for (const name of ['Previous page', 'Next page']) {
+  await expect(footer).toContainText(wide ? '0 of 0 entries' : '0 results');
+  for (const name of wide ? ['Newer', 'Older'] : ['Previous page', 'Next page']) {
     const button = footer.getByRole('button', { name });
     await expect(button).toBeVisible();
     await expect(button).toBeDisabled();
@@ -285,7 +290,7 @@ test('an empty list keeps its footer: a search with no results, wide and narrow'
   for (const [width, shot] of [[1440, 'empty-search-wide'], [820, 'empty-search-narrow']]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(`${listUrl()}&search=zzqq-no-such-entry`);
-    await expectEmptyFooter(page, shot);
+    await expectEmptyFooter(page, shot, width === 1440);
   }
 });
 
@@ -293,7 +298,7 @@ test('an empty tab and a form with no entries keep their footer', async ({ page 
   await loginPage(page);
   await page.setViewportSize({ width: 1440, height: 800 });
   await page.goto(`${listUrl()}&tab=trash&search=zzqq-no-such-entry`);
-  await expectEmptyFooter(page, 'empty-trash-tab');
+  await expectEmptyFooter(page, 'empty-trash-tab', true);
 
   const bare = await publishForm(client, {
     title: `Submissions empty ${Date.now()}`,
@@ -301,7 +306,7 @@ test('an empty tab and a form with no entries keep their footer', async ({ page 
   });
   try {
     await page.goto(`/wp-admin/admin.php?page=subtleforms-submissions&form_id=${bare.id}`);
-    await expectEmptyFooter(page, 'empty-form');
+    await expectEmptyFooter(page, 'empty-form', true);
     // The rows-per-page choice still works on an empty list.
     await page.locator('.sf-data-table__pagination').first().getByLabel('Rows per page').selectOption('50');
     await expect(page.locator('.sf-data-table__pagination').first().getByLabel('Rows per page')).toHaveValue('50');
@@ -346,7 +351,7 @@ test('starred rows have no background tint, only the filled star', async ({ page
   await page.waitForTimeout(300);
   const backgrounds = await page.locator('.sf-data-table__row--compact').evaluateAll((items) =>
     items.map((el) => ({
-      starred: !!el.querySelector('.sf-sub-compact__star'),
+      starred: !!el.querySelector('.sf-submissions-table__star-btn.is-starred'),
       unread: !!el.querySelector('.sf-sub-compact.is-unread'),
       reading: el.classList.contains('sf-submissions-table__row--reading'),
       bg: getComputedStyle(el).backgroundColor,
@@ -359,7 +364,7 @@ test('starred rows have no background tint, only the filled star', async ({ page
   for (const row of starred) {
     expect(row.bg).toBe(plain.find((p) => p.unread === row.unread).bg);
   }
-  const star = page.locator('.sf-sub-compact__star svg').first();
+  const star = page.locator('.sf-submissions-table__star-btn.is-starred svg').first();
   await expect(star).toBeVisible();
   expect(await star.evaluate((el) => getComputedStyle(el).fill)).not.toBe('none');
 });
@@ -371,21 +376,28 @@ test('each icon button shows its own tooltip', async ({ page }) => {
   await openNarrowPane(page);
   const row = rows(page).nth(3);
   await row.hover();
-  const buttons = row.locator('.subtleforms-row-actions button');
-  const count = await buttons.count();
-  expect(count).toBe(4);
-  for (let i = 0; i < count; i++) {
-    const label = await buttons.nth(i).getAttribute('aria-label');
-    await buttons.nth(i).hover();
-    const tip = page.getByRole('tooltip');
-    await expect(tip).toHaveCount(1);
-    await expect(tip).toHaveText(label);
-    // The tooltip sits over its own button.
-    const tipBox = await tip.boundingBox();
-    const buttonBox = await buttons.nth(i).boundingBox();
-    const tipCentre = tipBox.x + tipBox.width / 2;
-    expect(Math.abs(tipCentre - (buttonBox.x + buttonBox.width / 2))).toBeLessThan(buttonBox.width);
-  }
+  // The row has the star and the "More actions" menu button; the menu items are checked in the popover.
+  const star = row.locator('.sf-submissions-table__star-btn');
+  const menu = row.locator('.sf-row-menu__toggle');
+  await expect(star).toHaveCount(1);
+  await expect(menu).toHaveCount(1);
+  const label = await star.getAttribute('aria-label');
+  await star.hover();
+  const tip = page.getByRole('tooltip');
+  await expect(tip).toHaveCount(1);
+  await expect(tip).toHaveText(label);
+  // The tooltip sits over its own button.
+  const tipBox = await tip.boundingBox();
+  const starBox = await star.boundingBox();
+  expect(Math.abs(tipBox.x + tipBox.width / 2 - (starBox.x + starBox.width / 2))).toBeLessThan(starBox.width);
+  await menu.click();
+  const items = page.getByRole('menuitem');
+  await expect(items.first()).toHaveText('View');
+  expect(await items.count()).toBeGreaterThanOrEqual(3);
+  await expect(items.filter({ hasText: /^(Flag|Remove flag)$/ })).toHaveCount(1);
+  await expect(items.filter({ hasText: /^(Move to Trash|Delete permanently)$/ })).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(items).toHaveCount(0);
 });
 
 test('the bulk bar is icon buttons with names and a More menu', async ({ page }) => {
