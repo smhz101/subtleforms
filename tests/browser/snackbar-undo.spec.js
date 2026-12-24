@@ -14,7 +14,9 @@ let originalBehavior;
 test.beforeAll(async ({ playwright }) => {
   client = await adminApi();
   const current = await client.call('GET', '/settings');
-  originalBehavior = (current.body?.data ?? current.body).delete_behavior || 'soft';
+  // The raw answer is { data: { success, data: settings } }.
+  originalBehavior = current.body.data.data.delete_behavior;
+  expect(['soft', 'hard']).toContain(originalBehavior);
   const soft = await client.call('PUT', '/settings', { delete_behavior: 'soft' });
   expect(soft.status, JSON.stringify(soft.body)).toBeLessThan(300);
 
