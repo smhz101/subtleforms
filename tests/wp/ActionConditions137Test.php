@@ -19,7 +19,7 @@ use SubtleForms\Repositories\LogsRepository;
 
 final class ActionConditions137Test extends TestCase {
 
-	private const NOTE = 'Sent without checking its conditions: SubtleForms Pro, which checks them, is not active.';
+	private const NOTE = 'Sent without checking its conditions: Subtle Forms Pro, which checks them, is not active.';
 
 	/** @var array[] */
 	private $queued = array();

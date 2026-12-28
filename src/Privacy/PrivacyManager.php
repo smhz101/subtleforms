@@ -69,7 +69,7 @@ final class PrivacyManager {
 		$content = $this->get_privacy_policy_text();
 
 		wp_add_privacy_policy_content(
-			'SubtleForms',
+			'Subtle Forms',
 			wp_kses_post( wpautop( $content, false ) )
 		);
 	}

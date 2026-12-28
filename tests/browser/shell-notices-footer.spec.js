@@ -65,7 +65,7 @@ test('the footer shows the version and links, and the page scrolls between heade
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page, '/wp-admin/admin.php?page=subtleforms-settings');
   const footer = page.locator('.sf-footer');
-  await expect(footer).toContainText(/SubtleForms \d+\.\d+\.\d+/);
+  await expect(footer).toContainText(/Subtle Forms \d+\.\d+\.\d+/);
   await expect(footer.getByRole('link', { name: 'Documentation' })).toHaveAttribute('href', 'https://subtleforms.com/docs/');
   await expect(footer.getByRole('link', { name: 'Support' })).toHaveAttribute('href', 'https://wordpress.org/support/plugin/subtleforms/');
   await expect(page.locator('#wpfooter')).toBeHidden();

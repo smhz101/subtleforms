@@ -166,7 +166,7 @@ export default function HeadersEditor({ value, onChange, disabled }) {
             disabled={disabled}
             spellCheck={false}
             placeholder={'{\n  "X-Source": "subtleforms"\n}'}
-            help={__('A JSON object of header names and values. Rows that SubtleForms refuses are listed below.', 'subtleforms')}
+            help={__('A JSON object of header names and values. Rows that Subtle Forms refuses are listed below.', 'subtleforms')}
           />
           {jsonError && (
             <p className='sf-webhook-headers__error' id='sf-webhook-headers-json-error' role='alert'>

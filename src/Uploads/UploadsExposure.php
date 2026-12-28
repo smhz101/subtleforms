@@ -184,7 +184,7 @@ final class UploadsExposure {
 			return $tests;
 		}
 		$tests['direct']['subtleforms_uploads_private'] = array(
-			'label' => __( 'SubtleForms uploaded files are private', 'subtleforms' ),
+			'label' => __( 'Subtle Forms uploaded files are private', 'subtleforms' ),
 			'test'  => array( self::class, 'siteHealthResult' ),
 		);
 		return $tests;
@@ -202,7 +202,7 @@ final class UploadsExposure {
 
 		if ( self::EXPOSED === $status ) {
 			return array(
-				'label'       => __( 'Files uploaded to SubtleForms forms can be opened by anyone with the link', 'subtleforms' ),
+				'label'       => __( 'Files uploaded to Subtle Forms forms can be opened by anyone with the link', 'subtleforms' ),
 				'status'      => 'critical',
 				'badge'       => $badge,
 				'description' => self::stepsHtml( self::serverKind( self::serverSoftware() ) )
@@ -213,7 +213,7 @@ final class UploadsExposure {
 
 		if ( self::PROTECTED === $status ) {
 			return array(
-				'label'       => __( 'SubtleForms uploaded files are private', 'subtleforms' ),
+				'label'       => __( 'Subtle Forms uploaded files are private', 'subtleforms' ),
 				'status'      => 'good',
 				'badge'       => $badge,
 				'description' => '<p>' . esc_html__( 'Files uploaded to your forms cannot be opened directly from the web. You open them from the entry screen.', 'subtleforms' ) . '</p>',
@@ -222,7 +222,7 @@ final class UploadsExposure {
 		}
 
 		return array(
-			'label'       => __( 'SubtleForms could not check whether uploaded files are private', 'subtleforms' ),
+			'label'       => __( 'Subtle Forms could not check whether uploaded files are private', 'subtleforms' ),
 			'status'      => 'recommended',
 			'badge'       => $badge,
 			'description' => '<p>' . esc_html__( 'The site could not request a test file from its own uploads folder. Check that this address returns "403 Forbidden" or "404 Not Found" for any file in it:', 'subtleforms' ) . '</p>'

@@ -111,7 +111,7 @@ final class TransferPackage {
 		if ( ( $package['kind'] ?? '' ) !== 'forms' || (int) ( $package['subtleforms'] ?? 0 ) !== self::VERSION ) {
 			return array(
 				'forms' => array(),
-				'error' => __( 'This file is not a SubtleForms forms export.', 'subtleforms' ),
+				'error' => __( 'This file is not a Subtle Forms forms export.', 'subtleforms' ),
 			);
 		}
 		$forms = $package['forms'] ?? null;
@@ -168,7 +168,7 @@ final class TransferPackage {
 		if ( ( $package['kind'] ?? '' ) !== 'submissions' || (int) ( $package['subtleforms'] ?? 0 ) !== self::VERSION ) {
 			return array(
 				'submissions' => array(),
-				'error'       => __( 'This file is not a SubtleForms submissions export.', 'subtleforms' ),
+				'error'       => __( 'This file is not a Subtle Forms submissions export.', 'subtleforms' ),
 			);
 		}
 		$rows = $package['submissions'] ?? null;

@@ -203,7 +203,7 @@ final class Activator {
 			wp_die(
 				sprintf(
 					/* translators: %s: Current PHP version */
-					esc_html__( 'SubtleForms requires PHP 8.1 or higher. Your server is running PHP %s', 'subtleforms' ),
+					esc_html__( 'Subtle Forms requires PHP 8.1 or higher. Your server is running PHP %s', 'subtleforms' ),
 					PHP_VERSION
 				),
 				esc_html__( 'Plugin Activation Error', 'subtleforms' ),
@@ -218,7 +218,7 @@ final class Activator {
 			wp_die(
 				sprintf(
 					/* translators: %s: Current WordPress version */
-					esc_html__( 'SubtleForms requires WordPress 6.6 or higher. You are running %s', 'subtleforms' ),
+					esc_html__( 'Subtle Forms requires WordPress 6.6 or higher. You are running %s', 'subtleforms' ),
 					$wp_version // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $wp_version is a trusted WordPress core global.
 				),
 				esc_html__( 'Plugin Activation Error', 'subtleforms' ),
@@ -446,7 +446,7 @@ final class Activator {
 
 		if ( ! empty( $missing_tables ) ) {
 			$error_message = sprintf(
-				'SubtleForms failed to create the following database tables: %s. Please check your database permissions or contact your hosting provider.',
+				'Subtle Forms failed to create the following database tables: %s. Please check your database permissions or contact your hosting provider.',
 				implode( ', ', $missing_tables )
 			);
 

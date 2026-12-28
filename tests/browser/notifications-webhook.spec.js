@@ -108,7 +108,7 @@ test('the webhook card: checkboxes, live example, JSON view and header rows', as
   await card.getByRole('textbox', { name: 'Webhook URL' }).fill('https://hooks.example.com/abc');
 
   // The sentence under the URL says what happens.
-  await expect(card.getByText('On every submission SubtleForms sends a POST request to this URL with the data you choose below.')).toBeVisible();
+  await expect(card.getByText('On every submission Subtle Forms sends a POST request to this URL with the data you choose below.')).toBeVisible();
 
   // Groups, one box per field (a repeater is one box), no password.
   await expect(card.getByRole('group', { name: 'Form' })).toBeVisible();
@@ -162,7 +162,7 @@ test('the webhook card: checkboxes, live example, JSON view and header rows', as
   await expect(headers.getByRole('textbox', { name: 'Header value' })).toHaveValue('abc 123');
   await headers.getByRole('button', { name: 'Add header' }).click();
   await headers.getByRole('textbox', { name: 'Header name' }).nth(1).fill('Host');
-  await expect(headers.getByText('SubtleForms sets this header itself')).toBeVisible();
+  await expect(headers.getByText('Subtle Forms sets this header itself')).toBeVisible();
   await shot(page, 'webhook-headers');
 
   await headers.getByRole('button', { name: 'View as JSON' }).click();

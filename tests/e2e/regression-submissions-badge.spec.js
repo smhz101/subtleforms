@@ -108,7 +108,7 @@ test.describe('Submissions Badge & Unread Highlighting', () => {
 
     // Look for SubtleForms menu item with badge
     const menuItem = page
-      .locator('#adminmenu a:has-text("SubtleForms"), #adminmenu a:has-text("Forms")')
+      .locator('#adminmenu a:has-text("Subtle Forms"), #adminmenu a:has-text("Forms")')
       .first();
     await expect(menuItem).toBeVisible();
 

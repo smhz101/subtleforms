@@ -232,7 +232,7 @@ final class NinjaMapper {
 						$this->notes->skipped(
 							sprintf(
 								/* translators: %s: field key */
-								__( 'The conditional logic on \'%s\' uses a comparison, a field or an OR that SubtleForms does not have. It was not copied.', 'subtleforms' ),
+								__( 'The conditional logic on \'%s\' uses a comparison, a field or an OR that Subtle Forms does not have. It was not copied.', 'subtleforms' ),
 								$name
 							)
 						);
@@ -685,7 +685,7 @@ final class NinjaMapper {
 				$this->notes->skipped(
 					sprintf(
 						/* translators: %s: merge tag such as {post:id} */
-						__( 'The merge tag %s has no SubtleForms equivalent and was left as typed.', 'subtleforms' ),
+						__( 'The merge tag %s has no Subtle Forms equivalent and was left as typed.', 'subtleforms' ),
 						$m[0]
 					)
 				);

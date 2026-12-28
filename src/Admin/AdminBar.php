@@ -57,7 +57,7 @@ final class AdminBar {
 			return;
 		}
 		$unread = AdminMenu::unread_count();
-		$name   = (string) ( AdminMenu::branding()['menuName'] ?? 'SubtleForms' );
+		$name   = (string) ( AdminMenu::branding()['menuName'] ?? 'Subtle Forms' );
 
 		$title = '<span class="ab-icon" aria-hidden="true"></span><span class="ab-label sf-ab-name">' . esc_html( $name ) . '</span>';
 		if ( $unread > 0 ) {

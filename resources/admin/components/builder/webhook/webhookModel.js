@@ -63,7 +63,7 @@ export function headerProblemText(code, name = '') {
         ? __('A header name can use letters, numbers and these characters: - _ . ! # $ % & \' * + ^ ` | ~', 'subtleforms')
         : __('Enter a header name.', 'subtleforms');
     case 'blocked':
-      return __('SubtleForms sets this header itself, so it cannot be changed here.', 'subtleforms');
+      return __('Subtle Forms sets this header itself, so it cannot be changed here.', 'subtleforms');
     case 'invalid_value':
       return __('A header value must be on one line.', 'subtleforms');
     case 'duplicate':

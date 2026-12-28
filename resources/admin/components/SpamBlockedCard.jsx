@@ -16,8 +16,8 @@ export function spamHeadline(total) {
   return sprintf(
     /* translators: %s: number of blocked spam messages */
     _n(
-      'SubtleForms blocked %s spam message in the last 30 days.',
-      'SubtleForms blocked %s spam messages in the last 30 days.',
+      'Subtle Forms blocked %s spam message in the last 30 days.',
+      'Subtle Forms blocked %s spam messages in the last 30 days.',
       total,
       'subtleforms'
     ),

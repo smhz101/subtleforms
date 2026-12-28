@@ -175,7 +175,7 @@ function FormPreview({ attributes }) {
 		return (
 			<Placeholder
 				icon='warning'
-				label={__('SubtleForms', 'subtleforms')}
+				label={__('Subtle Forms', 'subtleforms')}
 				instructions={error}
 			/>
 		);
@@ -321,7 +321,7 @@ export default function Edit({ attributes, setAttributes }) {
 		{inspector}
 		<Placeholder
 			icon={markIcon}
-			label={__('SubtleForms', 'subtleforms')}
+			label={__('Subtle Forms', 'subtleforms')}
 			instructions={__('Select a published form to embed', 'subtleforms')}>
 			{picker}
 		</Placeholder>

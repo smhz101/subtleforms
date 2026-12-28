@@ -534,8 +534,8 @@ export default function FormAppearancePanel( {
               { isTheme && (
                 <p className='sf-appearance-panel__caption sf-form-appearance__theme-note'>
                   { isPureTheme( appearance )
-                    ? __( 'Your theme styles this form. Changing colours, type, or the field and button style below switches to SubtleForms styling that starts from your theme.', 'subtleforms' )
-                    : __( 'SubtleForms styles this form, starting from your theme. Revert to let your theme style it again.', 'subtleforms' ) }
+                    ? __( 'Your theme styles this form. Changing colours, type, or the field and button style below switches to Subtle Forms styling that starts from your theme.', 'subtleforms' )
+                    : __( 'Subtle Forms styles this form, starting from your theme. Revert to let your theme style it again.', 'subtleforms' ) }
                 </p>
               ) }
               { SECTIONS.map( renderSection ) }

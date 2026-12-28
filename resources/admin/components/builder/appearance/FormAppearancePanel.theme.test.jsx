@@ -43,10 +43,10 @@ describe( 'theme form note', () => {
     unmount();
   } );
 
-  it( 'a changed theme form says SubtleForms styles it', () => {
+  it( 'a changed theme form says Subtle Forms styles it', () => {
     const { container, unmount } = render( { preset: 'theme', tokens: { ...theme.tokens, colorPrimary: '#aa0000' }, variants: { ...theme.variants } } );
     openCustom( container );
-    expect( container.querySelector( '.sf-form-appearance__theme-note' ).textContent ).toContain( 'SubtleForms styles this form' );
+    expect( container.querySelector( '.sf-form-appearance__theme-note' ).textContent ).toContain( 'Subtle Forms styles this form' );
     unmount();
   } );
 

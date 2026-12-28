@@ -192,7 +192,7 @@ final class Catalog {
 			array( 'pro', 'woocommerce', __( 'WooCommerce products and checkout', 'subtleforms' ), __( 'Sell WooCommerce products from a form and send people to checkout.', 'subtleforms' ), 'payments', 'cart' ),
 			array( 'pro', 'managed-webhooks', __( 'Managed webhooks with retries', 'subtleforms' ), __( 'Send entries to other services and try again when a call fails.', 'subtleforms' ), 'integrations', 'rest-api' ),
 			array( 'pro', 'multi-file-uploads', __( 'Multi-file uploads', 'subtleforms' ), __( 'Let people attach up to 20 files to one field.', 'subtleforms' ), 'fields', 'media-archive' ),
-			array( 'agency', 'white-label', __( 'White label', 'subtleforms' ), __( 'Show your own name and logo instead of SubtleForms.', 'subtleforms' ), 'site', 'tag' ),
+			array( 'agency', 'white-label', __( 'White label', 'subtleforms' ), __( 'Show your own name and logo instead of Subtle Forms.', 'subtleforms' ), 'site', 'tag' ),
 			array( 'pro', 'wpml-polylang', __( 'WPML and Polylang', 'subtleforms' ), __( 'Translate forms with WPML or Polylang.', 'subtleforms' ), 'site', 'translation' ),
 		);
 		foreach ( $locked as $row ) {

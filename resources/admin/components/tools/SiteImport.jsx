@@ -29,8 +29,8 @@ export function consentLabel( count ) {
   return sprintf(
     /* translators: %s: number of entries */
     _n(
-      'Also import %s entry. Entries contain personal data your visitors sent. They are copied into SubtleForms; the originals are not changed or deleted.',
-      'Also import %s entries. Entries contain personal data your visitors sent. They are copied into SubtleForms; the originals are not changed or deleted.',
+      'Also import %s entry. Entries contain personal data your visitors sent. They are copied into Subtle Forms; the originals are not changed or deleted.',
+      'Also import %s entries. Entries contain personal data your visitors sent. They are copied into Subtle Forms; the originals are not changed or deleted.',
       count,
       'subtleforms'
     ),

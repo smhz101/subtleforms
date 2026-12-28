@@ -100,8 +100,8 @@ test('Grid: one Email marketing entry, four tiles, all off, and one plain note a
 
   const note = page.locator('.sf-em-pro');
   await expect(note).toHaveCount(1);
-  await expect(note.getByRole('heading', { name: 'Do more with SubtleForms Pro' })).toBeVisible();
-  const link = note.getByRole('link', { name: /Learn about SubtleForms Pro/ });
+  await expect(note.getByRole('heading', { name: 'Do more with Subtle Forms Pro' })).toBeVisible();
+  const link = note.getByRole('link', { name: /Learn about Subtle Forms Pro/ });
   await expect(link).toHaveAttribute('href', 'https://subtleforms.com/pro/');
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(link).toHaveAttribute('rel', /noopener/);

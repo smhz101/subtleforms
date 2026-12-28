@@ -223,7 +223,7 @@ function checklistItems() {
   return {
     create_form: { label: __('Create a form', 'subtleforms'), to: '/forms/new' },
     add_to_page: {
-      label: __('Add it to a page with the SubtleForms block or the shortcode', 'subtleforms'),
+      label: __('Add it to a page with the Subtle Forms block or the shortcode', 'subtleforms'),
       to: '/forms',
     },
     notification_email: {
