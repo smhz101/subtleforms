@@ -1,168 +1,222 @@
-=== SubtleForms – Contact Form, Multi-Step & Conversational Form Builder ===
+=== Subtle Forms – Contact Form, Multi-Step & Conversational Form Builder ===
 Contributors: subtleforms, smhz101
 Tags: form builder, contact form, conversational form, multi-step form, conditional logic
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.17.0
+Stable tag: 2.17.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Subtle Forms is a drag and drop form builder for contact forms, multi-step forms and conversational forms, with every entry in a clean inbox.
+Drag and drop form builder for contact, multi-step and conversational forms, with every entry in a clean inbox inside WordPress.
 
 == Description ==
 
-SubtleForms (Subtle Forms) is a drag and drop form builder for WordPress. You build on a canvas that looks like the live form, publish with a shortcode or the SubtleForms block, and read every entry in an inbox inside wp-admin. One builder makes regular, multi-step and conversational forms, and everything described here is in this plugin and works without an account or a licence.
+= A contact form builder that shows you the real form while you build =
+
+**Subtle Forms** is a **drag and drop form builder for WordPress**. Drop fields on a canvas that looks like the live form, publish with a block or a shortcode, and read every entry in an inbox inside wp-admin.
+
+Use it for a simple **contact form**, a long application split into steps, or a **conversational form** that asks one question at a time. The free plugin has 40 field types, 12 templates, conditional logic, file uploads and spam protection. It needs no account and has no limit on forms or entries.
 
 https://www.youtube.com/watch?v=NBc4yT3h7NQ
 
-More tutorials on the [SubtleForms YouTube channel](https://www.youtube.com/@subtleforms).
+**[Live demo](https://subtleforms.com/demo/)** | **[Getting started](https://subtleforms.com/docs/getting-started/)** | **[Documentation](https://subtleforms.com/docs/)** | **[Video tutorials](https://www.youtube.com/@subtleforms)** | **[Support](https://wordpress.org/support/plugin/subtleforms/)**
 
-= Everything in the free plugin =
+= What you get for free =
 
-* Visual drag and drop builder with a live canvas and undo
-* Regular, multi-step and conversational (one question at a time) forms
-* 40 field types, including file and image uploads, tabs and accordions
-* 12 ready-made templates, plus a blank form
-* Field widths to place fields side by side
+* Drag and drop builder with a live canvas and undo
+* Regular, [multi-step](https://subtleforms.com/docs/fields/step/) and conversational forms
+* [40 field types](https://subtleforms.com/docs/fields/), including [file](https://subtleforms.com/docs/fields/file-upload/) and [image uploads](https://subtleforms.com/docs/fields/image-upload/)
 * Conditional logic: show or hide a field based on other answers
-* Appearance presets, or custom colours and fonts that start from your theme
-* Desktop, tablet and mobile preview
-* The SubtleForms block and a shortcode
-* Entries inbox with search, filters, stars, flags, notes and a Trash
+* 12 ready-made templates
+* [Fields side by side](https://subtleforms.com/docs/layout-and-field-widths/), tabs, accordions and repeaters
+* [Style presets](https://subtleforms.com/docs/styling-and-presets/), your own colours and fonts, or the look of your theme
+* Entries inbox with search, filters, stars, notes and a Trash
 * Reports with a chart of recent submissions
-* Email notifications with merge tags, plain text or HTML
-* Confirmation message or redirect after submit
+* Email notifications with merge tags
+* A confirmation message or a redirect after submit
 * Open and close dates, entry limits and logged-in-only forms
-* CSV export of entries, JSON export and import of forms and entries
-* Honeypot, minimum time and rate limiting on every form
-* Optional Google reCAPTCHA, hCaptcha or Cloudflare Turnstile
-* Full integration support for Mailchimp, Brevo, Kit, MailPoet, HubSpot and webhooks
-* Import forms from Contact Form 7, Gravity Forms, Fluent Forms, WPForms and Ninja Forms
-* Data retention settings and WordPress personal data export and erase support
-* Translation ready, with an RTL stylesheet
+* CSV export of entries, JSON export and import of forms
+* Spam protection on every form, with optional reCAPTCHA, hCaptcha or Turnstile
+* [Import](https://subtleforms.com/docs/migrate-forms/) from Contact Form 7, WPForms, Gravity Forms, Fluent Forms and Ninja Forms
 
-= Three form types, one builder =
+= What Pro adds =
 
-Start with a regular form that shows every field on one page. Add a Page Break and the same form becomes multi-step, with progress shown to the visitor. Switch to conversational and visitors answer one question at a time, full screen, then review their answers before they send. You change the type in the form settings and keep your fields.
+[Subtle Forms Pro](https://subtleforms.com/pro/) is a separate plugin for sites that need more:
 
-= Drag and drop builder =
+* Signature, Calculation and Picture Choice fields
+* Payments with Stripe, Apple Pay and Google Pay, with coupons
+* Extensions for PayPal, Google Sheets and ActiveCampaign
+* PDF copies of entries
+* Form analytics without cookies
+* Advanced logic and conditional emails
+* CRM and automation: Salesforce, Pipedrive, Close, Zapier, Make and n8n
+* WooCommerce products and checkout
+* 52 more templates
 
-The field library is on the left, the canvas in the middle and the settings for the selected field on the right. The canvas shows the form as visitors see it, so there is no separate preview step to trust. Drag a field from the library, click it to add it after the current one, or press the slash key to search the library. Undo is in the header, and the Preview tab shows the form at desktop, tablet and mobile widths.
+[Compare the plans](https://subtleforms.com/pricing/)
 
-= Fields included =
+= Regular, multi-step or one question at a time =
 
-* **Basic:** Text, Paragraph, Email, Number, Phone, Website, Name, Address and Password
-* **Choices:** Dropdown, Radio buttons, Checkboxes, Single checkbox, Toggle, Country, Chained select and Consent
-* **Date and time, and more:** Date, Time, Date and time, Rating, Opinion scale, NPS, Slider, Matrix, Colour picker, Rich text and Hidden
-* **Uploads:** File and image uploads, with allowed types and size limits, kept private and downloaded by admins only
-* **Layout:** Section heading, Custom HTML, Notice, Page Break, Repeater, Tabs and Accordion
-* **Spam protection:** reCAPTCHA, hCaptcha and Turnstile fields
+Start with every field on one page. Add a Page Break and it becomes a **multi-step form** that shows visitors how far they are. Switch it to conversational and visitors get one question at a time, full screen, then check their answers before they send. You can change your mind later and keep your fields.
 
-= Ready-made templates =
+= Build it on the canvas =
 
-Start from a template and change what you need: Contact Form, Simple Contact, Contact + Attachment, Lead Capture, Newsletter, Newsletter Sign-Up, Free Resource Download, Product Feedback, Website Feedback, Customer Satisfaction (CSAT), RSVP and Bug Report. Or start with a blank form.
+The field library is on the left, your form is in the middle, and the settings for the field you picked are on the right. Drag a field in, or press the slash key and type its name. The Preview tab shows the form at desktop, tablet and mobile widths.
 
-= Conditional logic =
+= Fields in the free version =
 
-Show or hide a field when other answers match. Hidden fields are not validated or saved, in the browser and on the server, so a hidden required field never blocks a submission.
+* **Basic:** Text, Paragraph, Email, Number, Phone, Website, Name, Address, Password
+* **Choices:** Dropdown, Radio buttons, Checkboxes, Single checkbox, Toggle, Country, Chained select, Consent
+* **Date and time:** Date, Time, Date and time
+* **Feedback:** Rating, Opinion scale, NPS, Slider, Matrix
+* **More:** Colour picker, Rich text, Hidden
+* **Uploads:** File upload, Image upload
+* **Layout:** Section heading, Custom HTML, Notice, Page Break, Repeater, Tabs, Accordion
+* **Spam protection:** reCAPTCHA, hCaptcha, Turnstile
 
-= Entries inbox and reports =
+= Fields in Pro =
 
-Entries arrive in an inbox with tabs, search, filters and a reading pane. Mark entries read or unread, star or flag them, add notes, resend notifications, and move them to the Trash, one at a time or in bulk. The SubtleForms menu shows how many entries are unread, and Reports show a chart of recent submissions. Export entries as CSV whenever you need them.
+* **Advanced:** Signature, Calculation, Picture Choice
+* **Payments:** Product, Priced Options, Custom Amount, Order Summary, Card Payment, Coupon Code, Fixed Fee
+* **Shop:** WooCommerce Product
 
-= Notifications and integrations =
+= Templates to start from =
 
-Send an email after each entry to the people you choose, with merge tags such as {all_fields} and {field:email}, in plain text or HTML. After submit, show a confirmation message or send visitors to another page. SubtleForms has full integration support for Mailchimp, Brevo, Kit, MailPoet, HubSpot and webhooks, set up under Settings, Integrations and switched on per form.
+* **Contact:** Contact Form, Simple Contact, Contact + Attachment
+* **Leads and email lists:** Lead Capture, Newsletter, Newsletter Sign-Up, Free Resource Download
+* **Feedback:** Product Feedback, Website Feedback, Customer Satisfaction (CSAT)
+* **Events and support:** RSVP, Bug Report
 
-= Looks like your site =
+= Conditional logic that never blocks a visitor =
 
-Pick an appearance preset, or switch to custom mode and set colours, fonts, fields and buttons with controls that start from your theme. Or let the form inherit the look of your active theme. You get a warning when text and background colours do not have enough contrast.
+Show a field only when an earlier answer calls for it. A hidden field is not checked and not saved, in the browser and on the server, so a required field that nobody can see never stops the form.
 
-= Fast and light =
+= Every entry in one inbox =
 
-SubtleForms adds its scripts and styles only to pages that contain a form, and loads the code for bigger fields such as date pickers, uploads and conversational forms only when a form uses them. For a simple contact form, the plugin's own JavaScript is about 35 KB and its stylesheet about 11 KB, both gzip-compressed.
+Read entries like email: tabs, search, filters and a reading pane. Star them, flag them, add a note, or send the notification again. The menu shows how many are unread. When you need a spreadsheet, export to CSV.
+
+= Emails and integrations in the free version =
+
+Send an email to the right people after each entry, with the answers placed where you want them. You can also pass entries to:
+
+* Mailchimp
+* Brevo
+* Kit
+* MailPoet
+* HubSpot
+* Webhooks
+
+= Light on your pages =
+
+The plugin loads its scripts and styles only on pages that have a form. Date pickers, uploads and other bigger fields load only when a form uses them. For a simple contact form, the plugin's own JavaScript is about 37 KB and its stylesheet about 12 KB, gzip-compressed.
 
 = Spam protection and privacy =
 
-Every form has a honeypot, a minimum time check and rate limiting, with no setup. You can add Google reCAPTCHA, hCaptcha or Cloudflare Turnstile under Settings, Security and privacy. Choose how long entries are kept, and use the WordPress personal data export and erase tools for a person's entries. SubtleForms sends no usage data or telemetry.
+A honeypot, a minimum time check and rate limiting work on every form with no setup. Choose how long entries are kept, and use the WordPress tools to export or erase a person's data. The plugin sends no usage data.
 
 = Move from another form plugin =
 
-Under Settings, Tools, Migrate, copy forms you made with Contact Form 7, Gravity Forms, Fluent Forms, WPForms or Ninja Forms. Forms arrive as drafts with their fields, rules, choices, notifications and thank-you message, and your original forms are not changed.
+Copy your forms into Subtle Forms from **Contact Form 7, WPForms, Gravity Forms, Fluent Forms or Ninja Forms** with their fields, rules, notifications and thank-you message. They arrive as drafts, and your original forms stay as they are. [See how it works](https://subtleforms.com/docs/migrate-forms/).
 
-= Accessible and translation ready =
+= Accessible and ready to translate =
 
-Fields have labels, errors are announced and tied to their fields, and dropdown, country, phone and date fields work with the keyboard. The plugin loads an RTL stylesheet for right-to-left sites and includes a translation template.
+Fields have labels, errors are read out by screen readers, and dropdowns, dates, countries and phone fields work with the keyboard. Right-to-left sites get their own stylesheet. [Translation guide](https://subtleforms.com/docs/translating/).
 
-= SubtleForms Pro =
+= For developers =
 
-SubtleForms Pro is a separate plugin sold at [subtleforms.com/pro](https://subtleforms.com/pro/). It adds more fields, advanced conditional logic, form analytics, payments, more integrations, entry PDFs and more templates.
+Subtle Forms has hooks for fields, entries and emails. They are listed in the [hooks reference](https://subtleforms.com/docs/hooks-reference/).
 
-= Documentation, tutorials and support =
+= Help and links =
 
-* Documentation: [subtleforms.com/docs](https://subtleforms.com/docs/)
-* Video tutorials: [youtube.com/@subtleforms](https://www.youtube.com/@subtleforms)
-* Support forum: [wordpress.org/support/plugin/subtleforms](https://wordpress.org/support/plugin/subtleforms/)
+* [Documentation](https://subtleforms.com/docs/)
+* [Video tutorials on YouTube](https://www.youtube.com/@subtleforms)
+* [Support forum](https://wordpress.org/support/plugin/subtleforms/)
+* [What changed in each version](https://subtleforms.com/changelog/)
+* [Privacy policy](https://subtleforms.com/privacy-policy/)
 
 == Installation ==
 
-1. In wp-admin, go to Plugins, Add New, search for "SubtleForms", then click Install Now and Activate.
-2. Go to SubtleForms, Add New, and start from a template or a blank form.
+1. In wp-admin, go to Plugins, Add New, search for "Subtle Forms", then click Install Now and Activate.
+2. Go to Subtle Forms, Add New, and start from a template or a blank form.
 3. Build the form on the canvas, set where notifications go, and click Publish.
-4. Add the form to a page with the SubtleForms block, or paste the shortcode `[subtleforms id="123"]` where you want it.
+4. Add the form to a page with the Subtle Forms block, or paste the shortcode `[subtleforms id="123"]` where you want it.
 
 The video at the top of this page shows these steps.
 
 == Frequently Asked Questions ==
 
+= Is Subtle Forms free? =
+
+Yes. The free plugin has 40 field types, 12 templates, multi-step and conversational forms, conditional logic, file uploads and the entries inbox. It has no limit on forms or entries. Pro is a separate plugin with payments, more fields and more integrations.
+
+= How do I make a contact form in WordPress? =
+
+Install Subtle Forms, go to Subtle Forms, Add New, and pick the Contact Form template. Set the email address that gets the notifications, click Publish, then add the Subtle Forms block to your contact page.
+
 = Do I need to know how to code? =
 
-No. You build forms by dragging fields onto a canvas and setting options in panels.
+No. You drag fields onto a canvas and choose options in panels.
 
-= Will SubtleForms slow down my site? =
+= Will it slow down my website? =
 
-No. It loads its scripts and styles only on pages that contain a form, and the code for bigger fields only when a form uses them.
+It loads scripts and styles only on pages that have a form, and the code for bigger fields only when a form uses them.
 
-= How do I add a form to a page? =
+= Can I make a multi-step form? =
 
-Publish the form, then add the SubtleForms block in the block editor, or paste the shortcode shown in SubtleForms, All Forms, for example `[subtleforms id="123"]`.
+Yes, in the free version. Add a Page Break between fields and each part becomes a step.
 
-= Does it work with my theme and page builders? =
+= What is a conversational form? =
 
-The block works in the block editor, and the shortcode works anywhere WordPress runs shortcodes. A form can follow its own appearance preset or inherit your theme's colours and fonts.
+It asks one question at a time, full screen, like a conversation. In Subtle Forms, choose Conversational as the form type and your fields stay the same.
 
-= Can I build multi-step or conversational forms? =
+= Can I use conditional logic in the free version? =
 
-Yes. Add a Page Break between fields for a multi-step form, or choose Conversational as the form type to ask one question at a time.
+Yes. You can show or hide a field based on other answers.
 
-= Can I connect my email marketing or CRM tool? =
+= Can visitors upload files? =
 
-Yes. Mailchimp, Brevo, Kit, MailPoet and HubSpot are supported, and webhooks send entries to any other service. Connect them under SubtleForms, Settings, Integrations.
+Yes. File and image uploads are free. You set the allowed types and the size limit, and only admins can download the files.
 
-= Can I import my forms from another plugin? =
+= Can I move my forms from Contact Form 7, WPForms, Gravity Forms, Fluent Forms or Ninja Forms? =
 
-Yes, from Contact Form 7, Gravity Forms, Fluent Forms, WPForms and Ninja Forms, under SubtleForms, Settings, Tools, Migrate.
+Yes. Go to Subtle Forms, Settings, Tools, Migrate. Your forms are copied as drafts and the originals are not changed.
 
-= How do I stop spam? =
+= Can I export entries to Excel or Google Sheets? =
 
-Every form has a honeypot, a minimum time check and rate limiting. You can also turn on one CAPTCHA provider under SubtleForms, Settings, Security and privacy.
+Export entries as a CSV file, which both can open. To add each new entry to a sheet by itself, use the Google Sheets extension for Pro.
 
-= Does SubtleForms contact any outside server? =
+= Does it work with my theme and page builder? =
 
-Not by default. It only contacts the services you turn on yourself, listed under External services. It sends no usage data or telemetry.
+The block works in the block editor, and the shortcode works anywhere WordPress runs shortcodes. A form can take the colours and fonts of your theme.
+
+= Which email marketing tools does it work with? =
+
+Mailchimp, Brevo, Kit and MailPoet work in the free version. Connect them under Subtle Forms, Settings, Integrations.
+
+= How do I stop spam from my forms? =
+
+Every form has a honeypot, a minimum time check and rate limiting. You can also turn on reCAPTCHA, hCaptcha or Cloudflare Turnstile under Subtle Forms, Settings, Security & privacy.
+
+= Can I take payments? =
+
+Payments are part of Pro: Stripe, Apple Pay and Google Pay, with PayPal as an extension.
+
+= Does it contact any outside server? =
+
+Not by default. It only contacts the services you turn on yourself, listed under External services. It sends no usage data.
 
 = Are uploaded files private on nginx? =
 
-Files are saved under a folder with a random name and served to admins only. Apache and IIS also get rules that deny direct access. On nginx, add `location ~* /wp-content/uploads/subtleforms-uploads { deny all; }` to your server block.
+Files are served to admins only, and new sites keep them in a folder with a random name. Apache and IIS also get rules that deny direct access. On nginx, add `location ^~ /wp-content/uploads/subtleforms-uploads { deny all; }` to your server block.
 
-= Where can I get help? =
+= Where can I get help or report a bug? =
 
-Watch the tutorials on [YouTube](https://www.youtube.com/@subtleforms), read the [documentation](https://subtleforms.com/docs/), or ask in the [support forum](https://wordpress.org/support/plugin/subtleforms/).
+Ask in the [support forum](https://wordpress.org/support/plugin/subtleforms/). The [documentation](https://subtleforms.com/docs/) and the [video tutorials](https://www.youtube.com/@subtleforms) cover the common tasks.
 
 == External services ==
 
-SubtleForms works without any external service. Each service below is used only after a site administrator turns it on, and only for that site's forms.
+Subtle Forms works without any external service. Each service below is used only after a site administrator turns it on, and only for that site's forms.
 
 = Google reCAPTCHA =
 
@@ -198,6 +252,9 @@ Each entry is sent as JSON only to the URL the administrator enters.
 6. The form preview with appearance presets.
 
 == Changelog ==
+
+= 2.17.1 - 2026-12-28 =
+* Change: The plugin name is now written as Subtle Forms in the menu, the block, messages and settings. The shortcode, the block and your forms work as before.
 
 = 2.17.0 - 2026-12-28 =
 * Change: The update adds a unique index to the form versions table and a small table for used submit tokens. No saved form or entry is removed.

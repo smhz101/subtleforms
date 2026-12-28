@@ -217,6 +217,14 @@ function assertBuildFresh(cb) {
   cb();
 }
 
+/**
+ * composer.lock pins the packages for the install above the zip step. The
+ * plugin does not read it, so it is not part of the release.
+ */
+async function removeComposerLock() {
+  await require('fs').promises.rm(`${TEMP_DIR}/${PLUGIN_NAME}/composer.lock`, { force: true });
+}
+
 function installComposerNoDev(cb) {
   const { exec } = require('child_process');
   const cwd = path.join(TEMP_DIR, PLUGIN_NAME);
@@ -238,9 +246,9 @@ function installComposerNoDev(cb) {
 
 // Main tasks
 const build = series(buildProduction);
-const packageZip = series(ensureDistDir, cleanDist, assertBuildFresh, copyFilesToTemp, installComposerNoDev, createZip, cleanTemp);
-const dist = series(buildProduction, assertBuildFresh, ensureDistDir, cleanDist, copyFilesToTemp, installComposerNoDev, createZip, cleanTemp, restoreAutoloadDev);
-const quickZip = series(ensureDistDir, cleanDist, assertBuildFresh, copyFilesToTemp, installComposerNoDev, createZip, cleanTemp);
+const packageZip = series(ensureDistDir, cleanDist, assertBuildFresh, copyFilesToTemp, installComposerNoDev, removeComposerLock, createZip, cleanTemp);
+const dist = series(buildProduction, assertBuildFresh, ensureDistDir, cleanDist, copyFilesToTemp, installComposerNoDev, removeComposerLock, createZip, cleanTemp, restoreAutoloadDev);
+const quickZip = series(ensureDistDir, cleanDist, assertBuildFresh, copyFilesToTemp, installComposerNoDev, removeComposerLock, createZip, cleanTemp);
 
 // Export tasks
 exports.clean = cleanDist;

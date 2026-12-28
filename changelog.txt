@@ -4,6 +4,9 @@ This file keeps the full release history. readme.txt lists only the latest versi
 
 == Changelog ==
 
+= 2.17.1 - 2026-12-28 =
+* Change: The plugin name is now written as Subtle Forms in the menu, the block, messages and settings. The shortcode, the block and your forms work as before.
+
 = 2.17.0 - 2026-12-28 =
 * Change: The update adds a unique index to the form versions table and a small table for used submit tokens. No saved form or entry is removed.
 * Fix: Every saved version of a form now has its own version number, also when the form is saved twice at the same moment, and the update gives versions that shared a number a new one without removing any saved form or entry.
