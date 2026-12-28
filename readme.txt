@@ -109,7 +109,7 @@ Send an email to the right people after each entry, with the answers placed wher
 
 = Light on your pages =
 
-The plugin loads its scripts and styles only on pages that have a form. Date pickers, uploads and other bigger fields load only when a form uses them. For a simple contact form, the plugin's own JavaScript is about 37 KB and its stylesheet about 12 KB, gzip-compressed.
+The plugin loads its scripts and styles only on pages that have a form. Date pickers, uploads and other bigger fields load only when a form uses them. For a simple contact form, the plugin's own JavaScript is about 38 KB and its stylesheet about 12 KB, gzip-compressed.
 
 = Spam protection and privacy =
 
