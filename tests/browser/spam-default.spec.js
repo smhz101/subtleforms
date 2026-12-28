@@ -132,7 +132,7 @@ test('the dashboard shows the spam blocked in the last 30 days', async ({ page }
   const card = page.locator('.sf-spam-card');
   await expect(card).toBeVisible({ timeout: 30000 });
   const words = site.total === 1 ? 'spam message' : 'spam messages';
-  await expect(card).toContainText(`SubtleForms blocked ${site.total.toLocaleString('en-US')} ${words} in the last 30 days.`);
+  await expect(card).toContainText(`Subtle Forms blocked ${site.total.toLocaleString('en-US')} ${words} in the last 30 days.`);
   await expect(card).toContainText('Hidden trap field');
   await expect(card).toContainText('Sent too fast');
 
