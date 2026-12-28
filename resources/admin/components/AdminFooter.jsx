@@ -24,9 +24,9 @@ export default function AdminFooter({ slotRef, children }) {
       <div className='sf-footer__page' ref={slotRef}>
         {children}
       </div>
-      <nav className='sf-footer__meta' aria-label={__('SubtleForms', 'subtleforms')}>
+      <nav className='sf-footer__meta' aria-label={__('Subtle Forms', 'subtleforms')}>
         <span className='sf-footer__version'>
-          {version ? `SubtleForms ${version}` : 'SubtleForms'}
+          {version ? `Subtle Forms ${version}` : 'Subtle Forms'}
         </span>
         <ExtensionSlot name='footer.meta' version={version} />
         <a href={DOCS_URL} target='_blank' rel='noopener noreferrer'>

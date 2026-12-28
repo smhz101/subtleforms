@@ -437,7 +437,7 @@ final class ToolsApi {
 		if ( isset( $body['raw'] ) && is_string( $body['raw'] ) ) {
 			$package = \SubtleForms\Tools\Import\NinjaExport::decode( $body['raw'] );
 			if ( ! is_array( $package ) ) {
-				return ApiResponse::validation_error( __( 'This file is not a Ninja Forms export that SubtleForms can read. Export the form again from Ninja Forms, or use the import from this site.', 'subtleforms' ) );
+				return ApiResponse::validation_error( __( 'This file is not a Ninja Forms export that Subtle Forms can read. Export the form again from Ninja Forms, or use the import from this site.', 'subtleforms' ) );
 			}
 		}
 		if ( ! is_array( $package ) ) {

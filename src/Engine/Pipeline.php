@@ -89,7 +89,7 @@ final class Pipeline {
 					&& ! ConditionalLogic::hasLogic( $stepSettings['logic'] ?? null, 'action' )
 					&& null !== ConditionalLogic::normalizeLogic( $stepSettings['logic'] ?? null )
 				) {
-					$uncheckedNote = __( 'Sent without checking its conditions: SubtleForms Pro, which checks them, is not active.', 'subtleforms' );
+					$uncheckedNote = __( 'Sent without checking its conditions: Subtle Forms Pro, which checks them, is not active.', 'subtleforms' );
 				}
 
 				// Log start

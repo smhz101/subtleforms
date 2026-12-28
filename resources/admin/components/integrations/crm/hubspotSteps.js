@@ -23,7 +23,7 @@ export const HUBSPOT_SCOPES = ['crm.objects.contacts.read', 'crm.objects.contact
  */
 export function hubspotSteps({ scopes = HUBSPOT_SCOPES } = {}) {
   return {
-    intro: __('SubtleForms signs in to HubSpot with a service key. You create it once in your HubSpot account and it takes about three minutes.', 'subtleforms'),
+    intro: __('Subtle Forms signs in to HubSpot with a service key. You create it once in your HubSpot account and it takes about three minutes.', 'subtleforms'),
     steps: [
       {
         text: __('Open your HubSpot account and sign in. You must be a super admin, or have the "Developer tools access" permission.', 'subtleforms'),

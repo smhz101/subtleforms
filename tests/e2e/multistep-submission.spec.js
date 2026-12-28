@@ -57,8 +57,8 @@ test.describe('Multi-Step Form Submission Safety', () => {
 
     // Add SubtleForms block
     await page.click('[aria-label="Add block"]');
-    await page.fill('[placeholder="Search"]', 'SubtleForms');
-    await page.click('button:has-text("SubtleForms")');
+    await page.fill('[placeholder="Search"]', 'Subtle Forms');
+    await page.click('button:has-text("Subtle Forms")');
 
     // Select the form
     await page.selectOption('select', formId);
@@ -221,8 +221,8 @@ test.describe('Frontend Styling Smoke Test', () => {
 
     // Add SubtleForms block
     await page.click('[aria-label="Add block"]');
-    await page.fill('[placeholder="Search"]', 'SubtleForms');
-    await page.click('button:has-text("SubtleForms")');
+    await page.fill('[placeholder="Search"]', 'Subtle Forms');
+    await page.click('button:has-text("Subtle Forms")');
 
     // Select any published form
     const formSelect = page.locator('select').first();

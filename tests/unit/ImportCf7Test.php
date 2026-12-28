@@ -154,7 +154,7 @@ final class ImportCf7Test extends ImportTestCase {
 
 		$this->assertStringContainsString( "Contact Form 7 field 'What is 2 plus 3?' (type quiz) was skipped: quizzes", $report );
 		$this->assertStringContainsString( 'The file attachments of the email \'Mail\' were not copied.', $report );
-		$this->assertStringContainsString( '[_remote_ip] has no SubtleForms equivalent', $report );
+		$this->assertStringContainsString( '[_remote_ip] has no Subtle Forms equivalent', $report );
 		$this->assertStringContainsString( '[human] points at a field that was not imported', $report );
 		$this->assertStringContainsString( "The additional setting 'on_sent_ok' was not copied.", $report );
 		$this->assertStringContainsString( 'allowed several choices in a list', $report );
@@ -191,7 +191,7 @@ final class ImportCf7Test extends ImportTestCase {
 		$this->assertSame( 'pdf', $f['cv']['allowedExtensions'] );
 		$this->assertStringContainsString( 'free text box', $report );
 		$this->assertStringContainsString( 'The file type audio/*', $report );
-		$this->assertStringContainsString( "(type captchar) was skipped: SubtleForms has its own spam protection", $report );
+		$this->assertStringContainsString( "(type captchar) was skipped: Subtle Forms has its own spam protection", $report );
 		$this->assertStringContainsString( 'The default default:post_meta', $report );
 		self::assertSavable( $mapped['schema'] );
 	}

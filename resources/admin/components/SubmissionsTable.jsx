@@ -927,7 +927,7 @@ const SubmissionsTable = forwardRef(
             title={formId ? __('No entries yet', 'subtleforms') : __('No submissions here', 'subtleforms')}
             text={
               formId
-                ? __('Publish the form and add it to a page with the SubtleForms block or its shortcode. Entries appear here as they arrive.', 'subtleforms')
+                ? __('Publish the form and add it to a page with the Subtle Forms block or its shortcode. Entries appear here as they arrive.', 'subtleforms')
                 : __('Entries show up the moment a visitor sends one of your forms. Try another tab or clear the filters.', 'subtleforms')
             }
           />

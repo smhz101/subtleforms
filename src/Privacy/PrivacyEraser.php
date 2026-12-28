@@ -51,7 +51,7 @@ final class PrivacyEraser {
 	 */
 	public function register_eraser( $erasers ) {
 		$erasers['subtleforms'] = array(
-			'eraser_friendly_name' => __( 'SubtleForms Submissions', 'subtleforms' ),
+			'eraser_friendly_name' => __( 'Subtle Forms Submissions', 'subtleforms' ),
 			'callback'             => array( $this, 'erase_user_data' ),
 		);
 

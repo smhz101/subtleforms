@@ -81,7 +81,7 @@ describe('HeadersEditor', () => {
 
     typeText(name, 'Host');
     expect(inputs(container, 'Header name')[1].value).toBe('Host');
-    expect(container.textContent).toContain('SubtleForms sets this header itself');
+    expect(container.textContent).toContain('Subtle Forms sets this header itself');
     expect(saves.every((s) => !('Host' in s))).toBe(true);
 
     setValue(inputs(container, 'Header name')[1], 'Bad Name');

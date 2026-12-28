@@ -17,7 +17,7 @@ import icon from './icon.jsx';
 registerBlockType(metadata.name, {
   ...metadata,
   // The client copy of the metadata is English; this is the translated text.
-  description: _x('Embed a SubtleForms form', 'block description', 'subtleforms'),
+  description: _x('Embed a Subtle Forms form', 'block description', 'subtleforms'),
   icon,
   edit: Edit,
   save,

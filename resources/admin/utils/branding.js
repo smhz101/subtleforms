@@ -5,9 +5,12 @@
  * Comes from `subtleformsAdmin.branding`, built by AdminMenu::branding() and
  * filtered by `subtleforms/admin_branding`.
  */
+/** The plugin's own name. The logo compares with it to tell a custom brand. */
+export const DEFAULT_NAME = 'Subtle Forms';
+
 const DEFAULTS = {
-  name: 'SubtleForms',
-  menuName: 'SubtleForms',
+  name: DEFAULT_NAME,
+  menuName: DEFAULT_NAME,
   logoUrl: '',
   markSvg: '',
 };

@@ -243,7 +243,7 @@ export default function ExtensionsPage() {
   return (
     <AdminShell
       title={__('Extensions', 'subtleforms')}
-      description={__('Add what this site needs to SubtleForms.', 'subtleforms')}
+      description={__('Add what this site needs to Subtle Forms.', 'subtleforms')}
       actions={
         <div className='sf-ext-search'>
           <SearchControl

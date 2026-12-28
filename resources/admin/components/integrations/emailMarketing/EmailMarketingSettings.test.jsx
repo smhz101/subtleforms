@@ -353,12 +353,12 @@ describe('the registry', () => {
 });
 
 describe('the note about Pro', () => {
-  const link = () => [...container.querySelectorAll('a')].find((a) => a.textContent.includes('Learn about SubtleForms Pro'));
+  const link = () => [...container.querySelectorAll('a')].find((a) => a.textContent.includes('Learn about Subtle Forms Pro'));
 
   test('is plain: one heading, a short text, one link that opens in a new tab, and a dismiss button', async () => {
     await mount();
     const note = container.querySelector('.sf-em-pro');
-    expect(note.querySelector('h3').textContent).toBe('Do more with SubtleForms Pro');
+    expect(note.querySelector('h3').textContent).toBe('Do more with Subtle Forms Pro');
     expect(note.querySelectorAll('a')).toHaveLength(1);
     expect(link().getAttribute('href')).toBe('https://subtleforms.com/pro/');
     expect(link().getAttribute('target')).toBe('_blank');

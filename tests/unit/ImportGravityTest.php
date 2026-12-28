@@ -160,7 +160,7 @@ final class ImportGravityTest extends ImportTestCase {
 		$this->assertStringContainsString( 'routing rules', $report );
 		$this->assertSame( '{field:applicant_email}', $admin['replyTo'], 'Reply-To from an answer comes across.' );
 		$this->assertStringNotContainsString( 'Reply-To', $report );
-		$this->assertStringContainsString( 'The merge tag {ip} has no SubtleForms equivalent', $report );
+		$this->assertStringContainsString( 'The merge tag {ip} has no Subtle Forms equivalent', $report );
 		$this->assertStringContainsString( 'The file attachments of the email \'Admin Notification\'', $report );
 		$this->assertStringContainsString( '3 email notifications were copied.', $report );
 	}
@@ -195,7 +195,7 @@ final class ImportGravityTest extends ImportTestCase {
 			$this->assertArrayNotHasKey( $key, $f );
 		}
 		$this->assertStringContainsString( "Gravity Forms field 'Application fee' (type product) was skipped: payments are not imported.", $report );
-		$this->assertStringContainsString( "Gravity Forms field 'References' (type list) was skipped: list fields have no SubtleForms equivalent.", $report );
+		$this->assertStringContainsString( "Gravity Forms field 'References' (type list) was skipped: list fields have no Subtle Forms equivalent.", $report );
 		$this->assertStringContainsString( "(type captcha) was skipped", $report );
 		$this->assertStringContainsString( 'confirm email', $report );
 		$this->assertStringContainsString( 'The "Other" choice', $report );

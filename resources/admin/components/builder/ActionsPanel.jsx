@@ -499,7 +499,7 @@ function SortableActionItem({ action, index, isReadOnly, onUpdate, onRemove, fie
             disabled={isDisabled}
             help={sprintf(
               /* translators: %s: HTTP method, for example POST */
-              __('On every submission SubtleForms sends a %s request to this URL with the data you choose below.', 'subtleforms'),
+              __('On every submission Subtle Forms sends a %s request to this URL with the data you choose below.', 'subtleforms'),
               s.method || 'POST'
             )}
           />

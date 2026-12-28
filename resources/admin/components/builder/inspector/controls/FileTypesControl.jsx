@@ -34,7 +34,7 @@ const FileTypesControl = memo( function FileTypesControl( { value, onChange, lab
 	const validate = ( token ) => {
 		if ( never.includes( token ) ) {
 			/* translators: %s: file extension */
-			return sprintf( __( 'SubtleForms never accepts .%s files.', 'subtleforms' ), token );
+			return sprintf( __( 'Subtle Forms never accepts .%s files.', 'subtleforms' ), token );
 		}
 		if ( ! known.has( token ) ) {
 			/* translators: %s: file extension */

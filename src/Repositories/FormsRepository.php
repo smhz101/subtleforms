@@ -60,7 +60,7 @@ final class FormsRepository {
 
 		if ( ! empty( $missing ) ) {
 			$error = sprintf(
-				'SubtleForms database tables are missing: %s. Please deactivate and reactivate the plugin to create them.',
+				'Subtle Forms database tables are missing: %s. Please deactivate and reactivate the plugin to create them.',
 				implode( ', ', $missing )
 			);
 			Logger::error( 'Repository Error: ' . $error );

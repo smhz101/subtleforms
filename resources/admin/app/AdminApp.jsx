@@ -207,7 +207,7 @@ function getPageNameFromPath(pathname) {
 		'/settings': __('Settings', 'subtleforms'),
 		'/reports': __('Reports', 'subtleforms'),
 		'/extensions': __('Extensions', 'subtleforms'),
-		'/upgrade': __('SubtleForms Pro', 'subtleforms'),
+		'/upgrade': __('Subtle Forms Pro', 'subtleforms'),
 	};
 	if (pathname.startsWith('/forms/') && pathname !== '/forms/new') {
 		return __('Form Builder', 'subtleforms');

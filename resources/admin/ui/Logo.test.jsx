@@ -50,15 +50,29 @@ describe('Logo', () => {
   it('keeps the wordmark beside the mark', () => {
     const { container } = render(<Logo wordmark />);
     expect(container.querySelector('.sf-logo--wordmark')).not.toBeNull();
-    expect(container.querySelector('.sf-logo__word').textContent).toBe('SubtleForms');
+    expect(container.querySelector('.sf-logo__word').textContent).toBe('Subtle Forms');
     expect(container.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('keeps the own mark for the default brand the server sends', () => {
+    setBranding({ name: 'Subtle Forms', menuName: 'Subtle Forms', logoUrl: '', markSvg: '' });
+    const { container } = render(<Logo wordmark />);
+    expect(container.querySelector('svg.sf-logo__mark')).not.toBeNull();
+    expect(container.querySelector('.sf-logo__word').textContent).toBe('Subtle Forms');
+  });
+
+  it('shows a custom name without the own mark', () => {
+    setBranding({ name: 'Acme Forms', menuName: 'Acme', logoUrl: '', markSvg: '' });
+    const { container } = render(<Logo wordmark />);
+    expect(container.querySelector('svg')).toBeNull();
+    expect(container.querySelector('.sf-logo__word').textContent).toBe('Acme Forms');
   });
 
   it('labels the mark when there is no wordmark', () => {
     const { container } = render(<Logo />);
     const svg = container.querySelector('svg');
     expect(svg.getAttribute('role')).toBe('img');
-    expect(svg.getAttribute('aria-label')).toBe('SubtleForms');
+    expect(svg.getAttribute('aria-label')).toBe('Subtle Forms');
   });
 
   it('renders a markSvg from the branding filter in place of the built-in paths', () => {
@@ -68,7 +82,7 @@ describe('Logo', () => {
     expect(custom.style.width).toBe('32px');
     expect(custom.querySelector('path').getAttribute('fill')).toBe('#3858e9');
     expect(container.querySelectorAll('path')).toHaveLength(1);
-    expect(container.querySelector('.sf-logo__word').textContent).toBe('SubtleForms');
+    expect(container.querySelector('.sf-logo__word').textContent).toBe('Subtle Forms');
   });
 
   it('lets a custom logoUrl replace the mark, even with a markSvg', () => {

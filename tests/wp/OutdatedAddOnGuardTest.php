@@ -51,7 +51,7 @@ class OutdatedAddOnGuardTest extends TestCase {
 		$this->assertSame( '2.5.0', OutdatedAddOnGuard::blocked_version() );
 
 		$html = $this->notice( self::factory_user( 'administrator' ) );
-		$this->assertStringContainsString( 'SubtleForms Pro 2.5.0 is not compatible with this version of SubtleForms. Update SubtleForms Pro to version 2.8.0 or later.', $html );
+		$this->assertStringContainsString( 'Subtle Forms Pro 2.5.0 is not compatible with this version of Subtle Forms. Update Subtle Forms Pro to version 2.8.0 or later.', $html );
 		$this->assertDoesNotMatchRegularExpression( '/licen[sc]e|upgrade|buy|purchase|price/i', $html );
 	}
 
@@ -113,7 +113,7 @@ class OutdatedAddOnGuardTest extends TestCase {
 		// Another installed version brings it back.
 		add_action( 'plugins_loaded', 'subtleforms_pro_init', 20 );
 		OutdatedAddOnGuard::apply( '2.7.0' );
-		$this->assertStringContainsString( 'SubtleForms Pro 2.7.0', $this->notice( $admin ) );
+		$this->assertStringContainsString( 'Subtle Forms Pro 2.7.0', $this->notice( $admin ) );
 	}
 
 	public function test_dismissing_needs_the_nonce_the_capability_and_the_blocked_version(): void {

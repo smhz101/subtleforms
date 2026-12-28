@@ -27,7 +27,7 @@ describe('AdminFooter', () => {
     await act(async () => {
       render(createElement(AdminFooter, {}), host);
     });
-    expect(host.textContent).toContain('SubtleForms 2.7.4');
+    expect(host.textContent).toContain('Subtle Forms 2.7.4');
     const links = Array.from(host.querySelectorAll('a')).map((a) => [a.textContent, a.getAttribute('href')]);
     expect(links).toEqual([
       ['Documentation', 'https://subtleforms.com/docs/'],
