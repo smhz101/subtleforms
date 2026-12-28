@@ -20,9 +20,9 @@ export const REVIEW_URL = 'https://wordpress.org/support/plugin/subtleforms/revi
  * @param {Function} props.onDone    Called for "I already did".
  */
 export default function ReviewPrompt({
-  title = __('Enjoying SubtleForms?', 'subtleforms'),
+  title = __('Enjoying Subtle Forms?', 'subtleforms'),
   text = __('A quick rating on WordPress.org helps other people find it.', 'subtleforms'),
-  rateLabel = __('Rate SubtleForms', 'subtleforms'),
+  rateLabel = __('Rate Subtle Forms', 'subtleforms'),
   rateUrl = REVIEW_URL,
   onRate,
   onLater,

@@ -85,7 +85,7 @@ describe('MailPoet status', () => {
 
   test('too old: asks for an update', async () => {
     await mount({ state: 'outdated', ...URLS });
-    expect(text()).toContain('Update MailPoet to use it with SubtleForms.');
+    expect(text()).toContain('Update MailPoet to use it with Subtle Forms.');
     expect(badge()).toBe('Needs attention');
   });
 

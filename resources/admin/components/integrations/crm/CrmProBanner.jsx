@@ -70,7 +70,7 @@ export default function CrmProBanner() {
     <aside className='sf-em-pro' aria-labelledby='sf-crm-pro-title'>
       <div className='sf-em-pro__text'>
         <h3 id='sf-crm-pro-title' className='sf-em-pro__title'>
-          {__('Do more with SubtleForms Pro', 'subtleforms')}
+          {__('Do more with Subtle Forms Pro', 'subtleforms')}
         </h3>
         <p className='sf-em-pro__body'>
           {__('Pro adds deals, companies, lifecycle stage and owner, notes on the contact, sending only when conditions match, and a delivery log with retries to HubSpot, plus Salesforce, Pipedrive and Close.', 'subtleforms')}
@@ -78,7 +78,7 @@ export default function CrmProBanner() {
       </div>
       <div className='sf-em-pro__actions'>
         <a className='sf-em-pro__link' href={url} target='_blank' rel='noopener noreferrer'>
-            {__('Learn about SubtleForms Pro', 'subtleforms')}
+            {__('Learn about Subtle Forms Pro', 'subtleforms')}
             <span className='sf-sr-only'> {__('(opens in a new tab)', 'subtleforms')}</span>
           </a>
         <Button

@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Plugin Name: SubtleForms
+ * Plugin Name: Subtle Forms
  * Description: Build contact, multi-step and conversational forms on a visual canvas, then read every entry in a clean inbox. Spam protection built in.
  * Version: 2.17.1
- * Author: SubtleForms
+ * Author: Subtle Forms
  * Author URI: https://subtleforms.com/
  * Requires at least: 6.6
  * Requires PHP: 8.1
@@ -142,15 +142,15 @@ add_action(
 		if ( function_exists( 'wp_add_privacy_policy_content' ) ) {
 			$content = sprintf(
 				'<h2>%s</h2><p>%s</p><ul><li>%s</li><li>%s</li><li>%s</li></ul><p>%s</p>',
-				esc_html__( 'SubtleForms Data Collection', 'subtleforms' ),
-				esc_html__( 'When you submit a form on this website, SubtleForms collects and stores the following information:', 'subtleforms' ),
+				esc_html__( 'Subtle Forms Data Collection', 'subtleforms' ),
+				esc_html__( 'When you submit a form on this website, Subtle Forms collects and stores the following information:', 'subtleforms' ),
 				esc_html__( 'Form field data (as entered by you)', 'subtleforms' ),
 				esc_html__( 'Your IP address (for spam prevention)', 'subtleforms' ),
 				esc_html__( 'Your browser user agent (for spam prevention)', 'subtleforms' ),
 				esc_html__( 'This data is stored according to the configured data retention policy. Contact the site administrator for more information about data retention and deletion.', 'subtleforms' )
 			);
 
-			wp_add_privacy_policy_content( 'SubtleForms', $content );
+			wp_add_privacy_policy_content( 'Subtle Forms', $content );
 		}
 	}
 );

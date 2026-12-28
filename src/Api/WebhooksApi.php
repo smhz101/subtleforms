@@ -210,7 +210,7 @@ final class WebhooksApi {
 		$answers = array(
 			'name'    => 'Test Person',
 			'email'   => 'test@example.com',
-			'message' => __( 'This is a test webhook from SubtleForms.', 'subtleforms' ),
+			'message' => __( 'This is a test webhook from Subtle Forms.', 'subtleforms' ),
 		);
 
 		// An action test from the builder sends the form's own fields with the

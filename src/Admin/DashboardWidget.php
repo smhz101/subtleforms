@@ -48,7 +48,7 @@ final class DashboardWidget {
 		}
 		wp_add_dashboard_widget(
 			self::ID,
-			esc_html( (string) ( AdminMenu::branding()['name'] ?? 'SubtleForms' ) ),
+			esc_html( (string) ( AdminMenu::branding()['name'] ?? 'Subtle Forms' ) ),
 			array( self::class, 'render' )
 		);
 	}

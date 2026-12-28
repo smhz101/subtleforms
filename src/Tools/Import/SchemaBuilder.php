@@ -413,7 +413,7 @@ final class SchemaBuilder {
 		$notes->skipped(
 			sprintf(
 				/* translators: 1: Reply-To value, 2: notification name */
-				__( 'The Reply-To "%1$s" of the email \'%2$s\' was not copied: SubtleForms replies to one address or to one answer.', 'subtleforms' ),
+				__( 'The Reply-To "%1$s" of the email \'%2$s\' was not copied: Subtle Forms replies to one address or to one answer.', 'subtleforms' ),
 				trim( '' !== $original ? $original : $value ),
 				$sourceLabel
 			)
@@ -445,7 +445,7 @@ final class SchemaBuilder {
 				$notes->skipped(
 					sprintf(
 						/* translators: 1: email header such as Reply-To, 2: its value, 3: notification name */
-						__( 'The %1$s address "%2$s" of the email \'%3$s\' was not copied: SubtleForms sends email headers as typed and cannot fill them from an answer yet.', 'subtleforms' ),
+						__( 'The %1$s address "%2$s" of the email \'%3$s\' was not copied: Subtle Forms sends email headers as typed and cannot fill them from an answer yet.', 'subtleforms' ),
 						$name,
 						trim( $original ),
 						$sourceLabel

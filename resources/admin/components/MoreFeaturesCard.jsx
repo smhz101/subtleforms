@@ -48,7 +48,7 @@ export default function MoreFeaturesCard({ data }) {
       </header>
       <div className='sf-panel__body'>
         <p className='sf-more-features__intro'>
-          {__('SubtleForms Pro is a separate plugin that adds:', 'subtleforms')}
+          {__('Subtle Forms Pro is a separate plugin that adds:', 'subtleforms')}
         </p>
         <ul className='sf-more-features__list'>
           <li>{__('Signature, Calculation and Picture choice fields, and several files per upload field', 'subtleforms')}</li>
@@ -57,7 +57,7 @@ export default function MoreFeaturesCard({ data }) {
           <li>{__('More conditional logic options, form analytics, entry PDFs and translation with WPML or Polylang', 'subtleforms')}</li>
         </ul>
         <a className='sf-more-features__link' href={card.url} target='_blank' rel='noopener noreferrer'>
-          {__('About SubtleForms Pro', 'subtleforms')}
+          {__('About Subtle Forms Pro', 'subtleforms')}
           <span className='screen-reader-text'> {__('(opens in a new tab)', 'subtleforms')}</span>
         </a>
       </div>

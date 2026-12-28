@@ -327,15 +327,15 @@ final class FieldMap {
 		$key    = '' !== $target && '!' === $target[0] ? substr( $target, 1 ) : 'unknown';
 		$why    = array(
 			'payment'   => __( 'payments are not imported', 'subtleforms' ),
-			'captcha'   => __( 'SubtleForms has its own spam protection and CAPTCHA settings', 'subtleforms' ),
+			'captcha'   => __( 'Subtle Forms has its own spam protection and CAPTCHA settings', 'subtleforms' ),
 			'quiz'      => __( 'quizzes, polls, surveys and ratings are not imported', 'subtleforms' ),
 			'post'      => __( 'post creation fields are not imported', 'subtleforms' ),
-			'list'      => __( 'list fields have no SubtleForms equivalent', 'subtleforms' ),
+			'list'      => __( 'list fields have no Subtle Forms equivalent', 'subtleforms' ),
 			'repeater'  => __( 'repeating fields are not imported', 'subtleforms' ),
 			'signature' => __( 'signature fields are not imported', 'subtleforms' ),
 			'preview'   => __( 'entry preview fields are not imported', 'subtleforms' ),
 			'confirm'   => __( 'confirm fields are not imported', 'subtleforms' ),
-			'unknown'   => __( 'this field type has no SubtleForms equivalent', 'subtleforms' ),
+			'unknown'   => __( 'this field type has no Subtle Forms equivalent', 'subtleforms' ),
 		);
 		return $why[ $key ] ?? $why['unknown'];
 	}

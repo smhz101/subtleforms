@@ -168,7 +168,7 @@ final class WPFormsMapper {
 			$metadata['confirmation'] = $confirmation;
 		}
 		if ( ! empty( $settings['honeypot'] ) && '0' !== (string) $settings['honeypot'] ) {
-			$this->notes->info( __( 'The WPForms honeypot is not needed: SubtleForms has its own spam protection.', 'subtleforms' ) );
+			$this->notes->info( __( 'The WPForms honeypot is not needed: Subtle Forms has its own spam protection.', 'subtleforms' ) );
 		}
 
 		$actions = $this->emails( $settings );
@@ -376,7 +376,7 @@ final class WPFormsMapper {
 					$this->notes->info(
 						sprintf(
 							/* translators: %s: field label */
-							__( '\'%s\' used the US address layout. SubtleForms shows its standard address parts.', 'subtleforms' ),
+							__( '\'%s\' used the US address layout. Subtle Forms shows its standard address parts.', 'subtleforms' ),
 							$label
 						)
 					);
@@ -693,7 +693,7 @@ final class WPFormsMapper {
 			$this->notes->skipped(
 				sprintf(
 					/* translators: %s: field label */
-					__( 'The conditional logic of \'%s\' has several groups joined by OR. SubtleForms does not have that, so it was not copied. Set the rules again in the builder.', 'subtleforms' ),
+					__( 'The conditional logic of \'%s\' has several groups joined by OR. Subtle Forms does not have that, so it was not copied. Set the rules again in the builder.', 'subtleforms' ),
 					$name
 				)
 			);
@@ -704,7 +704,7 @@ final class WPFormsMapper {
 			$this->notes->skipped(
 				sprintf(
 					/* translators: %s: field label */
-					__( 'The conditional logic of \'%s\' was not copied: SubtleForms cannot act on it the way it was set.', 'subtleforms' ),
+					__( 'The conditional logic of \'%s\' was not copied: Subtle Forms cannot act on it the way it was set.', 'subtleforms' ),
 					$name
 				)
 			);
@@ -724,7 +724,7 @@ final class WPFormsMapper {
 				$this->notes->skipped(
 					sprintf(
 						/* translators: %s: field label */
-						__( 'The conditional logic of \'%s\' uses a field that was not imported or a comparison SubtleForms does not have (starts with, ends with). It was not copied.', 'subtleforms' ),
+						__( 'The conditional logic of \'%s\' uses a field that was not imported or a comparison Subtle Forms does not have (starts with, ends with). It was not copied.', 'subtleforms' ),
 						$name
 					)
 				);
@@ -958,7 +958,7 @@ final class WPFormsMapper {
 				$this->notes->skipped(
 					sprintf(
 						/* translators: %s: merge tag such as {user_ip} */
-						__( 'The merge tag %s has no SubtleForms equivalent and was left as typed.', 'subtleforms' ),
+						__( 'The merge tag %s has no Subtle Forms equivalent and was left as typed.', 'subtleforms' ),
 						$m[0]
 					)
 				);

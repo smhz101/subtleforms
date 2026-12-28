@@ -137,7 +137,7 @@ final class FreeProSplitTest extends TestCase {
 	/** WP2-01, WP2-02, PRO2-06: no Pro gate or Pro copy left on free routes. */
 	public function test_free_routes_have_no_pro_gate(): void {
 		$export = (string) file_get_contents( self::root() . '/src/Api/SubmissionsApi.php' );
-		$this->assertStringNotContainsString( 'part of SubtleForms Pro', $export );
+		$this->assertStringNotContainsString( 'part of Subtle Forms Pro', $export );
 		// The analytics routes moved to SubtleForms Pro in 2.7.0.
 		$this->assertFileDoesNotExist( self::root() . '/src/Api/AnalyticsApi.php' );
 		$this->assertFileDoesNotExist( self::root() . '/src/Api/FunnelApi.php' );

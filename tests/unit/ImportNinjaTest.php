@@ -93,7 +93,7 @@ final class ImportNinjaTest extends ImportTestCase {
 			$this->assertArrayNotHasKey( $gone, $f );
 		}
 		$report = self::report( $mapped['notes'] );
-		$this->assertStringContainsString( "Ninja Forms field 'reCAPTCHA' (type recaptcha) was skipped: SubtleForms has its own spam protection", $report );
+		$this->assertStringContainsString( "Ninja Forms field 'reCAPTCHA' (type recaptcha) was skipped: Subtle Forms has its own spam protection", $report );
 		$this->assertStringContainsString( "(type product) was skipped: payments are not imported.", $report );
 		$this->assertStringContainsString( "(type confirm) was skipped: confirm fields are not imported.", $report );
 	}
@@ -134,7 +134,7 @@ final class ImportNinjaTest extends ImportTestCase {
 		$this->assertSame( 'equals', $two['logic']['groups'][0]['rules'][0]['operator'] );
 		$this->assertStringContainsString( 'Hi {field:firstname}, {post:id}', $two['message'] );
 		$report = self::report( $mapped['notes'] );
-		$this->assertStringContainsString( 'The merge tag {post:id} has no SubtleForms equivalent', $report );
+		$this->assertStringContainsString( 'The merge tag {post:id} has no Subtle Forms equivalent', $report );
 		$this->assertStringContainsString( "The action 'Newsletter' (type mailchimp) was not copied.", $report );
 	}
 

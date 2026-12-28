@@ -33,7 +33,7 @@ export function fieldKeyMessage(code) {
       /* translators: %d: longest ID length */
       return sprintf(__('Use %d characters or fewer.', 'subtleforms'), FIELD_KEY_MAX);
     case 'reserved':
-      return __('SubtleForms uses this name itself. Choose another.', 'subtleforms');
+      return __('Subtle Forms uses this name itself. Choose another.', 'subtleforms');
     case 'taken':
       return __('Another field in this form already uses this ID.', 'subtleforms');
     default:

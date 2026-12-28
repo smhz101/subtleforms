@@ -97,7 +97,7 @@ final class SchemaValidator {
 				$problems[] = array( 'key' => $key, 'message' => sprintf( __( 'The field ID %s can only use letters, numbers, _ and -, up to 64 characters.', 'subtleforms' ), $key ) );
 			} elseif ( RequestKeys::has( (string) $key ) ) {
 				/* translators: %s: field key */
-				$problems[] = array( 'key' => $key, 'message' => sprintf( __( 'SubtleForms uses %s itself. Give the field another ID.', 'subtleforms' ), $key ) );
+				$problems[] = array( 'key' => $key, 'message' => sprintf( __( 'Subtle Forms uses %s itself. Give the field another ID.', 'subtleforms' ), $key ) );
 			}
 		}
 
@@ -127,7 +127,7 @@ final class SchemaValidator {
 					$problems[] = array( 'key' => $key, 'message' => sprintf( __( 'The field ID %s can only use letters, numbers, _ and -, up to 64 characters.', 'subtleforms' ), $key ) );
 				} elseif ( RequestKeys::has( (string) $key ) ) {
 					/* translators: %s: field key */
-					$problems[] = array( 'key' => $key, 'message' => sprintf( __( 'SubtleForms uses %s itself. Give the field another ID.', 'subtleforms' ), $key ) );
+					$problems[] = array( 'key' => $key, 'message' => sprintf( __( 'Subtle Forms uses %s itself. Give the field another ID.', 'subtleforms' ), $key ) );
 				}
 			}
 		}
@@ -557,7 +557,7 @@ final class SchemaValidator {
 							$errors,
 							"fields[{$i}].key",
 							/* translators: %s: field key */
-							sprintf( __( 'SubtleForms uses %s itself. Give the field another ID.', 'subtleforms' ), $field['key'] ),
+							sprintf( __( 'Subtle Forms uses %s itself. Give the field another ID.', 'subtleforms' ), $field['key'] ),
 							array(
 								'index'    => $i,
 								'fieldKey' => $field['key'],

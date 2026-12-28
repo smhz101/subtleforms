@@ -621,7 +621,7 @@ final class Cf7Mapper {
 					$this->notes->skipped(
 						sprintf(
 							/* translators: %s: mail-tag such as [_remote_ip] */
-							__( 'The mail-tag %s has no SubtleForms equivalent and was left as typed.', 'subtleforms' ),
+							__( 'The mail-tag %s has no Subtle Forms equivalent and was left as typed.', 'subtleforms' ),
 							'[' . $name . ']'
 						)
 					);

@@ -21,7 +21,7 @@ export const BUILT_IN_TOOLS = [
     id: 'transfer',
     order: 10,
     label: () => __( 'Transfer', 'subtleforms' ),
-    description: () => __( 'Move SubtleForms forms and submissions between sites.', 'subtleforms' ),
+    description: () => __( 'Move Subtle Forms forms and submissions between sites.', 'subtleforms' ),
   },
   {
     id: 'migrate',

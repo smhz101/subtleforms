@@ -895,8 +895,8 @@ class AdminMenu {
 		}
 
 		$defaults = array(
-			'name'        => 'SubtleForms',
-			'menuName'    => __( 'SubtleForms', 'subtleforms' ),
+			'name'        => 'Subtle Forms',
+			'menuName'    => __( 'Subtle Forms', 'subtleforms' ),
 			'logoUrl'     => '',
 			'menuIcon'    => '',
 			'markSvg'     => '',
@@ -1486,7 +1486,7 @@ class AdminMenu {
 			if ( $current_screen && isset( $current_screen->id ) ) {
 				$screen_id = Helpers::normalize_string( $current_screen->id );
 				if ( ! empty( $screen_id ) && strpos( $screen_id, 'subtleforms' ) !== false ) {
-					$title = __( 'SubtleForms', 'subtleforms' );
+					$title = __( 'Subtle Forms', 'subtleforms' );
 				} else {
 					$title = '';
 				}

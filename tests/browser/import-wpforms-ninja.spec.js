@@ -90,7 +90,7 @@ test('WPForms and Ninja Forms are listed with counts and the consent box starts 
 
   await wpRow.getByRole('checkbox').check();
   const consent = page.locator('.sf-import__consent');
-  await expect(consent).toContainText('Also import 4 entries. Entries contain personal data your visitors sent. They are copied into SubtleForms; the originals are not changed or deleted.');
+  await expect(consent).toContainText('Also import 4 entries. Entries contain personal data your visitors sent. They are copied into Subtle Forms; the originals are not changed or deleted.');
   await expect(consent.getByRole('checkbox')).not.toBeChecked();
   await page.locator('.sf-import').screenshot({ path: path.join(SHOTS, 'consent-checkbox.png') });
 

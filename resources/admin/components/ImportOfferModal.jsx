@@ -53,7 +53,7 @@ export default function ImportOfferModal() {
       className='sf-import-offer-modal'>
       <p>
         {__(
-          'SubtleForms found forms from other plugins on this site. Import creates SubtleForms drafts. The originals are only read.',
+          'Subtle Forms found forms from other plugins on this site. Import creates Subtle Forms drafts. The originals are only read.',
           'subtleforms'
         )}
       </p>

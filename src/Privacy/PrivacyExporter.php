@@ -59,7 +59,7 @@ final class PrivacyExporter {
 	 */
 	public function register_exporter( $exporters ) {
 		$exporters['subtleforms'] = array(
-			'exporter_friendly_name' => __( 'SubtleForms Submissions', 'subtleforms' ),
+			'exporter_friendly_name' => __( 'Subtle Forms Submissions', 'subtleforms' ),
 			'callback'               => array( $this, 'export_user_data' ),
 		);
 

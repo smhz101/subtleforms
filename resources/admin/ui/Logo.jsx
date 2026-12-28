@@ -13,10 +13,10 @@
  *
  * @param {Object}  props
  * @param {number}  props.size      Pixel size of the square mark.
- * @param {boolean} props.wordmark  Render the "SubtleForms" wordmark beside it.
+ * @param {boolean} props.wordmark  Render the "Subtle Forms" wordmark beside it.
  * @param {string}  props.className Extra class names.
  */
-import { getBranding } from '../utils/branding';
+import { DEFAULT_NAME, getBranding } from '../utils/branding';
 
 export default function Logo({
   size = 28,
@@ -27,7 +27,7 @@ export default function Logo({
   const branding = getBranding();
 
   // A name or logo from the `subtleforms/admin_branding` filter replaces the mark and wordmark.
-  if (branding.logoUrl || branding.name !== 'SubtleForms') {
+  if (branding.logoUrl || branding.name !== DEFAULT_NAME) {
     const custom = branding.logoUrl ? (
       <img
         className='sf-logo__image'
@@ -51,7 +51,7 @@ export default function Logo({
   const a11y = {
     'aria-hidden': wordmark ? 'true' : undefined,
     role: wordmark ? undefined : 'img',
-    'aria-label': wordmark ? undefined : 'SubtleForms',
+    'aria-label': wordmark ? undefined : DEFAULT_NAME,
   };
 
   const mark = branding.markSvg ? (
@@ -94,7 +94,8 @@ export default function Logo({
     <span className={`sf-logo sf-logo--wordmark ${className}`.trim()} {...rest}>
       {mark}
       <span className='sf-logo__word'>
-        Subtle<span className='sf-logo__word-strong'>Forms</span>
+        Subtle{' '}
+        <span className='sf-logo__word-strong'>Forms</span>
       </span>
     </span>
   );

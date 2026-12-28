@@ -89,7 +89,7 @@ class AdminNotices {
 			wp_kses(
 				sprintf(
 					/* translators: %s: URL to the Permalinks settings page */
-					__( '<strong>SubtleForms:</strong> The REST API requires pretty permalinks to be enabled. <a href="%s">Update your permalink settings</a> and choose any option other than "Plain".', 'subtleforms' ),
+					__( '<strong>Subtle Forms:</strong> The REST API requires pretty permalinks to be enabled. <a href="%s">Update your permalink settings</a> and choose any option other than "Plain".', 'subtleforms' ),
 					esc_url( $permalink_url )
 				),
 				array(
@@ -133,7 +133,7 @@ class AdminNotices {
 			esc_html(
 				sprintf(
 					/* translators: 1: installed SubtleForms Pro version, 2: first compatible version */
-					__( 'SubtleForms Pro %1$s is not compatible with this version of SubtleForms. Update SubtleForms Pro to version %2$s or later.', 'subtleforms' ),
+					__( 'Subtle Forms Pro %1$s is not compatible with this version of Subtle Forms. Update Subtle Forms Pro to version %2$s or later.', 'subtleforms' ),
 					$blocked,
 					OutdatedAddOnGuard::minimum_version()
 				)

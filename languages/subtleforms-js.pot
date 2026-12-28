@@ -1,4 +1,4 @@
-# Copyright (C) 2026 SubtleForms
+# Copyright (C) 2026 Subtle Forms
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T12:18:31+00:00\n"
-"Project-Id-Version: SubtleForms 2.17.1\n"
+"POT-Creation-Date: 2026-12-28T16:52:50+00:00\n"
+"Project-Id-Version: Subtle Forms 2.17.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/subtleforms\n"
 "X-Domain: subtleforms\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -21,7 +21,7 @@ msgstr ""
 #: resources/admin/components/AdminFooter.jsx:27
 #: resources/blocks/form/edit.jsx:178
 #: resources/blocks/form/edit.jsx:324
-msgid "SubtleForms"
+msgid "Subtle Forms"
 msgstr ""
 
 #. Description of the plugin
@@ -84,7 +84,7 @@ msgid "Extensions"
 msgstr ""
 
 #: resources/admin/app/AdminApp.jsx:210
-msgid "SubtleForms Pro"
+msgid "Subtle Forms Pro"
 msgstr ""
 
 #: resources/admin/app/AdminApp.jsx:216
@@ -352,7 +352,7 @@ msgstr ""
 #. translators: %s: HTTP method, for example POST
 #: resources/admin/components/builder/ActionsPanel.jsx:502
 #, js-format
-msgid "On every submission SubtleForms sends a %s request to this URL with the data you choose below."
+msgid "On every submission Subtle Forms sends a %s request to this URL with the data you choose below."
 msgstr ""
 
 #: resources/admin/components/builder/ActionsPanel.jsx:508
@@ -810,11 +810,11 @@ msgid "Revert to %s"
 msgstr ""
 
 #: resources/admin/components/builder/appearance/FormAppearancePanel.jsx:537
-msgid "Your theme styles this form. Changing colours, type, or the field and button style below switches to SubtleForms styling that starts from your theme."
+msgid "Your theme styles this form. Changing colours, type, or the field and button style below switches to Subtle Forms styling that starts from your theme."
 msgstr ""
 
 #: resources/admin/components/builder/appearance/FormAppearancePanel.jsx:538
-msgid "SubtleForms styles this form, starting from your theme. Revert to let your theme style it again."
+msgid "Subtle Forms styles this form, starting from your theme. Revert to let your theme style it again."
 msgstr ""
 
 #. translators: %s: name of the style preset being applied
@@ -1997,7 +1997,7 @@ msgid "Use %d characters or fewer."
 msgstr ""
 
 #: resources/admin/components/builder/FieldKeyEditor.jsx:36
-msgid "SubtleForms uses this name itself. Choose another."
+msgid "Subtle Forms uses this name itself. Choose another."
 msgstr ""
 
 #: resources/admin/components/builder/FieldKeyEditor.jsx:38
@@ -2978,7 +2978,7 @@ msgstr ""
 #. translators: %s: file extension
 #: resources/admin/components/builder/inspector/controls/FileTypesControl.jsx:37
 #, js-format
-msgid "SubtleForms never accepts .%s files."
+msgid "Subtle Forms never accepts .%s files."
 msgstr ""
 
 #. translators: %s: file extension
@@ -3966,7 +3966,7 @@ msgid "Headers as JSON"
 msgstr ""
 
 #: resources/admin/components/builder/webhook/HeadersEditor.jsx:169
-msgid "A JSON object of header names and values. Rows that SubtleForms refuses are listed below."
+msgid "A JSON object of header names and values. Rows that Subtle Forms refuses are listed below."
 msgstr ""
 
 #: resources/admin/components/builder/webhook/HeadersEditor.jsx:173
@@ -4070,7 +4070,7 @@ msgid "Enter a header name."
 msgstr ""
 
 #: resources/admin/components/builder/webhook/webhookModel.js:66
-msgid "SubtleForms sets this header itself, so it cannot be changed here."
+msgid "Subtle Forms sets this header itself, so it cannot be changed here."
 msgstr ""
 
 #: resources/admin/components/builder/webhook/webhookModel.js:68
@@ -4487,7 +4487,7 @@ msgid "Do more with what people send."
 msgstr ""
 
 #: resources/admin/components/extensions/catalog.js:21
-msgid "Run SubtleForms your way."
+msgid "Run Subtle Forms your way."
 msgstr ""
 
 #: resources/admin/components/extensions/ExtensionCard.jsx:26
@@ -4538,7 +4538,7 @@ msgid "(opens in a new tab)"
 msgstr ""
 
 #: resources/admin/components/extensions/ExtensionCard.jsx:96
-msgid "By SubtleForms"
+msgid "By Subtle Forms"
 msgstr ""
 
 #: resources/admin/components/extensions/ExtensionCard.jsx:113
@@ -4942,7 +4942,7 @@ msgid "Import your existing forms?"
 msgstr ""
 
 #: resources/admin/components/ImportOfferModal.jsx:55
-msgid "SubtleForms found forms from other plugins on this site. Import creates SubtleForms drafts. The originals are only read."
+msgid "Subtle Forms found forms from other plugins on this site. Import creates Subtle Forms drafts. The originals are only read."
 msgstr ""
 
 #. translators: %s: number of forms
@@ -5135,7 +5135,7 @@ msgstr ""
 
 #: resources/admin/components/integrations/crm/CrmProBanner.jsx:73
 #: resources/admin/components/integrations/emailMarketing/ProBanner.jsx:73
-msgid "Do more with SubtleForms Pro"
+msgid "Do more with Subtle Forms Pro"
 msgstr ""
 
 #: resources/admin/components/integrations/crm/CrmProBanner.jsx:76
@@ -5144,7 +5144,7 @@ msgstr ""
 
 #: resources/admin/components/integrations/crm/CrmProBanner.jsx:81
 #: resources/admin/components/integrations/emailMarketing/ProBanner.jsx:81
-msgid "Learn about SubtleForms Pro"
+msgid "Learn about Subtle Forms Pro"
 msgstr ""
 
 #: resources/admin/components/integrations/crm/CrmSettings.jsx:69
@@ -5338,7 +5338,7 @@ msgid "Open HubSpot"
 msgstr ""
 
 #: resources/admin/components/integrations/crm/hubspotSteps.js:26
-msgid "SubtleForms signs in to HubSpot with a service key. You create it once in your HubSpot account and it takes about three minutes."
+msgid "Subtle Forms signs in to HubSpot with a service key. You create it once in your HubSpot account and it takes about three minutes."
 msgstr ""
 
 #: resources/admin/components/integrations/crm/hubspotSteps.js:29
@@ -5461,7 +5461,7 @@ msgid "MailPoet is active, but its setup is not finished. People can be added on
 msgstr ""
 
 #: resources/admin/components/integrations/emailMarketing/MailPoetStatus.jsx:31
-msgid "Update MailPoet to use it with SubtleForms."
+msgid "Update MailPoet to use it with Subtle Forms."
 msgstr ""
 
 #: resources/admin/components/integrations/emailMarketing/MailPoetStatus.jsx:33
@@ -6114,7 +6114,7 @@ msgid "API"
 msgstr ""
 
 #: resources/admin/components/logs/LogsPanel.jsx:34
-msgid "SubtleForms REST calls from the last 30 days. The address and the result are stored; the request itself is not."
+msgid "Subtle Forms REST calls from the last 30 days. The address and the result are stored; the request itself is not."
 msgstr ""
 
 #: resources/admin/components/logs/LogsPanel.jsx:92
@@ -6220,7 +6220,7 @@ msgid "More features"
 msgstr ""
 
 #: resources/admin/components/MoreFeaturesCard.jsx:51
-msgid "SubtleForms Pro is a separate plugin that adds:"
+msgid "Subtle Forms Pro is a separate plugin that adds:"
 msgstr ""
 
 #: resources/admin/components/MoreFeaturesCard.jsx:54
@@ -6240,7 +6240,7 @@ msgid "More conditional logic options, form analytics, entry PDFs and translatio
 msgstr ""
 
 #: resources/admin/components/MoreFeaturesCard.jsx:60
-msgid "About SubtleForms Pro"
+msgid "About Subtle Forms Pro"
 msgstr ""
 
 #: resources/admin/components/OnboardingWizard.jsx:14
@@ -6532,7 +6532,7 @@ msgid "Show the setting"
 msgstr ""
 
 #: resources/admin/components/settings/AdvancedSettings.jsx:81
-msgid "This site is behind Cloudflare. SubtleForms reads each visitor address from Cloudflare, so rate limits and spam checks count visitors one by one. Turn on \"Site is behind Cloudflare\" below to make this a fixed setting."
+msgid "This site is behind Cloudflare. Subtle Forms reads each visitor address from Cloudflare, so rate limits and spam checks count visitors one by one. Turn on \"Site is behind Cloudflare\" below to make this a fixed setting."
 msgstr ""
 
 #: resources/admin/components/settings/AdvancedSettings.jsx:92
@@ -6608,7 +6608,7 @@ msgid "Site is behind Cloudflare"
 msgstr ""
 
 #: resources/admin/components/settings/AdvancedSettings.jsx:190
-msgid "Read the visitor address from Cloudflare when the request really comes from Cloudflare. SubtleForms also does this by itself for a request it sees coming from Cloudflare. Leave this off if the site is not behind Cloudflare."
+msgid "Read the visitor address from Cloudflare when the request really comes from Cloudflare. Subtle Forms also does this by itself for a request it sees coming from Cloudflare. Leave this off if the site is not behind Cloudflare."
 msgstr ""
 
 #: resources/admin/components/settings/AdvancedSettings.jsx:201
@@ -6676,7 +6676,7 @@ msgid "Keep my data when the plugin is deleted"
 msgstr ""
 
 #: resources/admin/components/settings/AdvancedSettings.jsx:361
-msgid "When this is on, deleting SubtleForms from the Plugins screen leaves its forms, entries, settings and uploaded files in place, so reinstalling brings them back. When it is off, deleting removes them for good. Data that other plugins store is never removed."
+msgid "When this is on, deleting Subtle Forms from the Plugins screen leaves its forms, entries, settings and uploaded files in place, so reinstalling brings them back. When it is off, deleting removes them for good. Data that other plugins store is never removed."
 msgstr ""
 
 #: resources/admin/components/settings/AdvancedSettings.jsx:369
@@ -6829,7 +6829,7 @@ msgid "Retry failed deliveries"
 msgstr ""
 
 #: resources/admin/components/settings/extensions/WebhooksPanel.jsx:62
-msgid "Webhooks are sent in the background, so visitors never wait. When the endpoint is down or answers with an error, SubtleForms tries again with growing gaps. Every attempt is listed in the entry's activity log."
+msgid "Webhooks are sent in the background, so visitors never wait. When the endpoint is down or answers with an error, Subtle Forms tries again with growing gaps. Every attempt is listed in the entry's activity log."
 msgstr ""
 
 #: resources/admin/components/settings/extensions/WebhooksPanel.jsx:75
@@ -7077,8 +7077,8 @@ msgstr[1] ""
 #. translators: %s: number of blocked spam messages
 #: resources/admin/components/SpamBlockedCard.jsx:18
 #, js-format
-msgid "SubtleForms blocked %s spam message in the last 30 days."
-msgid_plural "SubtleForms blocked %s spam messages in the last 30 days."
+msgid "Subtle Forms blocked %s spam message in the last 30 days."
+msgid_plural "Subtle Forms blocked %s spam messages in the last 30 days."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -7350,7 +7350,7 @@ msgid "No submissions here"
 msgstr ""
 
 #: resources/admin/components/SubmissionsTable.jsx:930
-msgid "Publish the form and add it to a page with the SubtleForms block or its shortcode. Entries appear here as they arrive."
+msgid "Publish the form and add it to a page with the Subtle Forms block or its shortcode. Entries appear here as they arrive."
 msgstr ""
 
 #: resources/admin/components/SubmissionsTable.jsx:931
@@ -7443,8 +7443,8 @@ msgstr ""
 #. translators: %s: number of entries
 #: resources/admin/components/tools/SiteImport.jsx:31
 #, js-format
-msgid "Also import %s entry. Entries contain personal data your visitors sent. They are copied into SubtleForms; the originals are not changed or deleted."
-msgid_plural "Also import %s entries. Entries contain personal data your visitors sent. They are copied into SubtleForms; the originals are not changed or deleted."
+msgid "Also import %s entry. Entries contain personal data your visitors sent. They are copied into Subtle Forms; the originals are not changed or deleted."
+msgid_plural "Also import %s entries. Entries contain personal data your visitors sent. They are copied into Subtle Forms; the originals are not changed or deleted."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -8162,7 +8162,7 @@ msgid "Create a form"
 msgstr ""
 
 #: resources/admin/pages/DashboardPage.jsx:226
-msgid "Add it to a page with the SubtleForms block or the shortcode"
+msgid "Add it to a page with the Subtle Forms block or the shortcode"
 msgstr ""
 
 #: resources/admin/pages/DashboardPage.jsx:230
@@ -8342,7 +8342,7 @@ msgid "My plan"
 msgstr ""
 
 #: resources/admin/pages/ExtensionsPage.jsx:246
-msgid "Add what this site needs to SubtleForms."
+msgid "Add what this site needs to Subtle Forms."
 msgstr ""
 
 #: resources/admin/pages/ExtensionsPage.jsx:252
@@ -9049,7 +9049,7 @@ msgid "Transfer"
 msgstr ""
 
 #: resources/admin/pages/ToolsPage.jsx:24
-msgid "Move SubtleForms forms and submissions between sites."
+msgid "Move Subtle Forms forms and submissions between sites."
 msgstr ""
 
 #: resources/admin/pages/ToolsPage.jsx:29
@@ -9361,7 +9361,7 @@ msgid "Confirm"
 msgstr ""
 
 #: resources/admin/ui/ReviewPrompt.jsx:23
-msgid "Enjoying SubtleForms?"
+msgid "Enjoying Subtle Forms?"
 msgstr ""
 
 #: resources/admin/ui/ReviewPrompt.jsx:24
@@ -9369,7 +9369,7 @@ msgid "A quick rating on WordPress.org helps other people find it."
 msgstr ""
 
 #: resources/admin/ui/ReviewPrompt.jsx:25
-msgid "Rate SubtleForms"
+msgid "Rate Subtle Forms"
 msgstr ""
 
 #: resources/admin/ui/ReviewPrompt.jsx:70
@@ -9893,7 +9893,7 @@ msgstr ""
 #: resources/blocks/form/index.js:20
 #: resources/blocks/form/block.json
 msgctxt "block description"
-msgid "Embed a SubtleForms form"
+msgid "Embed a Subtle Forms form"
 msgstr ""
 
 #: resources/frontend/components/ConversationalFormRenderer.jsx:286
@@ -10651,7 +10651,7 @@ msgstr ""
 
 #: resources/blocks/form/block.json
 msgctxt "block title"
-msgid "SubtleForms"
+msgid "Subtle Forms"
 msgstr ""
 
 #: resources/blocks/form/block.json
@@ -10667,6 +10667,11 @@ msgstr ""
 #: resources/blocks/form/block.json
 msgctxt "block keyword"
 msgid "subtleforms"
+msgstr ""
+
+#: resources/blocks/form/block.json
+msgctxt "block keyword"
+msgid "subtle forms"
 msgstr ""
 
 #: resources/blocks/form/block.json

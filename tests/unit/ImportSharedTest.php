@@ -57,7 +57,7 @@ final class ImportSharedTest extends ImportTestCase {
 		$this->assertSame( '', FieldMap::target( 'gravity', 'product' ) );
 		$this->assertSame( '', FieldMap::target( 'fluent', 'made_up' ) );
 		$this->assertSame( 'payments are not imported', FieldMap::reason( 'gravity', 'product' ) );
-		$this->assertSame( 'this field type has no SubtleForms equivalent', FieldMap::reason( 'fluent', 'made_up' ) );
+		$this->assertSame( 'this field type has no Subtle Forms equivalent', FieldMap::reason( 'fluent', 'made_up' ) );
 		$this->assertSame(
 			"Gravity Forms field 'Product' (type product) was skipped: payments are not imported.",
 			FieldMap::skippedLine( 'gravity', 'Product', 'product' )
