@@ -9,20 +9,60 @@ const TONE_ICON = { success: 'Check', danger: 'AlertCircle', neutral: 'ArrowRigh
  * that opens the full log.
  *
  * @param {Object}   props
- * @param {Array}    props.steps   `[ { key, tone, toneLabel, label, time, timeTitle, note } ]`.
+ * @param {Array}    props.steps   `[ { key, tone, toneLabel, label, short, time, timeTitle, note } ]`.
  *                                 `tone`: success, danger, neutral or info.
+ *                                 `short` is the label of the compact strip.
+ * @param {boolean}  [props.compact] One line of steps, without times and notes.
  * @param {Object}   [props.status] `{ label, cls }`: the pill for the whole entry.
  * @param {boolean}  [props.open]   Whether the log is open.
  * @param {Function} [props.onToggle] Draws the log button when set.
  * @param {Object}   [props.buttonRef] Ref of the log button.
  * @param {string}   [props.logId]  Id of the log the button opens.
  */
-export default function ActivitySummary({ steps = [], status, open = false, onToggle, buttonRef, logId }) {
+export default function ActivitySummary({ steps = [], compact = false, status, open = false, onToggle, buttonRef, logId }) {
+  const pill = status && <span className={`sf-pill sf-pill--dot ${status.cls}`}>{status.label}</span>;
+  const none = <p className='sf-activity-summary__none'>{__('No actions ran for this entry.', 'subtleforms')}</p>;
+  const logButton = onToggle && (
+    <button
+      type='button'
+      ref={buttonRef}
+      className='sf-entry-link'
+      aria-expanded={open}
+      aria-controls={open ? logId : undefined}
+      onClick={onToggle}>
+      {open ? __('Close the log', 'subtleforms') : __('Open the log', 'subtleforms')}
+    </button>
+  );
+
+  if (compact) {
+    return (
+      <section className='sf-activity-strip' aria-label={__('What happened next', 'subtleforms')}>
+        {steps.length > 0 ? (
+          <ul className='sf-activity-strip__list'>
+            {steps.map((step) => {
+              const StepIcon = Icon[TONE_ICON[step.tone]] || Icon.ArrowRight;
+              return (
+                <li key={step.key} className={`sf-activity-strip__step is-${step.tone}`}>
+                  <span role='img' aria-label={step.toneLabel}>
+                    <StepIcon size={16} aria-hidden='true' />
+                  </span>
+                  {step.short || step.label}
+                </li>
+              );
+            })}
+          </ul>
+        ) : none}
+        {pill}
+        {logButton}
+      </section>
+    );
+  }
+
   return (
     <section className='sf-panel sf-activity-summary'>
       <header className='sf-panel__header'>
         <h2 className='sf-panel__title'>{__('What happened next', 'subtleforms')}</h2>
-        {status && <span className={`sf-pill sf-pill--dot ${status.cls}`}>{status.label}</span>}
+        {pill}
       </header>
       <div className='sf-panel__body'>
         {steps.length > 0 ? (
@@ -43,20 +83,8 @@ export default function ActivitySummary({ steps = [], status, open = false, onTo
               );
             })}
           </ol>
-        ) : (
-          <p className='sf-activity-summary__none'>{__('No actions ran for this entry.', 'subtleforms')}</p>
-        )}
-        {onToggle && (
-          <button
-            type='button'
-            ref={buttonRef}
-            className='sf-entry-link'
-            aria-expanded={open}
-            aria-controls={open ? logId : undefined}
-            onClick={onToggle}>
-            {open ? __('Close the log', 'subtleforms') : __('Open the log', 'subtleforms')}
-          </button>
-        )}
+        ) : none}
+        {logButton}
       </div>
     </section>
   );

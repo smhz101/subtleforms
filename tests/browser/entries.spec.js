@@ -3,7 +3,7 @@
  * and export selected.
  */
 const { test, expect } = require('@playwright/test');
-const { adminApi, publishForm, cleanup, entries, loginPage, spamToken } = require('./helpers');
+const { entryMenuItem, adminApi, publishForm, cleanup, entries, loginPage, spamToken } = require('./helpers');
 
 let client;
 let form;
@@ -89,7 +89,9 @@ test('notes and resend notifications on an entry', async ({ page }) => {
   const [entry] = await entries(client, form.id);
   await loginPage(page);
   await page.goto(`/wp-admin/admin.php?page=subtleforms-submissions&submission_id=${entry.id}&form_id=${form.id}`);
-  await expect(page.getByRole('heading', { name: 'Notes' })).toBeVisible({ timeout: 20000 });
+  const notes = page.locator('.sf-entry-fold > summary', { hasText: 'Notes' });
+  await expect(notes).toBeVisible({ timeout: 20000 });
+  await notes.click();
 
   // Multi-line answers keep their line breaks on screen.
   await expect(page.locator('.sf-answers__text--multiline').first()).toHaveCSS('white-space', 'pre-wrap');
@@ -107,13 +109,13 @@ test('notes and resend notifications on an entry', async ({ page }) => {
   await expect(page.locator('.sf-notes__item')).toHaveCount(0);
 
   // Star from the entry screen.
-  const star = page.locator('.sf-sub-toolbar button', { hasText: /^Star(red)?$/ });
-  const before = (await star.textContent()).trim();
+  const star = page.locator('.sf-entry-header').getByRole('button', { name: /^Star(red)?$/ });
+  const before = await star.getAttribute('aria-label');
   await star.click();
-  await expect(star).toHaveText(before === 'Star' ? 'Starred' : 'Star');
+  await expect(star).toHaveAttribute('aria-label', before === 'Star' ? 'Starred' : 'Star');
 
   // Resend asks first, then confirms.
-  await page.getByRole('button', { name: 'Resend notifications' }).click();
+  await (await entryMenuItem(page, 'Resend notifications')).click();
   await page.getByRole('button', { name: 'Resend', exact: true }).click();
   await expect(page.locator('#sf-main .components-notice__content', { hasText: '1 notification queued again.' })).toBeVisible();
 });

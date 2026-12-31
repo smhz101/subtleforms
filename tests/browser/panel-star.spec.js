@@ -40,11 +40,11 @@ test('the panel Star button shows the starred state and follows the row star', a
   const detail = page.locator('.sf-inbox__pane');
   await expect(detail).toBeVisible();
   const starred = async () => parseInt((await entries(client, form.id))[0]?.starred, 10);
-  const panelStar = () => detail.locator('[aria-label="Submission actions"] button').filter({ hasText: /^Star(red)?$/ });
+  const panelStar = () => detail.getByRole('group', { name: 'Submission actions' }).getByRole('button', { name: /^Star(red)?$/ });
   const rowStar = () => page.locator('.sf-submissions-table__star-btn');
 
   // Not starred yet.
-  await expect(panelStar()).toHaveText('Star');
+  await expect(panelStar()).toHaveAttribute('aria-label', 'Star');
   await expect(panelStar()).toHaveAttribute('aria-pressed', 'false');
   await expect(rowStar()).toHaveAttribute('aria-pressed', 'false');
 
@@ -52,7 +52,7 @@ test('the panel Star button shows the starred state and follows the row star', a
   const before = await panelStar().boundingBox();
   await panelStar().click();
   await expect.poll(starred).toBe(1);
-  await expect(panelStar()).toHaveText('Starred');
+  await expect(panelStar()).toHaveAttribute('aria-label', 'Starred');
   await expect(panelStar()).toHaveAttribute('aria-pressed', 'true');
   await expect(rowStar()).toHaveAttribute('aria-pressed', 'true');
   const after = await panelStar().boundingBox();
@@ -62,20 +62,20 @@ test('the panel Star button shows the starred state and follows the row star', a
   // Unstar from the panel.
   await panelStar().click();
   await expect.poll(starred).toBe(0);
-  await expect(panelStar()).toHaveText('Star');
+  await expect(panelStar()).toHaveAttribute('aria-label', 'Star');
   await expect(panelStar()).toHaveAttribute('aria-pressed', 'false');
   await expect(rowStar()).toHaveAttribute('aria-pressed', 'false');
 
   // Star from the row while the panel is open: the panel follows.
   await rowStar().click();
   await expect.poll(starred).toBe(1);
-  await expect(panelStar()).toHaveText('Starred');
+  await expect(panelStar()).toHaveAttribute('aria-label', 'Starred');
   await expect(panelStar()).toHaveAttribute('aria-pressed', 'true');
 
   // And back off from the row.
   await rowStar().click();
   await expect.poll(starred).toBe(0);
-  await expect(panelStar()).toHaveText('Star');
+  await expect(panelStar()).toHaveAttribute('aria-label', 'Star');
   await expect(panelStar()).toHaveAttribute('aria-pressed', 'false');
 
   expect(pageErrors).toEqual([]);

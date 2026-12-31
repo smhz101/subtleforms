@@ -35,7 +35,8 @@
 		min-width: 0;
 		overflow-wrap: anywhere;
 
-		h1 { margin: 0; padding: 0; font-size: 24px; font-weight: 700; line-height: 1.25; }
+		h1,
+		h2 { margin: 0; padding: 0; font-size: 24px; font-weight: 700; line-height: 1.25; }
 		p { margin: 3px 0 0; font-size: var(--sf-text-sm); line-height: 1.5; }
 		a { color: var(--sf-brand); }
 	}
@@ -86,6 +87,82 @@
 	@media (max-width: 782px) {
 		min-height: 44px;
 	}
+}
+
+.sf-entry-bar {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 10px 16px;
+	border-bottom: 1px solid var(--sf-border-card);
+
+	&__browse,
+	&__end {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+	}
+
+	&__position {
+		margin-inline-start: 6px;
+		font-size: var(--sf-text-sm);
+		font-variant-numeric: tabular-nums;
+		color: var(--sf-text-secondary);
+	}
+
+	.components-button svg { fill: none; }
+
+	html[dir='rtl'] &__browse .components-button svg { transform: scaleX(-1); }
+
+	@media (max-width: 782px) {
+		padding: 6px 12px;
+
+		.components-button { min-width: 44px; min-height: 44px; }
+	}
+}
+
+// The activity summary on one line, for a panel.
+.sf-activity-strip {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 20px;
+	padding: 8px 0;
+	border-block: 1px solid var(--sf-border-card);
+	font-size: var(--sf-text-sm);
+	line-height: 1.5;
+
+	&__list {
+		display: flex;
+		flex: 1 1 0;
+		flex-wrap: wrap;
+		gap: 6px 20px;
+		min-width: min(100%, 220px);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	&__step {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		margin: 0;
+		font-weight: var(--sf-weight-medium);
+		overflow-wrap: anywhere;
+
+		span { display: inline-flex; flex: none; color: var(--sf-text-muted); }
+		svg { fill: none; }
+
+		&.is-success span { color: var(--sf-success); }
+		&.is-info span { color: var(--sf-info); }
+		&.is-danger,
+		&.is-danger span { color: var(--sf-danger); }
+	}
+
+	.sf-activity-summary__none { flex: 1 1 0; margin: 0; }
 }
 
 .sf-activity-summary {

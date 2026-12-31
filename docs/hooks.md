@@ -276,17 +276,18 @@ A view an add-on adds to SubtleForms > Submissions (slot `submissions.views`) sh
 | `Pagination` | `page` (from 1), `perPage`, `total`, `onChange( page )`, `onPerPage( n )`. The footer: "1-20 of N", rows per page, "Page x of y". |
 | `SplitPanel` | `list` (the left side, usually the table), `open`, `title`, `meta` (the line under the title; `subtitle` is the old name), `toolbar` (a `PanelActions` in the heading bar), `onClose` and `actions` (a shortcut when there is no `toolbar`: a close button and extra nodes), `children` (the panel body), `position` (`right`, `below` or `off`, default `right`). Below 960 px the panel covers the list, as in Submissions. |
 | `PanelHeader` | `title`, `meta`: the title and the grey line under it ("Received 2 Dec 2026, 08:38 · 7h ago"). `SplitPanel` draws it; use it alone for a custom panel. |
-| `PanelActions` | `onClose`, `onPrev`, `onNext` (with `canPrev`, `canNext`, `prevLabel`, `nextLabel`), `actions` (`[ { key, label, icon, onClick, tone: 'danger', pressed, disabled, busy, variant } ]`, drawn as separated compact buttons), `onDelete` and `deleteLabel` (the red trash button), `children` (extra nodes before the actions). The action bar of the entry panel; pass it as `SplitPanel`'s `toolbar`. |
+| `PanelActions` | `onClose`, `onPrev`, `onNext` (with `canPrev`, `canNext`, `prevLabel`, `nextLabel`), `actions` (`[ { key, label, icon, onClick, tone: 'danger', pressed, disabled, busy, variant } ]`, drawn as separated compact buttons), `onDelete` and `deleteLabel` (the red trash button), `children` (extra nodes before the actions). An action bar for a panel; pass it as `SplitPanel`'s `toolbar`. |
 | `Avatar` | `name`: draws its first letter in a circle. |
 | `StatusChip` | `tone` (`success`, `neutral`, `warning`, `danger` or `info`), `label`, `title`. |
 | `RelativeTime` | `date` (`YYYY-MM-DD HH:MM:SS` in UTC, or ISO): "7 hours ago", the full date in the tooltip. |
 | `EmptyState` | `title`, `text`, `action` (a node), `icon`. |
 | `IconAction` | `label` (accessible name and tooltip), `icon`, `onClick`, `pressed`, `isDestructive` (red on hover), `disabled`, `className`. The icon-only button of a list row (view, star, trash). |
-| `EntryHeader` | `title`, `avatarName`, `email`, `phone`, `meta` (the grey line), `actionsLabel`, `children` (the action buttons). The top of the entry screen. Check for it and the four below (`if ( ui.EntryHeader )`); they are new after 2.18.0. |
+| `EntryBar` | `onPrev`, `onNext` (with `canPrev`, `canNext`, `prevLabel`, `nextLabel`, `browseLabel`), `position` and `total` ("3 of 27"), `onOpen` (the full page button), `onClose`. The slim bar on top of the entry panel. New with `EntryHeader`. |
+| `EntryHeader` | `title`, `level` (heading level, 1 or 2), `avatarName`, `email`, `phone`, `meta` (the grey line), `actionsLabel`, `children` (the action buttons). The top of the entry screen. Check for it and the four below (`if ( ui.EntryHeader )`); they are new in 2.18.0. |
 | `AnswerList` | `quote` (one row shown in a soft box), `groups` (`[ { key, title, rows } ]`). A row is `{ key, label, value, after, keyText, empty }`, where `value` and `after` are nodes. |
 | `StepAnswers` | `steps` (`[ { key, title, rows } ]`), `before` and `after` (groups outside the steps). One numbered block per step. |
 | `QuestionAnswers` | `groups` (as in `AnswerList`), `answered` (number of answered questions). Numbered questions with the answer under each. |
-| `ActivitySummary` | `steps` (`[ { key, tone, toneLabel, label, time, timeTitle, note } ]`, `tone` is `success`, `danger`, `neutral` or `info`), `status` (`{ label, cls }`), `open`, `onToggle` (draws the log button), `buttonRef`, `logId`. |
+| `ActivitySummary` | `steps` (`[ { key, tone, toneLabel, label, short, time, timeTitle, note } ]`, `tone` is `success`, `danger`, `neutral` or `info`), `compact` (one line of steps, using `short`), `status` (`{ label, cls }`), `open`, `onToggle` (draws the log button), `buttonRef`, `logId`. |
 
 ```js
 const { ListToolbar, SearchInput, ListTable, Pagination, SplitPanel, Avatar, StatusChip, RelativeTime, EmptyState } =
@@ -425,12 +426,13 @@ const { Button, TextControl } = window.SubtleFormsExtend?.ui ?? wp.components;
 | `Pagination` | The list footer. |
 | `SplitPanel` | The list with the entry panel beside it. |
 | `PanelHeader` | Title and meta line of the entry panel. |
-| `PanelActions` | The action bar of the entry panel. |
+| `PanelActions` | An action bar for a panel. |
 | `Avatar` | The initial circle. |
 | `StatusChip` | A status pill. |
 | `RelativeTime` | "7 hours ago" with the full date in the tooltip. |
 | `EmptyState` | Icon, title, text and an optional action. |
 | `IconAction` | The icon-only button of a list row. |
+| `EntryBar` | Previous, next, place in the list, full page and close. |
 | `EntryHeader` | Sender, links and actions at the top of an entry. |
 | `AnswerList` | Answers as label and value rows, with a quoted answer. |
 | `StepAnswers` | Answers in numbered steps. |
