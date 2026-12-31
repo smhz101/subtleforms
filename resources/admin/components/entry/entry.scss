@@ -53,8 +53,8 @@
 		.components-button:not(.sf-icon-action) svg { fill: none; }
 
 		// A pressed star is gold and filled, as in the list.
-		.components-button.sf-icon-action.is-pressed {
-			color: var(--sf-star);
+		.sf-icon-action.is-pressed {
+			color: var(--sf-warning);
 
 			svg { fill: currentColor; }
 		}
