@@ -90,7 +90,7 @@ final class ImportWPFormsTest extends ImportTestCase {
 			$this->assertArrayNotHasKey( $gone, $f );
 		}
 		$report = self::report( $mapped['notes'] );
-		$this->assertStringContainsString( "WPForms field 'Prove you are human' (type captcha) was skipped: SubtleForms has its own spam protection", $report );
+		$this->assertStringContainsString( "WPForms field 'Prove you are human' (type captcha) was skipped: Subtle Forms has its own spam protection", $report );
 		$this->assertStringContainsString( "WPForms field 'Fee' (type payment-single) was skipped: payments are not imported.", $report );
 		$this->assertStringContainsString( "(type likert_scale)", $report );
 		$this->assertStringContainsString( "(type signature)", $report );
@@ -149,7 +149,7 @@ final class ImportWPFormsTest extends ImportTestCase {
 		$this->assertSame( 'support@example.com, {field:email}', $two['to'] );
 		$this->assertStringContainsString( 'Thanks {field:your_name}. {user_ip}', $two['message'] );
 		$this->assertSame( 'equals', $two['logic']['groups'][0]['rules'][0]['operator'] );
-		$this->assertStringContainsString( 'The merge tag {user_ip} has no SubtleForms equivalent', self::report( $mapped['notes'] ) );
+		$this->assertStringContainsString( 'The merge tag {user_ip} has no Subtle Forms equivalent', self::report( $mapped['notes'] ) );
 	}
 
 	public function test_a_notification_that_stops_on_a_match_is_imported_off(): void {

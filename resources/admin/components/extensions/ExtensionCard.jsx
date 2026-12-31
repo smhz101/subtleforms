@@ -93,7 +93,7 @@ export default function ExtensionCard({ entry, onChanged }) {
         </span>
         <div>
           <h3 className='sf-ext-card__title'>{entry.title}</h3>
-          <p className='sf-ext-card__by'>{__('By SubtleForms', 'subtleforms')}</p>
+          <p className='sf-ext-card__by'>{__('By Subtle Forms', 'subtleforms')}</p>
         </div>
       </header>
       <p className='sf-ext-card__desc'>{entry.description}</p>

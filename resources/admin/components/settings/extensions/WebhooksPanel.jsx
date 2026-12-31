@@ -60,7 +60,7 @@ export default function WebhooksPanel({ settings, updateSetting, fieldErrors = {
         <Field
           label={__('Retry failed deliveries', 'subtleforms')}
           help={__(
-            'Webhooks are sent in the background, so visitors never wait. When the endpoint is down or answers with an error, SubtleForms tries again with growing gaps. Every attempt is listed in the entry\'s activity log.',
+            'Webhooks are sent in the background, so visitors never wait. When the endpoint is down or answers with an error, Subtle Forms tries again with growing gaps. Every attempt is listed in the entry\'s activity log.',
             'subtleforms'
           )}
           error={err(fieldErrors.ext_webhooks_retries)}>

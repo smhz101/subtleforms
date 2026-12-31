@@ -237,8 +237,8 @@ final class OnboardingApi {
 			$sent = \SubtleForms\Support\EmailLocale::run(
 				static fn() => \SubtleForms\Support\Mailer::send(
 					$to,
-					__( 'SubtleForms: Test email', 'subtleforms' ),
-					__( 'This is a test email sent from SubtleForms to verify delivery to your admin email address.', 'subtleforms' )
+					__( 'Subtle Forms: Test email', 'subtleforms' ),
+					__( 'This is a test email sent from Subtle Forms to verify delivery to your admin email address.', 'subtleforms' )
 				)
 			);
 

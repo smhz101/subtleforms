@@ -511,7 +511,7 @@ final class GravityMapper {
 			$this->notes->skipped(
 				sprintf(
 					/* translators: %s: field label */
-					__( 'Some conditions on \'%s\' were not copied: they use a part of a field, a field that was not imported, or a comparison SubtleForms does not have.', 'subtleforms' ),
+					__( 'Some conditions on \'%s\' were not copied: they use a part of a field, a field that was not imported, or a comparison Subtle Forms does not have.', 'subtleforms' ),
 					'' !== $label ? $label : __( 'a field', 'subtleforms' )
 				)
 			);
@@ -812,7 +812,7 @@ final class GravityMapper {
 					$this->notes->skipped(
 						sprintf(
 							/* translators: %s: merge tag such as {ip} */
-							__( 'The merge tag %s has no SubtleForms equivalent and was left as typed.', 'subtleforms' ),
+							__( 'The merge tag %s has no Subtle Forms equivalent and was left as typed.', 'subtleforms' ),
 							$m[0]
 						)
 					);

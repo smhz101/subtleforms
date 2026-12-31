@@ -70,7 +70,7 @@ export default function ProBanner() {
     <aside className='sf-em-pro' aria-labelledby='sf-em-pro-title'>
       <div className='sf-em-pro__text'>
         <h3 id='sf-em-pro-title' className='sf-em-pro__title'>
-          {__('Do more with SubtleForms Pro', 'subtleforms')}
+          {__('Do more with Subtle Forms Pro', 'subtleforms')}
         </h3>
         <p className='sf-em-pro__body'>
           {__('Pro adds several lists per form, sending only when conditions match, interest groups and marketing permissions, tags from answers, and retries with a delivery log.', 'subtleforms')}
@@ -78,7 +78,7 @@ export default function ProBanner() {
       </div>
       <div className='sf-em-pro__actions'>
         <a className='sf-em-pro__link' href={url} target='_blank' rel='noopener noreferrer'>
-            {__('Learn about SubtleForms Pro', 'subtleforms')}
+            {__('Learn about Subtle Forms Pro', 'subtleforms')}
             <span className='sf-sr-only'> {__('(opens in a new tab)', 'subtleforms')}</span>
           </a>
         <Button

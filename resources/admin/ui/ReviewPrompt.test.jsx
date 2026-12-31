@@ -31,9 +31,9 @@ test('renders the text, three buttons and Dismiss in a labelled section', () => 
   const { container, unmount } = mount();
   const section = container.querySelector('section');
   expect(section.getAttribute('aria-labelledby')).toBe(section.querySelector('h2').id);
-  expect(section.textContent).toMatch(/Enjoying SubtleForms\?/);
+  expect(section.textContent).toMatch(/Enjoying Subtle Forms\?/);
   expect(section.textContent).toMatch(/A quick rating on WordPress\.org helps other people find it\./);
-  expect(byText(container, 'Rate SubtleForms')).toBeTruthy();
+  expect(byText(container, 'Rate Subtle Forms')).toBeTruthy();
   expect(byText(container, 'Maybe later')).toBeTruthy();
   expect(byText(container, 'I already did')).toBeTruthy();
   expect(container.querySelector('button[aria-label="Dismiss"]')).not.toBeNull();
@@ -42,7 +42,7 @@ test('renders the text, three buttons and Dismiss in a labelled section', () => 
 
 test('the rate link has the review URL, a new tab and noopener', () => {
   const { container, unmount } = mount();
-  const link = byText(container, 'Rate SubtleForms');
+  const link = byText(container, 'Rate Subtle Forms');
   expect(link.getAttribute('href')).toBe(REVIEW_URL);
   expect(REVIEW_URL).toBe('https://wordpress.org/support/plugin/subtleforms/reviews/#new-post');
   expect(link.getAttribute('target')).toBe('_blank');
@@ -51,7 +51,7 @@ test('the rate link has the review URL, a new tab and noopener', () => {
 });
 
 test.each([
-  ['Rate SubtleForms', 'onRate'],
+  ['Rate Subtle Forms', 'onRate'],
   ['Maybe later', 'onLater'],
   ['I already did', 'onDone'],
 ])('%s calls %s and hides the card', (label, handler) => {

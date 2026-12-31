@@ -35,7 +35,7 @@ test('the Dashboard shows the More features card once, at the bottom, with one l
     await page.goto('/wp-admin/admin.php?page=subtleforms');
     const card = page.locator('.sf-more-features');
     await expect(card).toBeVisible({ timeout: 30000 });
-    await expect(card).toContainText('SubtleForms Pro is a separate plugin');
+    await expect(card).toContainText('Subtle Forms Pro is a separate plugin');
     await expect(card.locator('a')).toHaveCount(1);
     await expect(card.locator('a')).toHaveAttribute('href', 'https://subtleforms.com/pro/');
     await expect(card).not.toContainText(/licen[cs]e|upgrade|unlock/i);
@@ -61,7 +61,7 @@ test('no other screen has the card, an upgrade link or a plan chip', async ({ pa
   }
   // No notice about another plugin on the WordPress Dashboard either.
   await page.goto('/wp-admin/index.php');
-  await expect(page.locator('.notice', { hasText: /SubtleForms Pro|upgrade/i })).toHaveCount(0);
+  await expect(page.locator('.notice', { hasText: /Subtle Forms Pro|upgrade/i })).toHaveCount(0);
 });
 
 test('dismissing the card is remembered for the user', async ({ page }) => {

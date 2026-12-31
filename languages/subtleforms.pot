@@ -1,4 +1,4 @@
-# Copyright (C) 2026 SubtleForms
+# Copyright (C) 2026 Subtle Forms
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T20:11:41+00:00\n"
-"Project-Id-Version: SubtleForms 2.17.0\n"
+"POT-Creation-Date: 2026-12-28T16:52:42+00:00\n"
+"Project-Id-Version: Subtle Forms 2.17.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/subtleforms\n"
 "X-Domain: subtleforms\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -23,7 +23,7 @@ msgstr ""
 #: resources/admin/components/AdminFooter.jsx:27
 #: resources/blocks/form/edit.jsx:178
 #: resources/blocks/form/edit.jsx:324
-msgid "SubtleForms"
+msgid "Subtle Forms"
 msgstr ""
 
 #. Description of the plugin
@@ -39,7 +39,7 @@ msgstr ""
 #. translators: %s: Current PHP version
 #: src/Activator.php:206
 #, php-format
-msgid "SubtleForms requires PHP 8.1 or higher. Your server is running PHP %s"
+msgid "Subtle Forms requires PHP 8.1 or higher. Your server is running PHP %s"
 msgstr ""
 
 #: src/Activator.php:209
@@ -50,7 +50,7 @@ msgstr ""
 #. translators: %s: Current WordPress version
 #: src/Activator.php:221
 #, php-format
-msgid "SubtleForms requires WordPress 6.6 or higher. You are running %s"
+msgid "Subtle Forms requires WordPress 6.6 or higher. You are running %s"
 msgstr ""
 
 #: src/Activator.php:463
@@ -73,7 +73,7 @@ msgstr[1] ""
 #: resources/admin/app/AdminApp.jsx:206
 #: resources/admin/components/AppNav.jsx:36
 #: resources/admin/components/TrendChart.jsx:43
-#: resources/admin/pages/SubmissionDetailPage.jsx:1209
+#: resources/admin/pages/SubmissionDetailPage.jsx:1213
 #: resources/admin/pages/SubmissionsPage.jsx:350
 #: resources/admin/pages/ToolsPage.jsx:330
 msgid "Submissions"
@@ -187,13 +187,13 @@ msgstr ""
 #. translators: %s: URL to the Permalinks settings page
 #: src/Admin/AdminNotices.php:92
 #, php-format
-msgid "<strong>SubtleForms:</strong> The REST API requires pretty permalinks to be enabled. <a href=\"%s\">Update your permalink settings</a> and choose any option other than \"Plain\"."
+msgid "<strong>Subtle Forms:</strong> The REST API requires pretty permalinks to be enabled. <a href=\"%s\">Update your permalink settings</a> and choose any option other than \"Plain\"."
 msgstr ""
 
 #. translators: 1: installed SubtleForms Pro version, 2: first compatible version
 #: src/Admin/AdminNotices.php:136
 #, php-format
-msgid "SubtleForms Pro %1$s is not compatible with this version of SubtleForms. Update SubtleForms Pro to version %2$s or later."
+msgid "Subtle Forms Pro %1$s is not compatible with this version of Subtle Forms. Update Subtle Forms Pro to version %2$s or later."
 msgstr ""
 
 #: src/Admin/DashboardWidget.php:139
@@ -555,11 +555,11 @@ msgid "Onboarding dismissed"
 msgstr ""
 
 #: src/Api/OnboardingApi.php:240
-msgid "SubtleForms: Test email"
+msgid "Subtle Forms: Test email"
 msgstr ""
 
 #: src/Api/OnboardingApi.php:241
-msgid "This is a test email sent from SubtleForms to verify delivery to your admin email address."
+msgid "This is a test email sent from Subtle Forms to verify delivery to your admin email address."
 msgstr ""
 
 #: src/Api/OnboardingApi.php:252
@@ -722,8 +722,8 @@ msgstr ""
 #: src/Api/SubmissionsApi.php:1145
 #: src/Api/SubmissionsApi.php:1177
 #: src/Api/SubmissionsApi.php:1198
-#: resources/admin/pages/SubmissionDetailPage.jsx:648
-#: resources/admin/pages/SubmissionDetailPage.jsx:666
+#: resources/admin/pages/SubmissionDetailPage.jsx:652
+#: resources/admin/pages/SubmissionDetailPage.jsx:670
 msgid "Submission not found"
 msgstr ""
 
@@ -756,7 +756,7 @@ msgid "Note not found"
 msgstr ""
 
 #: src/Api/SubmissionsApi.php:1021
-#: resources/admin/pages/SubmissionDetailPage.jsx:1079
+#: resources/admin/pages/SubmissionDetailPage.jsx:1083
 msgid "Unknown user"
 msgstr ""
 
@@ -773,7 +773,7 @@ msgid "This form has no email notifications to send."
 msgstr ""
 
 #: src/Api/SubmissionsApi.php:1081
-#: resources/admin/pages/SubmissionDetailPage.jsx:516
+#: resources/admin/pages/SubmissionDetailPage.jsx:517
 msgid "The notifications could not be sent."
 msgstr ""
 
@@ -790,7 +790,7 @@ msgid "This entry is not in the Trash."
 msgstr ""
 
 #: src/Api/SubmissionsApi.php:1152
-#: resources/admin/pages/SubmissionDetailPage.jsx:592
+#: resources/admin/pages/SubmissionDetailPage.jsx:596
 msgid "The entry could not be restored. Please try again."
 msgstr ""
 
@@ -883,7 +883,7 @@ msgid "Tick the box to copy entries first."
 msgstr ""
 
 #: src/Api/ToolsApi.php:440
-msgid "This file is not a Ninja Forms export that SubtleForms can read. Export the form again from Ninja Forms, or use the import from this site."
+msgid "This file is not a Ninja Forms export that Subtle Forms can read. Export the form again from Ninja Forms, or use the import from this site."
 msgstr ""
 
 #: src/Api/ToolsApi.php:448
@@ -943,12 +943,12 @@ msgstr ""
 #: resources/admin/components/builder/ActionsPanel.jsx:452
 #: resources/admin/components/builder/FormBehaviorPanels.jsx:65
 #: resources/admin/components/OnboardingWizard.jsx:81
-#: resources/admin/pages/SubmissionDetailPage.jsx:1034
+#: resources/admin/pages/SubmissionDetailPage.jsx:1038
 msgid "Message"
 msgstr ""
 
 #: src/Api/WebhooksApi.php:213
-msgid "This is a test webhook from SubtleForms."
+msgid "This is a test webhook from Subtle Forms."
 msgstr ""
 
 #. translators: %s: JSON error
@@ -1239,7 +1239,7 @@ msgid "This form has reached its maximum number of entries."
 msgstr ""
 
 #: src/Engine/Pipeline.php:92
-msgid "Sent without checking its conditions: SubtleForms Pro, which checks them, is not active."
+msgid "Sent without checking its conditions: Subtle Forms Pro, which checks them, is not active."
 msgstr ""
 
 #: src/Engine/SpamProtection.php:470
@@ -1404,7 +1404,7 @@ msgid "White label"
 msgstr ""
 
 #: src/Extensions/Catalog.php:195
-msgid "Show your own name and logo instead of SubtleForms."
+msgid "Show your own name and logo instead of Subtle Forms."
 msgstr ""
 
 #: src/Extensions/Catalog.php:196
@@ -1987,7 +1987,7 @@ msgstr ""
 #: src/Fields/CoreFields.php:932
 #: resources/admin/components/logs/ApiLog.jsx:25
 #: resources/admin/components/logs/LogDetail.jsx:19
-#: resources/admin/pages/SubmissionDetailPage.jsx:1032
+#: resources/admin/pages/SubmissionDetailPage.jsx:1036
 #: resources/frontend/components/fields/DateTimeField.jsx:928
 msgid "Time"
 msgstr ""
@@ -2349,7 +2349,7 @@ msgstr ""
 #: resources/admin/components/builder/FieldInspector.jsx:76
 #: resources/admin/components/builder/FieldRenderer.jsx:548
 #: resources/admin/components/OnboardingWizard.jsx:530
-#: resources/admin/pages/SubmissionDetailPage.jsx:43
+#: resources/admin/pages/SubmissionDetailPage.jsx:44
 msgid "Step"
 msgstr ""
 
@@ -4213,13 +4213,13 @@ msgid "Enter this in the format %s."
 msgstr ""
 
 #: src/Frontend/EmbedNotice.php:46
-msgid "SubtleForms: this embed has no valid form ID. Use [subtleforms id=\"123\"] or pick a form in the block."
+msgid "Subtle Forms: this embed has no valid form ID. Use [subtleforms id=\"123\"] or pick a form in the block."
 msgstr ""
 
 #. translators: %d: form ID
 #: src/Frontend/EmbedNotice.php:51
 #, php-format
-msgid "SubtleForms: form #%d is not published, so visitors do not see it."
+msgid "Subtle Forms: form #%d is not published, so visitors do not see it."
 msgstr ""
 
 #: src/Frontend/EmbedNotice.php:55
@@ -4229,7 +4229,7 @@ msgstr ""
 #. translators: %d: form ID
 #: src/Frontend/EmbedNotice.php:60
 #, php-format
-msgid "SubtleForms: form #%d was not found. It may have been deleted, or this page came from another site."
+msgid "Subtle Forms: form #%d was not found. It may have been deleted, or this page came from another site."
 msgstr ""
 
 #: src/Frontend/EmbedNotice.php:67
@@ -4471,7 +4471,7 @@ msgid "MailPoet setup is not finished"
 msgstr ""
 
 #: src/Integrations/EmailMarketing/MailPoetStatus.php:198
-msgid "MailPoet needs an update to work with SubtleForms"
+msgid "MailPoet needs an update to work with Subtle Forms"
 msgstr ""
 
 #. translators: %s: service name
@@ -4566,7 +4566,7 @@ msgstr ""
 #: resources/admin/components/integrations/crm/CrmFormPanel.jsx:60
 #: resources/admin/components/integrations/crm/CrmSettings.jsx:95
 #: resources/admin/components/integrations/crm/CrmSettings.jsx:230
-#: resources/admin/pages/SubmissionDetailPage.jsx:38
+#: resources/admin/pages/SubmissionDetailPage.jsx:39
 msgid "CRM"
 msgstr ""
 
@@ -4577,7 +4577,7 @@ msgstr ""
 
 #: src/Privacy/PrivacyEraser.php:54
 #: src/Privacy/PrivacyExporter.php:62
-msgid "SubtleForms Submissions"
+msgid "Subtle Forms Submissions"
 msgstr ""
 
 #. translators: %d: submission ID
@@ -4604,14 +4604,14 @@ msgstr ""
 
 #: src/Privacy/PrivacyExporter.php:109
 #: resources/admin/components/builder/webhook/webhookModel.js:278
-#: resources/admin/pages/SubmissionDetailPage.jsx:1158
+#: resources/admin/pages/SubmissionDetailPage.jsx:1162
 msgid "IP address"
 msgstr ""
 
 #: src/Privacy/PrivacyExporter.php:110
 #: resources/admin/components/SubmissionsTable.jsx:64
 #: resources/admin/components/SubmissionsTable.jsx:845
-#: resources/admin/pages/SubmissionDetailPage.jsx:1160
+#: resources/admin/pages/SubmissionDetailPage.jsx:1164
 msgid "Browser"
 msgstr ""
 
@@ -4685,8 +4685,8 @@ msgid "No"
 msgstr ""
 
 #: src/Support/AnswerFormatter.php:370
-#: resources/admin/pages/SubmissionDetailPage.jsx:284
-#: resources/admin/pages/SubmissionDetailPage.jsx:933
+#: resources/admin/pages/SubmissionDetailPage.jsx:285
+#: resources/admin/pages/SubmissionDetailPage.jsx:937
 msgid "Signature"
 msgstr ""
 
@@ -4811,7 +4811,7 @@ msgstr ""
 #: src/Support/SchemaValidator.php:130
 #: src/Support/SchemaValidator.php:560
 #, php-format
-msgid "SubtleForms uses %s itself. Give the field another ID."
+msgid "Subtle Forms uses %s itself. Give the field another ID."
 msgstr ""
 
 #. translators: 1: Repeater field ID, 2: field ID
@@ -5470,7 +5470,7 @@ msgstr ""
 #. translators: %s: mail-tag such as [_remote_ip]
 #: src/Tools/Import/Cf7Mapper.php:624
 #, php-format
-msgid "The mail-tag %s has no SubtleForms equivalent and was left as typed."
+msgid "The mail-tag %s has no Subtle Forms equivalent and was left as typed."
 msgstr ""
 
 #. translators: %s: mail-tag such as [your-quiz]
@@ -5504,7 +5504,7 @@ msgid "payments are not imported"
 msgstr ""
 
 #: src/Tools/Import/FieldMap.php:330
-msgid "SubtleForms has its own spam protection and CAPTCHA settings"
+msgid "Subtle Forms has its own spam protection and CAPTCHA settings"
 msgstr ""
 
 #: src/Tools/Import/FieldMap.php:331
@@ -5516,7 +5516,7 @@ msgid "post creation fields are not imported"
 msgstr ""
 
 #: src/Tools/Import/FieldMap.php:333
-msgid "list fields have no SubtleForms equivalent"
+msgid "list fields have no Subtle Forms equivalent"
 msgstr ""
 
 #: src/Tools/Import/FieldMap.php:334
@@ -5536,7 +5536,7 @@ msgid "confirm fields are not imported"
 msgstr ""
 
 #: src/Tools/Import/FieldMap.php:338
-msgid "this field type has no SubtleForms equivalent"
+msgid "this field type has no Subtle Forms equivalent"
 msgstr ""
 
 #. translators: 1: plugin name, 2: field label, 3: field type, 4: reason
@@ -5572,7 +5572,7 @@ msgstr ""
 #: src/Tools/Import/FluentMapper.php:643
 #: src/Tools/Import/GravityMapper.php:514
 #, php-format
-msgid "Some conditions on '%s' were not copied: they use a part of a field, a field that was not imported, or a comparison SubtleForms does not have."
+msgid "Some conditions on '%s' were not copied: they use a part of a field, a field that was not imported, or a comparison Subtle Forms does not have."
 msgstr ""
 
 #: src/Tools/Import/FluentMapper.php:644
@@ -5648,7 +5648,7 @@ msgstr ""
 #: src/Tools/Import/NinjaMapper.php:688
 #: src/Tools/Import/WPFormsMapper.php:961
 #, php-format
-msgid "The merge tag %s has no SubtleForms equivalent and was left as typed."
+msgid "The merge tag %s has no Subtle Forms equivalent and was left as typed."
 msgstr ""
 
 #: src/Tools/Import/GravityMapper.php:129
@@ -5758,7 +5758,7 @@ msgstr ""
 #. translators: %s: field key
 #: src/Tools/Import/NinjaMapper.php:235
 #, php-format
-msgid "The conditional logic on '%s' uses a comparison, a field or an OR that SubtleForms does not have. It was not copied."
+msgid "The conditional logic on '%s' uses a comparison, a field or an OR that Subtle Forms does not have. It was not copied."
 msgstr ""
 
 #. translators: %s: field key
@@ -5822,17 +5822,17 @@ msgstr ""
 #. translators: 1: Reply-To value, 2: notification name
 #: src/Tools/Import/SchemaBuilder.php:416
 #, php-format
-msgid "The Reply-To \"%1$s\" of the email '%2$s' was not copied: SubtleForms replies to one address or to one answer."
+msgid "The Reply-To \"%1$s\" of the email '%2$s' was not copied: Subtle Forms replies to one address or to one answer."
 msgstr ""
 
 #. translators: 1: email header such as Reply-To, 2: its value, 3: notification name
 #: src/Tools/Import/SchemaBuilder.php:448
 #, php-format
-msgid "The %1$s address \"%2$s\" of the email '%3$s' was not copied: SubtleForms sends email headers as typed and cannot fill them from an answer yet."
+msgid "The %1$s address \"%2$s\" of the email '%3$s' was not copied: Subtle Forms sends email headers as typed and cannot fill them from an answer yet."
 msgstr ""
 
 #: src/Tools/Import/WPFormsMapper.php:171
-msgid "The WPForms honeypot is not needed: SubtleForms has its own spam protection."
+msgid "The WPForms honeypot is not needed: Subtle Forms has its own spam protection."
 msgstr ""
 
 #. translators: %s: field label
@@ -5850,7 +5850,7 @@ msgstr ""
 #. translators: %s: field label
 #: src/Tools/Import/WPFormsMapper.php:379
 #, php-format
-msgid "'%s' used the US address layout. SubtleForms shows its standard address parts."
+msgid "'%s' used the US address layout. Subtle Forms shows its standard address parts."
 msgstr ""
 
 #. translators: %s: field label
@@ -5868,19 +5868,19 @@ msgstr ""
 #. translators: %s: field label
 #: src/Tools/Import/WPFormsMapper.php:696
 #, php-format
-msgid "The conditional logic of '%s' has several groups joined by OR. SubtleForms does not have that, so it was not copied. Set the rules again in the builder."
+msgid "The conditional logic of '%s' has several groups joined by OR. Subtle Forms does not have that, so it was not copied. Set the rules again in the builder."
 msgstr ""
 
 #. translators: %s: field label
 #: src/Tools/Import/WPFormsMapper.php:707
 #, php-format
-msgid "The conditional logic of '%s' was not copied: SubtleForms cannot act on it the way it was set."
+msgid "The conditional logic of '%s' was not copied: Subtle Forms cannot act on it the way it was set."
 msgstr ""
 
 #. translators: %s: field label
 #: src/Tools/Import/WPFormsMapper.php:727
 #, php-format
-msgid "The conditional logic of '%s' uses a field that was not imported or a comparison SubtleForms does not have (starts with, ends with). It was not copied."
+msgid "The conditional logic of '%s' uses a field that was not imported or a comparison Subtle Forms does not have (starts with, ends with). It was not copied."
 msgstr ""
 
 #. translators: %d: number of confirmations
@@ -5900,7 +5900,7 @@ msgid "Deleted form"
 msgstr ""
 
 #: src/Tools/TransferPackage.php:114
-msgid "This file is not a SubtleForms forms export."
+msgid "This file is not a Subtle Forms forms export."
 msgstr ""
 
 #: src/Tools/TransferPackage.php:121
@@ -5912,7 +5912,7 @@ msgid "None of the forms in this file could be read."
 msgstr ""
 
 #: src/Tools/TransferPackage.php:171
-msgid "This file is not a SubtleForms submissions export."
+msgid "This file is not a Subtle Forms submissions export."
 msgstr ""
 
 #: src/Tools/TransferPackage.php:178
@@ -6106,7 +6106,7 @@ msgstr ""
 
 #: src/Uploads/UploadsExposure.php:187
 #: src/Uploads/UploadsExposure.php:216
-msgid "SubtleForms uploaded files are private"
+msgid "Subtle Forms uploaded files are private"
 msgstr ""
 
 #: src/Uploads/UploadsExposure.php:199
@@ -6114,7 +6114,7 @@ msgid "Security"
 msgstr ""
 
 #: src/Uploads/UploadsExposure.php:205
-msgid "Files uploaded to SubtleForms forms can be opened by anyone with the link"
+msgid "Files uploaded to Subtle Forms forms can be opened by anyone with the link"
 msgstr ""
 
 #: src/Uploads/UploadsExposure.php:209
@@ -6126,7 +6126,7 @@ msgid "Files uploaded to your forms cannot be opened directly from the web. You 
 msgstr ""
 
 #: src/Uploads/UploadsExposure.php:225
-msgid "SubtleForms could not check whether uploaded files are private"
+msgid "Subtle Forms could not check whether uploaded files are private"
 msgstr ""
 
 #: src/Uploads/UploadsExposure.php:228
@@ -6200,11 +6200,11 @@ msgid "Cookie nonce is invalid. Please refresh and try again."
 msgstr ""
 
 #: subtleforms.php:145
-msgid "SubtleForms Data Collection"
+msgid "Subtle Forms Data Collection"
 msgstr ""
 
 #: subtleforms.php:146
-msgid "When you submit a form on this website, SubtleForms collects and stores the following information:"
+msgid "When you submit a form on this website, Subtle Forms collects and stores the following information:"
 msgstr ""
 
 #: subtleforms.php:147
@@ -6237,7 +6237,7 @@ msgid "Form Builder"
 msgstr ""
 
 #: resources/admin/app/AdminApp.jsx:210
-msgid "SubtleForms Pro"
+msgid "Subtle Forms Pro"
 msgstr ""
 
 #: resources/admin/app/AdminApp.jsx:216
@@ -6306,7 +6306,7 @@ msgstr ""
 
 #: resources/admin/components/AdminShell.jsx:102
 #: resources/admin/components/SpamBlockedCard.jsx:62
-#: resources/admin/pages/SubmissionDetailPage.jsx:652
+#: resources/admin/pages/SubmissionDetailPage.jsx:656
 msgid "Try again"
 msgstr ""
 
@@ -6473,7 +6473,7 @@ msgstr ""
 #. translators: %s: HTTP method, for example POST
 #: resources/admin/components/builder/ActionsPanel.jsx:502
 #, js-format
-msgid "On every submission SubtleForms sends a %s request to this URL with the data you choose below."
+msgid "On every submission Subtle Forms sends a %s request to this URL with the data you choose below."
 msgstr ""
 
 #: resources/admin/components/builder/ActionsPanel.jsx:508
@@ -6612,7 +6612,7 @@ msgstr ""
 #: resources/admin/pages/ReportsPage.jsx:81
 #: resources/admin/pages/ReportsPage.jsx:281
 #: resources/admin/pages/ReportsPage.jsx:315
-#: resources/admin/pages/SubmissionDetailPage.jsx:1135
+#: resources/admin/pages/SubmissionDetailPage.jsx:1139
 #: resources/admin/pages/ToolsPage.jsx:338
 #: resources/blocks/form/FormPicker.jsx:80
 #: resources/blocks/form/FormPicker.jsx:90
@@ -6876,11 +6876,11 @@ msgid "Revert to %s"
 msgstr ""
 
 #: resources/admin/components/builder/appearance/FormAppearancePanel.jsx:537
-msgid "Your theme styles this form. Changing colours, type, or the field and button style below switches to SubtleForms styling that starts from your theme."
+msgid "Your theme styles this form. Changing colours, type, or the field and button style below switches to Subtle Forms styling that starts from your theme."
 msgstr ""
 
 #: resources/admin/components/builder/appearance/FormAppearancePanel.jsx:538
-msgid "SubtleForms styles this form, starting from your theme. Revert to let your theme style it again."
+msgid "Subtle Forms styles this form, starting from your theme. Revert to let your theme style it again."
 msgstr ""
 
 #. translators: %s: name of the style preset being applied
@@ -6941,7 +6941,7 @@ msgstr ""
 #: resources/admin/components/logs/LogDetail.jsx:5
 #: resources/admin/components/logs/LogDetail.jsx:37
 #: resources/admin/components/logs/LogList.jsx:71
-#: resources/admin/pages/SubmissionDetailPage.jsx:189
+#: resources/admin/pages/SubmissionDetailPage.jsx:190
 msgid "Error"
 msgstr ""
 
@@ -7056,8 +7056,8 @@ msgstr ""
 #: resources/admin/components/OnboardingWizard.jsx:407
 #: resources/admin/modals/CreateFormModal.jsx:146
 #: resources/admin/modals/CreateFormModal.jsx:344
-#: resources/admin/pages/SubmissionDetailPage.jsx:699
 #: resources/admin/pages/SubmissionDetailPage.jsx:703
+#: resources/admin/pages/SubmissionDetailPage.jsx:707
 #: resources/admin/utils/formMeta.js:109
 #: resources/admin/utils/formTypeChoices.js:10
 #: resources/admin/utils/formTypeChoices.js:27
@@ -7982,7 +7982,7 @@ msgid "Use %d characters or fewer."
 msgstr ""
 
 #: resources/admin/components/builder/FieldKeyEditor.jsx:36
-msgid "SubtleForms uses this name itself. Choose another."
+msgid "Subtle Forms uses this name itself. Choose another."
 msgstr ""
 
 #: resources/admin/components/builder/FieldKeyEditor.jsx:38
@@ -8556,7 +8556,7 @@ msgstr ""
 
 #: resources/admin/components/builder/FormSettings.jsx:453
 #: resources/admin/components/CreateFormWizard.jsx:14
-#: resources/admin/pages/SubmissionDetailPage.jsx:1146
+#: resources/admin/pages/SubmissionDetailPage.jsx:1150
 msgid "Form type"
 msgstr ""
 
@@ -8869,7 +8869,7 @@ msgstr ""
 #. translators: %s: file extension
 #: resources/admin/components/builder/inspector/controls/FileTypesControl.jsx:37
 #, js-format
-msgid "SubtleForms never accepts .%s files."
+msgid "Subtle Forms never accepts .%s files."
 msgstr ""
 
 #. translators: %s: file extension
@@ -9418,7 +9418,7 @@ msgid "Add section"
 msgstr ""
 
 #: resources/admin/components/builder/PreviewWorkspace.jsx:53
-#: resources/admin/pages/SubmissionDetailPage.jsx:714
+#: resources/admin/pages/SubmissionDetailPage.jsx:718
 msgid "Desktop"
 msgstr ""
 
@@ -9427,7 +9427,7 @@ msgid "Tablet"
 msgstr ""
 
 #: resources/admin/components/builder/PreviewWorkspace.jsx:55
-#: resources/admin/pages/SubmissionDetailPage.jsx:713
+#: resources/admin/pages/SubmissionDetailPage.jsx:717
 msgid "Mobile"
 msgstr ""
 
@@ -9751,7 +9751,7 @@ msgid "Headers as JSON"
 msgstr ""
 
 #: resources/admin/components/builder/webhook/HeadersEditor.jsx:169
-msgid "A JSON object of header names and values. Rows that SubtleForms refuses are listed below."
+msgid "A JSON object of header names and values. Rows that Subtle Forms refuses are listed below."
 msgstr ""
 
 #: resources/admin/components/builder/webhook/HeadersEditor.jsx:173
@@ -9799,7 +9799,7 @@ msgid "Start over with checkboxes"
 msgstr ""
 
 #: resources/admin/components/builder/webhook/PayloadPicker.jsx:169
-#: resources/admin/pages/SubmissionDetailPage.jsx:896
+#: resources/admin/pages/SubmissionDetailPage.jsx:900
 msgid "Answers"
 msgstr ""
 
@@ -9855,7 +9855,7 @@ msgid "Enter a header name."
 msgstr ""
 
 #: resources/admin/components/builder/webhook/webhookModel.js:66
-msgid "SubtleForms sets this header itself, so it cannot be changed here."
+msgid "Subtle Forms sets this header itself, so it cannot be changed here."
 msgstr ""
 
 #: resources/admin/components/builder/webhook/webhookModel.js:68
@@ -9884,7 +9884,7 @@ msgstr ""
 
 #: resources/admin/components/builder/webhook/webhookModel.js:272
 #: resources/admin/components/SubmissionsTable.jsx:781
-#: resources/admin/pages/SubmissionDetailPage.jsx:663
+#: resources/admin/pages/SubmissionDetailPage.jsx:667
 msgid "Submission"
 msgstr ""
 
@@ -10251,7 +10251,7 @@ msgid "Do more with what people send."
 msgstr ""
 
 #: resources/admin/components/extensions/catalog.js:21
-msgid "Run SubtleForms your way."
+msgid "Run Subtle Forms your way."
 msgstr ""
 
 #: resources/admin/components/extensions/ExtensionCard.jsx:26
@@ -10296,13 +10296,13 @@ msgstr ""
 #: resources/admin/components/integrations/emailMarketing/ProBanner.jsx:82
 #: resources/admin/components/integrations/emailMarketing/ServiceConnection.jsx:189
 #: resources/admin/components/MoreFeaturesCard.jsx:61
-#: resources/admin/pages/SubmissionDetailPage.jsx:162
+#: resources/admin/pages/SubmissionDetailPage.jsx:163
 #: resources/admin/ui/ReviewPrompt.jsx:67
 msgid "(opens in a new tab)"
 msgstr ""
 
 #: resources/admin/components/extensions/ExtensionCard.jsx:96
-msgid "By SubtleForms"
+msgid "By Subtle Forms"
 msgstr ""
 
 #: resources/admin/components/extensions/ExtensionCard.jsx:113
@@ -10438,13 +10438,15 @@ msgstr ""
 #: resources/admin/components/FormsList.jsx:870
 #: resources/admin/components/SubmissionRowActions.jsx:61
 #: resources/admin/components/SubmissionsTable.jsx:954
-#: resources/admin/pages/SubmissionDetailPage.jsx:833
+#: resources/admin/pages/SubmissionDetailPage.jsx:837
 msgid "Restore"
 msgstr ""
 
 #: resources/admin/components/FormsList.jsx:435
+#: resources/admin/components/FormsList.jsx:476
 #: resources/admin/components/FormsList.jsx:693
 #: resources/admin/components/FormsList.jsx:874
+#: resources/admin/components/FormsList.jsx:890
 #: resources/admin/components/FormsList.jsx:984
 #: resources/admin/components/SubmissionRowActions.jsx:66
 #: resources/admin/components/SubmissionRowActions.jsx:75
@@ -10452,8 +10454,8 @@ msgstr ""
 #: resources/admin/components/SubmissionsTable.jsx:1013
 #: resources/admin/components/SubmissionsTable.jsx:1058
 #: resources/admin/components/SubmissionsTable.jsx:1072
-#: resources/admin/pages/SubmissionDetailPage.jsx:849
-#: resources/admin/pages/SubmissionDetailPage.jsx:884
+#: resources/admin/pages/SubmissionDetailPage.jsx:853
+#: resources/admin/pages/SubmissionDetailPage.jsx:888
 msgid "Delete permanently"
 msgstr ""
 
@@ -10467,7 +10469,7 @@ msgstr ""
 #: resources/admin/components/FormsList.jsx:985
 #: resources/admin/components/SubmissionRowActions.jsx:75
 #: resources/admin/components/SubmissionsTable.jsx:1013
-#: resources/admin/pages/SubmissionDetailPage.jsx:849
+#: resources/admin/pages/SubmissionDetailPage.jsx:853
 msgid "Move to Trash"
 msgstr ""
 
@@ -10516,9 +10518,9 @@ msgid "Status updated"
 msgstr ""
 
 #: resources/admin/components/FormsList.jsx:640
-#: resources/admin/pages/SubmissionDetailPage.jsx:456
-#: resources/admin/pages/SubmissionDetailPage.jsx:472
-#: resources/admin/pages/SubmissionDetailPage.jsx:488
+#: resources/admin/pages/SubmissionDetailPage.jsx:457
+#: resources/admin/pages/SubmissionDetailPage.jsx:473
+#: resources/admin/pages/SubmissionDetailPage.jsx:489
 msgid "Failed to update status"
 msgstr ""
 
@@ -10685,7 +10687,7 @@ msgid "Import your existing forms?"
 msgstr ""
 
 #: resources/admin/components/ImportOfferModal.jsx:55
-msgid "SubtleForms found forms from other plugins on this site. Import creates SubtleForms drafts. The originals are only read."
+msgid "Subtle Forms found forms from other plugins on this site. Import creates Subtle Forms drafts. The originals are only read."
 msgstr ""
 
 #. translators: %s: number of forms
@@ -10856,7 +10858,7 @@ msgstr ""
 
 #: resources/admin/components/integrations/crm/CrmProBanner.jsx:73
 #: resources/admin/components/integrations/emailMarketing/ProBanner.jsx:73
-msgid "Do more with SubtleForms Pro"
+msgid "Do more with Subtle Forms Pro"
 msgstr ""
 
 #: resources/admin/components/integrations/crm/CrmProBanner.jsx:76
@@ -10865,7 +10867,7 @@ msgstr ""
 
 #: resources/admin/components/integrations/crm/CrmProBanner.jsx:81
 #: resources/admin/components/integrations/emailMarketing/ProBanner.jsx:81
-msgid "Learn about SubtleForms Pro"
+msgid "Learn about Subtle Forms Pro"
 msgstr ""
 
 #: resources/admin/components/integrations/crm/CrmSettings.jsx:69
@@ -11030,7 +11032,7 @@ msgid "Open HubSpot"
 msgstr ""
 
 #: resources/admin/components/integrations/crm/hubspotSteps.js:26
-msgid "SubtleForms signs in to HubSpot with a service key. You create it once in your HubSpot account and it takes about three minutes."
+msgid "Subtle Forms signs in to HubSpot with a service key. You create it once in your HubSpot account and it takes about three minutes."
 msgstr ""
 
 #: resources/admin/components/integrations/crm/hubspotSteps.js:29
@@ -11147,7 +11149,7 @@ msgid "MailPoet is active, but its setup is not finished. People can be added on
 msgstr ""
 
 #: resources/admin/components/integrations/emailMarketing/MailPoetStatus.jsx:31
-msgid "Update MailPoet to use it with SubtleForms."
+msgid "Update MailPoet to use it with Subtle Forms."
 msgstr ""
 
 #: resources/admin/components/integrations/emailMarketing/MailPoetStatus.jsx:33
@@ -11702,7 +11704,7 @@ msgstr ""
 #: resources/admin/components/logs/LogDetail.jsx:23
 #: resources/admin/components/logs/LogList.jsx:36
 #: resources/admin/components/logs/LogList.jsx:65
-#: resources/admin/pages/SubmissionDetailPage.jsx:1033
+#: resources/admin/pages/SubmissionDetailPage.jsx:1037
 msgid "Level"
 msgstr ""
 
@@ -11752,7 +11754,7 @@ msgid "API"
 msgstr ""
 
 #: resources/admin/components/logs/LogsPanel.jsx:34
-msgid "SubtleForms REST calls from the last 30 days. The address and the result are stored; the request itself is not."
+msgid "Subtle Forms REST calls from the last 30 days. The address and the result are stored; the request itself is not."
 msgstr ""
 
 #: resources/admin/components/logs/LogsPanel.jsx:92
@@ -11776,7 +11778,7 @@ msgid "Insert tag"
 msgstr ""
 
 #: resources/admin/components/merge-tags/MergeTagMenu.jsx:37
-#: resources/admin/pages/SubmissionDetailPage.jsx:1125
+#: resources/admin/pages/SubmissionDetailPage.jsx:1129
 msgid "Entry"
 msgstr ""
 
@@ -11853,7 +11855,7 @@ msgid "More features"
 msgstr ""
 
 #: resources/admin/components/MoreFeaturesCard.jsx:51
-msgid "SubtleForms Pro is a separate plugin that adds:"
+msgid "Subtle Forms Pro is a separate plugin that adds:"
 msgstr ""
 
 #: resources/admin/components/MoreFeaturesCard.jsx:54
@@ -11873,7 +11875,7 @@ msgid "More conditional logic options, form analytics, entry PDFs and translatio
 msgstr ""
 
 #: resources/admin/components/MoreFeaturesCard.jsx:60
-msgid "About SubtleForms Pro"
+msgid "About Subtle Forms Pro"
 msgstr ""
 
 #: resources/admin/components/OnboardingWizard.jsx:16
@@ -11894,7 +11896,7 @@ msgstr ""
 
 #: resources/admin/components/OnboardingWizard.jsx:35
 #: resources/admin/modals/CreateFormModal.jsx:155
-#: resources/admin/pages/SubmissionDetailPage.jsx:700
+#: resources/admin/pages/SubmissionDetailPage.jsx:704
 #: resources/admin/utils/formMeta.js:121
 #: resources/admin/utils/formTypeChoices.js:12
 msgid "Conversational"
@@ -12143,7 +12145,7 @@ msgid "Show the setting"
 msgstr ""
 
 #: resources/admin/components/settings/AdvancedSettings.jsx:81
-msgid "This site is behind Cloudflare. SubtleForms reads each visitor address from Cloudflare, so rate limits and spam checks count visitors one by one. Turn on \"Site is behind Cloudflare\" below to make this a fixed setting."
+msgid "This site is behind Cloudflare. Subtle Forms reads each visitor address from Cloudflare, so rate limits and spam checks count visitors one by one. Turn on \"Site is behind Cloudflare\" below to make this a fixed setting."
 msgstr ""
 
 #: resources/admin/components/settings/AdvancedSettings.jsx:101
@@ -12203,7 +12205,7 @@ msgid "Site is behind Cloudflare"
 msgstr ""
 
 #: resources/admin/components/settings/AdvancedSettings.jsx:190
-msgid "Read the visitor address from Cloudflare when the request really comes from Cloudflare. SubtleForms also does this by itself for a request it sees coming from Cloudflare. Leave this off if the site is not behind Cloudflare."
+msgid "Read the visitor address from Cloudflare when the request really comes from Cloudflare. Subtle Forms also does this by itself for a request it sees coming from Cloudflare. Leave this off if the site is not behind Cloudflare."
 msgstr ""
 
 #: resources/admin/components/settings/AdvancedSettings.jsx:201
@@ -12271,7 +12273,7 @@ msgid "Keep my data when the plugin is deleted"
 msgstr ""
 
 #: resources/admin/components/settings/AdvancedSettings.jsx:361
-msgid "When this is on, deleting SubtleForms from the Plugins screen leaves its forms, entries, settings and uploaded files in place, so reinstalling brings them back. When it is off, deleting removes them for good. Data that other plugins store is never removed."
+msgid "When this is on, deleting Subtle Forms from the Plugins screen leaves its forms, entries, settings and uploaded files in place, so reinstalling brings them back. When it is off, deleting removes them for good. Data that other plugins store is never removed."
 msgstr ""
 
 #: resources/admin/components/settings/AdvancedSettings.jsx:369
@@ -12424,7 +12426,7 @@ msgid "Retry failed deliveries"
 msgstr ""
 
 #: resources/admin/components/settings/extensions/WebhooksPanel.jsx:62
-msgid "Webhooks are sent in the background, so visitors never wait. When the endpoint is down or answers with an error, SubtleForms tries again with growing gaps. Every attempt is listed in the entry's activity log."
+msgid "Webhooks are sent in the background, so visitors never wait. When the endpoint is down or answers with an error, Subtle Forms tries again with growing gaps. Every attempt is listed in the entry's activity log."
 msgstr ""
 
 #: resources/admin/components/settings/extensions/WebhooksPanel.jsx:75
@@ -12668,8 +12670,8 @@ msgstr[1] ""
 #. translators: %s: number of blocked spam messages
 #: resources/admin/components/SpamBlockedCard.jsx:18
 #, js-format
-msgid "SubtleForms blocked %s spam message in the last 30 days."
-msgid_plural "SubtleForms blocked %s spam messages in the last 30 days."
+msgid "Subtle Forms blocked %s spam message in the last 30 days."
+msgid_plural "Subtle Forms blocked %s spam messages in the last 30 days."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -12771,7 +12773,7 @@ msgstr ""
 
 #: resources/admin/components/SubmissionRowActions.jsx:38
 #: resources/admin/components/SubmissionsTable.jsx:982
-#: resources/admin/pages/SubmissionDetailPage.jsx:809
+#: resources/admin/pages/SubmissionDetailPage.jsx:813
 msgid "Star"
 msgstr ""
 
@@ -12780,13 +12782,13 @@ msgid "Remove flag"
 msgstr ""
 
 #: resources/admin/components/SubmissionRowActions.jsx:45
-#: resources/admin/pages/SubmissionDetailPage.jsx:825
+#: resources/admin/pages/SubmissionDetailPage.jsx:829
 msgid "Flag"
 msgstr ""
 
 #: resources/admin/components/SubmissionRowActions.jsx:53
 #: resources/admin/components/SubmissionsTable.jsx:995
-#: resources/admin/pages/SubmissionDetailPage.jsx:841
+#: resources/admin/pages/SubmissionDetailPage.jsx:845
 msgid "Not spam"
 msgstr ""
 
@@ -12806,7 +12808,7 @@ msgstr ""
 #. translators: %d: form id
 #: resources/admin/components/SubmissionsFormFilter.jsx:38
 #: resources/admin/pages/ReportsPage.jsx:320
-#: resources/admin/pages/SubmissionDetailPage.jsx:1143
+#: resources/admin/pages/SubmissionDetailPage.jsx:1147
 #: resources/blocks/form/FormPicker.jsx:46
 #, js-format
 msgid "Form #%d"
@@ -12814,7 +12816,7 @@ msgstr ""
 
 #: resources/admin/components/SubmissionsTable.jsx:65
 #: resources/admin/components/SubmissionsTable.jsx:852
-#: resources/admin/pages/SubmissionDetailPage.jsx:1162
+#: resources/admin/pages/SubmissionDetailPage.jsx:1166
 msgid "Device"
 msgstr ""
 
@@ -12843,7 +12845,7 @@ msgid "Entry deleted permanently"
 msgstr ""
 
 #: resources/admin/components/SubmissionsTable.jsx:496
-#: resources/admin/pages/SubmissionDetailPage.jsx:565
+#: resources/admin/pages/SubmissionDetailPage.jsx:569
 msgid "Failed to delete submission"
 msgstr ""
 
@@ -12900,13 +12902,13 @@ msgstr ""
 
 #: resources/admin/components/SubmissionsTable.jsx:761
 #: resources/admin/components/SubmissionsTable.jsx:763
-#: resources/admin/pages/SubmissionDetailPage.jsx:809
+#: resources/admin/pages/SubmissionDetailPage.jsx:813
 #: resources/admin/pages/SubmissionsPage.jsx:357
 msgid "Starred"
 msgstr ""
 
 #: resources/admin/components/SubmissionsTable.jsx:859
-#: resources/admin/pages/SubmissionDetailPage.jsx:1127
+#: resources/admin/pages/SubmissionDetailPage.jsx:1131
 #: resources/admin/utils/submissionStatus.js:21
 msgid "Received"
 msgstr ""
@@ -12921,7 +12923,7 @@ msgid "No submissions here"
 msgstr ""
 
 #: resources/admin/components/SubmissionsTable.jsx:930
-msgid "Publish the form and add it to a page with the SubtleForms block or its shortcode. Entries appear here as they arrive."
+msgid "Publish the form and add it to a page with the Subtle Forms block or its shortcode. Entries appear here as they arrive."
 msgstr ""
 
 #: resources/admin/components/SubmissionsTable.jsx:931
@@ -12929,12 +12931,12 @@ msgid "Entries show up the moment a visitor sends one of your forms. Try another
 msgstr ""
 
 #: resources/admin/components/SubmissionsTable.jsx:970
-#: resources/admin/pages/SubmissionDetailPage.jsx:802
+#: resources/admin/pages/SubmissionDetailPage.jsx:806
 msgid "Mark read"
 msgstr ""
 
 #: resources/admin/components/SubmissionsTable.jsx:976
-#: resources/admin/pages/SubmissionDetailPage.jsx:802
+#: resources/admin/pages/SubmissionDetailPage.jsx:806
 msgid "Mark unread"
 msgstr ""
 
@@ -12977,7 +12979,7 @@ msgid "Delete entry permanently"
 msgstr ""
 
 #: resources/admin/components/SubmissionsTable.jsx:1067
-#: resources/admin/pages/SubmissionDetailPage.jsx:885
+#: resources/admin/pages/SubmissionDetailPage.jsx:889
 msgid "Delete this entry permanently? Its uploaded files are deleted too. This cannot be undone."
 msgstr ""
 
@@ -13014,8 +13016,8 @@ msgstr ""
 #. translators: %s: number of entries
 #: resources/admin/components/tools/SiteImport.jsx:31
 #, js-format
-msgid "Also import %s entry. Entries contain personal data your visitors sent. They are copied into SubtleForms; the originals are not changed or deleted."
-msgid_plural "Also import %s entries. Entries contain personal data your visitors sent. They are copied into SubtleForms; the originals are not changed or deleted."
+msgid "Also import %s entry. Entries contain personal data your visitors sent. They are copied into Subtle Forms; the originals are not changed or deleted."
+msgid_plural "Also import %s entries. Entries contain personal data your visitors sent. They are copied into Subtle Forms; the originals are not changed or deleted."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -13655,7 +13657,7 @@ msgstr ""
 #: resources/admin/pages/ReportsPage.jsx:83
 #: resources/admin/pages/ReportsPage.jsx:290
 #: resources/admin/pages/ReportsPage.jsx:351
-#: resources/admin/pages/SubmissionDetailPage.jsx:1121
+#: resources/admin/pages/SubmissionDetailPage.jsx:1125
 #: resources/admin/pages/SubmissionsPage.jsx:354
 msgid "Unread"
 msgstr ""
@@ -13721,7 +13723,7 @@ msgid "Create a form"
 msgstr ""
 
 #: resources/admin/pages/DashboardPage.jsx:226
-msgid "Add it to a page with the SubtleForms block or the shortcode"
+msgid "Add it to a page with the Subtle Forms block or the shortcode"
 msgstr ""
 
 #: resources/admin/pages/DashboardPage.jsx:230
@@ -13891,7 +13893,7 @@ msgid "My plan"
 msgstr ""
 
 #: resources/admin/pages/ExtensionsPage.jsx:246
-msgid "Add what this site needs to SubtleForms."
+msgid "Add what this site needs to Subtle Forms."
 msgstr ""
 
 #: resources/admin/pages/ExtensionsPage.jsx:252
@@ -14148,317 +14150,317 @@ msgstr ""
 msgid "Save changes"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:31
+#: resources/admin/pages/SubmissionDetailPage.jsx:32
 msgid "Store Submission"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:32
+#: resources/admin/pages/SubmissionDetailPage.jsx:33
 msgid "Send Email"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:33
+#: resources/admin/pages/SubmissionDetailPage.jsx:34
 msgid "Call Webhook"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:34
+#: resources/admin/pages/SubmissionDetailPage.jsx:35
 msgid "Email Marketing"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:35
+#: resources/admin/pages/SubmissionDetailPage.jsx:36
 msgid "Mailchimp"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:36
+#: resources/admin/pages/SubmissionDetailPage.jsx:37
 msgid "Brevo"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:37
+#: resources/admin/pages/SubmissionDetailPage.jsx:38
 msgid "Kit"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:39
+#: resources/admin/pages/SubmissionDetailPage.jsx:40
 msgid "Entry PDF"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:79
+#: resources/admin/pages/SubmissionDetailPage.jsx:80
 msgid "Its conditions did not match this entry."
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:86
+#: resources/admin/pages/SubmissionDetailPage.jsx:87
 msgid "Succeeded"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:87
-#: resources/admin/pages/SubmissionDetailPage.jsx:91
+#: resources/admin/pages/SubmissionDetailPage.jsx:88
+#: resources/admin/pages/SubmissionDetailPage.jsx:92
 #: resources/admin/pages/SubmissionsPage.jsx:635
 #: resources/admin/utils/submissionStatus.js:12
 msgid "Failed"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:88
+#: resources/admin/pages/SubmissionDetailPage.jsx:89
 msgid "Skipped"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:89
+#: resources/admin/pages/SubmissionDetailPage.jsx:90
 msgid "Started"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:90
+#: resources/admin/pages/SubmissionDetailPage.jsx:91
 #: resources/admin/pages/SubmissionsPage.jsx:634
 #: resources/admin/utils/submissionStatus.js:9
 msgid "Completed"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:107
+#: resources/admin/pages/SubmissionDetailPage.jsx:108
 msgid "Open in the service"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:156
+#: resources/admin/pages/SubmissionDetailPage.jsx:157
 msgid "Action details"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:199
+#: resources/admin/pages/SubmissionDetailPage.jsx:200
 msgid "Async result"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:200
+#: resources/admin/pages/SubmissionDetailPage.jsx:201
 msgid "Async failure"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:217
+#: resources/admin/pages/SubmissionDetailPage.jsx:218
 msgid "error"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:439
+#: resources/admin/pages/SubmissionDetailPage.jsx:440
 msgid "Failed to load submission"
 msgstr ""
 
 #. translators: %d: number of email notifications
-#: resources/admin/pages/SubmissionDetailPage.jsx:507
+#: resources/admin/pages/SubmissionDetailPage.jsx:508
 #, js-format
 msgid "%d notification queued again."
 msgid_plural "%d notifications queued again."
 msgstr[0] ""
 msgstr[1] ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:534
+#: resources/admin/pages/SubmissionDetailPage.jsx:535
 msgid "The note could not be saved."
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:545
+#: resources/admin/pages/SubmissionDetailPage.jsx:546
 msgid "The note could not be deleted."
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:577
+#: resources/admin/pages/SubmissionDetailPage.jsx:581
 msgid "Moved to the inbox."
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:581
+#: resources/admin/pages/SubmissionDetailPage.jsx:585
 msgid "The entry could not be moved. Please try again."
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:647
-#: resources/admin/pages/SubmissionDetailPage.jsx:665
+#: resources/admin/pages/SubmissionDetailPage.jsx:651
+#: resources/admin/pages/SubmissionDetailPage.jsx:669
 #: resources/admin/pages/SubmissionsPage.jsx:707
 msgid "Loading submission…"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:656
+#: resources/admin/pages/SubmissionDetailPage.jsx:660
 #: resources/admin/ui/kit/index.jsx:172
 #: resources/frontend/components/fields/DateTimeField.jsx:796
 msgid "Close"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:670
+#: resources/admin/pages/SubmissionDetailPage.jsx:674
 msgid "All submissions"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:701
+#: resources/admin/pages/SubmissionDetailPage.jsx:705
 #: resources/admin/utils/formMeta.js:115
 #: resources/admin/utils/formTypeChoices.js:11
 #: resources/admin/utils/formTypeChoices.js:24
 msgid "Multi-step"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:708
+#: resources/admin/pages/SubmissionDetailPage.jsx:712
 msgid "Unknown"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:709
-#: resources/admin/pages/SubmissionDetailPage.jsx:715
+#: resources/admin/pages/SubmissionDetailPage.jsx:713
+#: resources/admin/pages/SubmissionDetailPage.jsx:719
 msgid "N/A"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:726
+#: resources/admin/pages/SubmissionDetailPage.jsx:730
 msgid "just now"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:727
+#: resources/admin/pages/SubmissionDetailPage.jsx:731
 #, js-format
 msgid "%ds ago"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:728
+#: resources/admin/pages/SubmissionDetailPage.jsx:732
 #, js-format
 msgid "%dm ago"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:729
+#: resources/admin/pages/SubmissionDetailPage.jsx:733
 #, js-format
 msgid "%dh ago"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:730
+#: resources/admin/pages/SubmissionDetailPage.jsx:734
 #, js-format
 msgid "%dd ago"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:784
+#: resources/admin/pages/SubmissionDetailPage.jsx:788
 #, js-format
 msgid "Submission #%d"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:795
+#: resources/admin/pages/SubmissionDetailPage.jsx:799
 msgid "Newer submission"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:796
+#: resources/admin/pages/SubmissionDetailPage.jsx:800
 msgid "Older submission"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:797
+#: resources/admin/pages/SubmissionDetailPage.jsx:801
 msgid "Browse submissions"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:798
+#: resources/admin/pages/SubmissionDetailPage.jsx:802
 msgid "Submission actions"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:817
+#: resources/admin/pages/SubmissionDetailPage.jsx:821
 msgid "Resend notifications"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:825
+#: resources/admin/pages/SubmissionDetailPage.jsx:829
 #: resources/admin/pages/SubmissionsPage.jsx:358
 #: resources/admin/utils/submissionStatus.js:16
 msgid "Flagged"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:866
+#: resources/admin/pages/SubmissionDetailPage.jsx:870
 msgid "Resend"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:867
+#: resources/admin/pages/SubmissionDetailPage.jsx:871
 msgid "Send this entry’s email notifications again, with the answers as they were saved? Passwords are never included."
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:902
+#: resources/admin/pages/SubmissionDetailPage.jsx:906
 msgid "Empty fields"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:908
+#: resources/admin/pages/SubmissionDetailPage.jsx:912
 msgid "Field keys"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:929
+#: resources/admin/pages/SubmissionDetailPage.jsx:933
 msgid "No answer"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:984
+#: resources/admin/pages/SubmissionDetailPage.jsx:988
 msgid "No answers recorded"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:986
+#: resources/admin/pages/SubmissionDetailPage.jsx:990
 msgid "The entry was saved without field data. The activity log below usually explains why."
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:993
+#: resources/admin/pages/SubmissionDetailPage.jsx:997
 msgid "Raw payload and meta (JSON)"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:1003
+#: resources/admin/pages/SubmissionDetailPage.jsx:1007
 msgid "What happened next"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:1010
+#: resources/admin/pages/SubmissionDetailPage.jsx:1014
 #, js-format
 msgid "Actions (%d)"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:1011
+#: resources/admin/pages/SubmissionDetailPage.jsx:1015
 #, js-format
 msgid "Log (%d)"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:1012
+#: resources/admin/pages/SubmissionDetailPage.jsx:1016
 #, js-format
 msgid "API calls (%d)"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:1023
+#: resources/admin/pages/SubmissionDetailPage.jsx:1027
 msgid "No actions ran for this entry."
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:1051
+#: resources/admin/pages/SubmissionDetailPage.jsx:1055
 msgid "Nothing logged."
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:1069
+#: resources/admin/pages/SubmissionDetailPage.jsx:1073
 msgid "Notes"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:1086
+#: resources/admin/pages/SubmissionDetailPage.jsx:1090
 msgid "Delete note"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:1095
+#: resources/admin/pages/SubmissionDetailPage.jsx:1099
 msgid "Private notes for your team. Visitors never see them."
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:1099
+#: resources/admin/pages/SubmissionDetailPage.jsx:1103
 msgid "Add a note"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:1111
+#: resources/admin/pages/SubmissionDetailPage.jsx:1115
 msgid "Add note"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:1120
+#: resources/admin/pages/SubmissionDetailPage.jsx:1124
 msgid "Details"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:1129
+#: resources/admin/pages/SubmissionDetailPage.jsx:1133
 msgid "Submitted by"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:1132
+#: resources/admin/pages/SubmissionDetailPage.jsx:1136
 #, js-format
 msgid "User #%d"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:1133
+#: resources/admin/pages/SubmissionDetailPage.jsx:1137
 msgid "Guest"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:1154
+#: resources/admin/pages/SubmissionDetailPage.jsx:1158
 msgid "Visitor"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:1159
+#: resources/admin/pages/SubmissionDetailPage.jsx:1163
 msgid "Not stored"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:1166
+#: resources/admin/pages/SubmissionDetailPage.jsx:1170
 msgid "Language"
 msgstr ""
 
-#: resources/admin/pages/SubmissionDetailPage.jsx:1172
+#: resources/admin/pages/SubmissionDetailPage.jsx:1176
 msgid "Page"
 msgstr ""
 
 #. translators: 1: absolute date, 2: relative time
-#: resources/admin/pages/SubmissionDetailPage.jsx:1194
-#: resources/admin/pages/SubmissionDetailPage.jsx:1215
+#: resources/admin/pages/SubmissionDetailPage.jsx:1198
+#: resources/admin/pages/SubmissionDetailPage.jsx:1219
 #, js-format
 msgid "Received %1$s · %2$s"
 msgstr ""
@@ -14571,7 +14573,7 @@ msgid "Transfer"
 msgstr ""
 
 #: resources/admin/pages/ToolsPage.jsx:24
-msgid "Move SubtleForms forms and submissions between sites."
+msgid "Move Subtle Forms forms and submissions between sites."
 msgstr ""
 
 #: resources/admin/pages/ToolsPage.jsx:29
@@ -14871,7 +14873,7 @@ msgid "Confirm"
 msgstr ""
 
 #: resources/admin/ui/ReviewPrompt.jsx:23
-msgid "Enjoying SubtleForms?"
+msgid "Enjoying Subtle Forms?"
 msgstr ""
 
 #: resources/admin/ui/ReviewPrompt.jsx:24
@@ -14879,7 +14881,7 @@ msgid "A quick rating on WordPress.org helps other people find it."
 msgstr ""
 
 #: resources/admin/ui/ReviewPrompt.jsx:25
-msgid "Rate SubtleForms"
+msgid "Rate Subtle Forms"
 msgstr ""
 
 #: resources/admin/ui/ReviewPrompt.jsx:70
@@ -15379,7 +15381,7 @@ msgstr ""
 #: resources/blocks/form/index.js:20
 #: resources/blocks/form/block.json
 msgctxt "block description"
-msgid "Embed a SubtleForms form"
+msgid "Embed a Subtle Forms form"
 msgstr ""
 
 #: resources/frontend/components/ConversationalFormRenderer.jsx:286
@@ -15877,7 +15879,7 @@ msgstr ""
 
 #: resources/blocks/form/block.json
 msgctxt "block title"
-msgid "SubtleForms"
+msgid "Subtle Forms"
 msgstr ""
 
 #: resources/blocks/form/block.json
@@ -15893,6 +15895,11 @@ msgstr ""
 #: resources/blocks/form/block.json
 msgctxt "block keyword"
 msgid "subtleforms"
+msgstr ""
+
+#: resources/blocks/form/block.json
+msgctxt "block keyword"
+msgid "subtle forms"
 msgstr ""
 
 #: resources/blocks/form/block.json

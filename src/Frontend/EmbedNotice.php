@@ -43,12 +43,12 @@ final class EmbedNotice {
 	 */
 	public static function render( string $reason, int $formId ): string {
 		if ( self::NO_ID === $reason ) {
-			$first = esc_html__( 'SubtleForms: this embed has no valid form ID. Use [subtleforms id="123"] or pick a form in the block.', 'subtleforms' );
+			$first = esc_html__( 'Subtle Forms: this embed has no valid form ID. Use [subtleforms id="123"] or pick a form in the block.', 'subtleforms' );
 		} elseif ( self::UNPUBLISHED === $reason ) {
 			$first = esc_html(
 				sprintf(
 					/* translators: %d: form ID */
-					__( 'SubtleForms: form #%d is not published, so visitors do not see it.', 'subtleforms' ),
+					__( 'Subtle Forms: form #%d is not published, so visitors do not see it.', 'subtleforms' ),
 					$formId
 				)
 			) . ' <a href="' . esc_url( admin_url( 'admin.php?page=subtleforms-new-form&form_id=' . $formId ) ) . '">'
@@ -57,7 +57,7 @@ final class EmbedNotice {
 			$first = esc_html(
 				sprintf(
 					/* translators: %d: form ID */
-					__( 'SubtleForms: form #%d was not found. It may have been deleted, or this page came from another site.', 'subtleforms' ),
+					__( 'Subtle Forms: form #%d was not found. It may have been deleted, or this page came from another site.', 'subtleforms' ),
 					$formId
 				)
 			);

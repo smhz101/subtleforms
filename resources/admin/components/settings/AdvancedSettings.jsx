@@ -79,7 +79,7 @@ export function CloudflareNotice( { settings } ) {
 			) }
 		>
 			{ __(
-				'This site is behind Cloudflare. SubtleForms reads each visitor address from Cloudflare, so rate limits and spam checks count visitors one by one. Turn on "Site is behind Cloudflare" below to make this a fixed setting.',
+				'This site is behind Cloudflare. Subtle Forms reads each visitor address from Cloudflare, so rate limits and spam checks count visitors one by one. Turn on "Site is behind Cloudflare" below to make this a fixed setting.',
 				'subtleforms'
 			) }
 		</InlineNotice>
@@ -188,7 +188,7 @@ function ProxySettings( { settings, updateSetting, fieldErrors } ) {
 					checked={ !! settings.trust_cloudflare }
 					onChange={ ( value ) => updateSetting( 'trust_cloudflare', value ) }
 					help={ __(
-						'Read the visitor address from Cloudflare when the request really comes from Cloudflare. SubtleForms also does this by itself for a request it sees coming from Cloudflare. Leave this off if the site is not behind Cloudflare.',
+						'Read the visitor address from Cloudflare when the request really comes from Cloudflare. Subtle Forms also does this by itself for a request it sees coming from Cloudflare. Leave this off if the site is not behind Cloudflare.',
 						'subtleforms'
 					) }
 				/>
@@ -359,7 +359,7 @@ export default function AdvancedSettings( {
 						checked={ !! settings.keep_data_on_uninstall }
 						onChange={ ( value ) => updateSetting( 'keep_data_on_uninstall', !! value ) }
 						help={ __(
-							'When this is on, deleting SubtleForms from the Plugins screen leaves its forms, entries, settings and uploaded files in place, so reinstalling brings them back. When it is off, deleting removes them for good. Data that other plugins store is never removed.',
+							'When this is on, deleting Subtle Forms from the Plugins screen leaves its forms, entries, settings and uploaded files in place, so reinstalling brings them back. When it is off, deleting removes them for good. Data that other plugins store is never removed.',
 							'subtleforms'
 						) }
 					/>

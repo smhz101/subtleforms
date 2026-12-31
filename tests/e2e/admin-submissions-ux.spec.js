@@ -66,8 +66,8 @@ test.describe('F8: Admin Submissions UX & Step Styling', () => {
 
       // Add SubtleForms block
       await page.click('[aria-label="Add block"]');
-      await page.fill('[placeholder="Search"]', 'SubtleForms');
-      await page.click('text=SubtleForms');
+      await page.fill('[placeholder="Search"]', 'Subtle Forms');
+      await page.click('text=Subtle Forms');
 
       // Select our test form
       await page.selectOption('[data-testid="form-selector"]', String(formId));

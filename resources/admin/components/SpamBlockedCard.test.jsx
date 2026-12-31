@@ -37,8 +37,8 @@ describe('SpamBlockedCard', () => {
   });
 
   test('says how much spam was blocked in the last 30 days', () => {
-    expect(spamHeadline(143)).toBe('SubtleForms blocked 143 spam messages in the last 30 days.');
-    expect(spamHeadline(1)).toBe('SubtleForms blocked 1 spam message in the last 30 days.');
+    expect(spamHeadline(143)).toBe('Subtle Forms blocked 143 spam messages in the last 30 days.');
+    expect(spamHeadline(1)).toBe('Subtle Forms blocked 1 spam message in the last 30 days.');
     expect(spamHeadline(0)).toBe('No spam blocked yet.');
   });
 
@@ -54,7 +54,7 @@ describe('SpamBlockedCard', () => {
       },
     });
 
-    expect(container.textContent).toContain('SubtleForms blocked 143 spam messages in the last 30 days.');
+    expect(container.textContent).toContain('Subtle Forms blocked 143 spam messages in the last 30 days.');
     expect(container.querySelector('h2').textContent).toBe('Spam blocked');
 
     const bars = container.querySelectorAll('.sf-trend__col');

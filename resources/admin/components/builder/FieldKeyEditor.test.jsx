@@ -61,7 +61,7 @@ describe('FieldKeyEditor', () => {
     expect(container.textContent).toContain('Start the ID with a letter.');
 
     type(input, 'form_rendered_at');
-    expect(container.textContent).toContain('SubtleForms uses this name itself.');
+    expect(container.textContent).toContain('Subtle Forms uses this name itself.');
 
     type(input, 'customer_email');
     expect(input.getAttribute('aria-invalid')).toBeNull();

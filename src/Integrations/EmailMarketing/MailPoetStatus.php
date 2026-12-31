@@ -195,7 +195,7 @@ final class MailPoetStatus {
 			case 'setup':
 				return __( 'MailPoet setup is not finished', 'subtleforms' );
 			case 'outdated':
-				return __( 'MailPoet needs an update to work with SubtleForms', 'subtleforms' );
+				return __( 'MailPoet needs an update to work with Subtle Forms', 'subtleforms' );
 			default:
 				return '';
 		}

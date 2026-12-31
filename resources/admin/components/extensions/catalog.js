@@ -18,7 +18,7 @@ export const getCategoryBlurbs = () => ({
   integrations: __('Send entries to the tools you already use.', 'subtleforms'),
   fields: __('More ways to ask and answer.', 'subtleforms'),
   entries: __('Do more with what people send.', 'subtleforms'),
-  site: __('Run SubtleForms your way.', 'subtleforms'),
+  site: __('Run Subtle Forms your way.', 'subtleforms'),
 });
 
 const RANK = { active: 0, update: 0, available: 1, installed: 2, included: 3, locked: 4 };

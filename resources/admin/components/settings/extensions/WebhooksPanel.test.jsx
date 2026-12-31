@@ -72,7 +72,7 @@ describe('WebhooksPanel test request', () => {
       button.click();
     });
     expect(container.textContent).toContain('WordPress blocks requests to localhost:9.');
-    expect(container.textContent).not.toContain('need SubtleForms Pro');
+    expect(container.textContent).not.toContain('need Subtle Forms Pro');
     unmount();
   });
 });

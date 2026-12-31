@@ -31,7 +31,7 @@ export const BUILT_IN_LOGS = [
     order: 30,
     label: () => __('API', 'subtleforms'),
     description: () =>
-      __('SubtleForms REST calls from the last 30 days. The address and the result are stored; the request itself is not.', 'subtleforms'),
+      __('Subtle Forms REST calls from the last 30 days. The address and the result are stored; the request itself is not.', 'subtleforms'),
   },
 ];
 

@@ -28,7 +28,7 @@ export function describeState(state) {
         text: __('MailPoet is active, but its setup is not finished. People can be added once the setup is done.', 'subtleforms'),
       };
     case 'outdated':
-      return { badge: 'error', text: __('Update MailPoet to use it with SubtleForms.', 'subtleforms') };
+      return { badge: 'error', text: __('Update MailPoet to use it with Subtle Forms.', 'subtleforms') };
     default:
       return { badge: 'none', text: __('MailPoet is a free plugin for sending newsletters from WordPress.', 'subtleforms') };
   }

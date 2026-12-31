@@ -25,7 +25,7 @@ global.IS_REACT_ACT_ENVIRONMENT = true;
 
 const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
 
-const NOTE = 'Sent without checking its conditions: SubtleForms Pro, which checks them, is not active.';
+const NOTE = 'Sent without checking its conditions: Subtle Forms Pro, which checks them, is not active.';
 
 const log = (status, error) => ({
   level: 'info',

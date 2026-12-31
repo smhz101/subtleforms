@@ -290,7 +290,7 @@ describe('entries and consent', () => {
     tick(container.querySelectorAll('.sf-import__list input')[0]);
     const consent = container.querySelector('.sf-import__consent');
     expect(consent.textContent).toBe(consentLabel(450));
-    expect(consent.textContent).toBe('Also import 450 entries. Entries contain personal data your visitors sent. They are copied into SubtleForms; the originals are not changed or deleted.');
+    expect(consent.textContent).toBe('Also import 450 entries. Entries contain personal data your visitors sent. They are copied into Subtle Forms; the originals are not changed or deleted.');
     expect(consent.querySelector('input').checked).toBe(false);
     unmount();
   });
