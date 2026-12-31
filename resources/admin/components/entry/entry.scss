@@ -51,6 +51,13 @@
 
 		// Icons of add-on buttons are drawn as outlines.
 		.components-button:not(.sf-icon-action) svg { fill: none; }
+
+		// A pressed star is gold and filled, as in the list.
+		.components-button.sf-icon-action.is-pressed {
+			color: var(--sf-star);
+
+			svg { fill: currentColor; }
+		}
 	}
 
 	@media (max-width: 782px) {
