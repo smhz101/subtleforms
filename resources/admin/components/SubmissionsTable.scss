@@ -116,7 +116,7 @@
 		border-radius: 50%;
 		background: var(--sf-bg-muted);
 		color: var(--sf-text-secondary);
-		font-size: 13px;
+		font-size: var(--sf-text-sm);
 		font-weight: var(--sf-weight-semibold);
 	}
 
@@ -157,7 +157,7 @@
 
 	&__id {
 		font-family: var(--sf-font-mono);
-		font-size: 11px;
+		font-size: var(--sf-text-2xs);
 		color: var(--sf-text-subtle);
 	}
 }
@@ -225,6 +225,17 @@
 			margin: 0;
 		}
 	}
+
+	// A kit checkbox: the label carries the row padding, so it stays clickable.
+	&__item.sf-control--checkbox {
+		padding-block: 0;
+
+		.components-checkbox-control__label {
+			flex: 1;
+			padding-block: var(--sf-space-2);
+			cursor: pointer;
+		}
+	}
 }
 
 // Row states, each its own look: hover is a light grey, a ticked row a brand
@@ -252,20 +263,20 @@
 		height: 72px;
 		padding-top: 14px;
 		padding-bottom: 14px;
-		font-size: 15px;
+		font-size: var(--sf-text-md);
 	}
 
 	.sf-sub-entry__avatar {
 		width: 40px;
 		height: 40px;
-		font-size: 15px;
+		font-size: var(--sf-text-md);
 	}
 
 	.sf-sub-entry__name,
 	.sf-sub-form,
 	.sf-sub-muted,
 	.sf-sub-time {
-		font-size: 15px;
+		font-size: var(--sf-text-md);
 	}
 }
 
@@ -274,7 +285,7 @@
 		height: 40px;
 		padding-top: 4px;
 		padding-bottom: 4px;
-		font-size: 12px;
+		font-size: var(--sf-text-xs);
 	}
 
 	.sf-sub-entry {
@@ -284,7 +295,7 @@
 	.sf-sub-entry__avatar {
 		width: 24px;
 		height: 24px;
-		font-size: 11px;
+		font-size: var(--sf-text-2xs);
 	}
 
 	.sf-sub-entry__name,
@@ -292,7 +303,7 @@
 	.sf-sub-muted,
 	.sf-sub-time,
 	.sf-sub-entry__meta {
-		font-size: 12px;
+		font-size: var(--sf-text-xs);
 	}
 
 }
@@ -323,7 +334,7 @@
 		.sf-sub-entry__avatar {
 			width: 24px;
 			height: 24px;
-			font-size: 11px;
+			font-size: var(--sf-text-2xs);
 		}
 
 		.sf-sub-entry__id {

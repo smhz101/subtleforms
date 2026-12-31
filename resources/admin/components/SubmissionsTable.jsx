@@ -8,18 +8,12 @@ import {
   forwardRef,
   useImperativeHandle,
 } from '@wordpress/element';
-import {
-  Spinner,
-  Notice,
-  SearchControl,
-  Modal,
-} from '@wordpress/components';
 import { Button, SelectControl } from '../ui/controls';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useDispatch } from '@wordpress/data';
 import { store as noticesStore } from '@wordpress/notices';
 import clsx from 'clsx';
-import { ListTable, StatusBadge, RelativeTime, EmptyState } from '../ui/kit';
+import { ListTable, StatusBadge, RelativeTime, EmptyState, InlineNotice } from '../ui/kit';
 import { ConfirmModal } from '../ui/modals';
 import { apiGet } from '../utils/api';
 import { apiClient, useSettings } from '../data';
@@ -888,8 +882,8 @@ const SubmissionsTable = forwardRef(
 
     if (error && buffer.length === 0) {
       return (
-        <div className='sf-submissions-table__error' role='alert'>
-          <Notice status='error' isDismissible={false}>{error}</Notice>
+        <div className='sf-submissions-table__error'>
+          <InlineNotice status='error'>{error}</InlineNotice>
           <Button variant='primary' onClick={loadFresh}>
             {__('Retry', 'subtleforms')}
           </Button>
@@ -910,12 +904,12 @@ const SubmissionsTable = forwardRef(
         narrow={narrow}
         notice={
           error && buffer.length > 0 ? (
-            <Notice status='error' isDismissible={false}>
+            <InlineNotice status='error'>
               {error}{' '}
               <Button variant='link' onClick={loadFresh}>
                 {__('Retry', 'subtleforms')}
               </Button>
-            </Notice>
+            </InlineNotice>
           ) : null
         }
         columns={columns}

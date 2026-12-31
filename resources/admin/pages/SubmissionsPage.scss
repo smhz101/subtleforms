@@ -80,6 +80,10 @@
 .sf-sub-gear {
 	position: relative;
 
+	@media (max-width: 600px) {
+		position: static;
+	}
+
 	&__toggle.components-button svg {
 		fill: none;
 	}
@@ -95,75 +99,31 @@
 		background: var(--sf-bg-surface);
 		box-shadow: 0 0 0 1px var(--sf-border), var(--sf-shadow-lg);
 		text-align: start;
-	}
 
-	&__label {
-		margin: 14px 0 8px;
-		font-size: 11px;
-		font-weight: var(--sf-weight-medium);
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		color: var(--sf-text-muted);
-
-		&:first-child {
-			margin-top: 0;
+		// On phones the button can be anywhere on its row, so the panel takes the
+		// width of the page, under the button.
+		@media (max-width: 600px) {
+			top: auto;
+			inset-inline: 16px;
+			align-self: flex-start;
+			width: auto;
+			margin-top: 38px; // The 32px button and a 6px gap.
 		}
 	}
 
-	&__choices {
-		display: flex;
-		padding: 2px;
-		border-radius: var(--sf-radius-md);
-		background: var(--sf-bg-muted);
+	// The three densities must fit on one row of the panel.
+	.sf-segmented__option {
+		padding-inline: var(--sf-space-2);
 	}
 
-	&__choice {
-		flex: 1 1 0;
-		margin: 0;
-		padding: 6px 4px;
-		border: 0;
-		border-radius: var(--sf-radius-sm);
-		background: transparent;
-		color: var(--sf-text-secondary);
-		font-size: 12px;
-		line-height: 1.2;
-		cursor: pointer;
+	.sf-control--radio {
+		margin-top: var(--sf-space-4);
 
-		&.is-selected {
-			background: var(--sf-bg-surface);
-			color: var(--sf-text);
+		legend {
+			margin-bottom: var(--sf-space-2);
+			font-size: var(--sf-text-sm);
 			font-weight: var(--sf-weight-semibold);
-			box-shadow: var(--sf-shadow-sm);
-		}
-
-		&:disabled {
-			cursor: default;
-		}
-	}
-
-	&__radios {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-	}
-
-	&__radio {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		margin: 0;
-		padding: 6px 4px;
-		border-radius: var(--sf-radius-sm);
-		font-size: var(--sf-text-sm);
-		color: var(--sf-text);
-		cursor: pointer;
-
-		&:hover {
-			background: var(--sf-bg-muted);
-		}
-
-		input {
-			margin: 0;
+			text-transform: none;
 		}
 	}
 
@@ -176,7 +136,7 @@
 	&__note,
 	&__error {
 		margin: 10px 0 0;
-		font-size: 12px;
+		font-size: var(--sf-text-xs);
 		line-height: 1.4;
 		color: var(--sf-text-muted);
 	}
@@ -315,4 +275,11 @@ html[dir='rtl'] .sf-inbox--right.is-open .sf-inbox__pane {
 	min-height: 160px;
 	padding: 24px;
 	color: var(--sf-text-muted);
+}
+
+// The View button sits at the start of the toolbar, so its menu opens from the
+// button's start edge and stays inside the page.
+.sf-submissions-actions .sf-col-picker__dropdown {
+	right: auto;
+	left: 0;
 }

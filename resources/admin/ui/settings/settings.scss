@@ -336,6 +336,15 @@
       background: var(--sf-bg-hover);
     }
 
+    &[aria-disabled='true'] {
+      cursor: default;
+      opacity: 0.6;
+    }
+
+    &[aria-disabled='true']:not([aria-checked='true']) {
+      background: var(--sf-bg-surface);
+    }
+
     &[aria-checked='true'] {
       z-index: 1;
       border-color: var(--sf-brand);

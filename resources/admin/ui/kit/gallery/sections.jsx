@@ -41,9 +41,9 @@ function SecretDemo({ initial = '', startOpen = false, ...props }) {
   );
 }
 
-function SegmentedDemo({ label = 'Provider', options }) {
+function SegmentedDemo({ label = 'Provider', options, ...props }) {
   const [value, setValue] = useState(options[0].value);
-  return <kit.SegmentedChoice label={label} value={value} options={options} onChange={setValue} />;
+  return <kit.SegmentedChoice label={label} value={value} options={options} onChange={setValue} {...props} />;
 }
 
 const states = (list) => list.map(([name, node]) => <State key={name} name={name}>{node}</State>);
@@ -336,6 +336,7 @@ export const SECTIONS = {
     states([
       ['default', <SegmentedDemo options={[{ value: 'a', label: 'Google reCAPTCHA' }, { value: 'b', label: 'hCaptcha' }, { value: 'c', label: 'Cloudflare Turnstile' }]} />],
       ['focus', <SegmentedDemo options={OPTIONS} />],
+      ['disabled', <SegmentedDemo options={OPTIONS} disabled />],
       ['long text', <SegmentedDemo label={LONG} options={[{ value: 'a', label: LONG }, { value: 'b', label: LONG }]} />],
     ]),
   DataTable: () =>

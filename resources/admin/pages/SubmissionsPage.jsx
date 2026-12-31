@@ -9,7 +9,7 @@ import { readVisibleColumns, saveVisibleColumns } from '../utils/submissionColum
 import SubmissionsTable, { ALL_COLUMNS, DEFAULT_VISIBLE, COLUMN_LABELS } from '../components/SubmissionsTable';
 import useRealTimeUpdates from '../hooks/useRealTimeUpdates';
 import { Icon } from '../ui';
-import { SplitPanel, SearchInput, IconButton, ListToolbar, FilterBar, ActiveFilters } from '../ui/kit';
+import { SplitPanel, SearchInput, IconButton, ListToolbar, FilterBar, ActiveFilters, SegmentedChoice, RadioControl, CheckboxControl } from '../ui/kit';
 import { apiPost } from '../utils/api';
 import { useFormTitles, useSettings } from '../data';
 import { formFilterOptions } from '../utils/formFilterOptions';
@@ -538,49 +538,28 @@ export default function SubmissionsPage({ formId }) {
             />
             {gearOpen && (
               <div className='sf-sub-gear__panel'>
-                <p className='sf-sub-gear__label' id='sf-density-label'>
-                  {__('Density', 'subtleforms')}
-                </p>
-                <div className='sf-sub-gear__choices' role='radiogroup' aria-labelledby='sf-density-label'>
-                  {[
-                    ['comfortable', __('Comfortable', 'subtleforms')],
-                    ['default', __('Default', 'subtleforms')],
-                    ['compact', __('Compact', 'subtleforms')],
-                  ].map(([value, label]) => (
-                    <button
-                      key={value}
-                      type='button'
-                      role='radio'
-                      aria-checked={view.density === value}
-                      className={`sf-sub-gear__choice${view.density === value ? ' is-selected' : ''}`}
-                      disabled={gearSaving}
-                      onClick={() => saveView({ density: value })}>
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <p className='sf-sub-gear__label' id='sf-pane-label'>
-                  {__('Reading pane', 'subtleforms')}
-                </p>
-                <div className='sf-sub-gear__radios' role='radiogroup' aria-labelledby='sf-pane-label'>
-                  {[
-                    ['right', __('Right of inbox', 'subtleforms')],
-                    ['below', __('Below inbox', 'subtleforms')],
-                    ['off', __('No split', 'subtleforms')],
-                  ].map(([value, label]) => (
-                    <label key={value} className='sf-sub-gear__radio'>
-                      <input
-                        type='radio'
-                        name='sf-reading-pane'
-                        value={value}
-                        checked={view.reading_pane === value}
-                        disabled={gearSaving}
-                        onChange={() => saveView({ reading_pane: value })}
-                      />
-                      <span>{label}</span>
-                    </label>
-                  ))}
-                </div>
+                <SegmentedChoice
+                  label={__('Density', 'subtleforms')}
+                  value={view.density}
+                  options={[
+                    { value: 'comfortable', label: __('Comfortable', 'subtleforms') },
+                    { value: 'default', label: __('Default', 'subtleforms') },
+                    { value: 'compact', label: __('Compact', 'subtleforms') },
+                  ]}
+                  disabled={gearSaving}
+                  onChange={(value) => saveView({ density: value })}
+                />
+                <RadioControl
+                  label={__('Reading pane', 'subtleforms')}
+                  selected={view.reading_pane}
+                  options={[
+                    { value: 'right', label: __('Right of inbox', 'subtleforms') },
+                    { value: 'below', label: __('Below inbox', 'subtleforms') },
+                    { value: 'off', label: __('No split', 'subtleforms') },
+                  ]}
+                  disabled={gearSaving}
+                  onChange={(value) => saveView({ reading_pane: value })}
+                />
                 {view.personal && (
                   <Button
                     variant='link'
@@ -646,14 +625,14 @@ export default function SubmissionsPage({ formId }) {
                         ...ALL_COLUMNS.filter((k) => k !== 'actions').map((key) => ({ key, label: COLUMN_LABELS[key] || key })),
                         ...extColumns().map((c) => ({ key: c.key, label: c.title })),
                       ].map(({ key, label }) => (
-                        <label key={key} className='sf-col-picker__item'>
-                          <input
-                            type='checkbox'
-                            checked={withExtVisible(visibleColumns, hiddenExt).includes(key)}
-                            onChange={() => toggleColumn(key)}
-                          />
-                          <span>{label}</span>
-                        </label>
+                        <CheckboxControl
+                          key={key}
+                          className='sf-col-picker__item'
+                          label={label}
+                          checked={withExtVisible(visibleColumns, hiddenExt).includes(key)}
+                          onChange={() => toggleColumn(key)}
+                          __nextHasNoMarginBottom
+                        />
                       ))}
                     </div>
                   )}
