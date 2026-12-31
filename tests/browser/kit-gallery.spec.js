@@ -47,7 +47,7 @@ for (const width of [1440, 390]) {
 
       // Modals and confirm dialogs: open each in turn. "Open the log" shows a
       // card on the entry screen, not a dialog.
-      const openers = section.getByRole('button', { name: /^Open (?!the log)/ });
+      const openers = section.getByRole('button', { name: /^Open (?!the log|full page)/ });
       for (let i = 0; i < (await openers.count()); i++) {
         await openers.nth(i).click();
         const dialog = page.locator('.components-modal__frame');
