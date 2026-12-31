@@ -1,0 +1,220 @@
+/**
+ * The entry screen (#341): the three answer layouts, blank and unknown
+ * answers, Reply, the activity log button and the add-on slots.
+ */
+import { createRoot, useEffect } from '@wordpress/element';
+import { act } from 'react';
+
+jest.mock('../SubmissionDetailPage.scss', () => ({}));
+jest.mock('../../components/AdminShell', () => {
+  const Shell = ({ children }) => <div>{ children }</div>;
+  Shell.displayName = 'AdminShellMock';
+  return Shell;
+});
+jest.mock('react-router-dom', () => ({ useNavigate: () => () => {} }));
+jest.mock('../../data', () => ({
+  apiClient: { get: jest.fn(), put: jest.fn() },
+  useSettings: () => ({ data: { delete_behavior: 'soft' } }),
+}));
+
+import { apiClient } from '../../data';
+import { registerSlotItem } from '../../../shared/extend';
+import SubmissionDetailPage from '../SubmissionDetailPage';
+
+global.IS_REACT_ACT_ENVIRONMENT = true;
+
+const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+const click = async (el) => {
+  await act(async () => { el.click(); });
+  await flush();
+};
+const text = (key, label) => ({ type: 'text', key, label });
+
+let mounted = [];
+afterEach(() => {
+  mounted.forEach(({ root, host }) => { act(() => root.unmount()); host.remove(); });
+  mounted = [];
+  document.body.innerHTML = '';
+  delete window.SubtleFormsPro;
+});
+
+async function mount(entry, logs = [], extra = {}) {
+  apiClient.get.mockImplementation((path) => {
+    if (path.endsWith('/logs')) return Promise.resolve(logs);
+    if (path.includes('/adjacent')) return Promise.resolve({ next: 8, prev: null });
+    return Promise.resolve({
+      data: { id: 7, form_id: 3, form_title: 'Catering request', status: 'completed', is_read: 1, starred: 0, created_at: '2026-01-01 10:00:00', meta: {}, ...entry },
+    });
+  });
+  const host = document.createElement('div');
+  document.body.appendChild(host);
+  const root = createRoot(host);
+  await act(async () => { root.render(<SubmissionDetailPage submissionId={7} formId={3} onBack={() => {}} {...extra} />); });
+  await flush();
+  mounted.push({ root, host });
+  return host;
+}
+
+const all = (host, selector) => [...host.querySelectorAll(selector)];
+const texts = (host, selector) => all(host, selector).map((n) => n.textContent);
+const button = (host, name) =>
+  all(host, 'button').find((b) => (b.getAttribute('aria-label') || b.textContent).trim() === name);
+// Label of every answer on screen, in order.
+const labels = (host) => texts(host, '.sf-answers__label');
+
+const useSlot = () =>
+  registerSlotItem('entry.answer.after', 'test-screen', {
+    component: ({ fieldKey }) => <i className='test-after'>{ fieldKey }</i>,
+  });
+
+describe('standard layout', () => {
+  const entry = {
+    payload: { short: 'Hi', message: 'We are planning a team lunch', note: 'Short one', stray: 'kept', guests: '' },
+    schema: {
+      fields: [
+        { type: 'textarea', key: 'note', label: 'Note' },
+        { type: 'section_break', config: { title: 'The event' } },
+        text('short', 'Short'),
+        text('guests', 'Guests'),
+        { type: 'textarea', key: 'message', label: 'What do you need?' },
+      ],
+    },
+  };
+
+  test('quotes the longest textarea, groups under headings and shows each key once', async () => {
+    useSlot();
+    const host = await mount(entry);
+    expect(host.querySelector('.sf-answers__quote .sf-answers__label').textContent).toBe('What do you need?');
+    expect(texts(host, '.sf-answers__heading')).toEqual(['The event', 'Other answers']);
+    expect(labels(host)).toEqual(['What do you need?', 'Note', 'Short', 'stray']);
+    expect(texts(host, '.sf-answers__value .sf-answers__after .test-after').sort()).toEqual(['message', 'note', 'short', 'stray']);
+  });
+
+  test('blank answers are counted and shown on request', async () => {
+    const host = await mount(entry);
+    expect(host.querySelector('.sf-detail__blank').textContent).toContain('1 question was left blank.');
+    await click(button(host, 'Show them'));
+    expect(labels(host)).toContain('Guests');
+    expect(labels(host)).toHaveLength(5);
+    expect(host.textContent).toContain('No answer');
+    await click(button(host, 'Hide them'));
+    expect(labels(host)).not.toContain('Guests');
+  });
+
+  test('a rating shows stars and the score, a value outside the range stays plain', async () => {
+    const host = await mount({
+      payload: { stars: '4', odd: '9' },
+      schema: { fields: [ { type: 'rating', key: 'stars', label: 'Stars', config: { max: 5 } }, { type: 'rating', key: 'odd', label: 'Odd' } ] },
+    });
+    expect(texts(host, '.sf-answers__rating')).toEqual(['4 of 5']);
+    expect(all(host, '.sf-answers__rating .is-on')).toHaveLength(4);
+    expect(all(host, '.sf-answers__value')[1].querySelector('.sf-answers__text').textContent).toBe('9');
+  });
+
+  test('Show field keys in the More menu shows the keys and the raw data', async () => {
+    const host = await mount(entry);
+    await click(button(host, 'More actions'));
+    await click([...document.querySelectorAll('[role="menuitemcheckbox"]')].find((b) => b.textContent === 'Show field keys'));
+    expect(texts(host, '.sf-answers__key')).toContain('short');
+    expect(host.querySelector('.sf-detail__raw pre').textContent).toContain('"stray": "kept"');
+  });
+});
+
+describe('multi-step layout', () => {
+  test('numbers each step, says when one has no answers and keeps unknown keys', async () => {
+    useSlot();
+    const host = await mount({
+      payload: { company: 'Studio', extra: 'kept', access: '' },
+      schema: {
+        fields: [
+          { type: 'step', title: 'About you', children: [ text('company', 'Company') ] },
+          { type: 'step', title: 'Access needs', children: [ text('access', 'Access') ] },
+        ],
+      },
+    });
+    const steps = all(host, '.sf-answers__step');
+    expect(steps).toHaveLength(2);
+    expect(steps[0].textContent).toContain('Step 1 of 2');
+    expect(steps[0].textContent).toContain('Studio');
+    expect(steps[1].textContent).toContain('Nothing was answered in this step.');
+    expect(labels(host)).toEqual(['Company', 'extra']);
+    expect(texts(host, '.sf-answers__heading')).toContain('Other answers');
+    expect(texts(host, '.test-after')).toEqual(['company', 'extra']);
+  });
+});
+
+describe('conversational layout', () => {
+  test('numbers the questions and counts the answered ones', async () => {
+    useSlot();
+    const host = await mount({
+      payload: { b: 'Friendly team', a: 'Yes', gone: 'kept', c: '' },
+      schema: { metadata: { type: 'conversational' }, fields: [ text('a', 'Visit?'), text('b', 'Liked?'), text('c', 'More?') ] },
+    });
+    expect(host.textContent).toContain('Questions and answers');
+    expect(host.textContent).toContain('3 answered');
+    expect(texts(host, '.sf-answers__number')).toEqual(['1', '2', '3']);
+    expect(labels(host)).toEqual(['1Visit?', '2Liked?', '3gone']);
+    expect(texts(host, '.test-after')).toEqual(['a', 'b', 'gone']);
+  });
+});
+
+describe('header', () => {
+  test('Reply writes to the email answer with the form title as subject', async () => {
+    const host = await mount({ payload: { contact: 'sofia@example.com' }, schema: { fields: [ { type: 'email', key: 'contact', label: 'Email' } ] } });
+    const reply = all(host, 'a').find((a) => a.textContent === 'Reply');
+    expect(reply.getAttribute('href')).toBe('mailto:sofia@example.com?subject=Re%3A%20Catering%20request');
+  });
+
+  test('there is no Reply without an email address', async () => {
+    const host = await mount({ payload: { email_consent: 'yes', name: 'Ada' } });
+    expect(all(host, 'a').find((a) => a.textContent === 'Reply')).toBeUndefined();
+    expect(button(host, 'Star').getAttribute('aria-pressed')).toBe('false');
+    expect(button(host, 'Newer submission').getAttribute('aria-disabled')).toBe('true');
+  });
+});
+
+describe('activity log', () => {
+  const logs = [
+    { level: 'error', created_at: '2026-01-01 10:00:00', context: { step_id: 'w', action_type: 'webhook', status: 'failed', error: 'No answer from the address', data: {} } },
+  ];
+
+  test('the list says what failed, and the button opens and closes the log with focus', async () => {
+    let mounts = 0;
+    const Integrations = () => {
+      useEffect(() => { mounts += 1; }, []);
+      return <p className='test-integrations' />;
+    };
+    window.SubtleFormsPro = { EntryIntegrations: Integrations };
+    const host = await mount({ payload: { name: 'Ada' } }, logs);
+    const summary = host.querySelector('.sf-activity-summary');
+    expect(summary.textContent).toContain('Call Webhook failed');
+    expect(summary.textContent).toContain('No answer from the address');
+    expect(host.querySelector('#sf-entry-activity')).toBeNull();
+
+    const open = button(host, 'Open the log');
+    expect(open.getAttribute('aria-expanded')).toBe('false');
+    await click(open);
+    expect(host.querySelector('.sf-detail__main').firstElementChild.id).toBe('sf-entry-activity');
+    expect(document.activeElement.textContent).toBe('Activity');
+    expect(host.querySelector('.sf-pipe-step--failed')).not.toBeNull();
+
+    const close = button(host, 'Close the log');
+    expect(close.getAttribute('aria-expanded')).toBe('true');
+    await click(close);
+    expect(host.querySelector('#sf-entry-activity')).toBeNull();
+    expect(document.activeElement).toBe(button(host, 'Open the log'));
+    expect(mounts).toBe(1);
+  });
+});
+
+test('the add-on action and panel slots get the submission and meta', async () => {
+  const seen = {};
+  registerSlotItem('submission.actions', 'test-action', { component: (p) => { seen.actions = p; return <b className='test-action' />; } });
+  registerSlotItem('submission.panels', 'test-panel', { component: (p) => { seen.panels = p; return <b className='test-panel' />; } });
+  const host = await mount({ payload: { name: 'Ada' }, meta: { locale: 'en_US' } });
+  expect(host.querySelector('.sf-entry-header__actions .test-action')).not.toBeNull();
+  expect(host.querySelector('.sf-detail__side .test-panel')).not.toBeNull();
+  expect(seen.actions.submission.id).toBe(7);
+  expect(seen.panels.submission.id).toBe(7);
+  expect(seen.panels.meta).toEqual({ locale: 'en_US' });
+});

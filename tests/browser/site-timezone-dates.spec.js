@@ -4,7 +4,7 @@
  * the first activity log row and the list row must all show the UTC time.
  */
 const { test, expect } = require('@playwright/test');
-const { adminApi, publishForm, cleanup, entries, loginPage, spamToken } = require('./helpers');
+const { adminApi, publishForm, cleanup, entries, loginPage, spamToken, openLog } = require('./helpers');
 
 test.use({ timezoneId: 'Asia/Karachi', locale: 'en-US' });
 
@@ -68,6 +68,7 @@ test('header, first log row and list row show the site time, not the browser tim
   await expect(received).toHaveText(expected);
   await expect(received).toHaveAttribute('title', `${expected} (UTC)`);
 
+  await openLog(detail);
   await detail.getByRole('tab', { name: /^Log \(/ }).click();
   const firstLogTime = detail.locator('.sf-log-table__time').first();
   await expect(firstLogTime).toHaveText(expected);

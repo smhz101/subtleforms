@@ -5,6 +5,7 @@
 jest.mock('../../components/DataTable.scss', () => ({}));
 jest.mock('../../components/IconAction.scss', () => ({}));
 jest.mock('../../components/ActionBar.scss', () => ({}));
+jest.mock('../../components/entry/entry.scss', () => ({}));
 jest.mock('../../components/TableSkeleton', () => () => null);
 jest.mock('../../hooks/usePhoneLayout', () => () => false);
 jest.mock('../Icon', () => {
@@ -250,10 +251,10 @@ describe('IconAction', () => {
 describe('window.SubtleFormsExtend.ui', () => {
   test('hands out the kit components, not copies', () => {
     const target = exposeUi({});
-    ['ListTable', 'ListToolbar', 'FilterSelect', 'SearchInput', 'IconButton', 'BulkBar', 'Pagination', 'PageNumbers', 'SplitPanel', 'Avatar', 'StatusChip', 'RelativeTime', 'EmptyState', 'PanelHeader', 'PanelActions', 'IconAction', 'Modal', 'ConfirmModal', 'useConfirm', 'useNotices', 'useSettingsSave', 'Button', 'TextControl', 'TextareaControl', 'NumberControl', 'SelectControl', 'ComboboxControl', 'CheckboxControl', 'RadioControl', 'ToggleControl', 'DateTimePicker', 'ColorPicker', 'Card', 'Field', 'FieldGrid', 'SwitchRow', 'AdvancedCard', 'DangerZone', 'InlineNotice', 'RadioCards', 'DropZone', 'ProgressBar', 'DataTable', 'StatusBadge', 'KeyValueList', 'CodeBlock', 'SecretField', 'SegmentedChoice', 'FilterBar', 'ActiveFilters', 'RowMenu'].forEach((name) => {
+    ['ListTable', 'ListToolbar', 'FilterSelect', 'SearchInput', 'IconButton', 'BulkBar', 'Pagination', 'PageNumbers', 'SplitPanel', 'Avatar', 'StatusChip', 'RelativeTime', 'EmptyState', 'PanelHeader', 'PanelActions', 'IconAction', 'Modal', 'ConfirmModal', 'useConfirm', 'useNotices', 'useSettingsSave', 'Button', 'TextControl', 'TextareaControl', 'NumberControl', 'SelectControl', 'ComboboxControl', 'CheckboxControl', 'RadioControl', 'ToggleControl', 'DateTimePicker', 'ColorPicker', 'Card', 'Field', 'FieldGrid', 'SwitchRow', 'AdvancedCard', 'DangerZone', 'InlineNotice', 'RadioCards', 'DropZone', 'ProgressBar', 'DataTable', 'StatusBadge', 'KeyValueList', 'CodeBlock', 'SecretField', 'SegmentedChoice', 'FilterBar', 'ActiveFilters', 'RowMenu', 'EntryHeader', 'AnswerList', 'StepAnswers', 'QuestionAnswers', 'ActivitySummary'].forEach((name) => {
       expect(target.ui[name]).toBe(kit[name]);
     });
-    expect(Object.keys(target.ui)).toHaveLength(53);
+    expect(Object.keys(target.ui)).toHaveLength(58);
     expect(window.SubtleFormsExtend.ui.ListTable).toBe(kit.ListTable);
   });
 });

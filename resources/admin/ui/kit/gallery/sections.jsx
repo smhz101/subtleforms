@@ -133,7 +133,44 @@ const notice = (status, text) => (
   <Notice status={status} isDismissible={false}>{text}</Notice>
 );
 
+const ANSWER = (key, label, value) => ({ key, label, value, after: null });
+const ANSWER_ROWS = [ANSWER('date', 'Date', 'Friday, 22 January 2027'), ANSWER('guests', 'Guests', '40')];
+const LONG_ROWS = [ANSWER('long', LONG, LONG)];
+const ACTIVITY = [
+  { key: 'save', tone: 'success', toneLabel: 'Succeeded', label: 'Entry saved', time: '10:42' },
+  { key: 'hook', tone: 'danger', toneLabel: 'Failed', label: 'Webhook failed', time: '10:43', note: 'The address did not answer' },
+];
+
 export const SECTIONS = {
+  EntryHeader: () =>
+    states([
+      ['default', <kit.EntryHeader title='Sofia Lindqvist' avatarName='Sofia' email='sofia@example.com' phone='+1 555 0142' meta='Catering request · #209884'><kit.Button variant='primary'>Reply</kit.Button></kit.EntryHeader>],
+      ['empty', <kit.EntryHeader title='Submission #7' />],
+      ['long text', <div style={NARROW}><kit.EntryHeader title={LONG} meta={LONG} /></div>],
+    ]),
+  AnswerList: () =>
+    states([
+      ['default', <kit.AnswerList quote={ANSWER('message', 'What do you need?', 'A team lunch for about 40 people.')} groups={[{ key: 'event', title: 'The event', rows: ANSWER_ROWS }]} />],
+      ['empty', <kit.AnswerList />],
+      ['long text', <div style={NARROW}><kit.AnswerList groups={[{ key: 'long', title: LONG, rows: LONG_ROWS }]} /></div>],
+    ]),
+  StepAnswers: () =>
+    states([
+      ['default', <kit.StepAnswers steps={[{ key: 'a', title: 'Your workshop', rows: ANSWER_ROWS }, { key: 'b', title: 'Access needs', rows: [] }]} />],
+      ['long text', <div style={NARROW}><kit.StepAnswers steps={[{ key: 'a', title: LONG, rows: LONG_ROWS }]} /></div>],
+    ]),
+  QuestionAnswers: () =>
+    states([
+      ['default', <kit.QuestionAnswers answered={2} groups={[{ key: 'all', rows: ANSWER_ROWS }]} />],
+      ['empty', <kit.QuestionAnswers />],
+      ['long text', <div style={NARROW}><kit.QuestionAnswers answered={1} groups={[{ key: 'all', rows: LONG_ROWS }]} /></div>],
+    ]),
+  ActivitySummary: () =>
+    states([
+      ['default', <kit.ActivitySummary steps={ACTIVITY} status={{ label: 'Completed', cls: 'sf-pill--success' }} onToggle={NOOP} />],
+      ['empty', <kit.ActivitySummary />],
+      ['long text', <div style={NARROW}><kit.ActivitySummary steps={[{ key: 'x', tone: 'neutral', toneLabel: 'Skipped', label: LONG, note: LONG }]} /></div>],
+    ]),
   Button: () =>
     states([
       ['default', <kit.Button variant='primary'>Save changes</kit.Button>],

@@ -3,7 +3,7 @@
  * logged as Skipped with the reason, and the notification editor warns.
  */
 const { test, expect } = require('@playwright/test');
-const { adminApi, publishForm, cleanup, entries, loginPage, openBuilder, spamToken } = require('./helpers');
+const { adminApi, publishForm, cleanup, entries, loginPage, openBuilder, spamToken, openLog } = require('./helpers');
 
 let client;
 let form;
@@ -62,6 +62,7 @@ test('the entry log shows the auto-reply as Skipped with the reason', async ({ p
   await loginPage(page);
   await page.goto(`/wp-admin/admin.php?page=subtleforms-submissions&submission_id=${entry.id}&form_id=${form.id}`);
 
+  await openLog(page);
   const step = page.locator('.sf-pipe-step--skipped');
   await expect(step).toHaveCount(1, { timeout: 20000 });
   await expect(step.locator('.sf-pipe-status--skipped')).toHaveText('Skipped');

@@ -55,10 +55,7 @@ const logTab = (container) =>
     /^Log \(/.test(b.textContent.trim())
   );
 
-const receivedCell = (container) => {
-  const dt = Array.from(container.querySelectorAll('dt')).find((d) => d.textContent === 'Received');
-  return dt.nextElementSibling;
-};
+const receivedCell = (container) => container.querySelector('.sf-entry-header time');
 
 describe('entry panel time zone', () => {
   afterEach(() => { delete window.subtleformsAdmin; });
@@ -73,6 +70,7 @@ describe('entry panel time zone', () => {
       expect(received.textContent).toBe(expected);
       expect(received.getAttribute('title')).toBe(`${expected} (${zone === '+05:30' ? 'UTC+05:30' : zone})`);
 
+      await act(async () => { container.querySelector('.sf-activity-summary button').click(); });
       await act(async () => { logTab(container).click(); });
       await flush();
       const cell = container.querySelector('.sf-log-table__time');

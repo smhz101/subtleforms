@@ -1,0 +1,383 @@
+/**
+ * The shared entry parts: header, answers and the activity summary. The entry
+ * screen uses them and add-ons get them through window.SubtleFormsExtend.ui.
+ */
+
+.sf-entry-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 14px;
+
+	&__who {
+		display: flex;
+		flex: 1 1 280px;
+		align-items: center;
+		gap: 14px;
+		min-width: 0;
+	}
+
+	.sf-sub-entry__avatar {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 48px;
+		height: 48px;
+		border-radius: 50%;
+		background: var(--sf-bg-surface);
+		color: var(--sf-primary-700);
+		font-size: var(--sf-text-lg);
+		font-weight: var(--sf-weight-semibold);
+	}
+
+	&__text {
+		min-width: 0;
+		overflow-wrap: anywhere;
+
+		h1 { margin: 0; padding: 0; font-size: 24px; font-weight: 700; line-height: 1.25; }
+		p { margin: 3px 0 0; font-size: var(--sf-text-sm); line-height: 1.5; }
+		a { color: var(--sf-brand); }
+	}
+
+	&__meta { color: var(--sf-text-muted); }
+
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+
+		// Icons of add-on buttons are drawn as outlines.
+		.components-button:not(.sf-icon-action) svg { fill: none; }
+	}
+
+	@media (max-width: 782px) {
+		&__actions {
+			width: 100%;
+			gap: 4px;
+
+			.components-button { min-width: 44px; min-height: 44px; }
+			.sf-icon-action { width: 44px; height: 44px; }
+			.components-button.sf-entry-header__primary { flex: 1 1 auto; justify-content: center; }
+		}
+
+		&__who { align-items: flex-start; }
+		&__text a { display: inline-block; padding: 12px 0; }
+		&__text p { margin: 0; }
+	}
+}
+
+.sf-entry-link {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--sf-brand);
+	font: inherit;
+	font-size: var(--sf-text-sm);
+	text-decoration: underline;
+	cursor: pointer;
+
+	&:focus-visible {
+		outline: 2px solid var(--sf-brand);
+		outline-offset: 2px;
+	}
+
+	@media (max-width: 782px) {
+		min-height: 44px;
+	}
+}
+
+.sf-activity-summary {
+	&__list {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		margin: 0 0 12px;
+		padding: 0;
+		list-style: none;
+	}
+
+	&__step {
+		display: flex;
+		gap: 12px;
+		margin: 0;
+		font-size: var(--sf-text-sm);
+		line-height: 1.5;
+		overflow-wrap: anywhere;
+
+		> div { min-width: 0; }
+		p { margin: 0; }
+	}
+
+	&__label { font-weight: var(--sf-weight-semibold); }
+	&__time,
+	&__note,
+	&__none { color: var(--sf-text-muted); }
+	&__none { margin: 0 0 12px; font-size: var(--sf-text-sm); }
+
+	&__icon {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+		background: var(--sf-bg-muted);
+		color: var(--sf-text-muted);
+
+		svg { fill: none; }
+
+		&.is-success { background: var(--sf-success-bg); color: var(--sf-success); }
+		&.is-danger { background: var(--sf-danger-bg); color: var(--sf-danger); }
+		&.is-info { background: var(--sf-info-bg); color: var(--sf-info); }
+	}
+}
+
+.sf-answers {
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+	margin: 0;
+
+	&__list { margin: 0; }
+
+	&__row {
+		display: grid;
+		grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+		gap: 4px 20px;
+		padding: 10px 0;
+		border-top: 1px solid var(--sf-border-subtle);
+
+		&:first-child { border-top: 0; }
+
+		@media (max-width: 782px) {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 2px;
+		}
+	}
+
+	&__quote {
+		padding: 16px 18px;
+		border-radius: var(--sf-radius-card);
+		background: var(--sf-bg-muted);
+
+		.sf-answers__label { font-weight: 400; color: var(--sf-text-muted); }
+		.sf-answers__value { margin-top: 4px; max-width: 66ch; font-size: var(--sf-text-md); }
+	}
+
+	&__heading {
+		margin: 0 0 8px;
+		font-size: var(--sf-text-md);
+		font-weight: var(--sf-weight-semibold);
+		line-height: 1.4;
+		color: var(--sf-text);
+		overflow-wrap: anywhere;
+	}
+
+	&__head,
+	&__step-head {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 8px 10px;
+
+		h2, h3 { flex: 1 1 0; min-width: 0; margin: 0; }
+	}
+
+	&__aside { font-size: var(--sf-text-sm); color: var(--sf-text-muted); }
+
+	&__step + &__step {
+		padding-top: 22px;
+		border-top: 1px solid var(--sf-border-card);
+	}
+
+	&__indent { padding-inline-start: 34px; }
+
+	&__none { margin: 6px 0 0; font-size: var(--sf-text-sm); color: var(--sf-text-muted); }
+
+	&__number {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+		background: var(--sf-primary-100);
+		color: var(--sf-primary-700);
+		font-size: var(--sf-text-xs);
+		font-weight: var(--sf-weight-semibold);
+	}
+
+	&__question {
+		padding: 14px 0;
+		border-top: 1px solid var(--sf-border-subtle);
+
+		&:first-child { border-top: 0; }
+
+		.sf-answers__label {
+			flex-direction: row;
+			align-items: flex-start;
+			gap: 12px;
+			font-weight: 400;
+		}
+
+		.sf-answers__value { padding-inline-start: 36px; font-size: var(--sf-text-md); }
+		.sf-answers__key { align-self: center; }
+	}
+
+	&__rating {
+		display: inline-flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 2px;
+		color: var(--sf-warning);
+
+		.is-on { fill: var(--sf-warning-border); }
+		.is-off { fill: none; }
+		span { margin-inline-start: 4px; color: var(--sf-text-muted); }
+	}
+
+	&__label {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		margin: 0;
+		font-size: var(--sf-text-sm);
+		font-weight: var(--sf-weight-medium);
+		color: var(--sf-text-secondary);
+	}
+
+	&__key {
+		font-family: var(--sf-font-mono);
+		font-size: 11px;
+		font-weight: 400;
+		color: var(--sf-text-subtle);
+	}
+
+	&__value {
+		margin: 0;
+		font-size: var(--sf-text-sm);
+		line-height: 1.6;
+		color: var(--sf-text);
+		overflow-wrap: anywhere;
+
+		a { color: var(--sf-brand); text-decoration: none; }
+		a:hover { text-decoration: underline; }
+	}
+
+	&__text { white-space: pre-wrap; }
+
+	&__empty { color: var(--sf-text-subtle); font-style: italic; }
+
+	&__chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+	}
+
+	&__object {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 2px 12px;
+	}
+
+	&__files {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		li { display: flex; align-items: center; gap: 8px; margin: 0; }
+		a { display: inline-flex; align-items: center; gap: 6px; }
+	}
+
+	&__file-size {
+		color: var(--sf-text-subtle);
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+
+.sf-answers__text--multiline {
+	white-space: pre-wrap;
+}
+
+.sf-answers__text--rich {
+	p,
+	ul,
+	ol {
+		margin: 0 0 6px;
+	}
+
+	ul,
+	ol {
+		padding-left: 18px;
+	}
+}
+
+// Repeater answers (2.3.1): one row per group.
+.sf-answers__repeater {
+	overflow-x: auto;
+	max-width: 100%;
+}
+
+.sf-answers__repeater-table {
+	border-collapse: collapse;
+	width: 100%;
+	font-size: 13px;
+
+	th,
+	td {
+		padding: 6px 10px;
+		border: 1px solid var(--sf-gray-200, #dcdcde);
+		text-align: left;
+		vertical-align: top;
+		// The answer cell breaks anywhere; table cells keep whole words and
+		// the wrapper scrolls sideways instead.
+		overflow-wrap: normal;
+		word-break: normal;
+		min-width: 6em;
+	}
+
+	thead th {
+		background: var(--sf-gray-50, #f6f7f7);
+		font-weight: 600;
+	}
+
+	th:first-child {
+		width: 32px;
+		min-width: 0;
+	}
+
+	tbody th {
+		color: var(--sf-gray-600, #50575e);
+		font-weight: 500;
+	}
+}
+
+// Drawn signatures show as the image, not the stored data (2.3.3).
+.sf-answers__signature {
+  display: block;
+  max-width: 280px;
+  max-height: 120px;
+  width: auto;
+  height: auto;
+  padding: 6px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #fff;
+}
+
+// Room for what an add-on draws under an answer; nothing when it draws none.
+.sf-answers__after {
+  margin-top: 8px;
+
+  &:empty {
+    display: none;
+  }
+}

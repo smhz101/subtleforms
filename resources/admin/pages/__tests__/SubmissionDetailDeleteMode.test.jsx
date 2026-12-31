@@ -60,12 +60,15 @@ afterEach(() => {
 
 const button = (label) => [...document.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') || b.textContent).trim() === label);
 const click = (el) => act(async () => { el.click(); await new Promise((r) => setTimeout(r, 0)); });
+// The delete action is in the More menu.
+const openMore = () => click(button('More actions'));
 const dialog = () => document.querySelector('[role="dialog"]');
 const deletes = () => calls.filter((c) => c.method === 'DELETE');
 
 describe('Hard delete behaviour on the entry detail (#343)', () => {
   test('the button asks first and Cancel sends nothing', async () => {
     await mount('hard');
+    await openMore();
     expect(button('Move to Trash')).toBeFalsy();
     await click(button('Delete permanently'));
     expect(dialog()).toBeTruthy();
@@ -79,6 +82,7 @@ describe('Hard delete behaviour on the entry detail (#343)', () => {
 
   test('confirming sends one DELETE and removes the entry from the list', async () => {
     await mount('hard');
+    await openMore();
     await click(button('Delete permanently'));
     await click([...dialog().querySelectorAll('button')].find((b) => b.textContent === 'Delete permanently'));
     await flush();
@@ -92,6 +96,7 @@ describe('Hard delete behaviour on the entry detail (#343)', () => {
 describe('Soft delete behaviour on the entry detail (#343)', () => {
   test('the button moves to the Trash at once', async () => {
     await mount('soft');
+    await openMore();
     expect(button('Delete permanently')).toBeFalsy();
     await click(button('Move to Trash'));
     await flush();
@@ -102,6 +107,7 @@ describe('Soft delete behaviour on the entry detail (#343)', () => {
 
   test('an entry already in the Trash asks first', async () => {
     await mount('soft', 'trash');
+    await openMore();
     expect(button('Move to Trash')).toBeFalsy();
     await click(button('Delete permanently'));
     expect(dialog()).toBeTruthy();

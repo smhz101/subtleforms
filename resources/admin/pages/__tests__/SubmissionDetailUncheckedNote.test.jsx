@@ -44,6 +44,7 @@ async function mountWithLogs(logs) {
   const root = createRoot(container);
   await act(async () => { root.render(<SubmissionDetailPage submissionId={7} formId={3} onBack={() => {}} />); });
   await flush();
+  await act(async () => { container.querySelector('.sf-activity-summary button').click(); });
   return { container, unmount: () => { act(() => root.unmount()); container.remove(); } };
 }
 

@@ -52,8 +52,11 @@ async function mountWith(starred, extra = {}) {
   return { container, render, unmount: () => { act(() => root.unmount()); container.remove(); } };
 }
 
+// The full page draws an icon button, the reading pane a text button.
+const starName = (b) => (b.getAttribute('aria-label') || b.textContent).trim();
+
 const starButton = (container) =>
-  Array.from(container.querySelectorAll('button')).find((b) => /^Star(red)?$/.test(b.textContent.trim()));
+  Array.from(container.querySelectorAll('button')).find((b) => /^Star(red)?$/.test(starName(b)));
 
 describe('isOn', () => {
   test.each([[1, true], ['1', true], [true, true], ['true', true], [0, false], ['0', false], [false, false], [null, false], [undefined, false], ['', false]])(
@@ -68,7 +71,7 @@ describe('Star button on the entry detail (#124)', () => {
   test.each([[1], ['1'], [true]])('starred %p shows Starred and is pressed', async (value) => {
     const { container, unmount } = await mountWith(value);
     const button = starButton(container);
-    expect(button.textContent.trim()).toBe('Starred');
+    expect(starName(button)).toBe('Starred');
     expect(button.getAttribute('aria-pressed')).toBe('true');
     unmount();
   });
@@ -76,7 +79,7 @@ describe('Star button on the entry detail (#124)', () => {
   test.each([[0], ['0'], [false]])('starred %p shows Star and is not pressed', async (value) => {
     const { container, unmount } = await mountWith(value);
     const button = starButton(container);
-    expect(button.textContent.trim()).toBe('Star');
+    expect(starName(button)).toBe('Star');
     expect(button.getAttribute('aria-pressed')).toBe('false');
     unmount();
   });
@@ -86,12 +89,12 @@ describe('Star button on the entry detail (#124)', () => {
     await act(async () => { starButton(container).click(); });
     await flush();
     expect(apiClient.put).toHaveBeenLastCalledWith('/submissions/7', { starred: true });
-    expect(starButton(container).textContent.trim()).toBe('Starred');
+    expect(starName(starButton(container))).toBe('Starred');
     expect(starButton(container).getAttribute('aria-pressed')).toBe('true');
     await act(async () => { starButton(container).click(); });
     await flush();
     expect(apiClient.put).toHaveBeenLastCalledWith('/submissions/7', { starred: false });
-    expect(starButton(container).textContent.trim()).toBe('Star');
+    expect(starName(starButton(container))).toBe('Star');
     expect(starButton(container).getAttribute('aria-pressed')).toBe('false');
     unmount();
   });
@@ -109,12 +112,12 @@ describe('Star button on the entry detail (#124)', () => {
   test('a star set in the list shows in the panel', async () => {
     const { container, render, unmount } = await mountWith(0);
     await render({ listPatch: { id: 7, patch: { starred: 1 } } });
-    expect(starButton(container).textContent.trim()).toBe('Starred');
+    expect(starName(starButton(container))).toBe('Starred');
     expect(starButton(container).getAttribute('aria-pressed')).toBe('true');
     await render({ listPatch: { id: 7, patch: { starred: 0 } } });
-    expect(starButton(container).textContent.trim()).toBe('Star');
+    expect(starName(starButton(container))).toBe('Star');
     await render({ listPatch: { id: 99, patch: { starred: 1 } } });
-    expect(starButton(container).textContent.trim()).toBe('Star');
+    expect(starName(starButton(container))).toBe('Star');
     unmount();
   });
 });

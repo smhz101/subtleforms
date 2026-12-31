@@ -12,7 +12,7 @@ const path = require('path');
 const fs = require('fs');
 const { execSync } = require('child_process');
 const { test, expect } = require('@playwright/test');
-const { adminApi, publishForm, cleanup, loginPage, openBuilder, waitForForm } = require('./helpers');
+const { adminApi, publishForm, cleanup, loginPage, openBuilder, waitForForm, openLog } = require('./helpers');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CLI = process.env.SF_WP_CLI || 'npx --yes @wordpress/env@10 run cli --env-cwd=wp-content/plugins/subtleforms wp';
@@ -289,6 +289,7 @@ test('Submitting: a consenting visitor is sent to Mailchimp and the entry says s
   const byEmail = (email) => items.find((e) => JSON.stringify(e.payload || {}).includes(email));
 
   await page.goto(`/wp-admin/admin.php?page=subtleforms-submissions&submission_id=${byEmail('ada@example.com').id}`);
+  await openLog(page);
   const steps = page.locator('.sf-pipe-step', { hasText: 'Mailchimp' });
   await expect(steps.first()).toContainText('Mailchimp: subscribed', { timeout: 30000 });
   await shot(page, 'free-entry-activity-subscribed', page.locator('.sf-pipeline-timeline'));
@@ -296,6 +297,7 @@ test('Submitting: a consenting visitor is sent to Mailchimp and the entry says s
   await expect(async () => {
     runQueue();
     await page.goto(`/wp-admin/admin.php?page=subtleforms-submissions&submission_id=${byEmail('bob@example.com').id}`);
+    await openLog(page);
     await expect(page.locator('.sf-pipe-step', { hasText: 'Mailchimp' }).first()).toContainText('Mailchimp: skipped (consent not given)', { timeout: 8000 });
   }).toPass({ timeout: 90000 });
   await shot(page, 'free-entry-activity-skipped', page.locator('.sf-pipeline-timeline'));

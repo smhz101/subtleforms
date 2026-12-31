@@ -1,5 +1,5 @@
 /**
- * Flag and Flagged on the entry detail screen toggle the entry (COMPAT5-01).
+ * Flag and Remove flag on the entry detail screen toggle the entry (COMPAT5-01).
  * The click handler calls nextReviewStatus, which must be imported.
  */
 import { createRoot } from '@wordpress/element';
@@ -52,31 +52,40 @@ async function mountWith(status) {
   return { container, unmount: () => { act(() => root.unmount()); container.remove(); } };
 }
 
-const button = (container, name) =>
-  Array.from(container.querySelectorAll('button')).find((b) => b.textContent.trim() === name);
+// Flag is in the More menu, which opens over the page.
+const button = (name) =>
+  Array.from(document.querySelectorAll('[role="menuitem"]')).find((b) => b.textContent.trim() === name);
+const openMore = async (container) => {
+  await act(async () => { container.querySelector('button[aria-label="More actions"]').click(); });
+  await flush();
+};
 
 describe('flag toggle on the entry detail (COMPAT5-01)', () => {
   beforeEach(() => { apiClient.get.mockReset(); apiClient.put.mockReset(); });
 
   test('Flag sends status flagged', async () => {
     const { container, unmount } = await mountWith('completed');
-    const flag = button(container, 'Flag');
+    await openMore(container);
+    const flag = button('Flag');
     expect(flag).toBeTruthy();
     await act(async () => { flag.click(); });
     await flush();
     expect(apiClient.put).toHaveBeenCalledWith('/submissions/7', { status: 'flagged' });
-    expect(button(container, 'Flagged')).toBeTruthy();
+    await openMore(container);
+    expect(button('Remove flag')).toBeTruthy();
     unmount();
   });
 
-  test('Flagged sends status none and goes back to Flag', async () => {
+  test('Remove flag sends status none and goes back to Flag', async () => {
     const { container, unmount } = await mountWith('flagged');
-    const flagged = button(container, 'Flagged');
+    await openMore(container);
+    const flagged = button('Remove flag');
     expect(flagged).toBeTruthy();
     await act(async () => { flagged.click(); });
     await flush();
     expect(apiClient.put).toHaveBeenCalledWith('/submissions/7', { status: 'none' });
-    expect(button(container, 'Flag')).toBeTruthy();
+    await openMore(container);
+    expect(button('Flag')).toBeTruthy();
     unmount();
   });
 });

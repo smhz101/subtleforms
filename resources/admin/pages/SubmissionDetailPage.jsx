@@ -9,6 +9,9 @@ import {
   Notice,
   TabPanel,
   __experimentalConfirmDialog as ConfirmDialog,
+  DropdownMenu,
+  MenuGroup,
+  MenuItem,
 } from '@wordpress/components';
 import { Button, ToggleControl, TextareaControl } from '../ui/controls';
 import { dispatch } from '@wordpress/data';
@@ -23,7 +26,17 @@ import EmailActionDetails from '../components/EmailActionDetails';
 import ExtensionSlot from '../components/ExtensionSlot';
 import { getSlotItems } from '../../shared/extend';
 import { formatSiteDateTime, siteDateTitle } from '../utils/formatDate';
-import { EntryShell, PanelActions } from '../ui/kit';
+import {
+  ActivitySummary,
+  AnswerList,
+  EntryHeader,
+  EntryShell,
+  IconAction,
+  PanelActions,
+  QuestionAnswers,
+  StepAnswers,
+} from '../ui/kit';
+import { layoutAnswers } from '../utils/entryAnswers';
 import './SubmissionDetailPage.scss';
 
 // ─── Pipeline timeline helpers ──────────────────────────────────────────────
@@ -90,6 +103,56 @@ const STATUS_LABEL = {
   started: __( 'Started', 'subtleforms' ),
   async_completed: __( 'Completed', 'subtleforms' ),
   async_failed: __( 'Failed', 'subtleforms' ),
+};
+
+const TONES = {
+  succeeded: 'success',
+  async_completed: 'success',
+  failed: 'danger',
+  async_failed: 'danger',
+  skipped: 'neutral',
+  started: 'info',
+};
+
+/** One line of "What happened next" for a pipeline step. */
+const summaryLine = ( step ) => {
+  const main = step.entries.filter( ( e ) => e.status !== 'started' && ! e.status.startsWith( 'async_' ) );
+  const last = main[ main.length - 1 ] || step.entries[ 0 ];
+  // A later delivery failure is the news, even when the step itself was queued.
+  const late = step.entries.find( ( e ) => e.status === 'async_failed' );
+  const status = late ? 'async_failed' : stepStatus( step.entries );
+  const source = late || last;
+  const { label } = getActionMeta( step.actionType );
+  const error = source.error || '';
+  return {
+    key: step.stepId,
+    tone: TONES[ status ] || 'info',
+    toneLabel: STATUS_LABEL[ status ] || status,
+    label:
+      TONES[ status ] === 'danger'
+        ? sprintf( /* translators: %s: step name */ __( '%s failed', 'subtleforms' ), label )
+        : status === 'skipped'
+        ? sprintf( /* translators: %s: step name */ __( '%s skipped', 'subtleforms' ), label )
+        : label,
+    time: formatSiteDateTime( source.createdAt ),
+    timeTitle: siteDateTitle( source.createdAt ),
+    note: status === 'skipped' ? skipReasonText( error ) : error,
+  };
+};
+
+/** Stars and "4 of 5" for a rating answer; null when the value is not one. */
+const ratingStars = ( field, value ) => {
+  const max = Number( field?.config?.max ?? field?.max ) || 5;
+  const score = Number( value );
+  if ( ! Number.isInteger( score ) || score < 0 || score > max ) return null;
+  return (
+    <span className='sf-answers__rating'>
+      { Array.from( { length: max }, ( _, i ) => (
+        <Icon.Star key={ i } size={ 18 } className={ i < score ? 'is-on' : 'is-off' } aria-hidden='true' />
+      ) ) }
+      <span>{ sprintf( /* translators: 1: rating, 2: highest rating */ __( '%1$d of %2$d', 'subtleforms' ), score, max ) }</span>
+    </span>
+  );
 };
 
 /** A single pipeline step card showing dispatch + async completion. */
@@ -374,6 +437,20 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
   const [showTechnical, setShowTechnical] = useState(false);
   const [updating, setUpdating] = useState(false);
   const requestRef = useRef(0);
+  // The activity log is closed until asked for.
+  const [logOpen, setLogOpen] = useState(false);
+  const logHeadingRef = useRef(null);
+  const logButtonRef = useRef(null);
+  const logFocusRef = useRef(false);
+  useEffect(() => {
+    if (!logFocusRef.current) return;
+    logFocusRef.current = false;
+    (logOpen ? logHeadingRef : logButtonRef).current?.focus();
+  }, [logOpen]);
+  const toggleLog = () => {
+    logFocusRef.current = true;
+    setLogOpen((open) => !open);
+  };
 
   useEffect(() => {
     loadSubmission();
@@ -394,6 +471,7 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
     // A different entry must not keep showing the previous person's answers.
     if (!submission || String(submission.id) !== String(submissionId)) {
       setLoading(true);
+      setLogOpen(false);
     }
     setError(null);
     setConfirmResend(false);
@@ -680,13 +758,9 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
 
   const payload = submission.payload || {};
   const meta = submission.meta || {};
-  const filteredPayload = showEmpty
-    ? payload
-    : Object.fromEntries(
-        Object.entries(payload).filter(
-          ([, value]) => value !== '' && value !== null && value !== undefined
-        )
-      );
+  const isBlank = (value) =>
+    value === '' || value === null || value === undefined || (Array.isArray(value) && value.length === 0);
+  const blankCount = Object.values(payload).filter(isBlank).length;
 
   const timeline = buildTimeline( logs );
   const generalLogs = logs.filter(
@@ -857,12 +931,137 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
     </PanelActions>
   );
 
-  const answers = Object.entries( filteredPayload );
+  // ─── answers ─────────────────────────────────────────────────────────────
+  const answerValue = ( key, value ) => {
+    if ( isBlank( value ) ) {
+      return <span className='sf-answers__empty'>{ __( 'No answer', 'subtleforms' ) }</span>;
+    }
+    if ( repeaterNodes[ key ] && Array.isArray( value ) ) {
+      return <RepeaterTable node={ repeaterNodes[ key ] } groups={ value } submissionId={ submission.id } display={ displayRow( submission.display, key ) } />;
+    }
+    if ( isSignatureImage( value ) ) {
+      return <img className='sf-answers__signature' src={ value } alt={ __( 'Signature', 'subtleforms' ) } />;
+    }
+    if ( isFileList( value ) ) {
+      return <FileLinks files={ value } submissionId={ submission.id } />;
+    }
+    if ( Array.isArray( value ) && displayItems( submission.display, key ) ) {
+      return (
+        <span className='sf-answers__chips'>
+          { displayItems( submission.display, key ).map( ( text, i ) => (
+            <span key={ i } className='sf-pill sf-pill--outline'>{ text }</span>
+          ) ) }
+        </span>
+      );
+    }
+    // Matrix, name and address answers read as the server formats them
+    // ("Mon: AM, PM", FA-10).
+    if ( typeof value === 'object' && displayRow( submission.display, key ) ) {
+      return <span className='sf-answers__text sf-answers__text--multiline'>{ displayText( submission.display, key, value ) }</span>;
+    }
+    if ( typeof value === 'object' ) {
+      return <div className='sf-answers__object'>{ renderReadableData( value ) }</div>;
+    }
+    if ( fieldTypes[ key ] === 'rating' ) {
+      const stars = ratingStars( fieldNodes[ key ], value );
+      if ( stars ) return stars;
+    }
+    if ( /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( String( value ) ) ) {
+      return <a href={ `mailto:${ value }` }>{ String( value ) }</a>;
+    }
+    if ( /^https?:\/\//.test( String( value ) ) ) {
+      return (
+        <a href={ String( value ) } target='_blank' rel='noopener noreferrer'>
+          { String( value ) }
+        </a>
+      );
+    }
+    if ( fieldTypes[ key ] === 'rich_text' ) {
+      // Stored through a small tag allow-list on the server.
+      return <span className='sf-answers__text sf-answers__text--rich' dangerouslySetInnerHTML={ { __html: String( value ) } } />;
+    }
+    return <span className={ `sf-answers__text${ fieldTypes[ key ] === 'textarea' ? ' sf-answers__text--multiline' : '' }` }>{ displayText( submission.display, key, value ) }</span>;
+  };
+
+  const answerRow = ( key ) => {
+    const value = payload[ key ];
+    return {
+      key,
+      label: getFieldLabel( key ),
+      keyText: showTechnical ? key : '',
+      empty: isBlank( value ),
+      value: answerValue( key, value ),
+      // Add-ons draw more under the answer (slot entry.answer.after).
+      after: getSlotItems( 'entry.answer.after' ).map( ( item ) => {
+        const Item = item.component;
+        return (
+          <Item
+            key={ item.id }
+            fieldKey={ key }
+            value={ value }
+            field={ fieldNodes[ key ] || null }
+            fieldType={ fieldTypes[ key ] || '' }
+            submission={ submission }
+          />
+        );
+      } ),
+    };
+  };
+
+  const keys = Object.keys( payload );
+  const layout = layoutAnswers( submission.schema, keys );
+  const rowsOf = ( list ) => list.filter( ( key ) => showEmpty || ! isBlank( payload[ key ] ) ).map( answerRow );
+  const withRows = ( list, skip ) =>
+    list.map( ( g ) => ( { key: g.key, title: g.title, rows: rowsOf( g.keys.filter( ( k ) => k !== skip ) ) } ) );
+  // Answers the schema does not name. They need a heading only beside others.
+  const otherGroup = ( list, titled ) => ( {
+    key: 'other',
+    title: titled ? __( 'Other answers', 'subtleforms' ) : '',
+    rows: rowsOf( list ),
+  } );
+  const hasKnown = layout.unknown.length < keys.length;
+
+  const renderAnswers = () => {
+    if ( formType === 'multi-step' && layout.steps.length ) {
+      return (
+        <StepAnswers
+          before={ withRows( layout.before ) }
+          steps={ layout.steps.map( ( step, index ) => ( {
+            key: step.key,
+            title: step.title || sprintf( /* translators: %d: step number */ __( 'Step %d', 'subtleforms' ), index + 1 ),
+            rows: rowsOf( step.groups.flatMap( ( g ) => g.keys ) ),
+          } ) ) }
+          after={ [ ...withRows( layout.groups ), otherGroup( layout.unknown, true ) ] }
+        />
+      );
+    }
+    const known = [ ...layout.before, ...layout.steps.flatMap( ( step ) => step.groups ), ...layout.groups ];
+    if ( formType === 'conversational' ) {
+      return (
+        <QuestionAnswers
+          answered={ keys.length - blankCount }
+          groups={ [ ...withRows( known ), otherGroup( layout.unknown, hasKnown ) ] }
+        />
+      );
+    }
+    // The longest long answer leads, quoted with its question.
+    const quoteKey = keys
+      .filter( ( k ) => fieldTypes[ k ] === 'textarea' && typeof payload[ k ] === 'string' && payload[ k ].trim() )
+      .sort( ( x, y ) => payload[ y ].length - payload[ x ].length )[ 0 ];
+    const groups = layout.headings
+      ? withRows( known, quoteKey )
+      : [ { key: 'all', title: '', rows: rowsOf( keys.filter( ( k ) => k !== quoteKey && ! layout.unknown.includes( k ) ) ) } ];
+    return (
+      <AnswerList
+        quote={ quoteKey ? answerRow( quoteKey ) : null }
+        groups={ [ ...groups, otherGroup( layout.unknown.filter( ( k ) => k !== quoteKey ), hasKnown ) ] }
+      />
+    );
+  };
 
   // ─── render ──────────────────────────────────────────────────────────────
-  const entry = (
+  const dialogs = (
     <>
-
       { confirmResend && (
         <ConfirmDialog
           onConfirm={ handleResend }
@@ -889,124 +1088,23 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
           { __( 'Delete this entry permanently? Its uploaded files are deleted too. This cannot be undone.', 'subtleforms' ) }
         </ConfirmDialog>
       ) }
+    </>
+  );
 
-      <div className='sf-detail'>
-        <div className='sf-detail__main'>
+  const content = (
+    <div className='sf-detail'>
+      <div className='sf-detail__main'>
 
-          {/* ── Answers ── */}
-          <section className='sf-panel'>
+        {/* ── Activity, while the log is open ── */}
+        { logOpen && (
+          <section className='sf-panel' id='sf-entry-activity' aria-labelledby='sf-entry-activity-title'>
             <header className='sf-panel__header'>
-              <h2 className='sf-panel__title'>
-                { __( 'Answers', 'subtleforms' ) }
-                <span className='sf-panel__count'>{ answers.length }</span>
-              </h2>
-              <div className='sf-detail__toggles'>
-                <ToggleControl
-                  __nextHasNoMarginBottom
-                  label={ __( 'Empty fields', 'subtleforms' ) }
-                  checked={ showEmpty }
-                  onChange={ setShowEmpty }
-                />
-                <ToggleControl
-                  __nextHasNoMarginBottom
-                  label={ __( 'Field keys', 'subtleforms' ) }
-                  checked={ showTechnical }
-                  onChange={ setShowTechnical }
-                />
+              <div>
+                <h2 className='sf-panel__title' id='sf-entry-activity-title' tabIndex={ -1 } ref={ logHeadingRef }>
+                  { __( 'Activity', 'subtleforms' ) }
+                </h2>
+                <p className='sf-detail__subtitle'>{ __( 'Everything the plugin did after this entry was sent.', 'subtleforms' ) }</p>
               </div>
-            </header>
-
-            { answers.length > 0 ? (
-              <dl className='sf-answers'>
-                { answers.map( ( [ key, value ] ) => {
-                  const isEmpty =
-                    value === '' || value === null || value === undefined ||
-                    ( Array.isArray( value ) && value.length === 0 );
-                  return (
-                    <div key={ key } className={ `sf-answers__row${ isEmpty ? ' is-empty' : '' }` }>
-                      <dt className='sf-answers__label'>
-                        { getFieldLabel( key ) }
-                        { showTechnical && <code className='sf-answers__key'>{ key }</code> }
-                      </dt>
-                      <dd className='sf-answers__value'>
-                        { isEmpty ? (
-                          <span className='sf-answers__empty'>{ __( 'No answer', 'subtleforms' ) }</span>
-                        ) : repeaterNodes[ key ] && Array.isArray( value ) ? (
-                          <RepeaterTable node={ repeaterNodes[ key ] } groups={ value } submissionId={ submission.id } display={ displayRow( submission.display, key ) } />
-                        ) : isSignatureImage( value ) ? (
-                          <img className='sf-answers__signature' src={ value } alt={ __( 'Signature', 'subtleforms' ) } />
-                        ) : isFileList( value ) ? (
-                          <FileLinks files={ value } submissionId={ submission.id } />
-                        ) : Array.isArray( value ) && displayItems( submission.display, key ) ? (
-                          <span className='sf-answers__chips'>
-                            { displayItems( submission.display, key ).map( ( text, i ) => (
-                              <span key={ i } className='sf-pill sf-pill--outline'>{ text }</span>
-                            ) ) }
-                          </span>
-                        ) : typeof value === 'object' && displayRow( submission.display, key ) ? (
-                          // Matrix, name and address answers read as the server
-                          // formats them ("Mon: AM, PM", FA-10).
-                          <span className='sf-answers__text sf-answers__text--multiline'>{ displayText( submission.display, key, value ) }</span>
-                        ) : typeof value === 'object' ? (
-                          <div className='sf-answers__object'>{ renderReadableData( value ) }</div>
-                        ) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( String( value ) ) ? (
-                          <a href={ `mailto:${ value }` }>{ String( value ) }</a>
-                        ) : /^https?:\/\//.test( String( value ) ) ? (
-                          <a href={ String( value ) } target='_blank' rel='noopener noreferrer'>
-                            { String( value ) }
-                          </a>
-                        ) : fieldTypes[ key ] === 'rich_text' ? (
-                          // Stored through a small tag allow-list on the server.
-                          <span className='sf-answers__text sf-answers__text--rich' dangerouslySetInnerHTML={ { __html: String( value ) } } />
-                        ) : (
-                          <span className={ `sf-answers__text${ fieldTypes[ key ] === 'textarea' ? ' sf-answers__text--multiline' : '' }` }>{ displayText( submission.display, key, value ) }</span>
-                        ) }
-                        { /* Add-ons draw more under the answer (slot entry.answer.after). */ }
-                        <div className='sf-answers__after'>
-                          { getSlotItems( 'entry.answer.after' ).map( ( item ) => {
-                            const Item = item.component;
-                            return (
-                              <Item
-                                key={ item.id }
-                                fieldKey={ key }
-                                value={ value }
-                                field={ fieldNodes[ key ] || null }
-                                fieldType={ fieldTypes[ key ] || '' }
-                                submission={ submission }
-                              />
-                            );
-                          } ) }
-                        </div>
-                      </dd>
-                    </div>
-                  );
-                } ) }
-              </dl>
-            ) : (
-              <div className='sf-empty'>
-                <span className='sf-empty__icon'><Icon.FileText size={ 20 } /></span>
-                <p className='sf-empty__title'>{ __( 'No answers recorded', 'subtleforms' ) }</p>
-                <p className='sf-empty__text'>
-                  { __( 'The entry was saved without field data. The activity log below usually explains why.', 'subtleforms' ) }
-                </p>
-              </div>
-            ) }
-
-            { showTechnical && (
-              <details className='sf-detail__raw'>
-                <summary>{ __( 'Raw payload and meta (JSON)', 'subtleforms' ) }</summary>
-                <pre>{ JSON.stringify( { payload: submission.payload, meta }, null, 2 ) }</pre>
-              </details>
-            ) }
-          </section>
-
-          {/* ── Activity ── */}
-          <section className='sf-panel'>
-            <header className='sf-panel__header'>
-              <h2 className='sf-panel__title'>
-                { __( 'What happened next', 'subtleforms' ) }
-              </h2>
-              <span className={ `sf-pill sf-pill--dot ${ pipeline.cls }` }>{ pipeline.label }</span>
             </header>
             <TabPanel
               className='sf-detail__tabs'
@@ -1057,136 +1155,193 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
               } }
             </TabPanel>
           </section>
+        ) }
 
-          {/* An add-on's integration log for this entry, when it provides one (2.3.0). */}
-          { window.SubtleFormsPro?.EntryIntegrations && ( () => {
-            const EntryIntegrations = window.SubtleFormsPro.EntryIntegrations;
-            return <EntryIntegrations submissionId={ submission.id } />;
-          } )() }
-        </div>
+        {/* ── Answers ── */}
+        <section className='sf-panel'>
+          <div className='sf-panel__body'>
+            { formType !== 'conversational' && <h2 className='sf-sr-only'>{ __( 'Answers', 'subtleforms' ) }</h2> }
+            { keys.length > 0 ? (
+              renderAnswers()
+            ) : (
+              <div className='sf-empty'>
+                <span className='sf-empty__icon'><Icon.FileText size={ 20 } /></span>
+                <p className='sf-empty__title'>{ __( 'No answers recorded', 'subtleforms' ) }</p>
+                <p className='sf-empty__text'>
+                  { __( 'The entry was saved without field data. The activity log usually explains why.', 'subtleforms' ) }
+                </p>
+              </div>
+            ) }
+            { blankCount > 0 && (
+              <p className='sf-detail__blank'>
+                { sprintf(
+                  /* translators: %d: number of blank answers */
+                  _n( '%d question was left blank.', '%d questions were left blank.', blankCount, 'subtleforms' ),
+                  blankCount
+                ) }{ ' ' }
+                <button type='button' className='sf-entry-link' aria-expanded={ showEmpty } onClick={ () => setShowEmpty( ! showEmpty ) }>
+                  { showEmpty ? __( 'Hide them', 'subtleforms' ) : __( 'Show them', 'subtleforms' ) }
+                </button>
+              </p>
+            ) }
+          </div>
 
-        {/* ── Sidebar ── */}
-        <aside className='sf-detail__side'>
-          <section className='sf-panel sf-notes-panel' aria-labelledby='sf-notes-title'>
-            <header className='sf-panel__header'>
-              <h2 className='sf-panel__title' id='sf-notes-title'>
-                { __( 'Notes', 'subtleforms' ) }
-                { notes.length > 0 && <span className='sf-panel__count'>{ notes.length }</span> }
-              </h2>
-            </header>
-            <div className='sf-panel__body'>
-              { notes.length > 0 ? (
-                <ul className='sf-notes'>
-                  { notes.map( ( note ) => (
-                    <li key={ note.id } className='sf-notes__item'>
-                      <div className='sf-notes__meta'>
-                        <strong>{ note.author_name || __( 'Unknown user', 'subtleforms' ) }</strong>
-                        <span title={ siteDateTitle( note.created_at ) }>{ formatSiteDateTime( note.created_at ) }</span>
-                        <Button
-                          size='small'
-                          isDestructive
-                          variant='tertiary'
-                          icon={ <Icon.Trash size={ 14 } /> }
-                          label={ __( 'Delete note', 'subtleforms' ) }
-                          onClick={ () => removeNote( note.id ) }
-                        />
-                      </div>
-                      <p className='sf-notes__text'>{ note.text }</p>
-                    </li>
-                  ) ) }
-                </ul>
-              ) : (
-                <p className='sf-notes__empty'>{ __( 'Private notes for your team. Visitors never see them.', 'subtleforms' ) }</p>
-              ) }
-              <TextareaControl
-                __nextHasNoMarginBottom
-                label={ __( 'Add a note', 'subtleforms' ) }
-                value={ noteText }
-                rows={ 3 }
-                onChange={ setNoteText }
-              />
-              <Button
-                variant='secondary'
-                size='compact'
-                className='sf-notes__add'
-                isBusy={ noteBusy }
-                disabled={ noteBusy || ! noteText.trim() }
-                onClick={ addNote }>
-                { __( 'Add note', 'subtleforms' ) }
-              </Button>
-            </div>
-          </section>
+          { showTechnical && (
+            <details className='sf-detail__raw'>
+              <summary>{ __( 'Raw payload and meta (JSON)', 'subtleforms' ) }</summary>
+              <pre>{ JSON.stringify( { payload: submission.payload, meta }, null, 2 ) }</pre>
+            </details>
+          ) }
+        </section>
 
-          {/* Panels from add-ons (submission.panels slot). */}
-          <ExtensionSlot name='submission.panels' submission={ submission } meta={ meta } />
-          <section className='sf-panel'>
-            <header className='sf-panel__header'>
-              <h2 className='sf-panel__title'>{ __( 'Details', 'subtleforms' ) }</h2>
-              { isUnread && <span className='sf-pill sf-pill--brand'>{ __( 'Unread', 'subtleforms' ) }</span> }
-            </header>
-            <div className='sf-panel__body'>
-              <dl className='sf-kv'>
-                <dt>{ __( 'Entry', 'subtleforms' ) }</dt>
-                <dd><code>#{ submission.id }</code></dd>
-                <dt>{ __( 'Received', 'subtleforms' ) }</dt>
-                <dd title={ siteDateTitle( submission.created_at ) }>{ absDate }</dd>
-                <dt>{ __( 'Submitted by', 'subtleforms' ) }</dt>
-                <dd>
-                  { meta.user_id
-                    ? sprintf( __( 'User #%d', 'subtleforms' ), meta.user_id )
-                    : __( 'Guest', 'subtleforms' ) }
-                </dd>
-                <dt>{ __( 'Form', 'subtleforms' ) }</dt>
-                <dd>
-                  <a
-                    href={ `admin.php?page=subtleforms-new-form&form_id=${ submission.form_id }` }
-                    onClick={ ( e ) => {
-                      e.preventDefault();
-                      routerNavigate( `/forms/${ submission.form_id }` );
-                    } }>
-                    { submission.form_title || sprintf( __( 'Form #%d', 'subtleforms' ), submission.form_id ) }
-                  </a>
-                </dd>
-                <dt>{ __( 'Form type', 'subtleforms' ) }</dt>
-                <dd>{ formTypeLabel }</dd>
-              </dl>
-            </div>
-          </section>
+        <section className='sf-panel sf-notes-panel' aria-labelledby='sf-notes-title'>
+          <header className='sf-panel__header'>
+            <h2 className='sf-panel__title' id='sf-notes-title'>
+              { __( 'Notes', 'subtleforms' ) }
+              { notes.length > 0 && <span className='sf-panel__count'>{ notes.length }</span> }
+            </h2>
+          </header>
+          <div className='sf-panel__body'>
+            { notes.length > 0 ? (
+              <ul className='sf-notes'>
+                { notes.map( ( note ) => (
+                  <li key={ note.id } className='sf-notes__item'>
+                    <div className='sf-notes__meta'>
+                      <strong>{ note.author_name || __( 'Unknown user', 'subtleforms' ) }</strong>
+                      <span title={ siteDateTitle( note.created_at ) }>{ formatSiteDateTime( note.created_at ) }</span>
+                      <Button
+                        size='small'
+                        isDestructive
+                        variant='tertiary'
+                        icon={ <Icon.Trash size={ 14 } /> }
+                        label={ __( 'Delete note', 'subtleforms' ) }
+                        onClick={ () => removeNote( note.id ) }
+                      />
+                    </div>
+                    <p className='sf-notes__text'>{ note.text }</p>
+                  </li>
+                ) ) }
+              </ul>
+            ) : (
+              <p className='sf-notes__empty'>{ __( 'Private notes for your team. Visitors never see them.', 'subtleforms' ) }</p>
+            ) }
+            <TextareaControl
+              __nextHasNoMarginBottom
+              label={ __( 'Add a note', 'subtleforms' ) }
+              value={ noteText }
+              rows={ 3 }
+              onChange={ setNoteText }
+            />
+            <Button
+              variant='secondary'
+              size='compact'
+              className='sf-notes__add'
+              isBusy={ noteBusy }
+              disabled={ noteBusy || ! noteText.trim() }
+              onClick={ addNote }>
+              { __( 'Add note', 'subtleforms' ) }
+            </Button>
+          </div>
+        </section>
 
-          <section className='sf-panel'>
-            <header className='sf-panel__header'>
-              <h2 className='sf-panel__title'>{ __( 'Visitor', 'subtleforms' ) }</h2>
-            </header>
-            <div className='sf-panel__body'>
-              <dl className='sf-kv'>
-                <dt>{ __( 'IP address', 'subtleforms' ) }</dt>
-                <dd><code>{ submission.ip_address || __( 'Not stored', 'subtleforms' ) }</code></dd>
-                <dt>{ __( 'Browser', 'subtleforms' ) }</dt>
-                <dd>{ parsedBrowser }</dd>
-                <dt>{ __( 'Device', 'subtleforms' ) }</dt>
-                <dd>{ parsedDevice }</dd>
-                { meta.locale && (
-                  <>
-                    <dt>{ __( 'Language', 'subtleforms' ) }</dt>
-                    <dd><code>{ meta.locale }</code></dd>
-                  </>
-                ) }
-                { meta.source_url && (
-                  <>
-                    <dt>{ __( 'Page', 'subtleforms' ) }</dt>
-                    <dd>
-                      <a href={ meta.source_url } target='_blank' rel='noopener noreferrer'>
-                        { meta.source_url.replace( /^https?:\/\//, '' ) }
-                      </a>
-                    </dd>
-                  </>
-                ) }
-              </dl>
-            </div>
-          </section>
-        </aside>
+        {/* An add-on's integration log for this entry, when it provides one (2.3.0). */}
+        { window.SubtleFormsPro?.EntryIntegrations && ( () => {
+          const EntryIntegrations = window.SubtleFormsPro.EntryIntegrations;
+          return <EntryIntegrations submissionId={ submission.id } />;
+        } )() }
       </div>
-    </>
+
+      {/* ── Sidebar ── */}
+      <aside className='sf-detail__side'>
+        <ActivitySummary
+          steps={ timeline.map( summaryLine ) }
+          status={ pipeline }
+          open={ logOpen }
+          onToggle={ toggleLog }
+          buttonRef={ logButtonRef }
+          logId='sf-entry-activity'
+        />
+
+        {/* Panels from add-ons (submission.panels slot). */}
+        <ExtensionSlot name='submission.panels' submission={ submission } meta={ meta } />
+
+        <section className='sf-panel'>
+          <header className='sf-panel__header'>
+            <h2 className='sf-panel__title'>{ __( 'Details', 'subtleforms' ) }</h2>
+            { isUnread && <span className='sf-pill sf-pill--brand'>{ __( 'Unread', 'subtleforms' ) }</span> }
+          </header>
+          <div className='sf-panel__body'>
+            <dl className='sf-kv'>
+              {/* The full page names these in its header. */}
+              { embedded && (
+                <>
+                  <dt>{ __( 'Entry', 'subtleforms' ) }</dt>
+                  <dd><code>#{ submission.id }</code></dd>
+                  <dt>{ __( 'Received', 'subtleforms' ) }</dt>
+                  <dd title={ siteDateTitle( submission.created_at ) }>{ absDate }</dd>
+                </>
+              ) }
+              <dt>{ __( 'Submitted by', 'subtleforms' ) }</dt>
+              <dd>
+                { meta.user_id
+                  ? sprintf( __( 'User #%d', 'subtleforms' ), meta.user_id )
+                  : __( 'Guest', 'subtleforms' ) }
+              </dd>
+              { embedded && (
+                <>
+                  <dt>{ __( 'Form', 'subtleforms' ) }</dt>
+                  <dd>
+                    <a
+                      href={ `admin.php?page=subtleforms-new-form&form_id=${ submission.form_id }` }
+                      onClick={ ( e ) => {
+                        e.preventDefault();
+                        routerNavigate( `/forms/${ submission.form_id }` );
+                      } }>
+                      { submission.form_title || sprintf( __( 'Form #%d', 'subtleforms' ), submission.form_id ) }
+                    </a>
+                  </dd>
+                </>
+              ) }
+              <dt>{ __( 'Form type', 'subtleforms' ) }</dt>
+              <dd>{ formTypeLabel }</dd>
+              <dt>{ __( 'IP address', 'subtleforms' ) }</dt>
+              <dd><code>{ submission.ip_address || __( 'Not stored', 'subtleforms' ) }</code></dd>
+              <dt>{ __( 'Browser', 'subtleforms' ) }</dt>
+              <dd>{ parsedBrowser }</dd>
+              <dt>{ __( 'Device', 'subtleforms' ) }</dt>
+              <dd>{ parsedDevice }</dd>
+              { meta.locale && (
+                <>
+                  <dt>{ __( 'Language', 'subtleforms' ) }</dt>
+                  <dd><code>{ meta.locale }</code></dd>
+                </>
+              ) }
+              { meta.source_url && (
+                <>
+                  <dt>{ __( 'Page', 'subtleforms' ) }</dt>
+                  <dd>
+                    <a href={ meta.source_url } target='_blank' rel='noopener noreferrer'>
+                      { meta.source_url.replace( /^https?:\/\//, '' ) }
+                    </a>
+                  </dd>
+                </>
+              ) }
+            </dl>
+            {/* The reading pane has no More menu, so the switch is here. */}
+            { embedded && (
+              <div className='sf-detail__keys'>
+                <ToggleControl
+                  __nextHasNoMarginBottom
+                  label={ __( 'Show field keys', 'subtleforms' ) }
+                  checked={ showTechnical }
+                  onChange={ setShowTechnical }
+                />
+              </div>
+            ) }
+          </div>
+        </section>
+      </aside>
+    </div>
   );
 
   if (embedded) {
@@ -1200,28 +1355,161 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
           relDate
         ) }
         actions={ actions }>
-        { entry }
+        { dialogs }
+        { content }
       </EntryShell>
     );
   }
 
-  return (
-    <AdminShell
-      eyebrow={
-        <button type='button' className='sf-breadcrumb' onClick={ onBack }>
-          <Icon.ArrowLeft size={ 14 } aria-hidden='true' />
-          { submission.form_title || __( 'Submissions', 'subtleforms' ) }
-        </button>
-      }
-      title={ heading }
-      description={ sprintf(
-        /* translators: 1: absolute date, 2: relative time */
-        __( 'Received %1$s · %2$s', 'subtleforms' ),
-        absDate,
-        relDate
+  const formTitle = submission.form_title || sprintf( __( 'Form #%d', 'subtleforms' ), submission.form_id );
+  // Reply needs an address: an email answer that looks like one.
+  const replyHit = entries.find(
+    ( [ k, v ] ) =>
+      ( fieldTypes[ k ] === 'email' || /e-?mail/i.test( k ) ) &&
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( flatValue( v ).trim() )
+  );
+  const replyEmail = replyHit ? flatValue( replyHit[ 1 ] ).trim() : '';
+  const phoneHit = entries.find(
+    ( [ k, v ] ) =>
+      ( fieldTypes[ k ] === 'phone' || /^(phone|tel|mobile)/i.test( k ) ) &&
+      /^\+?[\d\s().-]{5,}$/.test( flatValue( v ).trim() )
+  );
+  const phone = phoneHit ? flatValue( phoneHit[ 1 ] ).trim() : '';
+  const starLabel = isStarred ? __( 'Starred', 'subtleforms' ) : __( 'Star', 'subtleforms' );
+
+  const headerActions = (
+    <>
+      { replyEmail && (
+        <Button
+          variant='primary'
+          className='sf-entry-header__primary'
+          icon={ <Icon.Undo size={ 16 } /> }
+          href={ `mailto:${ encodeURIComponent( replyEmail ).replace( '%40', '@' ) }?subject=${ encodeURIComponent(
+            sprintf( /* translators: %s: form title */ __( 'Re: %s', 'subtleforms' ), formTitle )
+          ) }` }>
+          { __( 'Reply', 'subtleforms' ) }
+        </Button>
       ) }
-      actions={ actions }>
-      { entry }
+      <IconAction
+        label={ starLabel }
+        icon={ <Icon.Star size={ 18 } fill={ isStarred ? 'currentColor' : 'none' } /> }
+        pressed={ isStarred }
+        disabled={ updating }
+        onClick={ handleStarToggle }
+      />
+      {/* Buttons from add-ons (submission.actions slot). */}
+      <ExtensionSlot name='submission.actions' submission={ submission } />
+      { isTrashed && (
+        <Button variant='secondary' icon={ <Icon.Undo size={ 16 } /> } disabled={ updating } onClick={ handleRestore }>
+          { __( 'Restore', 'subtleforms' ) }
+        </Button>
+      ) }
+      { submission.status === 'spam' && (
+        <Button variant='secondary' icon={ <Icon.Undo size={ 16 } /> } disabled={ updating } onClick={ handleNotSpam }>
+          { __( 'Not spam', 'subtleforms' ) }
+        </Button>
+      ) }
+      <DropdownMenu
+        icon={ <Icon.Ellipsis size={ 18 } /> }
+        label={ __( 'More actions', 'subtleforms' ) }
+        popoverProps={ { placement: 'bottom-end' } }>
+        { ( { onClose } ) => {
+          const run = ( action ) => () => {
+            onClose();
+            action();
+          };
+          return (
+            <>
+              <MenuGroup>
+                <MenuItem disabled={ updating } onClick={ run( handleReadToggle ) }>
+                  { isUnread ? __( 'Mark read', 'subtleforms' ) : __( 'Mark unread', 'subtleforms' ) }
+                </MenuItem>
+                { ! isTrashed && (
+                  <MenuItem disabled={ updating || resend.busy } onClick={ run( () => setConfirmResend( true ) ) }>
+                    { __( 'Resend notifications', 'subtleforms' ) }
+                  </MenuItem>
+                ) }
+                { ! isTrashed && (
+                  <MenuItem disabled={ updating } onClick={ run( () => handleStatusChange( nextReviewStatus( isFlagged ) ) ) }>
+                    { isFlagged ? __( 'Remove flag', 'subtleforms' ) : __( 'Flag', 'subtleforms' ) }
+                  </MenuItem>
+                ) }
+                <MenuItem role='menuitemcheckbox' isSelected={ showTechnical } onClick={ run( () => setShowTechnical( ! showTechnical ) ) }>
+                  { __( 'Show field keys', 'subtleforms' ) }
+                </MenuItem>
+              </MenuGroup>
+              <MenuGroup>
+                <MenuItem
+                  isDestructive
+                  disabled={ updating }
+                  onClick={ run( () => ( permanent ? setConfirmDelete( true ) : handleDelete() ) ) }>
+                  { permanent ? __( 'Delete permanently', 'subtleforms' ) : __( 'Move to Trash', 'subtleforms' ) }
+                </MenuItem>
+              </MenuGroup>
+            </>
+          );
+        } }
+      </DropdownMenu>
+    </>
+  );
+
+  return (
+    <AdminShell>
+      <div className='sf-entry-page'>
+        <div className='sf-entry-page__top'>
+          <button type='button' className='sf-breadcrumb' onClick={ onBack }>
+            <Icon.ChevronLeft size={ 16 } aria-hidden='true' />
+            { __( 'All submissions', 'subtleforms' ) }
+          </button>
+          <div className='sf-entry-page__browse' role='group' aria-label={ __( 'Browse submissions', 'subtleforms' ) }>
+            <Button
+              variant='secondary'
+              icon={ <Icon.ChevronLeft size={ 18 } /> }
+              label={ __( 'Newer submission', 'subtleforms' ) }
+              showTooltip
+              disabled={ ! canPrev }
+              accessibleWhenDisabled
+              onClick={ () => navigate( 'prev' ) }
+            />
+            <Button
+              variant='secondary'
+              icon={ <Icon.ChevronRight size={ 18 } /> }
+              label={ __( 'Older submission', 'subtleforms' ) }
+              showTooltip
+              disabled={ ! canNext }
+              accessibleWhenDisabled
+              onClick={ () => navigate( 'next' ) }
+            />
+          </div>
+        </div>
+        <div className='sf-entry-page__area'>
+          <EntryHeader
+            title={ heading }
+            avatarName={ senderName || senderEmail }
+            email={ replyEmail }
+            phone={ phone }
+            actionsLabel={ __( 'Submission actions', 'subtleforms' ) }
+            meta={
+              <>
+                <a
+                  href={ `admin.php?page=subtleforms-new-form&form_id=${ submission.form_id }` }
+                  onClick={ ( e ) => {
+                    e.preventDefault();
+                    routerNavigate( `/forms/${ submission.form_id }` );
+                  } }>
+                  { formTitle }
+                </a>
+                <span aria-hidden='true'> · </span>#{ submission.id }
+                <span aria-hidden='true'> · </span>
+                <time title={ siteDateTitle( submission.created_at ) }>{ absDate }</time>
+              </>
+            }>
+            { headerActions }
+          </EntryHeader>
+          { dialogs }
+          { content }
+        </div>
+      </div>
     </AdminShell>
   );
 }
