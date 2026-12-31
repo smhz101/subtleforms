@@ -567,6 +567,10 @@
 	.sf-data-table__pagination--list {
 		flex-wrap: wrap;
 
+		.sf-data-table__pagination-info {
+			flex-wrap: wrap;
+		}
+
 		.sf-data-table__pagination-info-text {
 			white-space: nowrap;
 		}

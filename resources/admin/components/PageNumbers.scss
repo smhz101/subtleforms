@@ -1,5 +1,6 @@
 .sf-page-numbers {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 2px;
 
@@ -7,7 +8,9 @@
 	& &__arrow.components-button.is-compact.has-icon {
 		justify-content: center;
 		min-width: 32px;
+		flex-shrink: 0;
 		padding: 0 6px;
+		white-space: nowrap;
 		font-variant-numeric: tabular-nums;
 	}
 
