@@ -112,6 +112,7 @@
 		color: var(--sf-text-secondary);
 	}
 
+	.components-button.is-tertiary:not([aria-disabled='true']) { color: var(--sf-text); }
 	.components-button svg { fill: none; }
 
 	html[dir='rtl'] &__browse .components-button svg { transform: scaleX(-1); }
