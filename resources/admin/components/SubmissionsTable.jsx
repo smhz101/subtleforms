@@ -701,19 +701,63 @@ const SubmissionsTable = forwardRef(
       allMatching
         ? actions.map((action) => {
             if (action.key === 'export') return { ...action, onClick: exportMatching };
-            const serverAction = MATCH_ACTIONS[action.key];
+            // With permanent deletion on, the trash button deletes for good.
+            const key = action.key === 'trash' && hardDelete ? 'delete' : action.key;
+            const serverAction = MATCH_ACTIONS[key];
             if (!serverAction) return action;
             return {
               ...action,
               onClick: () =>
-                action.key === 'delete'
+                key === 'delete'
                   ? withNotices('bulk', { type: 'trash', formId: formId ? Number(formId) : undefined }, () => setMatchConfirm(serverAction))
-                  : MATCH_DESTRUCTIVE.includes(action.key)
+                  : MATCH_DESTRUCTIVE.includes(key)
                     ? setMatchConfirm(serverAction)
                     : runMatch(serverAction),
             };
           })
         : actions;
+
+    // What the confirm says for an action on every matching entry. Only the
+    // actions in MATCH_DESTRUCTIVE ask first.
+    const matchConfirmText = (action) => {
+      const number = Number(totalItems).toLocaleString();
+      if (action === 'spam') {
+        return {
+          title: __('Mark entries as spam', 'subtleforms'),
+          message: sprintf(
+            /* translators: %s: number of entries, with thousands separators */
+            _n('Mark %s entry as spam?', 'Mark %s entries as spam?', totalItems, 'subtleforms'),
+            number
+          ),
+          confirmLabel: __('Mark as spam', 'subtleforms'),
+        };
+      }
+      if (action === 'delete') {
+        return {
+          title: __('Delete entries permanently', 'subtleforms'),
+          message: sprintf(
+            /* translators: %s: number of entries, with thousands separators */
+            _n(
+              'Delete %s entry permanently? Its uploaded files are deleted too. This cannot be undone.',
+              'Delete %s entries permanently? Their uploaded files are deleted too. This cannot be undone.',
+              totalItems,
+              'subtleforms'
+            ),
+            number
+          ),
+          confirmLabel: __('Delete permanently', 'subtleforms'),
+        };
+      }
+      return {
+        title: __('Move entries to the Trash', 'subtleforms'),
+        message: sprintf(
+          /* translators: %s: number of entries, with thousands separators */
+          _n('Move %s entry to the Trash?', 'Move %s entries to the Trash?', totalItems, 'subtleforms'),
+          number
+        ),
+        confirmLabel: __('Move to Trash', 'subtleforms'),
+      };
+    };
 
     // Export the selected entries as CSV: the same streamed download as the
     // Export CSV button, with the IDs posted in the body (2.8.1).
@@ -1053,6 +1097,7 @@ const SubmissionsTable = forwardRef(
                   onClick: handleBulkDelete,
                   busy: noticesBusy === 'bulk',
                   isDestructive: true,
+                  atEnd: true,
                 },
               ]
             : [
@@ -1064,6 +1109,7 @@ const SubmissionsTable = forwardRef(
                 },
                 {
                   key: 'unread',
+                  inMenu: true,
                   label: __('Mark unread', 'subtleforms'),
                   icon: <Icon.Mail size={16} />,
                   onClick: (ids) => handleBulkMarkStatus(ids, 'unread'),
@@ -1076,6 +1122,7 @@ const SubmissionsTable = forwardRef(
                 },
                 {
                   key: 'unstar',
+                  inMenu: true,
                   label: __('Remove star', 'subtleforms'),
                   icon: <Icon.StarOff size={16} />,
                   onClick: (ids) => handleBulkMarkStatus(ids, 'unstar'),
@@ -1106,6 +1153,7 @@ const SubmissionsTable = forwardRef(
                   onClick: hardDelete ? handleBulkDelete : trashEntries,
                   busy: hardDelete && noticesBusy === 'bulk',
                   isDestructive: true,
+                  atEnd: true,
                 },
                 {
                   key: 'flagged',
@@ -1119,14 +1167,8 @@ const SubmissionsTable = forwardRef(
       <ConfirmModal
         onCancel={() => setMatchConfirm(null)}
         notices={matchConfirm === 'delete' ? deleteNotices : []}
-        title={__('Apply to all matching entries', 'subtleforms')}
-        message={sprintf(
-          /* translators: %s: number of entries, with thousands separators */
-          __('Apply this to %s entries?', 'subtleforms'),
-          Number(totalItems).toLocaleString()
-        )}
+        {...matchConfirmText(matchConfirm)}
         onConfirm={() => runMatch(matchConfirm)}
-        confirmLabel={__('Apply', 'subtleforms')}
         destructive
       />
       )}

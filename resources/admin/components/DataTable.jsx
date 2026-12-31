@@ -46,10 +46,11 @@ import './DataTable.scss';
  * @param {boolean} props.selectable - Enable row selection
  * @param {Array} props.selectedItems - Array of selected item IDs
  * @param {Function} props.onSelectionChange - Callback when selection changes (newSelectedItems)
- * @param {Array} props.bulkActions - Array of bulk actions [{ label, onClick, isDestructive, icon, inMenu, busy }].
+ * @param {Array} props.bulkActions - Array of bulk actions [{ label, onClick, isDestructive, icon, inMenu, atEnd, busy }].
  *   An action with an icon is an icon-only button with a tooltip; `inMenu` moves it to the More menu.
+ *   In the `list` look the wide list shows text buttons and `atEnd` moves an action to the far end.
  * @param {boolean} props.allMatching - Every entry that matches the view is selected, not only this page
- * @param {Function|null} props.onSelectAllMatching - Select every entry that matches the view (shows the link when the page is fully selected and there are more)
+ * @param {Function|null} props.onSelectAllMatching - Select every entry that matches the view (shows the link when the page is fully selected and there are more; in the `list` look the bulk bar offers it while any row is selected)
  * @param {Function|null} props.onClearAllMatching - Clear the "all matching" selection
  * @param {Function|null} props.rowClassName - Optional function to get additional classes for row (row)
  * @param {boolean} props.compact - Draw each row as a compact two-line item (renderCompactRow) instead of a
@@ -92,8 +93,16 @@ const PER_PAGE_OPTIONS = [10, 20, 50, 100];
  * Bulk action bar: how many are selected, then the actions. Actions with an
  * icon are icon-only ghost buttons with tooltips; the rest sit in a More menu.
  * The bar wraps instead of scrolling.
+ *
+ * With `look='list'` the bar also offers to select every entry that matches
+ * the view (`total`, `allMatching`, `onSelectAll`), draws text buttons unless
+ * `compact`, and puts actions flagged `atEnd` at the far end.
  */
-export function BulkBar({ count, actions, selectedItems, onClear, children }) {
+export function BulkBar({ look = 'default', ...props }) {
+  return look === 'list' ? <ListBulkBar {...props} /> : <DefaultBulkBar {...props} />;
+}
+
+function DefaultBulkBar({ count, actions, selectedItems, onClear, children }) {
   const inline = actions.filter((action) => !action.inMenu);
   const menu = actions.filter((action) => action.inMenu);
   return (
@@ -130,33 +139,129 @@ export function BulkBar({ count, actions, selectedItems, onClear, children }) {
             </Button>
           )
         )}
-        {menu.length > 0 && (
-          <DropdownMenu
-            icon={<Icon.Ellipsis size={16} />}
-            label={__('More actions', 'subtleforms')}
-            className='sf-data-table__bulk-more'
-            toggleProps={{ size: 'compact' }}
-            popoverProps={{ placement: 'bottom-end' }}>
-            {({ onClose }) => (
-              <MenuGroup>
-                {menu.map((action, index) => (
-                  <MenuItem
-                    key={action.key || index}
-                    isDestructive={action.isDestructive}
-                    onClick={() => {
-                      onClose();
-                      action.onClick(selectedItems);
-                    }}>
-                    {action.label}
-                  </MenuItem>
-                ))}
-              </MenuGroup>
-            )}
-          </DropdownMenu>
-        )}
+        {menu.length > 0 && <BulkMenu actions={menu} selectedItems={selectedItems} />}
         <Button variant='link' size='compact' className='sf-data-table__bulk-clear' onClick={onClear}>
           {__('Clear', 'subtleforms')}
         </Button>
+      </div>
+    </div>
+  );
+}
+
+/** The More menu of a bulk bar. With `text` the button shows that word. */
+function BulkMenu({ actions, selectedItems, text }) {
+  return (
+    <DropdownMenu
+      icon={<Icon.Ellipsis size={16} />}
+      text={text}
+      label={__('More actions', 'subtleforms')}
+      className='sf-data-table__bulk-more'
+      toggleProps={text ? { size: 'compact', variant: 'secondary', iconPosition: 'right', showTooltip: false } : { size: 'compact' }}
+      popoverProps={{ placement: 'bottom-end' }}>
+      {({ onClose }) => (
+        <MenuGroup>
+          {actions.map((action, index) => (
+            <MenuItem
+              key={action.key || index}
+              isDestructive={action.isDestructive}
+              onClick={() => {
+                onClose();
+                action.onClick(selectedItems);
+              }}>
+              {action.label}
+            </MenuItem>
+          ))}
+        </MenuGroup>
+      )}
+    </DropdownMenu>
+  );
+}
+
+/** The bulk bar of the `list` look. */
+function ListBulkBar({
+  count,
+  total = 0,
+  allMatching = false,
+  onSelectAll,
+  actions,
+  selectedItems,
+  onClear,
+  compact = false,
+  children,
+}) {
+  const shown = actions.filter((action) => !action.inMenu && !action.atEnd);
+  const menu = actions.filter((action) => action.inMenu);
+  const atEnd = actions.filter((action) => action.atEnd && !action.inMenu);
+  const renderAction = (action, index) =>
+    compact ? (
+      <IconAction
+        key={action.key || index}
+        label={action.label}
+        icon={action.icon}
+        isDestructive={action.isDestructive}
+        disabled={action.busy}
+        onClick={() => action.onClick(selectedItems)}
+      />
+    ) : (
+      <Button
+        key={action.key || index}
+        size='compact'
+        variant='secondary'
+        isDestructive={action.isDestructive}
+        disabled={action.busy}
+        isBusy={action.busy}
+        onClick={() => action.onClick(selectedItems)}>
+        {action.label}
+      </Button>
+    );
+  const clear = (
+    <IconAction
+      className='sf-data-table__bulk-clear-icon'
+      label={__('Clear selection', 'subtleforms')}
+      icon={<Icon.Close size={16} />}
+      onClick={onClear}
+    />
+  );
+  return (
+    <div
+      className={`sf-data-table__bulk-actions sf-data-table__bulk-actions--list ${
+        compact ? 'sf-data-table__bulk-actions--compact' : ''
+      }`}
+      role='toolbar'
+      aria-label={__('Bulk actions', 'subtleforms')}>
+      {children}
+      <span className='sf-data-table__bulk-actions-selected' role='status'>
+        {allMatching
+          ? sprintf(
+              /* translators: %s: number of entries, with thousands separators */
+              _n('All %s selected', 'All %s selected', total, 'subtleforms'),
+              Number(total).toLocaleString()
+            )
+          : sprintf(
+              /* translators: %s: number of selected items */
+              _n('%s selected', '%s selected', count, 'subtleforms'),
+              Number(count).toLocaleString()
+            )}
+      </span>
+      {!allMatching && onSelectAll && total > count && (
+        <Button variant='link' className='sf-data-table__bulk-all' onClick={onSelectAll}>
+          {sprintf(
+            /* translators: %s: number of entries, with thousands separators */
+            __('Select all %s', 'subtleforms'),
+            Number(total).toLocaleString()
+          )}
+        </Button>
+      )}
+      {compact ? clear : <span className='sf-data-table__bulk-divider' aria-hidden='true' />}
+      <div className='sf-data-table__bulk-actions-buttons'>
+        {shown.map(renderAction)}
+        {menu.length > 0 && (
+          <BulkMenu actions={menu} selectedItems={selectedItems} text={compact ? undefined : __('More', 'subtleforms')} />
+        )}
+      </div>
+      <div className='sf-data-table__bulk-end'>
+        {atEnd.map(renderAction)}
+        {!compact && clear}
       </div>
     </div>
   );
@@ -531,8 +636,9 @@ const DataTable = memo(function DataTable({
     data.some((item) => selectedItems.includes(item.id)) && !allSelected;
 
   // The match bar shows once the whole page is selected and more entries match.
+  // The list look offers this inside its bulk bar instead.
   const matchBar =
-    selectable && onSelectAllMatching && ((allSelected && totalItems > data.length) || allMatching) ? (
+    !isList && selectable && onSelectAllMatching && ((allSelected && totalItems > data.length) || allMatching) ? (
       <MatchBar
         pageCount={data.length}
         total={totalItems}
@@ -543,6 +649,31 @@ const DataTable = memo(function DataTable({
     ) : null;
   const selectedCount = allMatching ? totalItems : selectedItems.length;
 
+  // "Select all N" of the list look: tick the page, and when more entries
+  // match than the page holds, select all of them too. The tick goes first
+  // because a selection change ends "all matching".
+  const selectEveryMatch = () => {
+    onSelectionChange([...new Set([...selectedItems, ...data.map((item) => item.id)])]);
+    if (totalItems > data.length) {
+      onSelectAllMatching();
+    }
+  };
+  const listBarProps = isList
+    ? {
+        look,
+        compact: compact && !!renderCompactRow,
+        total: totalItems,
+        allMatching,
+        onSelectAll: onSelectAllMatching ? selectEveryMatch : undefined,
+      }
+    : {};
+  const clearSelection = () => {
+    onSelectionChange([]);
+    if (isList && onClearAllMatching) {
+      onClearAllMatching();
+    }
+  };
+
   if (compact && renderCompactRow) {
     const sortable = columns.filter((column) => column.sortable);
     return (
@@ -550,10 +681,11 @@ const DataTable = memo(function DataTable({
         {selectable && selectedItems.length > 0 ? (
           <>
           <BulkBar
+            {...listBarProps}
             count={selectedCount}
             actions={bulkActions}
             selectedItems={selectedItems}
-            onClear={() => onSelectionChange([])}>
+            onClear={clearSelection}>
             <CheckboxControl
               className='sf-data-table__compact-all'
               checked={allSelected}
@@ -653,10 +785,11 @@ const DataTable = memo(function DataTable({
       {selectable && selectedItems.length > 0 && (
         <>
           <BulkBar
+            {...listBarProps}
             count={selectedCount}
             actions={bulkActions}
             selectedItems={selectedItems}
-            onClear={() => onSelectionChange([])}
+            onClear={clearSelection}
           />
           {matchBar}
         </>

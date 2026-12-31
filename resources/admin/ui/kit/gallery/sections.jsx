@@ -11,6 +11,12 @@ import Icon from '../../Icon';
 
 const LONG = 'Benachrichtigungseinstellungen fur neue Formulareintrage';
 const NOOP = () => {};
+const LIST_BULK = [
+  { key: 'read', label: 'Mark read', icon: <Icon.MailOpen size={16} />, onClick: NOOP },
+  { key: 'export', label: 'Export selected (CSV)', icon: <Icon.Download size={16} />, onClick: NOOP },
+  { key: 'star', label: 'Remove star', inMenu: true, onClick: NOOP },
+  { key: 'trash', label: 'Move to Trash', icon: <Icon.Trash size={16} />, isDestructive: true, atEnd: true, onClick: NOOP },
+];
 const OPTIONS = [
   { label: 'First option', value: 'a' },
   { label: 'Second option', value: 'b' },
@@ -167,6 +173,14 @@ export const SECTIONS = {
       ['default', <kit.BulkBar count={2} selectedItems={[1, 2]} onClear={NOOP} actions={[{ key: 'del', label: 'Delete', icon: <Icon.Trash size={16} />, isDestructive: true, onClick: NOOP }, { key: 'read', label: 'Mark as read', onClick: NOOP }]} />],
       ['loading', <kit.BulkBar count={1} selectedItems={[1]} onClear={NOOP} actions={[{ key: 'read', label: 'Mark as read', busy: true, onClick: NOOP }]} />],
       ['long text', <kit.BulkBar count={1} selectedItems={[1]} onClear={NOOP} actions={[{ key: 'long', label: LONG, onClick: NOOP }]} />],
+      ['list look', <kit.BulkBar look='list' count={2} total={4991} onSelectAll={NOOP} selectedItems={[1, 2]} onClear={NOOP} actions={LIST_BULK} />],
+      ['list look, all selected', <kit.BulkBar look='list' allMatching count={4991} total={4991} selectedItems={[1, 2]} onClear={NOOP} actions={LIST_BULK} />],
+      [
+        'list look, compact',
+        <kit.BulkBar look='list' compact count={2} total={4991} onSelectAll={NOOP} selectedItems={[1, 2]} onClear={NOOP} actions={LIST_BULK}>
+          <kit.CheckboxControl className='sf-data-table__compact-all' checked={false} indeterminate onChange={NOOP} aria-label='Select all' />
+        </kit.BulkBar>,
+      ],
     ]),
   IconAction: () =>
     states([
