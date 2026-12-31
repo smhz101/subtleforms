@@ -628,7 +628,7 @@
 
 // The list already sits in the page's card, so its loading rows have no box
 // of their own.
-.sf-submissions-table .sf-table-skeleton {
+.sf-submissions-table--list .sf-table-skeleton {
 	padding: 0;
 	border: 0;
 	border-radius: 0;
