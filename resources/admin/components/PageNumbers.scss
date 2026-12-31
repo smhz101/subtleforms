@@ -1,0 +1,36 @@
+.sf-page-numbers {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+
+	& &__page.components-button,
+	& &__arrow.components-button.is-compact.has-icon {
+		justify-content: center;
+		min-width: 32px;
+		padding: 0 6px;
+		font-variant-numeric: tabular-nums;
+	}
+
+	&__page.components-button.is-tertiary {
+		color: var(--sf-text);
+	}
+
+	&__gap {
+		width: 16px;
+		color: var(--sf-text-muted);
+		text-align: center;
+	}
+
+	// The touch target size of _accessibility.scss.
+	@media (max-width: 768px) {
+		& &__page.components-button,
+		& &__arrow.components-button.is-compact.has-icon {
+			min-width: 44px;
+			min-height: 44px;
+		}
+	}
+}
+
+[dir='rtl'] .sf-page-numbers__arrow svg {
+	transform: scaleX(-1);
+}

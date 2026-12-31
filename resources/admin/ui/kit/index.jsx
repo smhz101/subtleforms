@@ -17,6 +17,7 @@ import Icon from '../Icon';
 import { timeAgo, siteDateTitle } from '../../utils/formatDate';
 
 export { BulkBar, IconAction };
+export { default as PageNumbers } from '../../components/PageNumbers';
 export * from '../controls';
 export { RadioCards, DropZone, ProgressBar } from '../inputs';
 export { Card, Field, FieldGrid, SwitchRow, AdvancedCard, DangerZone, InlineNotice, SecretField, SegmentedChoice } from '../settings';
@@ -33,7 +34,7 @@ export const ListToolbar = ActionBar;
 /**
  * The table: DataTable inside the list wrapper, with the kit's prop names.
  * `look='list'` is the 2.18.0 design (Submissions): a quiet header, and a footer
- * with worded paging buttons, named by `pageLabels` (`{ prev, next }`).
+ * with page numbers.
  */
 export function ListTable({
   columns = [],

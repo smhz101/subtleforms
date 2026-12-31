@@ -250,10 +250,11 @@ export const SECTIONS = {
       ['loading', <kit.ListTable columns={COLUMNS} rows={[]} loading />],
       ['empty', <kit.ListTable columns={COLUMNS} rows={[]} empty='No entries yet.' />],
       ['error', <kit.ListTable columns={COLUMNS} rows={[]} empty={<kit.EmptyState title='Could not load entries' text='Try again in a moment.' />} />],
-      ['list look', <kit.ListTable look='list' columns={COLUMNS} rows={ROWS} totalItems={120} currentPage={2} perPage={20} pageLabels={{ prev: 'Newer', next: 'Older' }} footer={<p>Footer note under the list.</p>} />],
-      ['list look, default paging words', <kit.ListTable look='list' columns={COLUMNS} rows={ROWS} totalItems={120} currentPage={1} perPage={20} />],
+      ['list look', <kit.ListTable look='list' columns={COLUMNS} rows={ROWS} totalItems={120} currentPage={2} perPage={20} footer={<p>Footer note under the list.</p>} />],
+      ['list look, many pages', <kit.ListTable look='list' columns={COLUMNS} rows={ROWS} totalItems={2400} currentPage={60} perPage={20} />],
+      ['list look, narrow', <div style={NARROW}><kit.ListTable look='list' compact columns={COLUMNS} rows={ROWS} renderCompactRow={(row) => row.name} totalItems={240} currentPage={6} perPage={20} /></div>],
       ['list look, empty', <kit.ListTable look='list' columns={COLUMNS} rows={[]} empty='No entries yet.' footer={<p>Footer note under the list.</p>} />],
-      ['list look, long text', <div style={NARROW}><kit.ListTable look='list' columns={COLUMNS} rows={ROWS} totalItems={120} currentPage={1} perPage={20} pageLabels={{ prev: LONG, next: LONG }} /></div>],
+      ['list look, long text', <div style={NARROW}><kit.ListTable look='list' columns={COLUMNS} rows={ROWS} totalItems={120} currentPage={1} perPage={20} /></div>],
     ]),
   FilterSelect: () =>
     states([
@@ -270,6 +271,14 @@ export const SECTIONS = {
     states([
       ['default', <kit.Pagination page={2} perPage={20} total={95} onChange={NOOP} onPerPage={NOOP} />],
       ['empty', <kit.Pagination page={1} perPage={20} total={0} onChange={NOOP} onPerPage={NOOP} />],
+    ]),
+  PageNumbers: () =>
+    states([
+      ['default', <kit.PageNumbers page={1} total={12} onChange={NOOP} />],
+      ['middle', <kit.PageNumbers page={6} total={12} onChange={NOOP} />],
+      ['last page', <kit.PageNumbers page={12} total={12} onChange={NOOP} />],
+      ['few pages', <kit.PageNumbers page={2} total={4} onChange={NOOP} />],
+      ['narrow place', <kit.PageNumbers page={6} total={12} max={3} onChange={NOOP} />],
     ]),
   PanelHeader: () =>
     states([

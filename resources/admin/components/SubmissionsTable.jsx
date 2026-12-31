@@ -100,12 +100,28 @@ const SubmissionsTable = forwardRef(
     // Chunked prefetch: buffer accumulates rows; sliced client-side per page.
     // Each API call fetches CHUNK_PAGES pages at once.
     const CHUNK_PAGES = 5;
-    const [buffer, setBuffer] = useState([]);
-    const [pagesLoaded, setPagesLoaded] = useState(0);
+    // The loaded rows and the page on screen, in one state: after a request
+    // they must change together, never one render apart.
+    // buffer: one run of rows. bufferStart: the row of the whole list it starts
+    // at, 0 or further on after a jump to a page that was not loaded.
+    // pagesLoaded: the last page it reaches, counted from the start of the list.
+    const [loaded, setLoaded] = useState({
+      buffer: [],
+      bufferStart: 0,
+      pagesLoaded: 0,
+      totalItems: 0,
+      currentPage: 1,
+    });
+    const { buffer, bufferStart, pagesLoaded, totalItems, currentPage } = loaded;
+    const updateLoaded = (patch) => setLoaded((prev) => ({ ...prev, ...patch }));
+    const setBuffer = (next) =>
+      setLoaded((prev) => ({ ...prev, buffer: typeof next === 'function' ? next(prev.buffer) : next }));
+    const setCurrentPage = (page) =>
+      setLoaded((prev) => (prev.currentPage === page ? prev : { ...prev, currentPage: page }));
+    // The page a jump is loading, or 0.
+    const [jumping, setJumping] = useState(0);
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [totalItems, setTotalItems] = useState(0);
-    const [currentPage, setCurrentPage] = useState(1);
     const [perPage, setPerPage] = useState(20);
     const [sortBy, setSortBy] = useState('created_at');
     const [sortDirection, setSortDirection] = useState('desc');
@@ -127,10 +143,14 @@ const SubmissionsTable = forwardRef(
     const stepRef = useRef(async () => ({ id: null }));
     const prefetchRef = useRef(async () => []);
     const bufferRef = useRef([]);
+    const bufferStartRef = useRef(0);
+    // Selected rows that a jump took out of the buffer. Bulk actions still need them.
+    const keptRowsRef = useRef([]);
     const totalRef = useRef(0);
     const perPageRef = useRef(perPage);
     const pagesLoadedRef = useRef(0);
     bufferRef.current = buffer;
+    bufferStartRef.current = bufferStart;
     totalRef.current = totalItems;
     // How many entries match the filters, once the list has loaded them.
     const matchCountRef = useRef(null);
@@ -226,22 +246,28 @@ const SubmissionsTable = forwardRef(
       setError(null);
       setLoading(true);
       setCurrentPage(1);
+      setJumping(0);
       const generation = ++generationRef.current;
 
       try {
         const { rows, total } = await fetchBatch(0);
         if (generation !== generationRef.current) return;
         loadedQueryRef.current = requestQuery;
-        setBuffer(uniqueRows(rows));
-        setPagesLoaded(Math.ceil(rows.length / perPage) || 0);
-        setTotalItems(total);
+        updateLoaded({
+          buffer: uniqueRows(rows),
+          bufferStart: 0,
+          pagesLoaded: Math.ceil(rows.length / perPage) || 0,
+          totalItems: total,
+          currentPage: 1,
+        });
       } catch (err) {
         if (generation !== generationRef.current) return;
         setError(__('Entries could not be loaded.', 'subtleforms'));
         if (!keepRowsAfterFailedLoad(loadedQueryRef.current, requestQuery)) {
-          setBuffer([]);
-          setPagesLoaded(0);
-          setTotalItems(0);
+          updateLoaded({ buffer: [], bufferStart: 0, pagesLoaded: 0, totalItems: 0 });
+        } else {
+          // The rows stay, so stay on a page that shows them.
+          setCurrentPage(Math.floor(bufferStartRef.current / perPage) + 1);
         }
       } finally {
         if (generation === generationRef.current) setLoading(false);
@@ -255,7 +281,7 @@ const SubmissionsTable = forwardRef(
       if (prefetchPromiseRef.current) {
         return prefetchPromiseRef.current;
       }
-      if (bufferRef.current.length >= totalRef.current) {
+      if (bufferStartRef.current + bufferRef.current.length >= totalRef.current) {
         return Promise.resolve(bufferRef.current);
       }
 
@@ -273,22 +299,63 @@ const SubmissionsTable = forwardRef(
             bufferRef.current = next;
             pagesLoadedRef.current += Math.ceil(rows.length / perPageRef.current);
             totalRef.current = total;
-            setBuffer(next);
-            setPagesLoaded(pagesLoadedRef.current);
-            setTotalItems(total);
+            updateLoaded({ buffer: next, pagesLoaded: pagesLoadedRef.current, totalItems: total });
           }
           return bufferRef.current;
         } catch (err) {
           console.warn('SubtleForms: prefetch failed', err);
           return bufferRef.current;
         } finally {
-          isPrefetchingRef.current = false;
-          prefetchPromiseRef.current = null;
+          // A jump may have let go of this request already.
+          if (prefetchPromiseRef.current === pending) {
+            isPrefetchingRef.current = false;
+            prefetchPromiseRef.current = null;
+          }
         }
       })();
       prefetchPromiseRef.current = pending;
       return pending;
     };
+
+    // Load the batch that holds a page and make it the buffer. The rows on
+    // screen stay until it arrives. Resolves with whether it did.
+    const jumpToPage = async (page) => {
+      const chunk = chunkPagesFor(perPage, CHUNK_PAGES);
+      const batchIndex = Math.floor((page - 1) / chunk);
+      const generation = ++generationRef.current;
+      isPrefetchingRef.current = false;
+      prefetchPromiseRef.current = null;
+      setError(null);
+      setJumping(page);
+      try {
+        const { rows, total } = await fetchBatch(batchIndex);
+        if (generation !== generationRef.current) return false;
+        const next = uniqueRows(rows);
+        keptRowsRef.current = knownRows().filter((row) => selectedSubmissions.includes(row.id));
+        bufferRef.current = next;
+        bufferStartRef.current = batchIndex * chunk * perPage;
+        pagesLoadedRef.current = batchIndex * chunk + Math.ceil(rows.length / perPage);
+        totalRef.current = total;
+        updateLoaded({
+          buffer: next,
+          bufferStart: bufferStartRef.current,
+          pagesLoaded: pagesLoadedRef.current,
+          totalItems: total,
+          // Entries may have gone since the page numbers were drawn.
+          currentPage: Math.min(page, Math.max(1, Math.ceil(total / perPage))),
+        });
+        return true;
+      } catch (err) {
+        if (generation === generationRef.current) {
+          setError(__('Entries could not be loaded.', 'subtleforms'));
+        }
+        return false;
+      } finally {
+        if (generation === generationRef.current) setJumping(0);
+      }
+    };
+
+    const knownRows = () => [...bufferRef.current, ...keptRowsRef.current];
 
     // Move to the previous or next entry in the filtered list, loading the
     // next batch and turning the page when the neighbour is not on screen.
@@ -299,7 +366,15 @@ const SubmissionsTable = forwardRef(
         return { id: null };
       }
       let target = index + (direction === 'next' ? 1 : -1);
-      while (target >= rows.length && direction === 'next' && rows.length < totalRef.current) {
+      if (target < 0 && bufferStartRef.current > 0) {
+        // The first row after a jump: its neighbour is in the batch before.
+        const page = Math.floor((bufferStartRef.current - 1) / perPageRef.current) + 1;
+        if (!(await jumpToPage(page)) || bufferRef.current.length === 0) {
+          return { id: null };
+        }
+        return { id: bufferRef.current[bufferRef.current.length - 1].id };
+      }
+      while (target >= rows.length && direction === 'next' && bufferStartRef.current + rows.length < totalRef.current) {
         const before = rows.length;
         rows = await prefetchNextChunk();
         if (!rows || rows.length <= before) {
@@ -310,7 +385,7 @@ const SubmissionsTable = forwardRef(
       if (target < 0 || target >= rows.length) {
         return { id: null };
       }
-      setCurrentPage(Math.floor(target / perPageRef.current) + 1);
+      setCurrentPage(Math.floor((bufferStartRef.current + target) / perPageRef.current) + 1);
       return { id: rows[target].id };
     };
 
@@ -324,8 +399,7 @@ const SubmissionsTable = forwardRef(
       }
       bufferRef.current = next;
       totalRef.current = Math.max(0, totalRef.current - 1);
-      setBuffer(next);
-      setTotalItems(totalRef.current);
+      updateLoaded({ buffer: next, totalItems: totalRef.current });
     };
 
     // Show a change made elsewhere (the entry pane) in the row.
@@ -362,10 +436,10 @@ const SubmissionsTable = forwardRef(
         ? buffer.findIndex((row) => String(row.id) === String(readingId))
         : -1;
       onNeighbors({
-        hasPrev: index > 0,
-        hasNext: index >= 0 && (index < buffer.length - 1 || buffer.length < totalItems),
+        hasPrev: index > 0 || (index === 0 && bufferStart > 0),
+        hasNext: index >= 0 && (index < buffer.length - 1 || bufferStart + buffer.length < totalItems),
       });
-    }, [buffer, readingId, totalItems, onNeighbors]);
+    }, [buffer, bufferStart, readingId, totalItems, onNeighbors]);
 
     // The first time an entry opens, show the page that contains its row.
     // Later page changes are the admin's, so this does not pull them back.
@@ -383,13 +457,14 @@ const SubmissionsTable = forwardRef(
         return;
       }
       revealedRef.current = readingId;
-      setCurrentPage(Math.floor(index / perPage) + 1);
-    }, [readingId, buffer, perPage]);
+      setCurrentPage(Math.floor((bufferStart + index) / perPage) + 1);
+    }, [readingId, buffer, bufferStart, perPage]);
 
     // A direct link can point past the first loaded batch. Keep fetching
     // until that row is in the list, so it can be highlighted and browsed.
     useEffect(() => {
-      if (!readingId || loading || totalItems === 0) {
+      // After a jump the open entry can be on a page the admin left.
+      if (!readingId || loading || totalItems === 0 || bufferStartRef.current > 0) {
         return undefined;
       }
       let cancelled = false;
@@ -440,7 +515,7 @@ const SubmissionsTable = forwardRef(
 
     // Deleting moves entries to the Trash; the snackbar offers Undo (2.3.1).
     const trashEntries = async (ids) => {
-      const rows = bufferRef.current.filter((row) => ids.includes(row.id));
+      const rows = knownRows().filter((row) => ids.includes(row.id));
       setBuffer((prev) => prev.filter((s) => !ids.includes(s.id)));
       setSelectedSubmissions([]);
       try {
@@ -496,7 +571,7 @@ const SubmissionsTable = forwardRef(
 
     // One request for any number of entries (2.3.0). Resolves with how many
     // were changed. The tab counts move for exactly those entries.
-    const runBulk = async (ids, action, rows = bufferRef.current) => {
+    const runBulk = async (ids, action, rows = knownRows()) => {
       const res = await apiClient.post('/submissions/bulk', { ids, action });
       const updated = Array.isArray(res?.updated) ? res.updated : [];
       const changes = updated
@@ -686,7 +761,20 @@ const SubmissionsTable = forwardRef(
     };
 
     const handlePageChange = (page) => {
-      setCurrentPage(page);
+      const first = (page - 1) * perPage;
+      const last = Math.min(first + perPage, totalItems);
+      if (first >= bufferStart && last <= bufferStart + buffer.length) {
+        // A jump still on its way must not take the admin off this page.
+        if (jumping) {
+          generationRef.current += 1;
+          setJumping(0);
+        }
+        setCurrentPage(page);
+        return;
+      }
+      if (jumping !== page) {
+        jumpToPage(page);
+      }
     };
 
     const handlePerPageChange = (newPerPage) => {
@@ -893,8 +981,8 @@ const SubmissionsTable = forwardRef(
 
     // Slice the buffer for the current page (client-side pagination)
     const displayedRows = buffer.slice(
-      (currentPage - 1) * perPage,
-      currentPage * perPage
+      Math.max(0, (currentPage - 1) * perPage - bufferStart),
+      Math.max(0, currentPage * perPage - bufferStart)
     );
 
     return (
@@ -918,11 +1006,7 @@ const SubmissionsTable = forwardRef(
         currentPage={currentPage}
         perPage={perPage}
         look='list'
-        pageLabels={
-          sortBy === 'created_at' && sortDirection === 'desc'
-            ? { prev: __('Newer', 'subtleforms'), next: __('Older', 'subtleforms') }
-            : undefined
-        }
+        className={jumping ? 'is-turning-page' : ''}
         sort={{ key: sortBy === 'id' ? 'number' : sortBy, direction: sortDirection }}
         activeRowKey={readingId}
         onSort={handleSort}

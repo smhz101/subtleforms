@@ -567,14 +567,18 @@
 	.sf-data-table__pagination--list {
 		flex-wrap: wrap;
 
-		.sf-data-table__pagination-buttons {
-			flex-wrap: wrap;
-			gap: 8px;
-		}
-
-		.sf-data-table__pagination-page-indicator {
+		.sf-data-table__pagination-info-text {
 			white-space: nowrap;
 		}
+	}
+
+	.sf-data-table__pagination--compact .sf-data-table__pagination-info {
+		gap: 8px;
+	}
+
+	// The next page is on its way; the current rows stay until it is here.
+	&.is-turning-page :is(tbody, .sf-data-table__compact-list) {
+		opacity: 0.5;
 	}
 
 	.sf-sub-compact__line .sf-sub-entry__dot {

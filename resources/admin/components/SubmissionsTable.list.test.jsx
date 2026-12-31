@@ -1,6 +1,6 @@
 /**
  * The Submissions list: ID column sort, the keyboard route into an entry,
- * unread text for screen readers and the paging wording.
+ * unread text for screen readers and the page numbers.
  */
 import { createRoot } from '@wordpress/element';
 import { act } from 'react';
@@ -63,7 +63,6 @@ afterEach(() => {
 
 
 const lastQuery = () => new URLSearchParams(apiGet.mock.calls[apiGet.mock.calls.length - 1][0].split('?')[1]);
-const label = (text) => Array.from(host.querySelectorAll('button')).find((b) => b.textContent.trim() === text);
 
 beforeEach(() => {
   apiGet.mockReset();
@@ -187,40 +186,161 @@ describe('unread entries', () => {
   });
 });
 
-describe('paging words', () => {
-  const many = () => list(120, [row(1), row(2)]);
+describe('page numbers', () => {
+  // A server with 2,400 entries that answers with the rows that were asked for.
+  const TOTAL = 2400;
+  const answer = (url, total = TOTAL) => {
+    const query = new URLSearchParams(url.split('?')[1]);
+    const offset = Number(query.get('offset'));
+    const size = Math.max(0, Math.min(Number(query.get('per_page')), total - offset));
+    return list(total, Array.from({ length: size }, (_, i) => row(offset + i + 1)));
+  };
+  const offsets = () => apiGet.mock.calls.map(([url]) => Number(new URLSearchParams(url.split('?')[1]).get('offset')));
+  const button = (name) => host.querySelector(`button[aria-label="${name}"]`);
+  const open = async (name) => {
+    await act(async () => { button(name).click(); });
+    await flush();
+  };
+  const range = () => host.querySelector('.sf-data-table__pagination-info-text').textContent;
+  const current = () => host.querySelector('[aria-current="page"]').textContent;
+  const firstId = () => host.querySelector('tbody tr td[data-column="number"]').textContent;
 
-  test('sorted by date, newest first, the buttons say Newer and Older', async () => {
-    apiGet.mockResolvedValue(many());
+  beforeEach(() => apiGet.mockImplementation((url) => Promise.resolve(answer(url))));
+
+  test('the last page opens with one request, not every page before it', async () => {
     render({});
     await flush();
-    expect(label('Newer')).toBeTruthy();
-    expect(label('Older')).toBeTruthy();
-    expect(label('Previous')).toBeUndefined();
-    expect(label('Next')).toBeUndefined();
+    expect(range()).toBe('1 to 20 of 2400');
+    await open('Page 120');
+    expect(offsets()).toEqual([0, 2300]);
+    expect(range()).toBe('2381 to 2400 of 2400');
+    expect(current()).toBe('120');
+    expect(firstId()).toContain('2381');
+    expect(host.querySelectorAll('tbody tr')).toHaveLength(20);
   });
 
-  test('another sort says Previous and Next', async () => {
-    apiGet.mockResolvedValue(many());
+  test('the same in the root the admin app uses, where each update renders on its own', async () => {
+    const legacy = require('react-dom');
+    const place = document.createElement('div');
+    document.body.appendChild(place);
+    const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+    global.IS_REACT_ACT_ENVIRONMENT = false;
+    const wait = () => new Promise((resolve) => setTimeout(resolve, 20));
+    const text = () => place.querySelector('tbody tr td[data-column="number"]').textContent;
+    const press = async (name) => {
+      place.querySelector(`button[aria-label="${name}"]`).click();
+      await wait();
+    };
+    try {
+      legacy.render(<SubmissionsTable />, place);
+      await wait();
+      await press('Page 120');
+      expect(offsets()).toEqual([0, 2300]);
+      expect(text()).toContain('2381');
+      await press('Previous page');
+      expect(text()).toContain('2361');
+      expect(offsets()).toEqual([0, 2300]);
+    } finally {
+      legacy.unmountComponentAtNode(place);
+      global.IS_REACT_ACT_ENVIRONMENT = true;
+      quiet.mockRestore();
+    }
     render({});
     await flush();
-    act(() => host.querySelector('th[data-column="number"]').click());
-    await flush();
-    expect(label('Previous')).toBeTruthy();
-    expect(label('Next')).toBeTruthy();
-    expect(label('Newer')).toBeUndefined();
-    expect(label('Older')).toBeUndefined();
   });
 
-  test('date sorted oldest first says Previous and Next', async () => {
-    apiGet.mockResolvedValue(many());
+  test('going back from a jump loads the pages before it, and page 1 again', async () => {
     render({});
     await flush();
-    // The date column is already newest first; a click flips it.
-    act(() => host.querySelector('th[data-column="created_at"]').click());
+    await open('Page 120');
+    for (const page of [119, 118, 117, 116, 115]) {
+      await open('Previous page');
+      expect(current()).toBe(String(page));
+      expect(firstId()).toContain(String((page - 1) * 20 + 1));
+    }
+    await open('Page 1');
+    expect(firstId()).toContain('1');
+    expect(range()).toBe('1 to 20 of 2400');
+  });
+
+  test('next goes on past the loaded pages after a jump', async () => {
+    render({});
     await flush();
-    expect(lastQuery().get('order')).toBe('asc');
-    expect(label('Previous')).toBeTruthy();
-    expect(label('Older')).toBeUndefined();
+    await open('Page 120');
+    await open('Page 117');
+    await open('Page 116');
+    await open('Page 115');
+    await open('Next page');
+    await open('Next page');
+    expect(current()).toBe('117');
+    expect(firstId()).toContain('2321');
+  });
+
+  test('the rows on screen stay until the page is here', async () => {
+    render({});
+    await flush();
+    let arrive;
+    apiGet.mockImplementation((url) => new Promise((resolve) => { arrive = () => resolve(answer(url)); }));
+    await open('Page 120');
+    expect(current()).toBe('1');
+    expect(host.querySelectorAll('tbody tr')).toHaveLength(20);
+    expect(host.querySelector('.is-turning-page')).toBeTruthy();
+    await act(async () => { arrive(); });
+    await flush();
+    expect(current()).toBe('120');
+    expect(host.querySelector('.is-turning-page')).toBeNull();
+  });
+
+  test('a loaded page clicked meanwhile wins over the jump', async () => {
+    render({});
+    await flush();
+    let arrive;
+    apiGet.mockImplementation((url) => new Promise((resolve) => { arrive = () => resolve(answer(url)); }));
+    await open('Page 120');
+    const late = arrive;
+    await open('Page 2');
+    await act(async () => { late(); });
+    await flush();
+    expect(current()).toBe('2');
+    expect(firstId()).toContain('21');
+  });
+
+  test('a page that cannot load keeps the rows and says so', async () => {
+    render({});
+    await flush();
+    apiGet.mockResolvedValue({ ok: false, status: 500, headers: { get: () => null }, body: null });
+    await open('Page 120');
+    expect(current()).toBe('1');
+    expect(host.querySelectorAll('tbody tr')).toHaveLength(20);
+    expect(host.textContent).toContain('Entries could not be loaded.');
+  });
+
+  test('entries that went meanwhile: the last page that is left opens', async () => {
+    render({});
+    await flush();
+    apiGet.mockImplementation((url) => Promise.resolve(answer(url, 2310)));
+    await open('Page 120');
+    expect(current()).toBe('116');
+    expect(firstId()).toContain('2301');
+  });
+
+  test('the arrows of an open entry cross into the batch before', async () => {
+    const ref = { current: null };
+    render({ ref });
+    await flush();
+    await open('Page 120');
+    let step;
+    await act(async () => { step = await ref.current.step(2301, 'prev'); });
+    expect(step).toEqual({ id: 2300 });
+    await flush();
+    expect(current()).toBe('115');
+  });
+
+  test('one page shows the count and no numbers', async () => {
+    apiGet.mockResolvedValue(list(2));
+    render({});
+    await flush();
+    expect(range()).toBe('1 to 2 of 2');
+    expect(host.querySelector('nav[aria-label="Pages"]')).toBeNull();
   });
 });
