@@ -1,5 +1,5 @@
 /**
- * Select every entry that matches the view (#143): the bar, the request the
+ * Select every entry that matches the view (#143): the bulk bar, the request the
  * bulk action sends, the confirm for destructive actions, and when the
  * "all matching" state ends.
  */
@@ -31,7 +31,7 @@ jest.mock('../data', () => ({
   apiClient: { get: jest.fn(), post: jest.fn() },
 }));
 
-import { apiGet } from '../utils/api';
+import { apiGet, apiPost } from '../utils/api';
 import { apiClient } from '../data';
 import SubmissionsTable from './SubmissionsTable';
 
@@ -64,6 +64,20 @@ afterEach(() => {
 });
 
 const status = () => host.querySelector('[role="status"]');
+const tickRow = async (id) => {
+  act(() => host.querySelector(`input[aria-label="Select row ${id}"]`).click());
+  await flush();
+};
+const rowBox = (id) => host.querySelector(`input[aria-label="Select row ${id}"]`);
+const bar = () => host.querySelector('[role="toolbar"]');
+const barButtons = () => Array.from(bar().querySelectorAll('button')).map((b) => b.getAttribute('aria-label') || b.textContent.trim());
+const dialog = () => document.querySelector('[role="dialog"]');
+const dialogButton = (text) => Array.from(dialog().querySelectorAll('button')).find((b) => b.textContent.trim() === text);
+const LINK = `Select all ${(4991).toLocaleString()}`;
+const ALL = `All ${(4991).toLocaleString()} selected`;
+const selectAllMatching = () => act(() => buttonByText(LINK).click());
+const openMore = () => act(async () => { bar().querySelector('button[aria-label="More actions"]').click(); });
+const menuLabels = () => Array.from(document.querySelectorAll('[role="menuitem"]')).map((i) => i.textContent.trim());
 const tickAll = async () => {
   act(() => host.querySelector('input[aria-label="Select all"]').click());
   await flush();
@@ -73,65 +87,156 @@ const buttonByText = (text) =>
 
 beforeEach(() => {
   apiGet.mockReset();
+  apiPost.mockResolvedValue({ ok: true, body: { data: { notices: [] } } });
   apiClient.post.mockReset();
   apiClient.post.mockResolvedValue({ affected: 5000 });
 });
 
 describe('select all matching (#143)', () => {
-  test('the bar shows only when the page is fully selected and more entries match', async () => {
+  test('the link shows with 2 of many selected', async () => {
     apiGet.mockResolvedValue(list(4991));
     render({ statusFilter: 'unread' });
     await flush();
     expect(status()).toBeNull();
-    await tickAll();
-    expect(status().textContent).toContain('All 2 entries on this page are selected.');
-    expect(status().textContent).toContain(`Select all ${(4991).toLocaleString()} entries that match this view.`);
+    await tickRow(1);
+    await tickRow(2);
+    expect(status().textContent).toBe('2 selected');
+    expect(buttonByText(LINK)).toBeDefined();
+    expect(host.querySelector('.sf-data-table__match-bar')).toBeNull();
   });
 
-  test('no bar when everything that matches is on the page', async () => {
+  test('no link when everything that matches is selected', async () => {
     apiGet.mockResolvedValue(list(2));
     render({});
     await flush();
     await tickAll();
-    expect(status()).toBeNull();
+    expect(status().textContent).toBe('2 selected');
+    expect(buttonByText('Select all 2')).toBeUndefined();
   });
 
-  test('clicking the link selects all; a non-destructive action sends match and filters, not ids', async () => {
+  test('when every match is on the page the link only ticks the page', async () => {
+    apiGet.mockResolvedValue(list(2));
+    render({});
+    await flush();
+    await tickRow(1);
+    act(() => buttonByText('Select all 2').click());
+    expect(rowBox(2).checked).toBe(true);
+    expect(status().textContent).toBe('2 selected');
+    act(() => buttonByText('Mark read').click());
+    await flush();
+    expect(apiClient.post.mock.calls[0][1]).toEqual({ ids: [1, 2], action: 'read' });
+  });
+
+  test('clicking the link selects all and ticks the page; an action sends match and filters, not ids', async () => {
     apiGet.mockResolvedValue(list(4991));
     render({ statusFilter: 'unread', searchTerm: 'ann', formId: 3 });
     await flush();
-    await tickAll();
-    act(() => buttonByText(`Select all ${(4991).toLocaleString()} entries that match this view.`).click());
-    expect(status().textContent).toContain(`All ${(4991).toLocaleString()} entries that match this view are selected.`);
-    expect(buttonByText('Clear selection')).toBeDefined();
+    await tickRow(1);
+    selectAllMatching();
+    expect(status().textContent).toBe(ALL);
+    expect(rowBox(1).checked).toBe(true);
+    expect(rowBox(2).checked).toBe(true);
+    expect(buttonByText(LINK)).toBeUndefined();
     act(() => buttonByText('Mark read').click());
     await flush();
-    expect(document.body.textContent).not.toContain('Apply this to');
+    expect(dialog()).toBeNull();
     expect(apiClient.post).toHaveBeenCalledTimes(1);
     const [path, body] = apiClient.post.mock.calls[0];
     expect(path).toBe('/submissions/bulk');
     expect(body).toEqual({ match: true, action: 'read', form_id: 3, status: 'unread', search: 'ann' });
-    expect(body.ids).toBeUndefined();
     expect(status()).toBeNull();
   });
 
-  test('a destructive action asks first and runs only on Apply', async () => {
+  test('unticking a row ends the all matching state', async () => {
     apiGet.mockResolvedValue(list(4991));
     render({});
     await flush();
     await tickAll();
-    act(() => buttonByText(`Select all ${(4991).toLocaleString()} entries that match this view.`).click());
+    selectAllMatching();
+    await tickRow(2);
+    expect(status().textContent).toBe('1 selected');
+    expect(buttonByText(LINK)).toBeDefined();
+  });
+
+  test('Clear selection clears the ticks and the all matching state', async () => {
+    apiGet.mockResolvedValue(list(4991));
+    render({});
+    await flush();
+    await tickAll();
+    selectAllMatching();
+    act(() => buttonByText('Clear selection').click());
+    expect(bar()).toBeNull();
+    expect(rowBox(1).checked).toBe(false);
+    await tickRow(1);
+    expect(status().textContent).toBe('1 selected');
+  });
+
+  test('the bar and its More menu on the All tab', async () => {
+    apiGet.mockResolvedValue(list(4991));
+    render({});
+    await flush();
+    await tickRow(1);
+    expect(barButtons()).toEqual([LINK, 'Clear selection', 'Mark read', 'Star', 'Mark as spam', 'Export selected (CSV)', 'More actions', 'Move to Trash']);
+    await openMore();
+    expect(menuLabels()).toEqual(['Mark unread', 'Remove star', 'Mark as flagged']);
+  });
+
+  test('the Trash tab offers Restore and Delete permanently, and no More menu', async () => {
+    apiGet.mockResolvedValue(list(4991));
+    render({ statusFilter: 'trash' });
+    await flush();
+    await tickRow(1);
+    expect(barButtons()).toEqual([LINK, 'Clear selection', 'Restore', 'Delete permanently']);
+  });
+
+  test('a trash confirm names the action', async () => {
+    apiGet.mockResolvedValue(list(4991));
+    render({});
+    await flush();
+    await tickAll();
+    selectAllMatching();
     act(() => buttonByText('Move to Trash').click());
     await flush();
-    expect(document.body.textContent).toContain(`Apply this to ${(4991).toLocaleString()} entries?`);
-    expect(apiClient.post).not.toHaveBeenCalled();
-    act(() => buttonByText('Cancel').click());
+    expect(dialog().textContent).toContain('Move entries to the Trash');
+    expect(dialog().textContent).toContain(`Move ${(4991).toLocaleString()} entries to the Trash?`);
+    act(() => dialogButton('Cancel').click());
     expect(apiClient.post).not.toHaveBeenCalled();
     act(() => buttonByText('Move to Trash').click());
     await flush();
-    act(() => buttonByText('Apply').click());
+    act(() => dialogButton('Move to Trash').click());
     await flush();
     expect(apiClient.post.mock.calls[0][1]).toEqual({ match: true, action: 'trash' });
+  });
+
+  test('a spam confirm names the action', async () => {
+    apiGet.mockResolvedValue(list(4991));
+    render({});
+    await flush();
+    await tickAll();
+    selectAllMatching();
+    act(() => buttonByText('Mark as spam').click());
+    await flush();
+    expect(dialog().textContent).toContain('Mark entries as spam');
+    expect(dialog().textContent).toContain(`Mark ${(4991).toLocaleString()} entries as spam?`);
+    act(() => dialogButton('Mark as spam').click());
+    await flush();
+    expect(apiClient.post.mock.calls[0][1]).toEqual({ match: true, action: 'spam' });
+  });
+
+  test('a delete confirm names the action', async () => {
+    apiGet.mockResolvedValue(list(4991));
+    render({ statusFilter: 'trash' });
+    await flush();
+    await tickAll();
+    selectAllMatching();
+    act(() => buttonByText('Delete permanently').click());
+    await flush();
+    await flush();
+    expect(dialog().textContent).toContain('Delete entries permanently');
+    expect(dialog().textContent).toContain(`Delete ${(4991).toLocaleString()} entries permanently? Their uploaded files are deleted too. This cannot be undone.`);
+    act(() => dialogButton('Delete permanently').click());
+    await flush();
+    expect(apiClient.post.mock.calls[0][1]).toEqual({ match: true, action: 'delete', status: 'trash' });
   });
 
   test('a new search ends the all matching state', async () => {
@@ -139,11 +244,11 @@ describe('select all matching (#143)', () => {
     render({ searchTerm: '' });
     await flush();
     await tickAll();
-    act(() => buttonByText(`Select all ${(4991).toLocaleString()} entries that match this view.`).click());
-    expect(status().textContent).toContain('that match this view are selected.');
+    selectAllMatching();
+    expect(status().textContent).toBe(ALL);
     act(() => root.render(<SubmissionsTable searchTerm='bob' />));
     await flush();
-    expect(host.textContent).not.toContain('that match this view are selected.');
+    expect(host.textContent).not.toContain(ALL);
   });
 
   test('the Spam tab offers Not spam in match mode and runs it without a confirm', async () => {
@@ -151,10 +256,11 @@ describe('select all matching (#143)', () => {
     render({ statusFilter: 'spam' });
     await flush();
     await tickAll();
-    act(() => buttonByText(`Select all ${(4991).toLocaleString()} entries that match this view.`).click());
+    selectAllMatching();
+    expect(buttonByText('Mark as spam')).toBeUndefined();
     act(() => buttonByText('Not spam').click());
     await flush();
-    expect(document.body.textContent).not.toContain('Apply this to');
+    expect(dialog()).toBeNull();
     expect(apiClient.post.mock.calls[0][1]).toEqual({ match: true, action: 'restore', status: 'spam' });
   });
 });

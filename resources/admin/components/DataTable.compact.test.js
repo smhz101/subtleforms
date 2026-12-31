@@ -123,4 +123,23 @@ describe('DataTable compact mode', () => {
     await mount({ currentPage: 37 });
     expect(screen.getByRole('button', { name: 'Next page' }).disabled).toBe(true);
   });
+
+  test('without the list look the bar keeps Clear and the match bar stays', async () => {
+    await mount({ selectedItems: [1, 2], bulkActions: actions(), onSelectAllMatching: jest.fn() });
+    expect(screen.getByRole('button', { name: 'Clear' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Clear selection' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Select all 739' })).toBeNull();
+    expect(host.querySelector('.sf-data-table__match-bar').textContent).toContain('All 2 entries on this page are selected.');
+    expect(host.querySelector('.sf-data-table__bulk-actions--list')).toBeNull();
+  });
+
+  test('the list look compact bar keeps icon buttons and puts atEnd last', async () => {
+    const list = actions().map((action) => (action.key === 'trash' ? { ...action, atEnd: true } : action));
+    await mount({ look: 'list', selectedItems: [1], bulkActions: list });
+    const bar = screen.getByRole('toolbar', { name: 'Bulk actions' });
+    const names = within(bar)
+      .getAllByRole('button')
+      .map((button) => button.getAttribute('aria-label') || button.textContent);
+    expect(names).toEqual(['Clear selection', 'Mark read', 'Star', 'More actions', 'Move to Trash']);
+  });
 });

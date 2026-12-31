@@ -35,12 +35,12 @@ let host;
 let root;
 let calls;
 
-async function mount(behavior) {
+async function mount(behavior, total = 2) {
   seenBefore = select('core/notices').getNotices().length;
   calls = fakeServer((method, path) => {
     if (path.startsWith('/subtleforms/v1/settings')) return settingsAnswer({ delete_behavior: behavior });
     if (path.startsWith('/subtleforms/v1/submissions/bulk')) return { data: { updated: [1] } };
-    if (path.startsWith('/subtleforms/v1/submissions')) return { data: [row(1), row(2)], meta: { total: 2 } };
+    if (path.startsWith('/subtleforms/v1/submissions')) return { data: [row(1), row(2)], meta: { total } };
     if (path.startsWith('/subtleforms/v1/delete-notices')) return { data: { notices: [] } };
     return {};
   });
@@ -104,6 +104,22 @@ describe('Hard delete behaviour (#343)', () => {
     await flush();
     expect(bulkPosts().map((c) => c.data)).toEqual([{ ids: [1], action: 'delete' }]);
     expect(notices().flatMap((n) => n.actions || [])).toHaveLength(0);
+  });
+});
+
+describe('Hard delete on every matching entry (#343)', () => {
+  test('the trash button deletes for good with the permanent wording', async () => {
+    await mount('hard', 30);
+    await selectRow(1);
+    await click(bulkButton('Select all 30'));
+    await click(bulkButton('Delete permanently'));
+    await flush();
+    expect(calls.filter((c) => c.path.startsWith('/subtleforms/v1/delete-notices'))).toHaveLength(1);
+    expect(dialog().textContent).toContain('Delete 30 entries permanently? Their uploaded files are deleted too. This cannot be undone.');
+    expect(bulkPosts()).toHaveLength(0);
+    await click([...dialog().querySelectorAll('button')].find((b) => b.textContent === 'Delete permanently'));
+    await flush();
+    expect(bulkPosts().map((c) => c.data)).toEqual([{ match: true, action: 'delete' }]);
   });
 });
 

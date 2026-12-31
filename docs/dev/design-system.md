@@ -71,7 +71,7 @@ Status: **Kit** = exists in Free kit today, **Kit+** = exists, needs restyle or 
 | Pagination | New | 1 | Logs |
 | PageNumbers | New | 3 | Submissions list footer |
 | App top bar | Kit+ | 3 | Existing app header |
-| Bulk action bar, filter bar with chips | New | 3 | Forms, Submissions, Reports |
+| Bulk action bar, filter bar with chips | New | 3 | Forms, Submissions, Reports. `BulkBar` with `look='list'` (Submissions): tinted bar, "Select all N" link (`total`, `onSelectAll`, `allMatching`), text buttons, or icons with `compact`, `inMenu` under More, `atEnd` at the far end |
 
 ### Feedback and data
 | Component | Status | Phase | Notes |

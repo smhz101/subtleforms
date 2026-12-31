@@ -81,6 +81,101 @@
 		}
 	}
 
+	// The bar of the list look: a light brand tint, text buttons on a wide
+	// list, the destructive action and Clear at the far end.
+	&__bulk-actions--list {
+		gap: 8px;
+		padding: 8px var(--sf-gutter);
+		background: color-mix(in srgb, var(--sf-brand) 8%, var(--sf-bg-page));
+
+		.sf-data-table__bulk-actions-buttons {
+			gap: 8px;
+		}
+
+		.sf-data-table__bulk-divider {
+			width: 1px;
+			height: 20px;
+			background: var(--sf-border);
+		}
+
+		.sf-data-table__bulk-end {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: flex-end;
+			gap: 8px;
+			margin-inline-start: auto;
+		}
+
+		// The More button with a word on it is as wide as the word.
+		.sf-data-table__bulk-more .components-button.is-secondary {
+			width: auto;
+			height: 32px;
+			padding: 0 12px;
+			color: var(--sf-brand);
+		}
+
+		// A narrow list: the count, Select all and Clear, then one row of icons.
+		&.sf-data-table__bulk-actions--compact {
+			gap: 0 8px;
+			padding: 4px 8px;
+
+			.sf-data-table__bulk-clear-icon {
+				margin-inline-start: auto;
+			}
+
+			.sf-data-table__bulk-actions-buttons {
+				flex: 1 0 auto;
+				gap: 0;
+			}
+
+			.sf-data-table__bulk-end {
+				gap: 0;
+			}
+
+			// Starts the second row.
+			&::after {
+				content: '';
+				flex-basis: 100%;
+				order: 1;
+			}
+
+			.sf-data-table__bulk-actions-buttons,
+			.sf-data-table__bulk-end {
+				order: 2;
+			}
+		}
+
+		@media (max-width: 782px) {
+			.components-button.components-button,
+			.sf-data-table__bulk-more .components-button.is-compact.has-icon,
+			.components-button.is-compact.has-icon:not(.has-text) {
+				min-width: 44px;
+				min-height: 44px;
+				justify-content: center;
+			}
+
+			// A larger touch area around the select-all box.
+			.sf-data-table__compact-all {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				min-width: 44px;
+				min-height: 44px;
+
+				input {
+					position: relative;
+
+					&::after {
+						content: '';
+						position: absolute;
+						inset: -12px;
+					}
+				}
+			}
+		}
+	}
+
 	&__scroll-container {
 		flex: 1 1 auto;
 		min-height: 0;

@@ -1,6 +1,6 @@
 /**
  * Submissions list polish (2.5.0): a narrow list pane never scrolls sideways,
- * the footer stays at the bottom of the pane, the bulk bar is icon buttons,
+ * the footer stays at the bottom of the pane, the bulk bar has named buttons,
  * every tab shows its count and keeps it right after each action, starred
  * rows have no background tint, and each icon's tooltip is its own.
  */
@@ -147,7 +147,8 @@ test('counts follow every action without a reload', async ({ page }) => {
   await page.getByRole('toolbar', { name: 'Bulk actions' }).getByRole('button', { name: 'Mark read' }).click();
   await expectCounts(page, { Read: 7 });
   await page.getByRole('checkbox', { name: 'Select all' }).check();
-  await page.getByRole('toolbar', { name: 'Bulk actions' }).getByRole('button', { name: 'Mark unread' }).click();
+  await page.getByRole('toolbar', { name: 'Bulk actions' }).getByRole('button', { name: 'More actions' }).click();
+  await page.getByRole('menuitem', { name: 'Mark unread' }).click();
   await expectCounts(page, { Read: 0 });
 
   // The numbers are what the server says.
@@ -218,7 +219,7 @@ for (const width of [782, 1000, 1280, 1600, 2000]) {
     await page.getByRole('checkbox', { name: /Select row/ }).nth(1).check();
     await expect(page.getByRole('toolbar', { name: 'Bulk actions' })).toBeVisible();
     await check('closed with bulk bar');
-    await page.getByRole('button', { name: 'Clear' }).click();
+    await page.getByRole('button', { name: 'Clear selection' }).click();
 
     await rows(page).nth(1).locator('.sf-sub-compact__title, td[data-column="id"] .sf-sub-entry__name').first().click();
     await expect(page.locator('.sf-inbox__pane .sf-sub-toolbar__group, .sf-inbox__pane h2, .sf-inbox__pane h1').first()).toBeVisible({ timeout: 20000 });
@@ -397,7 +398,7 @@ test('each icon button shows its own tooltip', async ({ page }) => {
   await expect(items).toHaveCount(0);
 });
 
-test('the bulk bar is icon buttons with names and a More menu', async ({ page }) => {
+test('the bulk bar has named buttons and a More menu', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await loginPage(page);
   await page.goto(listUrl());
@@ -405,9 +406,11 @@ test('the bulk bar is icon buttons with names and a More menu', async ({ page })
   await page.getByRole('checkbox', { name: /Select row/ }).nth(0).check();
   const bar = page.getByRole('toolbar', { name: 'Bulk actions' });
   await expect(bar).toContainText('1 selected');
-  for (const name of ['Mark read', 'Mark unread', 'Star', 'Remove star', 'Mark as spam', 'Export selected (CSV)', 'Move to Trash', 'More actions']) {
+  for (const name of ['Mark read', 'Star', 'Mark as spam', 'Export selected (CSV)', 'Move to Trash', 'More actions', 'Clear selection']) {
     await expect(bar.getByRole('button', { name, exact: true })).toBeVisible();
   }
   await bar.getByRole('button', { name: 'More actions' }).click();
-  await expect(page.getByRole('menuitem', { name: 'Mark as flagged' })).toBeVisible();
+  for (const name of ['Mark unread', 'Remove star', 'Mark as flagged']) {
+    await expect(page.getByRole('menuitem', { name })).toBeVisible();
+  }
 });
