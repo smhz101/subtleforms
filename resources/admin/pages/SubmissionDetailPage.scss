@@ -727,7 +727,7 @@ $pipe-status-colors: (
 	// Little height is left for the answers on a phone.
 	@media (max-width: 782px) {
 		.sf-entry-header { gap: 8px 12px; }
-		.sf-entry-header__meta a { padding: 0; }
+		.sf-entry-header__text .sf-entry-header__meta a { display: inline; padding: 0; }
 		.sf-inbox-entry__body { gap: 12px; }
 	}
 
