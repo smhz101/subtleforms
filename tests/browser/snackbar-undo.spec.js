@@ -47,6 +47,12 @@ test.afterAll(async () => {
 const listUrl = () => `/wp-admin/admin.php?page=subtleforms-submissions&form_id=${form.id}`;
 const rows = (page) => page.locator('.sf-data-table__table tbody tr, .sf-data-table__compact-list > li');
 
+/** Open the entry row's "More actions" menu and return the item. The WordPress toolbar has menu items too, so look in the popover. */
+async function rowMenuItem(page, name) {
+  await rows(page).first().getByRole('button', { name: /^More actions for entry #/ }).click();
+  return page.locator('.components-popover').getByRole('menuitem', { name, exact: true });
+}
+
 /** The whole element is in the window, once the slide-in has finished. */
 async function expectInside(locator, viewport) {
   await expect(async () => {
@@ -68,7 +74,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await page.goto(listUrl());
     await expect(rows(page)).toHaveCount(1, { timeout: 30000 });
 
-    await rows(page).first().getByRole('button', { name: 'Move to Trash' }).click();
+    await (await rowMenuItem(page, 'Move to Trash')).click();
     const snackbar = page.locator('.components-snackbar').filter({ hasText: 'moved to the Trash' });
     await expect(snackbar).toBeVisible();
     await expect(rows(page)).toHaveCount(0);
@@ -93,9 +99,9 @@ test('Hard delete behaviour asks first and Cancel keeps the entry', async ({ pag
     await expect(rows(page)).toHaveCount(1, { timeout: 30000 });
     const dialog = page.getByRole('dialog');
 
-    // The row button.
-    await expect(rows(page).first().getByRole('button', { name: 'Move to Trash' })).toHaveCount(0);
-    await rows(page).first().getByRole('button', { name: 'Delete permanently' }).click();
+    // The row menu.
+    await expect(await rowMenuItem(page, 'Move to Trash')).toHaveCount(0);
+    await page.locator('.components-popover').getByRole('menuitem', { name: 'Delete permanently', exact: true }).click();
     await expect(dialog).toContainText('cannot be undone');
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(dialog).toHaveCount(0);

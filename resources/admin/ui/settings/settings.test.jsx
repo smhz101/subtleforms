@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { createElement, render, unmountComponentAtNode } from '@wordpress/element';
-import { Card, Field, FieldGrid, SwitchRow, AdvancedCard, DangerZone, InlineNotice } from './index';
+import { Card, Field, FieldGrid, SwitchRow, AdvancedCard, DangerZone, InlineNotice, SegmentedChoice } from './index';
 import { SelectControl } from '../controls';
 
 let host;
@@ -114,5 +114,20 @@ describe('InlineNotice', () => {
   test('renders actions', () => {
     draw(h(InlineNotice, { actions: h('button', null, 'Go') }, 'Msg'));
     expect(host.querySelector('.sf-inline-notice__actions button').textContent).toBe('Go');
+  });
+});
+
+describe('SegmentedChoice', () => {
+  test('disabled turns off every option and ignores keys', () => {
+    const onChange = jest.fn();
+    const options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }];
+    draw(h(SegmentedChoice, { label: 'L', value: 'a', options, onChange, disabled: true }));
+    const buttons = [...host.querySelectorAll('[role="radio"]')];
+    expect(buttons.map((button) => button.getAttribute('aria-disabled'))).toEqual(['true', 'true']);
+    act(() => {
+      buttons[0].dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      buttons[1].click();
+    });
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

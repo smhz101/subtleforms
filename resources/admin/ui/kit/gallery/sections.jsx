@@ -41,9 +41,9 @@ function SecretDemo({ initial = '', startOpen = false, ...props }) {
   );
 }
 
-function SegmentedDemo({ label = 'Provider', options }) {
+function SegmentedDemo({ label = 'Provider', options, ...props }) {
   const [value, setValue] = useState(options[0].value);
-  return <kit.SegmentedChoice label={label} value={value} options={options} onChange={setValue} />;
+  return <kit.SegmentedChoice label={label} value={value} options={options} onChange={setValue} {...props} />;
 }
 
 const states = (list) => list.map(([name, node]) => <State key={name} name={name}>{node}</State>);
@@ -250,6 +250,11 @@ export const SECTIONS = {
       ['loading', <kit.ListTable columns={COLUMNS} rows={[]} loading />],
       ['empty', <kit.ListTable columns={COLUMNS} rows={[]} empty='No entries yet.' />],
       ['error', <kit.ListTable columns={COLUMNS} rows={[]} empty={<kit.EmptyState title='Could not load entries' text='Try again in a moment.' />} />],
+      ['list look', <kit.ListTable look='list' columns={COLUMNS} rows={ROWS} totalItems={120} currentPage={2} perPage={20} footer={<p>Footer note under the list.</p>} />],
+      ['list look, many pages', <kit.ListTable look='list' columns={COLUMNS} rows={ROWS} totalItems={2400} currentPage={60} perPage={20} />],
+      ['list look, narrow', <div style={NARROW}><kit.ListTable look='list' compact columns={COLUMNS} rows={ROWS} renderCompactRow={(row) => row.name} totalItems={240} currentPage={6} perPage={20} /></div>],
+      ['list look, empty', <kit.ListTable look='list' columns={COLUMNS} rows={[]} empty='No entries yet.' footer={<p>Footer note under the list.</p>} />],
+      ['list look, long text', <div style={NARROW}><kit.ListTable look='list' columns={COLUMNS} rows={ROWS} totalItems={120} currentPage={1} perPage={20} /></div>],
     ]),
   FilterSelect: () =>
     states([
@@ -266,6 +271,14 @@ export const SECTIONS = {
     states([
       ['default', <kit.Pagination page={2} perPage={20} total={95} onChange={NOOP} onPerPage={NOOP} />],
       ['empty', <kit.Pagination page={1} perPage={20} total={0} onChange={NOOP} onPerPage={NOOP} />],
+    ]),
+  PageNumbers: () =>
+    states([
+      ['default', <kit.PageNumbers page={1} total={12} onChange={NOOP} />],
+      ['middle', <kit.PageNumbers page={6} total={12} onChange={NOOP} />],
+      ['last page', <kit.PageNumbers page={12} total={12} onChange={NOOP} />],
+      ['few pages', <kit.PageNumbers page={2} total={4} onChange={NOOP} />],
+      ['narrow place', <kit.PageNumbers page={6} total={12} max={3} onChange={NOOP} />],
     ]),
   PanelHeader: () =>
     states([
@@ -332,6 +345,7 @@ export const SECTIONS = {
     states([
       ['default', <SegmentedDemo options={[{ value: 'a', label: 'Google reCAPTCHA' }, { value: 'b', label: 'hCaptcha' }, { value: 'c', label: 'Cloudflare Turnstile' }]} />],
       ['focus', <SegmentedDemo options={OPTIONS} />],
+      ['disabled', <SegmentedDemo options={OPTIONS} disabled />],
       ['long text', <SegmentedDemo label={LONG} options={[{ value: 'a', label: LONG }, { value: 'b', label: LONG }]} />],
     ]),
   DataTable: () =>
@@ -370,6 +384,26 @@ export const SECTIONS = {
     states([
       ['default', <kit.FilterBar filters={[{ id: 'level', label: 'Level', value: '', options: OPTIONS, onChange: NOOP }, { id: 'form', label: 'Form', value: '', options: OPTIONS, onChange: NOOP }]} />],
       ['long text', <div style={NARROW}><kit.FilterBar filters={[{ id: 'level', label: LONG, value: '', options: OPTIONS, onChange: NOOP }]} /></div>],
+      ['stacked', <kit.FilterBar layout='stacked' filters={STACKED_FILTERS} />],
+      ['stacked with clear', <kit.FilterBar layout='stacked' onClear={NOOP} filters={STACKED_FILTERS} />],
+      ['stacked disabled', <kit.FilterBar layout='stacked' filters={STACKED_FILTERS.slice(1).map((f) => ({ ...f, disabled: true }))} />],
+      ['stacked long text', <div style={NARROW}><kit.FilterBar layout='stacked' onClear={NOOP} clearLabel={LONG} filters={STACKED_FILTERS.map((f) => ({ ...f, label: LONG }))} /></div>],
+    ]),
+  RowMenu: () =>
+    states([
+      ['default', <kit.RowMenu label='More actions for entry #7' items={[{ key: 'view', label: 'View', onClick: NOOP }, { key: 'flag', label: 'Flag', onClick: NOOP }, { key: 'trash', label: 'Move to Trash', isDestructive: true, onClick: NOOP }]} />],
+      ['focus', <kit.RowMenu label='More actions for entry #8' items={[{ key: 'view', label: 'View', onClick: NOOP }]} />],
+      ['disabled', <kit.RowMenu label='More actions for entry #9' items={[{ key: 'view', label: 'View', onClick: NOOP }, { key: 'flag', label: 'Flag', disabled: true }]} />],
+      ['busy', <kit.RowMenu label='More actions for entry #10' busy items={[{ key: 'view', label: 'View', onClick: NOOP }]} />],
+      ['empty', <p>No items: the menu draws nothing.<kit.RowMenu items={[false, null]} /></p>],
+      ['long text', <kit.RowMenu label={LONG} items={[{ key: 'long', label: LONG, onClick: NOOP }]} />],
+    ]),
+  ActiveFilters: () =>
+    states([
+      ['default', <kit.ActiveFilters items={[{ key: 'form', label: 'Form', value: 'Contact (#4)', onRemove: NOOP }, { key: 'range', label: 'Date Range', value: 'Last 7 days', onRemove: NOOP }]} onClear={NOOP} />],
+      ['without clear', <kit.ActiveFilters items={[{ key: 'form', label: 'Form', value: 'Contact (#4)', onRemove: NOOP }]} />],
+      ['empty', <p>No filters: nothing is drawn below.<kit.ActiveFilters items={[]} onClear={NOOP} /></p>],
+      ['long text', <div style={NARROW}><kit.ActiveFilters items={[{ key: 'form', label: LONG, value: LONG, onRemove: NOOP }]} onClear={NOOP} /></div>],
     ]),
   RadioCards: () =>
     states([
@@ -396,6 +430,11 @@ export const SECTIONS = {
     ]),
 };
 
+const STACKED_FILTERS = [
+  { id: 'form', type: 'combobox', label: 'Form', value: 'a', options: OPTIONS, onChange: NOOP },
+  { id: 'range', type: 'select', label: 'Date Range', value: 'a', options: OPTIONS, onChange: NOOP },
+  { id: 'field', type: 'text', label: 'Search responses', value: '', placeholder: 'e.g. john@example.com', onChange: NOOP },
+];
 const CARDS = [
   { value: 'cf7', label: 'Contact Form 7', description: '2 forms' },
   { value: 'gf', label: 'Gravity Forms', description: '1 form' },

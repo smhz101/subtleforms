@@ -69,6 +69,7 @@ Status: **Kit** = exists in Free kit today, **Kit+** = exists, needs restyle or 
 | Dropdown menu, tooltip, popover | Wrap | 1 | Row actions, view menu |
 | Stepper | New | 3 | New form wizard |
 | Pagination | New | 1 | Logs |
+| PageNumbers | New | 3 | Submissions list footer |
 | App top bar | Kit+ | 3 | Existing app header |
 | Bulk action bar, filter bar with chips | New | 3 | Forms, Submissions, Reports |
 

@@ -27,7 +27,7 @@
 		color: var(--sf-text-muted);
 	}
 
-	// Row action icons: view, star, flag, trash. Hidden until the row is
+	// Row action icons of an add-on's list. Hidden until the row is
 	// hovered or focused (always shown on touch); a starred entry keeps its
 	// star in view in the table.
 	&__actions {
@@ -65,6 +65,12 @@
 		}
 	}
 
+	// The star is an outline until the entry is starred.
+	&__star-btn.sf-icon-action {
+		flex: 0 0 auto;
+		color: var(--sf-text-subtle);
+	}
+
 	// Starred: a filled amber star, nothing else changes. Flagged: amber icon.
 	.sf-icon-action.is-starred {
 		color: var(--sf-star);
@@ -72,10 +78,6 @@
 		svg {
 			fill: currentColor;
 		}
-	}
-
-	.sf-icon-action.is-flagged {
-		color: var(--sf-warning);
 	}
 
 	[data-column='actions'] {
@@ -114,7 +116,7 @@
 		border-radius: 50%;
 		background: var(--sf-bg-muted);
 		color: var(--sf-text-secondary);
-		font-size: 13px;
+		font-size: var(--sf-text-sm);
 		font-weight: var(--sf-weight-semibold);
 	}
 
@@ -155,7 +157,7 @@
 
 	&__id {
 		font-family: var(--sf-font-mono);
-		font-size: 11px;
+		font-size: var(--sf-text-2xs);
 		color: var(--sf-text-subtle);
 	}
 }
@@ -223,6 +225,17 @@
 			margin: 0;
 		}
 	}
+
+	// A kit checkbox: the label carries the row padding, so it stays clickable.
+	&__item.sf-control--checkbox {
+		padding-block: 0;
+
+		.components-checkbox-control__label {
+			flex: 1;
+			padding-block: var(--sf-space-2);
+			cursor: pointer;
+		}
+	}
 }
 
 // Row states, each its own look: hover is a light grey, a ticked row a brand
@@ -250,20 +263,20 @@
 		height: 72px;
 		padding-top: 14px;
 		padding-bottom: 14px;
-		font-size: 15px;
+		font-size: var(--sf-text-md);
 	}
 
 	.sf-sub-entry__avatar {
 		width: 40px;
 		height: 40px;
-		font-size: 15px;
+		font-size: var(--sf-text-md);
 	}
 
 	.sf-sub-entry__name,
 	.sf-sub-form,
 	.sf-sub-muted,
 	.sf-sub-time {
-		font-size: 15px;
+		font-size: var(--sf-text-md);
 	}
 }
 
@@ -272,7 +285,7 @@
 		height: 40px;
 		padding-top: 4px;
 		padding-bottom: 4px;
-		font-size: 12px;
+		font-size: var(--sf-text-xs);
 	}
 
 	.sf-sub-entry {
@@ -282,7 +295,7 @@
 	.sf-sub-entry__avatar {
 		width: 24px;
 		height: 24px;
-		font-size: 11px;
+		font-size: var(--sf-text-2xs);
 	}
 
 	.sf-sub-entry__name,
@@ -290,14 +303,9 @@
 	.sf-sub-muted,
 	.sf-sub-time,
 	.sf-sub-entry__meta {
-		font-size: 12px;
+		font-size: var(--sf-text-xs);
 	}
 
-	.sf-submissions-table__actions .components-button {
-		width: 28px;
-		min-width: 28px;
-		height: 28px;
-	}
 }
 
 // Compact two-line row (a narrow pane or a phone).
@@ -326,7 +334,7 @@
 		.sf-sub-entry__avatar {
 			width: 24px;
 			height: 24px;
-			font-size: 11px;
+			font-size: var(--sf-text-2xs);
 		}
 
 		.sf-sub-entry__id {
@@ -478,4 +486,158 @@
 	&:empty {
 		display: none;
 	}
+}
+
+// The button that opens an entry: it reads as the row's title.
+.sf-sub-open {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+
+	&:hover {
+		text-decoration: underline;
+	}
+}
+
+.sf-sub-status {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+
+	.sf-sub-badges {
+		margin-inline-start: 0;
+	}
+
+	.sf-status-badge {
+		white-space: nowrap;
+	}
+}
+
+// ── The 2.18.0 list look (`look='list'`) ─────────────────────────────────────
+.sf-submissions-table--list {
+	.sf-data-table__header th {
+		padding-inline: 8px;
+		background: var(--sf-bg-muted);
+		font-weight: var(--sf-weight-semibold);
+	}
+
+	.sf-data-table__body td {
+		padding-inline: 8px;
+	}
+
+	.sf-data-table__header th:first-child,
+	.sf-data-table__body td:first-child {
+		padding-inline-start: var(--sf-gutter);
+	}
+
+	.sf-data-table__header th:last-child,
+	.sf-data-table__body td:last-child {
+		padding-inline-end: var(--sf-gutter);
+	}
+
+	.sf-sub-entry {
+		gap: 8px;
+
+		&__dot {
+			margin-inline-start: 0;
+		}
+	}
+
+	.sf-sub-entry__id {
+		font-family: inherit;
+		font-size: var(--sf-text-sm);
+		color: var(--sf-text-muted);
+	}
+
+	// A long form name wraps to two lines, then ends with an ellipsis.
+	.sf-sub-form {
+		display: -webkit-box;
+		overflow: hidden;
+		max-width: 280px;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow-wrap: anywhere;
+	}
+
+	.sf-data-table__pagination--list {
+		flex-wrap: wrap;
+
+		.sf-data-table__pagination-info {
+			flex-wrap: wrap;
+		}
+
+		.sf-data-table__pagination-info-text {
+			white-space: nowrap;
+		}
+	}
+
+	.sf-data-table__pagination--compact .sf-data-table__pagination-info {
+		gap: 8px;
+	}
+
+	// The next page is on its way; the current rows stay until it is here.
+	&.is-turning-page :is(tbody, .sf-data-table__compact-list) {
+		opacity: 0.5;
+	}
+
+	.sf-sub-compact__line .sf-sub-entry__dot {
+		position: static;
+		flex: 0 0 auto;
+	}
+
+	.sf-sub-compact.is-unread .sf-sub-entry__dot {
+		box-shadow: none;
+	}
+
+	// One row height for the checkbox, star, title and menu; the second line
+	// starts under the title: past the dot, the star and two gaps.
+	--sf-row-tool: 28px;
+
+	@media (pointer: coarse) {
+		--sf-row-tool: 32px;
+	}
+
+	// The touch target size of _accessibility.scss.
+	@media (max-width: 768px) {
+		--sf-row-tool: 44px;
+	}
+
+	.sf-data-table__row--compact {
+		padding-block: 6px;
+	}
+
+	.sf-data-table__compact-check {
+		height: var(--sf-row-tool);
+	}
+
+	.sf-sub-compact {
+		gap: 0;
+	}
+
+	.sf-sub-compact__line {
+		gap: 4px;
+		min-height: var(--sf-row-tool);
+	}
+
+	.sf-sub-compact__meta,
+	&.is-narrow .sf-sub-compact__meta {
+		padding-inline-start: calc(var(--sf-row-tool) + 16px);
+
+		.sf-sub-badges {
+			margin-inline-start: 0;
+		}
+	}
+}
+
+// The list already sits in the page's card, so its loading rows have no box
+// of their own.
+.sf-submissions-table--list .sf-table-skeleton {
+	padding: 0;
+	border: 0;
+	border-radius: 0;
 }

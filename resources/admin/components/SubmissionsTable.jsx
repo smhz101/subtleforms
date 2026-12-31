@@ -1,4 +1,4 @@
-import { submissionStatus } from '../utils/submissionStatus';
+import { submissionStatus, submissionTone } from '../utils/submissionStatus';
 import { loadUntilFound } from '../utils/loadUntil';
 import { markRowRead } from '../utils/markRowRead';
 import {
@@ -8,18 +8,12 @@ import {
   forwardRef,
   useImperativeHandle,
 } from '@wordpress/element';
-import {
-  Spinner,
-  Notice,
-  SearchControl,
-  Modal,
-} from '@wordpress/components';
 import { Button, SelectControl } from '../ui/controls';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useDispatch } from '@wordpress/data';
 import { store as noticesStore } from '@wordpress/notices';
 import clsx from 'clsx';
-import { ListTable, Avatar, StatusChip, RelativeTime, EmptyState } from '../ui/kit';
+import { ListTable, StatusBadge, RelativeTime, EmptyState, InlineNotice } from '../ui/kit';
 import { ConfirmModal } from '../ui/modals';
 import { apiGet } from '../utils/api';
 import { apiClient, useSettings } from '../data';
@@ -33,7 +27,7 @@ import { matchFilters, matchBulkBody, MATCH_ACTIONS, MATCH_DESTRUCTIVE } from '.
 import { entryAfter } from '../utils/tabCounts';
 import useElementWidth from '../hooks/useElementWidth';
 import { chunkPagesFor } from '../utils/listChunks';
-import SubmissionRowActions from './SubmissionRowActions';
+import SubmissionRowActions, { SubmissionStar } from './SubmissionRowActions';
 import ExtensionSlot, { SlotItemBoundary } from './ExtensionSlot';
 import { extColumns, withExtVisible } from '../utils/submissionExtColumns';
 import './SubmissionsTable.scss';
@@ -43,7 +37,7 @@ const COMPACT_BELOW = 960;
 /** Narrower than this (a phone), the second line gives up its indent so it fits. */
 const NARROW_BELOW = 420;
 
-/** Add-on badges for one entry, shown after its title. */
+/** Add-on badges for one entry, shown after its status. */
 const RowBadges = ({ submission }) => (
   <span className='sf-sub-badges'>
     <ExtensionSlot name='submissions.row.badges' submission={submission} />
@@ -55,15 +49,16 @@ const restNonce =
     ? window.subtleformsAdmin.restNonce
     : null;
 
-export const ALL_COLUMNS = ['id', 'form_title', 'status', 'browser', 'device', 'created_at', 'actions'];
-export const DEFAULT_VISIBLE = ['id', 'form_title', 'status', 'created_at', 'actions'];
+export const ALL_COLUMNS = ['id', 'number', 'form_title', 'status', 'browser', 'device', 'created_at', 'actions'];
+export const DEFAULT_VISIBLE = ['id', 'number', 'form_title', 'status', 'created_at', 'actions'];
 export const COLUMN_LABELS = {
-  id: __('ID', 'subtleforms'),
+  id: __('Submitter', 'subtleforms'),
+  number: __('ID', 'subtleforms'),
   form_title: __('Form', 'subtleforms'),
   status: __('Status', 'subtleforms'),
   browser: __('Browser', 'subtleforms'),
   device: __('Device', 'subtleforms'),
-  created_at: __('Submitted', 'subtleforms'),
+  created_at: __('Received', 'subtleforms'),
 };
 
 /** Rows with each entry once, first occurrence kept. */
@@ -105,12 +100,28 @@ const SubmissionsTable = forwardRef(
     // Chunked prefetch: buffer accumulates rows; sliced client-side per page.
     // Each API call fetches CHUNK_PAGES pages at once.
     const CHUNK_PAGES = 5;
-    const [buffer, setBuffer] = useState([]);
-    const [pagesLoaded, setPagesLoaded] = useState(0);
+    // The loaded rows and the page on screen, in one state: after a request
+    // they must change together, never one render apart.
+    // buffer: one run of rows. bufferStart: the row of the whole list it starts
+    // at, 0 or further on after a jump to a page that was not loaded.
+    // pagesLoaded: the last page it reaches, counted from the start of the list.
+    const [loaded, setLoaded] = useState({
+      buffer: [],
+      bufferStart: 0,
+      pagesLoaded: 0,
+      totalItems: 0,
+      currentPage: 1,
+    });
+    const { buffer, bufferStart, pagesLoaded, totalItems, currentPage } = loaded;
+    const updateLoaded = (patch) => setLoaded((prev) => ({ ...prev, ...patch }));
+    const setBuffer = (next) =>
+      setLoaded((prev) => ({ ...prev, buffer: typeof next === 'function' ? next(prev.buffer) : next }));
+    const setCurrentPage = (page) =>
+      setLoaded((prev) => (prev.currentPage === page ? prev : { ...prev, currentPage: page }));
+    // The page a jump is loading, or 0.
+    const [jumping, setJumping] = useState(0);
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [totalItems, setTotalItems] = useState(0);
-    const [currentPage, setCurrentPage] = useState(1);
     const [perPage, setPerPage] = useState(20);
     const [sortBy, setSortBy] = useState('created_at');
     const [sortDirection, setSortDirection] = useState('desc');
@@ -132,10 +143,14 @@ const SubmissionsTable = forwardRef(
     const stepRef = useRef(async () => ({ id: null }));
     const prefetchRef = useRef(async () => []);
     const bufferRef = useRef([]);
+    const bufferStartRef = useRef(0);
+    // Selected rows that a jump took out of the buffer. Bulk actions still need them.
+    const keptRowsRef = useRef([]);
     const totalRef = useRef(0);
     const perPageRef = useRef(perPage);
     const pagesLoadedRef = useRef(0);
     bufferRef.current = buffer;
+    bufferStartRef.current = bufferStart;
     totalRef.current = totalItems;
     // How many entries match the filters, once the list has loaded them.
     const matchCountRef = useRef(null);
@@ -231,22 +246,28 @@ const SubmissionsTable = forwardRef(
       setError(null);
       setLoading(true);
       setCurrentPage(1);
+      setJumping(0);
       const generation = ++generationRef.current;
 
       try {
         const { rows, total } = await fetchBatch(0);
         if (generation !== generationRef.current) return;
         loadedQueryRef.current = requestQuery;
-        setBuffer(uniqueRows(rows));
-        setPagesLoaded(Math.ceil(rows.length / perPage) || 0);
-        setTotalItems(total);
+        updateLoaded({
+          buffer: uniqueRows(rows),
+          bufferStart: 0,
+          pagesLoaded: Math.ceil(rows.length / perPage) || 0,
+          totalItems: total,
+          currentPage: 1,
+        });
       } catch (err) {
         if (generation !== generationRef.current) return;
         setError(__('Entries could not be loaded.', 'subtleforms'));
         if (!keepRowsAfterFailedLoad(loadedQueryRef.current, requestQuery)) {
-          setBuffer([]);
-          setPagesLoaded(0);
-          setTotalItems(0);
+          updateLoaded({ buffer: [], bufferStart: 0, pagesLoaded: 0, totalItems: 0 });
+        } else {
+          // The rows stay, so stay on a page that shows them.
+          setCurrentPage(Math.floor(bufferStartRef.current / perPage) + 1);
         }
       } finally {
         if (generation === generationRef.current) setLoading(false);
@@ -260,7 +281,7 @@ const SubmissionsTable = forwardRef(
       if (prefetchPromiseRef.current) {
         return prefetchPromiseRef.current;
       }
-      if (bufferRef.current.length >= totalRef.current) {
+      if (bufferStartRef.current + bufferRef.current.length >= totalRef.current) {
         return Promise.resolve(bufferRef.current);
       }
 
@@ -278,22 +299,63 @@ const SubmissionsTable = forwardRef(
             bufferRef.current = next;
             pagesLoadedRef.current += Math.ceil(rows.length / perPageRef.current);
             totalRef.current = total;
-            setBuffer(next);
-            setPagesLoaded(pagesLoadedRef.current);
-            setTotalItems(total);
+            updateLoaded({ buffer: next, pagesLoaded: pagesLoadedRef.current, totalItems: total });
           }
           return bufferRef.current;
         } catch (err) {
           console.warn('SubtleForms: prefetch failed', err);
           return bufferRef.current;
         } finally {
-          isPrefetchingRef.current = false;
-          prefetchPromiseRef.current = null;
+          // A jump may have let go of this request already.
+          if (prefetchPromiseRef.current === pending) {
+            isPrefetchingRef.current = false;
+            prefetchPromiseRef.current = null;
+          }
         }
       })();
       prefetchPromiseRef.current = pending;
       return pending;
     };
+
+    // Load the batch that holds a page and make it the buffer. The rows on
+    // screen stay until it arrives. Resolves with whether it did.
+    const jumpToPage = async (page) => {
+      const chunk = chunkPagesFor(perPage, CHUNK_PAGES);
+      const batchIndex = Math.floor((page - 1) / chunk);
+      const generation = ++generationRef.current;
+      isPrefetchingRef.current = false;
+      prefetchPromiseRef.current = null;
+      setError(null);
+      setJumping(page);
+      try {
+        const { rows, total } = await fetchBatch(batchIndex);
+        if (generation !== generationRef.current) return false;
+        const next = uniqueRows(rows);
+        keptRowsRef.current = knownRows().filter((row) => selectedSubmissions.includes(row.id));
+        bufferRef.current = next;
+        bufferStartRef.current = batchIndex * chunk * perPage;
+        pagesLoadedRef.current = batchIndex * chunk + Math.ceil(rows.length / perPage);
+        totalRef.current = total;
+        updateLoaded({
+          buffer: next,
+          bufferStart: bufferStartRef.current,
+          pagesLoaded: pagesLoadedRef.current,
+          totalItems: total,
+          // Entries may have gone since the page numbers were drawn.
+          currentPage: Math.min(page, Math.max(1, Math.ceil(total / perPage))),
+        });
+        return true;
+      } catch (err) {
+        if (generation === generationRef.current) {
+          setError(__('Entries could not be loaded.', 'subtleforms'));
+        }
+        return false;
+      } finally {
+        if (generation === generationRef.current) setJumping(0);
+      }
+    };
+
+    const knownRows = () => [...bufferRef.current, ...keptRowsRef.current];
 
     // Move to the previous or next entry in the filtered list, loading the
     // next batch and turning the page when the neighbour is not on screen.
@@ -304,7 +366,15 @@ const SubmissionsTable = forwardRef(
         return { id: null };
       }
       let target = index + (direction === 'next' ? 1 : -1);
-      while (target >= rows.length && direction === 'next' && rows.length < totalRef.current) {
+      if (target < 0 && bufferStartRef.current > 0) {
+        // The first row after a jump: its neighbour is in the batch before.
+        const page = Math.floor((bufferStartRef.current - 1) / perPageRef.current) + 1;
+        if (!(await jumpToPage(page)) || bufferRef.current.length === 0) {
+          return { id: null };
+        }
+        return { id: bufferRef.current[bufferRef.current.length - 1].id };
+      }
+      while (target >= rows.length && direction === 'next' && bufferStartRef.current + rows.length < totalRef.current) {
         const before = rows.length;
         rows = await prefetchNextChunk();
         if (!rows || rows.length <= before) {
@@ -315,7 +385,7 @@ const SubmissionsTable = forwardRef(
       if (target < 0 || target >= rows.length) {
         return { id: null };
       }
-      setCurrentPage(Math.floor(target / perPageRef.current) + 1);
+      setCurrentPage(Math.floor((bufferStartRef.current + target) / perPageRef.current) + 1);
       return { id: rows[target].id };
     };
 
@@ -329,8 +399,7 @@ const SubmissionsTable = forwardRef(
       }
       bufferRef.current = next;
       totalRef.current = Math.max(0, totalRef.current - 1);
-      setBuffer(next);
-      setTotalItems(totalRef.current);
+      updateLoaded({ buffer: next, totalItems: totalRef.current });
     };
 
     // Show a change made elsewhere (the entry pane) in the row.
@@ -367,10 +436,10 @@ const SubmissionsTable = forwardRef(
         ? buffer.findIndex((row) => String(row.id) === String(readingId))
         : -1;
       onNeighbors({
-        hasPrev: index > 0,
-        hasNext: index >= 0 && (index < buffer.length - 1 || buffer.length < totalItems),
+        hasPrev: index > 0 || (index === 0 && bufferStart > 0),
+        hasNext: index >= 0 && (index < buffer.length - 1 || bufferStart + buffer.length < totalItems),
       });
-    }, [buffer, readingId, totalItems, onNeighbors]);
+    }, [buffer, bufferStart, readingId, totalItems, onNeighbors]);
 
     // The first time an entry opens, show the page that contains its row.
     // Later page changes are the admin's, so this does not pull them back.
@@ -388,13 +457,14 @@ const SubmissionsTable = forwardRef(
         return;
       }
       revealedRef.current = readingId;
-      setCurrentPage(Math.floor(index / perPage) + 1);
-    }, [readingId, buffer, perPage]);
+      setCurrentPage(Math.floor((bufferStart + index) / perPage) + 1);
+    }, [readingId, buffer, bufferStart, perPage]);
 
     // A direct link can point past the first loaded batch. Keep fetching
     // until that row is in the list, so it can be highlighted and browsed.
     useEffect(() => {
-      if (!readingId || loading || totalItems === 0) {
+      // After a jump the open entry can be on a page the admin left.
+      if (!readingId || loading || totalItems === 0 || bufferStartRef.current > 0) {
         return undefined;
       }
       let cancelled = false;
@@ -445,7 +515,7 @@ const SubmissionsTable = forwardRef(
 
     // Deleting moves entries to the Trash; the snackbar offers Undo (2.3.1).
     const trashEntries = async (ids) => {
-      const rows = bufferRef.current.filter((row) => ids.includes(row.id));
+      const rows = knownRows().filter((row) => ids.includes(row.id));
       setBuffer((prev) => prev.filter((s) => !ids.includes(s.id)));
       setSelectedSubmissions([]);
       try {
@@ -501,7 +571,7 @@ const SubmissionsTable = forwardRef(
 
     // One request for any number of entries (2.3.0). Resolves with how many
     // were changed. The tab counts move for exactly those entries.
-    const runBulk = async (ids, action, rows = bufferRef.current) => {
+    const runBulk = async (ids, action, rows = knownRows()) => {
       const res = await apiClient.post('/submissions/bulk', { ids, action });
       const updated = Array.isArray(res?.updated) ? res.updated : [];
       const changes = updated
@@ -685,12 +755,26 @@ const SubmissionsTable = forwardRef(
     };
 
     const handleSort = (column, direction) => {
-      setSortBy(column);
+      // The ID column has its own key; the server sorts entries by `id`.
+      setSortBy(column === 'number' ? 'id' : column);
       setSortDirection(direction);
     };
 
     const handlePageChange = (page) => {
-      setCurrentPage(page);
+      const first = (page - 1) * perPage;
+      const last = Math.min(first + perPage, totalItems);
+      if (first >= bufferStart && last <= bufferStart + buffer.length) {
+        // A jump still on its way must not take the admin off this page.
+        if (jumping) {
+          generationRef.current += 1;
+          setJumping(0);
+        }
+        setCurrentPage(page);
+        return;
+      }
+      if (jumping !== page) {
+        jumpToPage(page);
+      }
     };
 
     const handlePerPageChange = (newPerPage) => {
@@ -715,8 +799,32 @@ const SubmissionsTable = forwardRef(
     const summarize = (submission) => entrySender(submission.payload);
 
 
-    // The row's action icons: view, star, flag, trash.
-    const renderActions = (submission) => (
+    const isUnreadRow = (submission) => parseInt(submission.is_read, 10) === 0;
+    const isVisible = (key) => !Array.isArray(visibleColumns) || visibleColumns.includes(key);
+
+    const renderStar = (submission) => (
+      <SubmissionStar submission={submission} onMark={(id, action) => handleBulkMarkStatus([id], action)} />
+    );
+
+    // The row opens on a click anywhere; this button opens it from the keyboard.
+    const renderOpener = (submission, className, text) => (
+      <button
+        type='button'
+        className={clsx('sf-sub-open', className)}
+        title={text}
+        onClick={(event) => {
+          event.stopPropagation();
+          handleRowClick(submission);
+        }}>
+        {text}
+        {isUnreadRow(submission) && <span className='screen-reader-text'> {__('(unread)', 'subtleforms')}</span>}
+      </button>
+    );
+
+    const renderStatus = (status) => <StatusBadge tone={submissionTone(status)}>{submissionStatus(status).label}</StatusBadge>;
+
+    // The row's other actions: view, flag, trash.
+    const renderActions = (submission, showStar = false) => (
       <SubmissionRowActions
         submission={submission}
         hardDelete={hardDelete}
@@ -725,50 +833,38 @@ const SubmissionsTable = forwardRef(
         onRestore={(id) => restoreEntries([id])}
         onTrash={(id) => trashEntries([id])}
         onDelete={(id) => withNotices(id, { type: 'entries', ids: [id] }, () => setDeleteModal(id))}
+        showStar={showStar}
         deleteBusy={noticesBusy === submission.id}
       />
     );
 
-    // Two lines for a narrow pane. Line 1: initial, form title, entry number.
-    // Line 2: result, received time, action icons, under the title.
+    // Two lines for a narrow pane. Line 1: star, form title, sender, entry
+    // number, menu. Line 2: status, add-on badges, received time.
     const renderCompactRow = (submission) => {
-      const isUnread = parseInt(submission.is_read, 10) === 0;
-      const isStarred = parseInt(submission.starred, 10) === 1;
       const { name, email } = summarize(submission);
       const sender = name || email || __('Anonymous', 'subtleforms');
-      const formTitle = submission.form_title || `#${submission.form_id}`;
-      const showsForm = showFormColumn && (!Array.isArray(visibleColumns) || visibleColumns.includes('form_title'));
-      const title = showsForm ? formTitle : sender;
-      const config = submissionStatus(submission.status);
+      const showsForm = showFormColumn && isVisible('form_title');
+      const title = showsForm ? submission.form_title || `#${submission.form_id}` : sender;
       return (
-        <div className={clsx('sf-sub-compact', { 'is-unread': isUnread })}>
+        <div className={clsx('sf-sub-compact', { 'is-unread': isUnreadRow(submission) })}>
           <div className='sf-sub-compact__line'>
             <span className='sf-sub-entry__dot' aria-hidden='true' />
-            <Avatar name={sender} title={sender} />
+            {renderStar(submission)}
             <span className='sf-sub-compact__text'>
-              <span className='sf-sub-compact__title' title={title}>
-                {title}
-                {isUnread && <span className='screen-reader-text'> {__('(unread)', 'subtleforms')}</span>}
-              </span>
-              <RowBadges submission={submission} />
+              {renderOpener(submission, 'sf-sub-compact__title', title)}
               {showsForm && (name || email) && (
                 <span className='sf-sub-compact__sender' title={sender}>
                   {sender}
                 </span>
               )}
             </span>
-            {isStarred && (
-              <span className='sf-sub-compact__star' title={__('Starred', 'subtleforms')}>
-                <Icon.Star size={14} aria-hidden='true' />
-                <span className='screen-reader-text'>{__('Starred', 'subtleforms')}</span>
-              </span>
-            )}
             <span className='sf-sub-entry__id'>#{submission.id}</span>
+            {renderActions(submission)}
           </div>
           <div className='sf-sub-compact__meta'>
-            <StatusChip className={config.cls} label={config.label} />
+            {renderStatus(submission.status)}
+            <RowBadges submission={submission} />
             <RelativeTime date={submission.created_at} />
-            {renderActions(submission)}
           </div>
         </div>
       );
@@ -778,35 +874,27 @@ const SubmissionsTable = forwardRef(
     const allColumns = [
       {
         key: 'id',
-        title: __('Submission', 'subtleforms'),
-        sortable: true,
+        title: COLUMN_LABELS.id,
         render: (id, submission) => {
-          const isUnread = parseInt(submission.is_read, 10) === 0;
           const { name, email } = summarize(submission);
           return (
-            <span
-              className={clsx('sf-sub-entry', { 'is-unread': isUnread })}>
+            <span className={clsx('sf-sub-entry', { 'is-unread': isUnreadRow(submission) })}>
               <span className='sf-sub-entry__dot' aria-hidden='true' />
-              <Avatar name={name || email} />
+              {renderStar(submission)}
               <span className='sf-sub-entry__text'>
-                <span className='sf-sub-entry__name'>
-                  {name || email || __('Anonymous', 'subtleforms')}
-                  {isUnread && (
-                    <span className='screen-reader-text'>
-                      {' '}
-                      {__('(unread)', 'subtleforms')}
-                    </span>
-                  )}
-                </span>
-                <span className='sf-sub-entry__meta'>
-                  {email && name ? <span>{email}</span> : null}
-                  <span className='sf-sub-entry__id'>#{id}</span>
-                  {!(showFormColumn && (!Array.isArray(visibleColumns) || visibleColumns.includes('form_title'))) && <RowBadges submission={submission} />}
-                </span>
+                {renderOpener(submission, 'sf-sub-entry__name', name || email || __('Anonymous', 'subtleforms'))}
+                {email && name ? <span className='sf-sub-entry__meta'>{email}</span> : null}
               </span>
+              {!isVisible('status') && <RowBadges submission={submission} />}
             </span>
           );
         },
+      },
+      {
+        key: 'number',
+        title: COLUMN_LABELS.number,
+        sortable: true,
+        render: (_, submission) => <span className='sf-sub-entry__id'>#{submission.id}</span>,
       },
       ...(showFormColumn
         ? [
@@ -814,9 +902,8 @@ const SubmissionsTable = forwardRef(
               key: 'form_title',
               title: __('Form', 'subtleforms'),
               render: (formTitle, submission) => (
-                <span className='sf-sub-form'>
+                <span className='sf-sub-form' title={formTitle || undefined}>
                   {formTitle || `#${submission.form_id}`}
-                  <RowBadges submission={submission} />
                 </span>
               ),
             },
@@ -826,10 +913,12 @@ const SubmissionsTable = forwardRef(
         key: 'status',
         title: __('Status', 'subtleforms'),
         sortable: true,
-        render: (status) => {
-          const config = submissionStatus(status);
-          return <StatusChip className={config.cls} label={config.label} />;
-        },
+        render: (status, submission) => (
+          <span className='sf-sub-status'>
+            {renderStatus(status)}
+            <RowBadges submission={submission} />
+          </span>
+        ),
       },
       ...extColumns().map(({ key, title, component: Cell }) => ({
         key,
@@ -863,7 +952,7 @@ const SubmissionsTable = forwardRef(
       {
         key: 'actions',
         title: null,
-        render: (_, submission) => renderActions(submission),
+        render: (_, submission) => renderActions(submission, !isVisible('id')),
       },
     ];
 
@@ -881,8 +970,8 @@ const SubmissionsTable = forwardRef(
 
     if (error && buffer.length === 0) {
       return (
-        <div className='sf-submissions-table__error' role='alert'>
-          <Notice status='error' isDismissible={false}>{error}</Notice>
+        <div className='sf-submissions-table__error'>
+          <InlineNotice status='error'>{error}</InlineNotice>
           <Button variant='primary' onClick={loadFresh}>
             {__('Retry', 'subtleforms')}
           </Button>
@@ -892,8 +981,8 @@ const SubmissionsTable = forwardRef(
 
     // Slice the buffer for the current page (client-side pagination)
     const displayedRows = buffer.slice(
-      (currentPage - 1) * perPage,
-      currentPage * perPage
+      Math.max(0, (currentPage - 1) * perPage - bufferStart),
+      Math.max(0, currentPage * perPage - bufferStart)
     );
 
     return (
@@ -903,12 +992,12 @@ const SubmissionsTable = forwardRef(
         narrow={narrow}
         notice={
           error && buffer.length > 0 ? (
-            <Notice status='error' isDismissible={false}>
+            <InlineNotice status='error'>
               {error}{' '}
               <Button variant='link' onClick={loadFresh}>
                 {__('Retry', 'subtleforms')}
               </Button>
-            </Notice>
+            </InlineNotice>
           ) : null
         }
         columns={columns}
@@ -916,7 +1005,9 @@ const SubmissionsTable = forwardRef(
         totalItems={totalItems}
         currentPage={currentPage}
         perPage={perPage}
-        sort={{ key: sortBy, direction: sortDirection }}
+        look='list'
+        className={jumping ? 'is-turning-page' : ''}
+        sort={{ key: sortBy === 'id' ? 'number' : sortBy, direction: sortDirection }}
         activeRowKey={readingId}
         onSort={handleSort}
         onPageChange={handlePageChange}

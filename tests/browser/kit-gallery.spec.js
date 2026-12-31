@@ -29,6 +29,11 @@ for (const width of [1440, 390]) {
 
     for (const name of names) {
       const section = page.locator(`#gallery-${name}`);
+      // On a desktop the page scrolls inside the app frame, which would cut off
+      // a section taller than the window: make the window fit it.
+      const { height } = await section.boundingBox();
+      const tall = width === 1440 && height > 740;
+      if (tall) await page.setViewportSize({ width, height: Math.ceil(height) + 300 });
       await section.scrollIntoViewIfNeeded();
 
       // The focus state: keyboard focus on its first control.
@@ -50,6 +55,7 @@ for (const width of [1440, 390]) {
         await page.keyboard.press('Escape');
         await expect(dialog).toBeHidden();
       }
+      if (tall) await page.setViewportSize({ width, height: 900 });
     }
   });
 }

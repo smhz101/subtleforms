@@ -25,143 +25,64 @@
 	background: var(--sf-brand);
 }
 
-// Filter drawer, sits under the toolbar, same width as the table.
-.sf-filter-bar {
+// Tabs, toolbar, filters, table and paging sit in one card. It fills the page
+// when the reading pane is on, because the list then scrolls on its own. The
+// card does not clip, so the menus it opens can reach over its edge.
+.sf-list-card {
+	--sf-gutter: 16px;
 	display: flex;
-	flex-wrap: wrap;
-	align-items: flex-end;
-	gap: 16px;
-	flex-shrink: 0;
-	// Above the table, so the open Form list is not painted over by it.
-	position: relative;
-	z-index: 30;
-	padding: 16px var(--sf-gutter);
-	border-bottom: 1px solid var(--sf-border);
-	background: var(--sf-bg-subtle);
-	animation: sf-slide-in-fade var(--sf-duration-base) var(--sf-ease) both;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+	margin: 24px 32px;
+	border: 1px solid var(--sf-border-card);
+	border-radius: var(--sf-radius-card);
+	background: var(--sf-bg-surface);
 
-	.components-base-control {
-		margin: 0;
+	> .sf-action-bar {
+		position: sticky;
+		top: 0;
+		z-index: 20;
+		flex-shrink: 0;
+		border-start-start-radius: var(--sf-radius-card);
+		border-start-end-radius: var(--sf-radius-card);
 	}
 
-	.components-base-control__label,
-	.sf-filter-field-search__label {
-		margin-bottom: 6px;
-		font-size: 11px;
-		font-weight: var(--sf-weight-medium);
-		text-transform: uppercase;
-		letter-spacing: 0.02em;
-		color: var(--sf-text);
+	> .sf-inbox,
+	> .sf-submissions-table {
+		border-end-start-radius: var(--sf-radius-card);
+		border-end-end-radius: var(--sf-radius-card);
+	}
+
+	@media (max-width: 782px) {
+		margin: 12px;
+
+		> .sf-action-bar {
+			position: static;
+		}
 	}
 }
 
+// Above the table, so the open Form list is not painted over by it.
+.sf-submissions-filters.sf-kit-filter-bar {
+	position: relative;
+	z-index: 19;
+}
+
+// Used by add-on views through the kit's FilterSelect.
 .sf-filter-control {
 	min-width: 200px;
 	margin: 0;
 }
 
-// The Form filter is a combobox: make it look like the sibling selects, one
-// 32px control with one border and the label directly above it.
-.sf-filter-bar .sf-form-filter {
-	position: relative;
-	z-index: 30;
-	flex: 0 0 200px;
-	width: 200px;
-	min-width: 200px;
-	max-width: 200px;
-
-	.components-base-control__label {
-		margin-bottom: 8px;
-	}
-
-	// The open list floats over the table instead of growing the bar.
-	.components-form-token-field__suggestions-list {
-		position: absolute;
-		top: 100%;
-		inset-inline-start: 0;
-		z-index: 30;
-		box-sizing: border-box;
-		width: max-content;
-		min-width: 100%;
-		max-width: 360px;
-		max-height: 240px;
-		margin: 2px 0 0;
-		overflow-y: auto;
-		border: 1px solid var(--sf-border-strong, #949494);
-		border-radius: 2px;
-		background: var(--sf-bg-surface, #fff);
-		box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
-	}
-
-	.components-combobox-control__suggestions-container {
-		position: relative;
-		box-sizing: border-box;
-		height: 32px;
-		border: 1px solid var(--sf-border-strong, #949494);
-		border-radius: 2px;
-		background: var(--sf-bg-surface, #fff);
-
-		&:focus-within {
-			border-color: var(--sf-brand);
-			box-shadow: 0 0 0 1px var(--sf-brand);
-		}
-	}
-
-	.components-combobox-control__input.components-form-token-field__input {
-		box-sizing: border-box;
-		width: 100%;
-		height: 100%;
-		min-height: 0;
-		margin: 0;
-		padding: 0 0 0 1px;
-		border: 0;
-		border-radius: 0;
-		background: transparent;
-		box-shadow: none;
-		outline: 0;
-
-		&:focus,
-		&:focus-visible {
-			border: 0;
-			box-shadow: none !important;
-			outline: 0 !important;
-		}
-	}
-}
-
-.sf-filter-clear-link.components-button {
-	margin: 0 0 8px !important;
-}
-
-.sf-filter-field-search {
-	display: flex;
-	flex-direction: column;
-
-	&__input[type='text'] {
-		min-width: 220px;
-		height: 40px;
-		padding: 0 12px;
-		border: 1px solid var(--sf-border-strong);
-		border-radius: var(--sf-radius-control);
-		background: var(--sf-bg-surface);
-		font-size: var(--sf-text-sm);
-		color: var(--sf-text);
-
-		&:focus {
-			border-color: var(--sf-brand);
-			box-shadow: 0 0 0 1px var(--sf-brand);
-			outline: none;
-		}
-
-		&::placeholder {
-			color: var(--sf-text-subtle);
-		}
-	}
-}
-
 // ── Display options (gear) ───────────────────────────────────────────────────
 .sf-sub-gear {
 	position: relative;
+
+	@media (max-width: 600px) {
+		position: static;
+	}
 
 	&__toggle.components-button svg {
 		fill: none;
@@ -178,75 +99,31 @@
 		background: var(--sf-bg-surface);
 		box-shadow: 0 0 0 1px var(--sf-border), var(--sf-shadow-lg);
 		text-align: start;
-	}
 
-	&__label {
-		margin: 14px 0 8px;
-		font-size: 11px;
-		font-weight: var(--sf-weight-medium);
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		color: var(--sf-text-muted);
-
-		&:first-child {
-			margin-top: 0;
+		// On phones the button can be anywhere on its row, so the panel takes the
+		// width of the page, under the button.
+		@media (max-width: 600px) {
+			top: auto;
+			inset-inline: 16px;
+			align-self: flex-start;
+			width: auto;
+			margin-top: 38px; // The 32px button and a 6px gap.
 		}
 	}
 
-	&__choices {
-		display: flex;
-		padding: 2px;
-		border-radius: var(--sf-radius-md);
-		background: var(--sf-bg-muted);
+	// The three densities must fit on one row of the panel.
+	.sf-segmented__option {
+		padding-inline: var(--sf-space-2);
 	}
 
-	&__choice {
-		flex: 1 1 0;
-		margin: 0;
-		padding: 6px 4px;
-		border: 0;
-		border-radius: var(--sf-radius-sm);
-		background: transparent;
-		color: var(--sf-text-secondary);
-		font-size: 12px;
-		line-height: 1.2;
-		cursor: pointer;
+	.sf-control--radio {
+		margin-top: var(--sf-space-4);
 
-		&.is-selected {
-			background: var(--sf-bg-surface);
-			color: var(--sf-text);
+		legend {
+			margin-bottom: var(--sf-space-2);
+			font-size: var(--sf-text-sm);
 			font-weight: var(--sf-weight-semibold);
-			box-shadow: var(--sf-shadow-sm);
-		}
-
-		&:disabled {
-			cursor: default;
-		}
-	}
-
-	&__radios {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-	}
-
-	&__radio {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		margin: 0;
-		padding: 6px 4px;
-		border-radius: var(--sf-radius-sm);
-		font-size: var(--sf-text-sm);
-		color: var(--sf-text);
-		cursor: pointer;
-
-		&:hover {
-			background: var(--sf-bg-muted);
-		}
-
-		input {
-			margin: 0;
+			text-transform: none;
 		}
 	}
 
@@ -259,7 +136,7 @@
 	&__note,
 	&__error {
 		margin: 10px 0 0;
-		font-size: 12px;
+		font-size: var(--sf-text-xs);
 		line-height: 1.4;
 		color: var(--sf-text-muted);
 	}
@@ -398,4 +275,11 @@ html[dir='rtl'] .sf-inbox--right.is-open .sf-inbox__pane {
 	min-height: 160px;
 	padding: 24px;
 	color: var(--sf-text-muted);
+}
+
+// The View button sits at the start of the toolbar, so its menu opens from the
+// button's start edge and stays inside the page.
+.sf-submissions-actions .sf-col-picker__dropdown {
+	right: auto;
+	left: 0;
 }

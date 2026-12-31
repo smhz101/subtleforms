@@ -3,9 +3,10 @@ import { isRTL } from '@wordpress/i18n';
 
 /**
  * A short row of joined options, one picked. A radio group: Left and Right
- * (mirrored in RTL), Home and End move and pick.
+ * (mirrored in RTL), Home and End move and pick. While `disabled`, the options
+ * keep the focus but do nothing.
  */
-export default function SegmentedChoice({ label, value, options, onChange }) {
+export default function SegmentedChoice({ label, value, options, onChange, disabled = false }) {
   const refs = useRef([]);
   const labelId = useId();
   const selected = options.findIndex((o) => o.value === value);
@@ -17,6 +18,7 @@ export default function SegmentedChoice({ label, value, options, onChange }) {
     refs.current[next]?.focus();
   };
   const onKeyDown = (event, index) => {
+    if (disabled) return;
     const step = isRTL() ? -1 : 1;
     const keys = {
       ArrowRight: () => move(index + step),
@@ -43,11 +45,12 @@ export default function SegmentedChoice({ label, value, options, onChange }) {
             key={option.value}
             ref={(el) => (refs.current[index] = el)}
             type='button'
+            aria-disabled={disabled || undefined}
             role='radio'
             aria-checked={index === selected}
             tabIndex={index === active ? 0 : -1}
             className='sf-segmented__option'
-            onClick={() => onChange(option.value)}
+            onClick={() => !disabled && onChange(option.value)}
             onKeyDown={(event) => onKeyDown(event, index)}>
             {option.label}
           </button>

@@ -1,0 +1,23 @@
+.sf-row-menu {
+  display: inline-flex;
+
+  .sf-row-menu__toggle.components-button {
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    color: var(--sf-text-secondary);
+
+    svg {
+      fill: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--sf-brand);
+      outline-offset: -1px;
+    }
+  }
+}
+
+.sf-row-menu__popover .components-menu-item__button svg {
+  fill: none;
+}

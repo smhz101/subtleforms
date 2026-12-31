@@ -17,11 +17,12 @@ import Icon from '../Icon';
 import { timeAgo, siteDateTitle } from '../../utils/formatDate';
 
 export { BulkBar, IconAction };
+export { default as PageNumbers } from '../../components/PageNumbers';
 export * from '../controls';
 export { RadioCards, DropZone, ProgressBar } from '../inputs';
 export { Card, Field, FieldGrid, SwitchRow, AdvancedCard, DangerZone, InlineNotice, SecretField, SegmentedChoice } from '../settings';
-export { SectionTabs } from '../navigation';
-export { DataTable, StatusBadge, KeyValueList, CodeBlock, FilterBar } from '../data';
+export { SectionTabs, RowMenu } from '../navigation';
+export { DataTable, StatusBadge, KeyValueList, CodeBlock, FilterBar, ActiveFilters } from '../data';
 export { Modal, ConfirmModal, useConfirm } from '../modals';
 export { useNotices } from '../feedback';
 export { default as ReviewPrompt } from '../ReviewPrompt';
@@ -30,7 +31,11 @@ export { default as useSettingsSave } from '../../pages/settingsSave';
 /** The toolbar row under the tabs: `left` and `right` content. */
 export const ListToolbar = ActionBar;
 
-/** The table: DataTable inside the list wrapper, with the kit's prop names. */
+/**
+ * The table: DataTable inside the list wrapper, with the kit's prop names.
+ * `look='list'` is the 2.18.0 design (Submissions): a quiet header, and a footer
+ * with page numbers.
+ */
 export function ListTable({
   columns = [],
   rows = [],
@@ -47,6 +52,7 @@ export function ListTable({
   density,
   narrow = false,
   compact = false,
+  look = 'default',
   className = '',
   children = null,
   ...rest
@@ -63,7 +69,7 @@ export function ListTable({
       className={clsx(
         'sf-submissions-table',
         { [`sf-submissions-table--${density}`]: density === 'comfortable' || density === 'compact' },
-        { 'is-compact': compact, 'is-narrow': narrow },
+        { 'is-compact': compact, 'is-narrow': narrow, 'sf-submissions-table--list': look === 'list' },
         className
       )}>
       {notice}
@@ -72,6 +78,7 @@ export function ListTable({
         columns={cols}
         data={data}
         compact={compact}
+        look={look}
         sortBy={sort?.key ?? null}
         sortDirection={sort?.direction ?? 'desc'}
         selectedItems={selected}

@@ -7,6 +7,7 @@ import usePhoneLayout from '../hooks/usePhoneLayout';
 import Icon from '../ui/Icon';
 import TableSkeleton from './TableSkeleton';
 import IconAction from './IconAction';
+import PageNumbers from './PageNumbers';
 import { useShellFooterSlot } from './ShellFooterContext';
 import './DataTable.scss';
 
@@ -200,6 +201,24 @@ function MatchBar({ pageCount, total, allMatching, onSelectAll, onClear }) {
   );
 }
 
+/** The bare rows-per-page select of the compact footers. */
+function PerPageSelect({ perPage, onPerPageChange }) {
+  return (
+    <select
+      className='sf-data-table__per-page'
+      aria-label={__('Rows per page', 'subtleforms')}
+      title={__('Rows per page', 'subtleforms')}
+      value={String(perPage)}
+      onChange={(event) => onPerPageChange(parseInt(event.target.value, 10))}>
+      {PER_PAGE_OPTIONS.map((size) => (
+        <option key={size} value={size}>
+          {size}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 /**
  * Compact footer: previous, "1 to 20 of 739", next, and a small rows-per-page
  * select. One line, never wider than its pane.
@@ -224,18 +243,7 @@ function CompactPagination({ currentPage, totalPages, perPage, totalItems, onPag
           onClick={() => onPageChange(currentPage + 1)}
         />
       </div>
-      <select
-        className='sf-data-table__per-page'
-        aria-label={__('Rows per page', 'subtleforms')}
-        title={__('Rows per page', 'subtleforms')}
-        value={String(perPage)}
-        onChange={(event) => onPerPageChange(parseInt(event.target.value, 10))}>
-        {PER_PAGE_OPTIONS.map((size) => (
-          <option key={size} value={size}>
-            {size}
-          </option>
-        ))}
-      </select>
+      <PerPageSelect perPage={perPage} onPerPageChange={onPerPageChange} />
     </div>
   );
 }
@@ -310,6 +318,39 @@ export function FullPagination({ currentPage, totalPages, perPage, totalItems, o
 }
 
 /**
+ * Footer of the `list` look: "1 to 20 of 739", the rows-per-page select and
+ * the page numbers. The compact list gets a bare select and fewer numbers.
+ */
+export function ListPagination({ currentPage, totalPages, perPage, totalItems, onPageChange, onPerPageChange, compact = false }) {
+  return (
+    <div className={`sf-data-table__pagination sf-data-table__pagination--list${compact ? ' sf-data-table__pagination--compact' : ''}`}>
+      <div className='sf-data-table__pagination-info'>
+        <span className='sf-data-table__pagination-info-text' aria-live='polite'>
+          {rangeText(currentPage, perPage, totalItems)}
+        </span>
+        {compact ? (
+          <PerPageSelect perPage={perPage} onPerPageChange={onPerPageChange} />
+        ) : (
+          <div className='sf-data-table__pagination-info-controls'>
+            <SelectControl
+              label={__('Rows per page', 'subtleforms')}
+              labelPosition='side'
+              __nextHasNoMarginBottom
+              __next40pxDefaultSize={false}
+              size='compact'
+              value={String(perPage)}
+              onChange={(value) => onPerPageChange(parseInt(value, 10))}
+              options={PER_PAGE_OPTIONS.map((size) => ({ label: String(size), value: String(size) }))}
+            />
+          </div>
+        )}
+      </div>
+      <PageNumbers page={currentPage} total={totalPages} max={compact ? 3 : 5} onChange={onPageChange} />
+    </div>
+  );
+}
+
+/**
  * Cell attributes. On a phone each row is a card and every cell but the
  * first shows its column name before the value (UX2-19).
  *
@@ -353,6 +394,7 @@ const DataTable = memo(function DataTable({
   renderCompactRow = null,
   alwaysShowPagination = false,
   paginationInFooter = false,
+  look = 'default',
   // Off where the table already sits in a scrolling pane (the Submissions
   // inbox): a virtual list needs a fixed-height box of its own, which would
   // be a second scrollbar inside the pane. Pages hold at most 100 rows.
@@ -369,6 +411,9 @@ const DataTable = memo(function DataTable({
   };
 
   const totalPages = Math.ceil(totalItems / perPage);
+  const isList = look === 'list';
+  const WidePagination = isList ? ListPagination : FullPagination;
+  const NarrowPagination = isList ? ListPagination : CompactPagination;
   
   // Virtualization setup - only for large lists
   const parentRef = useRef(null);
@@ -463,7 +508,7 @@ const DataTable = memo(function DataTable({
     }
     // The footer stays, so the rows-per-page choice can be changed and the
     // page does not change shape between a tab with entries and an empty one.
-    const FooterComponent = compact ? CompactPagination : FullPagination;
+    const FooterComponent = compact ? NarrowPagination : WidePagination;
     return (
       <div className={`sf-data-table sf-data-table--empty${compact ? ' sf-data-table--compact' : ''}`}>
         {empty}
@@ -474,6 +519,7 @@ const DataTable = memo(function DataTable({
           totalItems={totalItems}
           onPageChange={onPageChange}
           onPerPageChange={onPerPageChange}
+          {...(isList ? { compact } : {})}
         />)}
       </div>
     );
@@ -587,7 +633,8 @@ const DataTable = memo(function DataTable({
 
         {totalPages > 0 &&
           placePagination(
-          <CompactPagination
+          <NarrowPagination
+            {...(isList ? { compact: true } : {})}
             currentPage={currentPage}
             totalPages={totalPages}
             perPage={perPage}
@@ -778,7 +825,7 @@ const DataTable = memo(function DataTable({
 
       {totalPages > 0 &&
         placePagination(
-        <FullPagination
+        <WidePagination
           currentPage={currentPage}
           totalPages={totalPages}
           perPage={perPage}
