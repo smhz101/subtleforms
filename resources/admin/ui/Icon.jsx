@@ -139,6 +139,12 @@ import {
   Sun,
   Moon,
   SwatchBook,
+  Cloud,
+  Heart,
+  Languages,
+  Network,
+  Split,
+  User,
 } from 'lucide-react';
 
 /**
@@ -321,6 +327,13 @@ const Icon = {
   Sun,
   Moon,
   SwatchBook,
+  // Extension cards
+  Cloud,
+  Heart,
+  Languages,
+  Network,
+  Split,
+  User,
 };
 
 // Export both named and default

@@ -223,18 +223,18 @@ describe('card', () => {
     expect(img.getAttribute('src')).toBe('https://example.com/a.png');
     expect(img.getAttribute('alt')).toBe('A');
     expect(img.getAttribute('loading')).toBe('lazy');
-    expect(container.querySelector('.dashicons')).toBeNull();
+    expect(container.querySelector('.sf-ext-card__icon')).toBeNull();
     act(() => root.unmount());
     container.remove();
     await render(<ExtensionCard entry={e('b')} />);
     expect(container.querySelector('img')).toBeNull();
-    expect(container.querySelector('.dashicons-edit')).not.toBeNull();
+    expect(container.querySelector('svg.sf-ext-card__icon')).not.toBeNull();
   });
 
   test('ignores an image that is not https', async () => {
     await render(<ExtensionCard entry={e('a', { image: 'http://example.com/a.png' })} />);
     expect(container.querySelector('img')).toBeNull();
-    expect(container.querySelector('.dashicons-edit')).not.toBeNull();
+    expect(container.querySelector('svg.sf-ext-card__icon')).not.toBeNull();
   });
 
   test('plans link opens a new tab with noopener', async () => {
