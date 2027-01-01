@@ -7,9 +7,11 @@ import { __, sprintf } from '@wordpress/i18n';
 import { SearchControl } from '@wordpress/components';
 import { Button } from '../ui/controls';
 import AdminShell from '../components/AdminShell';
-import TabBar from '../components/TabBar';
 import ExtensionCard from '../components/extensions/ExtensionCard';
 import Icon from '../ui/Icon';
+import SectionTabs from '../ui/navigation/SectionTabs';
+import { EmptyState } from '../ui/loading/EmptyState';
+import { readHashParam, writeHashParam } from '../components/sectionPanel/SectionPanel';
 import {
   PLANS,
   getPlanLabels,
@@ -24,7 +26,12 @@ import './ExtensionsPage.scss';
 const TAB_KEY = 'subtleforms_extensions_tab';
 const TABS = ['discover', 'all', 'plan'];
 
+/** The tab in the address (#view=all), else the one used last. */
 function readTab() {
+  const asked = readHashParam('view');
+  if (TABS.includes(asked)) {
+    return asked;
+  }
   try {
     const tab = window.localStorage.getItem(TAB_KEY);
     return TABS.includes(tab) ? tab : 'discover';
@@ -92,15 +99,26 @@ export default function ExtensionsPage() {
     setPlan('all');
     setCategory(id);
     setTab('all');
+    // The tab row writes the address only for its own clicks.
+    writeHashParam('view', 'all', ['tab']);
   };
 
   const empty = (
-    <div className='sf-ext-empty'>
-      <p>{sprintf(/* translators: %s: the search text. */ __('No extensions match "%s".', 'subtleforms'), query.trim())}</p>
-      <Button variant='secondary' onClick={() => setQuery('')}>
-        {__('Clear search', 'subtleforms')}
-      </Button>
-    </div>
+    <EmptyState
+      icon={<Icon.Search size={20} aria-hidden='true' />}
+      title={sprintf(/* translators: %s: the search text. */ __('No extensions match "%s".', 'subtleforms'), query.trim())}
+      action
+      actionLabel={__('Clear search', 'subtleforms')}
+      onAction={() => setQuery('')}
+    />
+  );
+
+  // The empty state has an h3, so the tab gets a hidden h2 above it.
+  const noneFound = (label) => (
+    <>
+      <h2 className='screen-reader-text'>{label}</h2>
+      {empty}
+    </>
   );
 
   const renderDiscover = () => {
@@ -150,6 +168,7 @@ export default function ExtensionsPage() {
     );
     return (
       <>
+        <h2 className='screen-reader-text'>{__('All extensions', 'subtleforms')}</h2>
         <div className='sf-ext-chips'>
           <div className='sf-ext-chips__row' ref={chipsRef} role='group' aria-label={__('Filter extensions', 'subtleforms')}>
             {chip('all', __('All', 'subtleforms'), plan === 'all' && category === 'all', () => {
@@ -172,7 +191,16 @@ export default function ExtensionsPage() {
         ) : searching ? (
           empty
         ) : (
-          <p className='sf-ext-empty'>{__('No extensions match these filters.', 'subtleforms')}</p>
+          <EmptyState
+            icon={<Icon.Search size={20} aria-hidden='true' />}
+            title={__('No extensions match these filters.', 'subtleforms')}
+            action
+            actionLabel={__('Clear filters', 'subtleforms')}
+            onAction={() => {
+              setPlan('all');
+              setCategory('all');
+            }}
+          />
         )}
       </>
     );
@@ -201,7 +229,7 @@ export default function ExtensionsPage() {
       );
     }
     if (searching && !found.length) {
-      return empty;
+      return noneFound(__('My plan', 'subtleforms'));
     }
     // Installed but inactive extensions sit with the ones ready to install,
     // so their Activate button stays reachable.
@@ -214,7 +242,12 @@ export default function ExtensionsPage() {
       .map(([statuses, label]) => [label, sortEntries(found.filter((e) => statuses.includes(e.status)))])
       .filter(([, list]) => list.length);
     if (!shown.length) {
-      return <p className='sf-ext-empty'>{__('Nothing to show here yet.', 'subtleforms')}</p>;
+      return (
+        <>
+          <h2 className='screen-reader-text'>{__('My plan', 'subtleforms')}</h2>
+          <EmptyState title={__('Nothing to show here yet.', 'subtleforms')} />
+        </>
+      );
     }
     return shown.map(([label, list]) => (
       <Section key={label} title={`${label} (${list.length})`}>
@@ -223,28 +256,20 @@ export default function ExtensionsPage() {
     ));
   };
 
+  const none = searching && !found.length;
   const tabs = [
-    { key: 'discover', label: __('Discover', 'subtleforms') },
-    { key: 'all', label: __('All extensions', 'subtleforms') },
-    { key: 'plan', label: __('My plan', 'subtleforms') },
+    { id: 'discover', label: __('Discover', 'subtleforms'), render: () => (none ? noneFound(__('Discover', 'subtleforms')) : renderDiscover()) },
+    { id: 'all', label: __('All extensions', 'subtleforms'), render: () => (none ? noneFound(__('All extensions', 'subtleforms')) : renderAll()) },
+    { id: 'plan', label: __('My plan', 'subtleforms'), render: renderPlan },
   ];
-
-  let body;
-  if (searching && !found.length && tab !== 'plan') {
-    body = empty;
-  } else if (tab === 'all') {
-    body = renderAll();
-  } else if (tab === 'plan') {
-    body = renderPlan();
-  } else {
-    body = renderDiscover();
-  }
 
   return (
     <AdminShell
       title={__('Extensions', 'subtleforms')}
       description={__('Add what this site needs to Subtle Forms.', 'subtleforms')}
-      actions={
+      isLoading={isLoading}
+      error={error ? error.message || __('Could not load the extensions.', 'subtleforms') : null}>
+      <div className='sf-ext-page'>
         <div className='sf-ext-search'>
           <SearchControl
             value={query}
@@ -255,11 +280,8 @@ export default function ExtensionsPage() {
             size='compact'
           />
         </div>
-      }
-      actionBarLeft={<TabBar tabs={tabs} activeTab={tab} onTabChange={setTab} />}
-      isLoading={isLoading}
-      error={error ? error.message || __('Could not load the extensions.', 'subtleforms') : null}>
-      <div className='sf-ext-page'>{body}</div>
+        <SectionTabs items={tabs} value={tab} onChange={setTab} urlParam='view' label={__('Extensions views', 'subtleforms')} className='sf-ext-tabs' />
+      </div>
     </AdminShell>
   );
 }

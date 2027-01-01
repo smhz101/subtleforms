@@ -3,37 +3,53 @@
  */
 
 .sf-ext-search {
-	width: min(420px, 100%);
+	grid-area: search;
+	width: 320px;
+	max-width: 100%;
 
 	@media (max-width: 781px) {
 		width: 100%;
 	}
 }
 
+// The tab list and its panel take their own places in the page grid, so the
+// search can sit beside the tabs.
+.sf-ext-tabs {
+	display: contents;
+
+	> .sf-section-tabs__list {
+		grid-area: tabs;
+		min-width: 0;
+		margin: 0;
+	}
+
+	> .sf-section-tabs__panel {
+		grid-area: panel;
+		display: flex;
+		flex-direction: column;
+		gap: var(--sf-space-6);
+		min-width: 0;
+	}
+}
+
 .sf-ext-page {
-	display: flex;
-	flex-direction: column;
-	gap: var(--sf-space-8);
-	padding: var(--sf-space-6) var(--sf-space-6) var(--sf-space-8);
+	display: grid;
+	grid-template: "tabs search" auto "panel panel" auto / minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 20px var(--sf-space-4);
+	padding: var(--sf-space-6) var(--sf-space-8) var(--sf-space-8);
 	min-width: 0;
 
 	@media (max-width: 781px) {
+		grid-template: "search" auto "tabs" auto "panel" auto / minmax(0, 1fr);
 		padding-inline: var(--sf-space-4);
 	}
 }
 
 .sf-ext-grid {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
 	gap: var(--sf-space-4);
-
-	@media (max-width: 1199px) {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	@media (max-width: 781px) {
-		grid-template-columns: minmax(0, 1fr);
-	}
 }
 
 .sf-ext-section {
@@ -75,6 +91,10 @@
 		scrollbar-width: none;
 
 		&::-webkit-scrollbar { display: none; }
+
+		@media (min-width: 782px) {
+			flex-wrap: wrap;
+		}
 	}
 
 	&__more {
