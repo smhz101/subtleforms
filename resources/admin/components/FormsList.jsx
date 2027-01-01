@@ -143,11 +143,13 @@ export default function FormsList({
   });
 
   // A page past the end (an old address, or its last row was just removed).
+  // Only the total decides: rows leave the screen before the server has answered.
+  const lastPage = Math.max(1, Math.ceil(total / perPage));
   useEffect(() => {
-    if (ready && !failed && page > 1 && rows.length === 0) {
-      setPageState({ key: pageKey, page: Math.max(1, Math.ceil(total / perPage)) });
+    if (ready && !failed && page > lastPage) {
+      setPageState({ key: pageKey, page: lastPage });
     }
-  }, [ready, failed, page, rows.length, total, perPage, pageKey]);
+  }, [ready, failed, page, lastPage, pageKey]);
 
   const [deleting, setDeleting] = useState(null); // { form, notices }
   const [noticesBusy, setNoticesBusy] = useState(null);

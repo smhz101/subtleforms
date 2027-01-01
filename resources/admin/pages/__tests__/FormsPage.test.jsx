@@ -72,6 +72,7 @@ async function mount(hash = '') {
         meta: { total },
       };
     }
+    if (method === 'DELETE') total -= 1;
     return {};
   });
   host = document.createElement('div');
@@ -211,6 +212,18 @@ test('a move to the Trash can be undone', async () => {
     '/subtleforms/v1/forms/1/restore',
     '/subtleforms/v1/forms/3/restore',
   ]);
+});
+
+test('a page whose forms all go to the Trash shows the next forms', async () => {
+  total = 130;
+  await mount('#paged=5');
+  await click(host.querySelector('thead input[type="checkbox"]'));
+  await click(byName('Move to Trash', host.querySelector('.sf-data-table__bulk-actions')));
+  await click(byName('Move to Trash', document.querySelector('[role="dialog"]')));
+  await wait(50);
+  expect(calls.filter((c) => c.method === 'DELETE')).toHaveLength(20);
+  expect(window.location.hash).toBe('#paged=5');
+  expect(host.querySelector('.sf-data-table__pagination').textContent).toContain('81 to 100 of 110');
 });
 
 test('on a narrow list the boxes appear after Select forms', async () => {
