@@ -291,6 +291,17 @@ describe('card', () => {
     expect(byText('a', 'Open settings').getAttribute('href')).toBe('/open');
   });
 
+  test('focus stays at the card when its button goes away', async () => {
+    apiClient.post.mockResolvedValue({ status: 'active' });
+    const entry = e('sig', { status: 'installed', action: act1('activate') });
+    const onChanged = async () => root.render(<ExtensionCard entry={{ ...entry, status: 'active', action: null }} />);
+    await render(<ExtensionCard onChanged={onChanged} entry={entry} />);
+    container.querySelector('button').focus();
+    await click(container.querySelector('button'));
+    expect(container.querySelector('button')).toBeNull();
+    expect(document.activeElement).toBe(container.querySelector('article'));
+  });
+
   test('an error shows inline and a 409 offers the zip', async () => {
     const err = Object.assign(new Error('File changes are off.'), { status: 409, data: { downloadUrl: 'https://example.com/z.zip' } });
     apiClient.post.mockRejectedValue(err);

@@ -111,6 +111,14 @@ export default function ExtensionsPage() {
     />
   );
 
+  // The empty state has an h3, so the tab gets a hidden h2 above it.
+  const noneFound = (label) => (
+    <>
+      <h2 className='screen-reader-text'>{label}</h2>
+      {empty}
+    </>
+  );
+
   const renderDiscover = () => {
     const picks = recommend(found, !!data?.wooActive);
     return (
@@ -219,7 +227,7 @@ export default function ExtensionsPage() {
       );
     }
     if (searching && !found.length) {
-      return empty;
+      return noneFound(__('My plan', 'subtleforms'));
     }
     // Installed but inactive extensions sit with the ones ready to install,
     // so their Activate button stays reachable.
@@ -232,7 +240,12 @@ export default function ExtensionsPage() {
       .map(([statuses, label]) => [label, sortEntries(found.filter((e) => statuses.includes(e.status)))])
       .filter(([, list]) => list.length);
     if (!shown.length) {
-      return <EmptyState title={__('Nothing to show here yet.', 'subtleforms')} />;
+      return (
+        <>
+          <h2 className='screen-reader-text'>{__('My plan', 'subtleforms')}</h2>
+          <EmptyState title={__('Nothing to show here yet.', 'subtleforms')} />
+        </>
+      );
     }
     return shown.map(([label, list]) => (
       <Section key={label} title={`${label} (${list.length})`}>
@@ -243,8 +256,8 @@ export default function ExtensionsPage() {
 
   const none = searching && !found.length;
   const tabs = [
-    { id: 'discover', label: __('Discover', 'subtleforms'), render: () => (none ? empty : renderDiscover()) },
-    { id: 'all', label: __('All extensions', 'subtleforms'), render: () => (none ? empty : renderAll()) },
+    { id: 'discover', label: __('Discover', 'subtleforms'), render: () => (none ? noneFound(__('Discover', 'subtleforms')) : renderDiscover()) },
+    { id: 'all', label: __('All extensions', 'subtleforms'), render: () => (none ? noneFound(__('All extensions', 'subtleforms')) : renderAll()) },
     { id: 'plan', label: __('My plan', 'subtleforms'), render: renderPlan },
   ];
 
