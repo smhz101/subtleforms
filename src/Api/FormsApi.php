@@ -106,6 +106,21 @@ final class FormsApi {
 							'type'              => 'string',
 							'sanitize_callback' => 'sanitize_text_field',
 						),
+						'type'     => array(
+							'type'              => 'string',
+							'enum'              => array( 'regular', 'multi-step', 'conversational' ),
+							'validate_callback' => 'rest_validate_request_arg',
+						),
+						'entries'  => array(
+							'type'              => 'string',
+							'enum'              => array( 'new', 'none' ),
+							'validate_callback' => 'rest_validate_request_arg',
+						),
+						'updated'  => array(
+							'type'              => 'string',
+							'enum'              => array( 'today', '7days', '30days', '3months' ),
+							'validate_callback' => 'rest_validate_request_arg',
+						),
 						'orderby'  => array(
 							'type'              => 'string',
 							'default'           => 'created_at',
@@ -452,6 +467,9 @@ final class FormsApi {
 		if ( $status ) {
 			$args['status'] = $status;
 		}
+		$args['type']          = $request->get_param( 'type' );
+		$args['entries']       = $request->get_param( 'entries' );
+		$args['updated_after'] = \SubtleForms\Tools\ReportQueries::rangeStartUtc( (string) $request->get_param( 'updated' ) );
 
 		$forms = $this->formsRepo->all( $args );
 		$total = $this->formsRepo->count( $args );

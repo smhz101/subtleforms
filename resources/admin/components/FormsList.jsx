@@ -20,6 +20,7 @@ import { fetchDeleteNotices, createNoticesGuard } from '../utils/deleteNotices';
 import IconAction from './IconAction';
 import ReviewPromptCard from './ReviewPromptCard';
 import { formsEmptyState } from './formsEmptyState';
+import { NO_FORM_FILTERS, hasFormFilters } from '../utils/formsFilters';
 import {
   CopyShortcode,
   FormEntries,
@@ -75,6 +76,7 @@ async function runEach(ids, request) {
  * @param {Object}   props
  * @param {string}   props.searchTerm       Search text, settled.
  * @param {string}   props.statusFilter     Tab: all, published, draft, archived, trash.
+ * @param {Object}   props.filters          Chosen filters, see utils/formsFilters.js.
  * @param {string[]} props.visibleColumns   Columns to show.
  * @param {number}   props.initialPage      Page to open first.
  * @param {Function} props.onPage           Called with the page on screen.
@@ -83,11 +85,14 @@ async function runEach(ids, request) {
  * @param {Function} props.onNewForm        Start a new form.
  * @param {Function} props.onImport         Open the import screen.
  * @param {Function} props.onClearSearch    Empty the search box.
+ * @param {Function} props.onClearFilters   Remove the filters.
+ * @param {*}        props.filterBar        The open filters, or the ones in use, under the toolbar.
  * @param {Function} props.onSearchAll      Search in every form instead of this tab.
  */
 export default function FormsList({
   searchTerm = '',
   statusFilter = 'all',
+  filters = NO_FORM_FILTERS,
   visibleColumns = DEFAULT_FORM_VISIBLE,
   initialPage = 1,
   onPage,
@@ -96,17 +101,20 @@ export default function FormsList({
   onNewForm,
   onImport,
   onClearSearch,
+  onClearFilters,
+  filterBar = null,
   onSearchAll,
 }) {
   const inTrash = statusFilter === 'trash';
+  const filtered = hasFormFilters(filters);
   const [perPage, setPerPage] = useState(20);
   const [sort, setSort] = useState({ key: 'created_at', direction: 'desc' });
   const [rootRef, rootWidth] = useElementWidth();
   const phone = usePhoneLayout();
 
-  // The page and the ticked rows belong to one view. Another tab, search, sort
-  // or page size starts on page 1; another tab or search clears the ticks.
-  const listKey = `${statusFilter}|${searchTerm}`;
+  // The page and the ticked rows belong to one view. Another tab, search,
+  // filter, sort or page size starts on page 1; all but the last two clear the ticks.
+  const listKey = `${statusFilter}|${Object.values(filters).join('|')}|${searchTerm}`;
   const pageKey = `${listKey}|${sort.key}|${sort.direction}|${perPage}`;
   const [pageState, setPageState] = useState({ key: pageKey, page: initialPage });
   const [tickState, setTickState] = useState({ key: listKey, ids: [] });
@@ -127,6 +135,7 @@ export default function FormsList({
   const { rows, total, loading, turning, ready, failed, reload, patch } = useFormsRows({
     statusFilter,
     searchTerm,
+    filters,
     sortBy: sort.key,
     sortDirection: sort.direction,
     perPage,
@@ -580,7 +589,7 @@ export default function FormsList({
     [inTrash, noticesBusy, listKey, reload] // eslint-disable-line react-hooks/exhaustive-deps
   );
 
-  const empty = formsEmptyState(searchTerm, statusFilter);
+  const empty = formsEmptyState(searchTerm, statusFilter, filtered);
   const emptyNode = failed ? (
     <div role='alert'>
       <EmptyState
@@ -596,11 +605,11 @@ export default function FormsList({
     </div>
   ) : (
     <EmptyState
-      icon={searchTerm ? <Icon.Search size={20} /> : <Icon.FileText size={20} />}
+      icon={searchTerm || filtered ? <Icon.Search size={20} /> : <Icon.FileText size={20} />}
       title={empty.title}
       text={empty.text}
       action={
-        empty.showCreate || empty.showClear ? (
+        empty.showCreate || empty.showClear || empty.showClearFilters ? (
           <div className='sf-forms-list__empty-actions'>
             {empty.showCreate && (
               <>
@@ -615,6 +624,11 @@ export default function FormsList({
             {empty.showClear && (
               <Button variant='secondary' onClick={onClearSearch}>
                 {__('Clear search', 'subtleforms')}
+              </Button>
+            )}
+            {empty.showClearFilters && (
+              <Button variant='secondary' onClick={onClearFilters}>
+                {__('Clear all filters', 'subtleforms')}
               </Button>
             )}
             {empty.showSearchAll && (
@@ -641,6 +655,7 @@ export default function FormsList({
               if (!on) setSelected([]);
             },
           })}
+        {filterBar}
         {/* The same scrolling pane as the Submissions list: the page stays, the rows
             move. On a phone the whole page scrolls. */}
         <div className={clsx('sf-inbox', phone ? 'sf-inbox--off' : 'sf-inbox--below')}>
@@ -684,7 +699,7 @@ export default function FormsList({
       </div>
 
       <div className='sf-forms-after'>
-        {!inTrash && !searchTerm && rows.length > 0 && total <= 3 && (
+        {!inTrash && !searchTerm && !filtered && rows.length > 0 && total <= 3 && (
           <ContextualTip id='forms-list-shortcuts' variant='info' dismissible>
             {__('Tip: click a form to open it, or use its … menu to duplicate it or move it to the Trash.', 'subtleforms')}
           </ContextualTip>

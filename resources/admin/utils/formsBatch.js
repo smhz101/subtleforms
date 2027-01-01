@@ -9,13 +9,14 @@ import { chunkPages } from './listBatches';
  * @param {Object} o
  * @param {string} o.statusFilter  Tab: 'all', 'published', 'draft', 'trash'.
  * @param {string} o.searchTerm    Search text.
+ * @param {Object} [o.filters]     Chosen filters, see formsFilters.js. Empty values are left out.
  * @param {string} o.sortBy        Column.
  * @param {string} o.sortDirection 'asc' or 'desc'.
  * @param {number} o.page          Batch number, from 1.
  * @param {number} o.perPage       Rows in the batch.
  * @return {string} Path below the namespace, e.g. '/forms?orderby=...'.
  */
-export function formsBatchPath( { statusFilter, searchTerm, sortBy, sortDirection, page, perPage } ) {
+export function formsBatchPath( { statusFilter, searchTerm, filters, sortBy, sortDirection, page, perPage } ) {
 	const params = new URLSearchParams( { orderby: sortBy, order: sortDirection } );
 	if ( searchTerm ) {
 		params.append( 'search', searchTerm );
@@ -23,6 +24,7 @@ export function formsBatchPath( { statusFilter, searchTerm, sortBy, sortDirectio
 	if ( statusFilter && statusFilter !== 'all' ) {
 		params.append( 'status', statusFilter );
 	}
+	Object.entries( filters || {} ).forEach( ( [ name, value ] ) => value && params.append( name, value ) );
 	params.set( 'page', String( page ) );
 	params.set( 'per_page', String( perPage ) );
 	return `/forms?${ params }`;

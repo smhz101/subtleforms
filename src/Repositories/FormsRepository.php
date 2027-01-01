@@ -113,6 +113,9 @@ final class FormsRepository {
 		$defaults = array(
 			'status'  => null,
 			'search'  => null,
+			'type'    => null,
+			'entries' => null,
+			'updated_after' => null,
 			'limit'   => 20,
 			'offset'  => 0,
 			'orderby' => 'created_at',
@@ -120,25 +123,7 @@ final class FormsRepository {
 		);
 
 		$args   = wp_parse_args( $args, $defaults );
-		$where  = array();
-		$params = array();
-
-		if ( $args['status'] ) {
-			// 'trash' is a real status; any other status filters exactly.
-			// An empty status (the "All" tab) excludes trashed forms so they
-			// don't pollute the active list (Part B10).
-			$where[]  = 'status = %s';
-			$params[] = $args['status'];
-		} else {
-			$where[] = "status <> 'trash'";
-		}
-
-		if ( $args['search'] ) {
-			$where[]  = 'title LIKE %s';
-			$params[] = '%' . $wpdb->esc_like( $args['search'] ) . '%';
-		}
-
-		$where_clause = empty( $where ) ? '' : ' WHERE ' . implode( ' AND ', $where );
+		list( $where_clause, $params ) = $this->listWhere( $args );
 
 		// Validate orderby (whitelist, safe to interpolate)
 		$allowed_orderby = array( 'id', 'title', 'status', 'created_at', 'updated_at' );
@@ -176,6 +161,116 @@ final class FormsRepository {
 	}
 
 	/**
+	 * The WHERE clause of a forms list, shared by all() and count() so the rows
+	 * and their total always describe the same forms.
+	 *
+	 * @param array $args {
+	 *     @type string $status        Exact status. Without one, every form outside the Trash.
+	 *     @type string $search        Part of the title.
+	 *     @type string $type          Canonical type, see FormMeta.
+	 *     @type string $entries       'new' (has unread entries) or 'none' (has no entries).
+	 *     @type string $updated_after UTC datetime; forms changed at or after it.
+	 * }
+	 * @return array{0: string, 1: array} SQL that starts with " WHERE ", and its values.
+	 */
+	private function listWhere( array $args ): array {
+		global $wpdb;
+
+		$where  = array();
+		$params = array();
+
+		if ( ! empty( $args['status'] ) ) {
+			// 'trash' is a real status; any other status filters exactly.
+			$where[]  = 'status = %s';
+			$params[] = $args['status'];
+		} else {
+			// "All" excludes trashed forms (Part B10).
+			$where[] = "status <> 'trash'";
+		}
+
+		if ( ! empty( $args['search'] ) ) {
+			$where[]  = 'title LIKE %s';
+			$params[] = '%' . $wpdb->esc_like( $args['search'] ) . '%';
+		}
+
+		if ( ! empty( $args['updated_after'] ) ) {
+			$where[]  = 'updated_at >= %s';
+			$params[] = $args['updated_after'];
+		}
+
+		// The same entries the list counts (SubmissionsRepository::get_counts_by_forms).
+		$entries = "SELECT 1 FROM {$wpdb->prefix}subtleforms_submissions AS entry WHERE entry.form_id = {$this->table}.id";
+		if ( 'new' === ( $args['entries'] ?? '' ) ) {
+			$where[] = "EXISTS ( {$entries} AND entry.status = 'unread' )";
+		} elseif ( 'none' === ( $args['entries'] ?? '' ) ) {
+			$where[] = "NOT EXISTS ( {$entries} AND ( entry.status IS NULL OR entry.status NOT IN ( 'trash', 'preview', 'spam' ) ) )";
+		}
+
+		if ( ! empty( $args['type'] ) ) {
+			list( $type_sql, $type_params ) = $this->typeCondition( (string) $args['type'] );
+			$where[] = $type_sql;
+			$params  = array_merge( $params, $type_params );
+		}
+
+		return array( ' WHERE ' . implode( ' AND ', $where ), $params );
+	}
+
+	/**
+	 * Condition for one form type. The type is part of the saved form, not a
+	 * column. Engines without JSON functions get the matching ids instead.
+	 *
+	 * @param string $type Canonical type, see FormMeta.
+	 * @return array{0: string, 1: array} SQL and its values.
+	 */
+	private function typeCondition( string $type ): array {
+		if ( ! \SubtleForms\Support\DatabaseFeatures::supportsJson() ) {
+			$ids = $this->idsOfType( $type );
+			return $ids
+				? array( 'id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')', $ids )
+				: array( '1 = 0', array() );
+		}
+
+		$value = "LOWER( COALESCE( JSON_UNQUOTE( JSON_EXTRACT( draft_schema, '$.metadata.type' ) ), JSON_UNQUOTE( JSON_EXTRACT( config, '$.metadata.type' ) ), '' ) )";
+		$names = \SubtleForms\Support\FormMeta::type_names( $type );
+		// Every name that is not one of the other types is a standard form.
+		$not = '';
+		if ( ! $names ) {
+			$not   = 'NOT ';
+			$names = array_merge( \SubtleForms\Support\FormMeta::type_names( \SubtleForms\Support\FormMeta::TYPE_MULTI_STEP ), \SubtleForms\Support\FormMeta::type_names( \SubtleForms\Support\FormMeta::TYPE_CONVERSATIONAL ) );
+		}
+
+		return array( "{$value} {$not}IN (" . implode( ',', array_fill( 0, count( $names ), '%s' ) ) . ')', $names );
+	}
+
+	/**
+	 * Ids of the forms of one type, read in PHP a batch at a time.
+	 *
+	 * @param string $type Canonical type, see FormMeta.
+	 * @return int[]
+	 */
+	private function idsOfType( string $type ): array {
+		global $wpdb;
+
+		$ids   = array();
+		$last  = 0;
+		$batch = 100;
+		do {
+			$rows = (array) $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$wpdb->prepare( 'SELECT id, draft_schema, config FROM %i WHERE id > %d ORDER BY id ASC LIMIT %d', $this->table, $last, $batch ),
+				ARRAY_A
+			);
+			foreach ( $rows as $row ) {
+				$last = (int) $row['id'];
+				if ( \SubtleForms\Support\FormMeta::normalize_type( $this->extractListMetadata( $row )['form_type'] ) === $type ) {
+					$ids[] = $last;
+				}
+			}
+		} while ( count( $rows ) === $batch );
+
+		return $ids;
+	}
+
+	/**
 	 * Derive form_type and template_id in PHP for engines without JSON functions.
 	 *
 	 * Mirrors the SQL COALESCE above: the in-progress draft wins over the
@@ -210,23 +305,7 @@ final class FormsRepository {
 	public function count( array $args = array() ): int {
 		global $wpdb;
 
-		$where  = array();
-		$params = array();
-
-		if ( ! empty( $args['status'] ) ) {
-			$where[]  = 'status = %s';
-			$params[] = $args['status'];
-		} else {
-			// "All" excludes trashed forms (Part B10).
-			$where[] = "status <> 'trash'";
-		}
-
-		if ( ! empty( $args['search'] ) ) {
-			$where[]  = 'title LIKE %s';
-			$params[] = '%' . $wpdb->esc_like( $args['search'] ) . '%';
-		}
-
-		$where_clause = empty( $where ) ? '' : ' WHERE ' . implode( ' AND ', $where );
+		list( $where_clause, $params ) = $this->listWhere( $args );
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is safe.
 		$sql = "SELECT COUNT(*) FROM {$this->table}{$where_clause}";

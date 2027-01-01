@@ -10,22 +10,23 @@ import { keepRowsAfterFailedLoad, listQueryKey } from '../utils/failedLoad';
  * so most page turns need no request. The first batch can arrive with the page
  * itself (see data/preload.js).
  *
- * @param {Object} view { statusFilter, searchTerm, sortBy, sortDirection, perPage, page }.
+ * @param {Object} view { statusFilter, searchTerm, filters, sortBy, sortDirection, perPage, page }.
  * @return {Object} { rows, total, loading, turning, ready, failed, reload, patch }.
  */
-export default function useFormsRows( { statusFilter, searchTerm, sortBy, sortDirection, perPage, page } ) {
+export default function useFormsRows( { statusFilter, searchTerm, filters, sortBy, sortDirection, perPage, page } ) {
 	const pagesPerBatch = chunkPages( perPage );
 	const batchIndex = Math.floor( ( page - 1 ) / pagesPerBatch );
-	// The tab and search decide which forms; the rest only orders and cuts them.
-	const list = listQueryKey( [ statusFilter, searchTerm ] );
-	const query = listQueryKey( [ statusFilter, searchTerm, sortBy, sortDirection, perPage ] );
+	const chosen = Object.values( filters || {} );
+	// The tab, search and filters decide which forms; the rest only orders and cuts them.
+	const list = listQueryKey( [ statusFilter, searchTerm, ...chosen ] );
+	const query = listQueryKey( [ statusFilter, searchTerm, ...chosen, sortBy, sortDirection, perPage ] );
 
 	// Read once, before the first render, so the list is in the first paint.
 	const firstRef = useRef( undefined );
 	if ( firstRef.current === undefined ) {
 		firstRef.current =
 			batchIndex === 0
-				? preloadedFormsBatch( takePreloaded, { statusFilter, searchTerm, sortBy, sortDirection, perPage } )
+				? preloadedFormsBatch( takePreloaded, { statusFilter, searchTerm, filters, sortBy, sortDirection, perPage } )
 				: null;
 	}
 	const first = firstRef.current;
@@ -43,7 +44,7 @@ export default function useFormsRows( { statusFilter, searchTerm, sortBy, sortDi
 		setBusy( true );
 		try {
 			const { ok, status, body, headers } = await apiGet(
-				formsBatchPath( { statusFilter, searchTerm, sortBy, sortDirection, page: batchIndex + 1, perPage: perPage * pagesPerBatch } )
+				formsBatchPath( { statusFilter, searchTerm, filters, sortBy, sortDirection, page: batchIndex + 1, perPage: perPage * pagesPerBatch } )
 			);
 			if ( ! ok ) {
 				throw new Error( `API request failed: ${ status }` );
@@ -74,7 +75,8 @@ export default function useFormsRows( { statusFilter, searchTerm, sortBy, sortDi
 				setBusy( false );
 			}
 		}
-	}, [ statusFilter, searchTerm, sortBy, sortDirection, perPage, pagesPerBatch, batchIndex, list, query ] );
+		// `query` holds the filter values; the object itself may be new each time.
+	}, [ statusFilter, searchTerm, sortBy, sortDirection, perPage, pagesPerBatch, batchIndex, list, query ] ); // eslint-disable-line react-hooks/exhaustive-deps
 
 	useEffect( () => {
 		// The page came with the first batch: nothing to load until the view changes.

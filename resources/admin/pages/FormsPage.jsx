@@ -6,11 +6,12 @@ import Icon from '../ui/Icon';
 import AdminShell from '../components/AdminShell';
 import TabBar from '../components/TabBar';
 import IconAction from '../components/IconAction';
-import { ListToolbar, SearchInput } from '../ui/kit';
+import { ActiveFilters, FilterBar, ListToolbar, SearchInput } from '../ui/kit';
 import { goToToolsMigrate } from '../components/ImportOfferModal';
 import usePhoneLayout from '../hooks/usePhoneLayout';
 import useDebouncedValue from '../hooks/useDebouncedValue';
 import { readListAddress, writeListAddress } from '../utils/listAddress';
+import { FORM_FILTERS, NO_FORM_FILTERS, formFilterFields, hasFormFilters } from '../utils/formsFilters';
 import { getSlotItems } from '../../shared/extend';
 import FormsList, { ALL_FORM_COLUMNS, DEFAULT_FORM_VISIBLE, FORM_COLUMN_LABELS } from '../components/FormsList';
 import OnboardingWizard from '../components/OnboardingWizard';
@@ -24,16 +25,20 @@ const TABS = ['all', 'published', 'draft', 'archived', 'trash'];
 export default function FormsPage() {
   const navigate = useNavigate();
   const phone = usePhoneLayout();
-  // The tab, search and page live in the address, so a reload or the Back
+  // The tab, search, filters and page live in the address, so a reload or the Back
   // button returns to the same view.
-  const [opened] = useState(() => readListAddress(TABS));
+  const [opened] = useState(() => readListAddress(TABS, FORM_FILTERS));
   const [search, setSearch] = useState(opened.search);
   const searchTerm = useDebouncedValue(search.trim());
   const [statusFilter, setStatusFilter] = useState(opened.tab);
+  const [filters, setFilters] = useState(opened.filters);
+  const [showFilters, setShowFilters] = useState(false);
+  const filtered = hasFormFilters(filters);
+  const clearFilters = () => setFilters(NO_FORM_FILTERS);
   const [page, setPage] = useState(opened.page);
   useEffect(() => {
-    writeListAddress({ tab: statusFilter, search: searchTerm, page }, TABS[0]);
-  }, [statusFilter, searchTerm, page]);
+    writeListAddress({ tab: statusFilter, search: searchTerm, filters, page }, TABS[0]);
+  }, [statusFilter, searchTerm, filters, page]);
   const [showWizard, setShowWizard] = useState(false);
   const [wizardError, setWizardError] = useState('');
   // Per-status counts for the tab bar (Part B10).
@@ -193,9 +198,18 @@ export default function FormsPage() {
       left={<TabBar tabs={tabs} activeTab={statusFilter} onTabChange={setStatusFilter} />}
       right={
         compact && selecting ? null : (
-          // The same order as on Submissions: View, then the search.
+          // The same order as on Submissions: View, Filters, then the search.
           <div className='sf-submissions-actions sf-forms-toolbar'>
             {!compact && viewMenu}
+            <Button
+              variant='secondary'
+              isPressed={showFilters}
+              aria-expanded={showFilters}
+              icon={<Icon.Sliders size={16} />}
+              onClick={() => setShowFilters(!showFilters)}>
+              {__('Filters', 'subtleforms')}
+              {filtered && <span className='sf-filter-dot' aria-hidden='true' />}
+            </Button>
             <SearchInput value={search} onChange={setSearch} placeholder={__('Search forms', 'subtleforms')} />
             {compact && (
               <IconAction
@@ -209,6 +223,32 @@ export default function FormsPage() {
           </div>
         )
       }
+    />
+  );
+
+  const filterFields = formFilterFields().map((field) => ({
+    ...field,
+    value: filters[field.id],
+    onChange: (value) => setFilters((last) => ({ ...last, [field.id]: value })),
+  }));
+  const filterBar = showFilters ? (
+    <FilterBar
+      layout='stacked'
+      className='sf-submissions-filters'
+      filters={filterFields}
+      onClear={filtered ? clearFilters : undefined}
+    />
+  ) : (
+    <ActiveFilters
+      items={filterFields
+        .filter((field) => field.value)
+        .map((field) => ({
+          key: field.id,
+          label: field.label,
+          value: field.options.find((option) => option.value === field.value)?.label,
+          onRemove: () => field.onChange(''),
+        }))}
+      onClear={clearFilters}
     />
   );
 
@@ -240,6 +280,9 @@ export default function FormsPage() {
         <FormsList
           searchTerm={searchTerm}
           statusFilter={statusFilter}
+          filters={filters}
+          filterBar={filterBar}
+          onClearFilters={clearFilters}
           visibleColumns={visibleColumns}
           initialPage={opened.page}
           onPage={setPage}
