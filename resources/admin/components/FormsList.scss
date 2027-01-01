@@ -142,7 +142,7 @@
 		height: 24px;
 		padding: 0 8px;
 		border: 1px solid transparent;
-		border-radius: var(--sf-radius-full);
+		border-radius: var(--sf-radius-control);
 		background: var(--sf-bg-muted);
 		color: var(--sf-text-secondary);
 		font-size: var(--sf-text-xs);
@@ -194,10 +194,6 @@
 		text-decoration: none;
 		white-space: nowrap;
 
-		&__total {
-			font-weight: var(--sf-weight-semibold);
-		}
-
 		&__new {
 			color: var(--sf-brand);
 			font-size: var(--sf-text-xs);
@@ -206,7 +202,6 @@
 
 		&.is-empty .sf-entries-display__total {
 			color: var(--sf-text-muted);
-			font-weight: var(--sf-weight-regular, 400);
 		}
 
 		&:hover .sf-entries-display__total {
