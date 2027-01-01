@@ -33,6 +33,7 @@ import {
 } from './forms/FormCells';
 import './SubmissionsTable.scss';
 import './ListCard.scss';
+import '../pages/SubmissionsPage.scss';
 import './FormsList.scss';
 
 /** Columns the View menu can show or hide, in menu order. The form itself always shows. */
@@ -156,6 +157,11 @@ export default function FormsList({
   // The bar with the actions goes away with the last tick. Focus returns to
   // the "Select all" box instead of the top of the page.
   const cardRef = useRef(null);
+  // Another page or view starts at its first row.
+  const scrollRef = useRef(null);
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [page, pageKey]);
   const wasSelecting = useRef(false);
   useEffect(() => {
     if (wasSelecting.current && !selecting && document.activeElement === document.body) {
@@ -633,40 +639,45 @@ export default function FormsList({
               if (!on) setSelected([]);
             },
           })}
-        <ListTable
-          look='list'
-          wrapperRef={rootRef}
-          className={clsx({ 'is-turning-page': turning })}
-          compact={compact}
-          columns={columns}
-          rows={rows}
-          renderCompactRow={renderCompactRow}
-          totalItems={total}
-          currentPage={page}
-          perPage={perPage}
-          sort={sort}
-          onSort={(key, direction) => setSort({ key, direction })}
-          extraSorts={EXTRA_SORTS}
-          onPageChange={setPage}
-          onPerPageChange={(size) => setPerPage(parseInt(size, 10))}
-          loading={loading}
-          virtualize={false}
-          selected={selected}
-          onSelect={canTick ? setSelected : undefined}
-          bulkActions={bulkActions}
-          onRowClick={inTrash ? null : openForm}
-          empty={emptyNode}
-          notice={
-            failed && rows.length > 0 ? (
-              <Notice status='error' isDismissible={false}>
-                {__('Forms could not be loaded.', 'subtleforms')}{' '}
-                <Button variant='link' onClick={reload}>
-                  {__('Try again', 'subtleforms')}
-                </Button>
-              </Notice>
-            ) : null
-          }
-        />
+        {/* The same scrolling pane as the Submissions list: the page stays, the rows move. */}
+        <div className='sf-inbox sf-inbox--below'>
+          <div ref={scrollRef} className='sf-inbox__list'>
+            <ListTable
+              look='list'
+              wrapperRef={rootRef}
+              className={clsx({ 'is-turning-page': turning })}
+              compact={compact}
+              columns={columns}
+              rows={rows}
+              renderCompactRow={renderCompactRow}
+              totalItems={total}
+              currentPage={page}
+              perPage={perPage}
+              sort={sort}
+              onSort={(key, direction) => setSort({ key, direction })}
+              extraSorts={EXTRA_SORTS}
+              onPageChange={setPage}
+              onPerPageChange={(size) => setPerPage(parseInt(size, 10))}
+              loading={loading}
+              virtualize={false}
+              selected={selected}
+              onSelect={canTick ? setSelected : undefined}
+              bulkActions={bulkActions}
+              onRowClick={inTrash ? null : openForm}
+              empty={emptyNode}
+              notice={
+                failed && rows.length > 0 ? (
+                  <Notice status='error' isDismissible={false}>
+                    {__('Forms could not be loaded.', 'subtleforms')}{' '}
+                    <Button variant='link' onClick={reload}>
+                      {__('Try again', 'subtleforms')}
+                    </Button>
+                  </Notice>
+                ) : null
+              }
+            />
+          </div>
+        </div>
       </div>
 
       <div className='sf-forms-after'>

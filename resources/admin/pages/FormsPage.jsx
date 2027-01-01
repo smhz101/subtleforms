@@ -191,9 +191,11 @@ export default function FormsPage() {
       left={<TabBar tabs={tabs} activeTab={statusFilter} onTabChange={setStatusFilter} />}
       right={
         compact && selecting ? null : (
-          <div className='sf-forms-toolbar'>
+          // The same order as on Submissions: View, then the search.
+          <div className='sf-submissions-actions sf-forms-toolbar'>
+            {!compact && viewMenu}
             <SearchInput value={search} onChange={setSearch} placeholder={__('Search forms', 'subtleforms')} />
-            {compact ? (
+            {compact && (
               <IconAction
                 className='sf-forms-toolbar__select'
                 label={__('Select forms', 'subtleforms')}
@@ -201,8 +203,6 @@ export default function FormsPage() {
                 pressed={selectMode}
                 onClick={() => onSelectMode(!selectMode)}
               />
-            ) : (
-              viewMenu
             )}
           </div>
         )
@@ -213,6 +213,7 @@ export default function FormsPage() {
   return (
     <>
       <AdminShell
+        noScroll
         title={__('Forms', 'subtleforms')}
         description={__(
           'Build, publish and manage every form on your site.',

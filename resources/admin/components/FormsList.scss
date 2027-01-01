@@ -3,10 +3,6 @@
  */
 
 .sf-list-card.sf-forms-list {
-	// As tall as its rows; what follows sits right under it.
-	flex: 0 0 auto;
-	margin-bottom: 16px;
-
 	// The bar for ticked forms takes the place of the toolbar, at its height.
 	&:not(.is-compact) .sf-data-table__bulk-actions--list {
 		min-height: 57px;
@@ -25,8 +21,9 @@
 
 .sf-forms-after {
 	display: grid;
+	flex: 0 0 auto;
 	gap: 12px;
-	margin: 0 32px 24px;
+	margin: -8px 32px 16px;
 
 	&:empty {
 		display: none;
