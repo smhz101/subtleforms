@@ -11,6 +11,7 @@ import { fakeServer, settingsAnswer } from '../../../tests/js/fakeServer';
 
 jest.mock('./FormsList.scss', () => ({}));
 jest.mock('./DataTable.scss', () => ({}));
+jest.mock('../hooks/useElementWidth', () => ({ __esModule: true, default: () => [() => {}, 1200] }));
 jest.mock('@wordpress/notices', () => {
   const { createReduxStore, register } = require('@wordpress/data');
   const store = createReduxStore('core/notices', {
@@ -60,10 +61,13 @@ const button = (scope, label) => [...scope.querySelectorAll('button, [role="menu
 const formDeletes = () => calls.filter((c) => c.method === 'DELETE');
 
 async function openRowDelete(label) {
-  const more = host.querySelector('tr button[title="More actions"]');
-  await click(more);
-  await flush();
-  const item = button(document.body, label);
+  // In the Trash the row has the button itself; elsewhere it is in the menu.
+  const more = host.querySelector('tr button[aria-label^="More actions"]');
+  if (more) {
+    await click(more);
+    await flush();
+  }
+  const item = more ? button(document.body, label) : host.querySelector('tr .sf-form-delete');
   expect(item).toBeTruthy();
   await click(item);
   await flush();

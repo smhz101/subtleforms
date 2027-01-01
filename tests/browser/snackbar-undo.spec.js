@@ -151,7 +151,7 @@ test.describe('Forms list delete behaviour (#343)', () => {
     await page.goto(formsUrl, { waitUntil: 'domcontentloaded' });
     await page.getByRole('tab', { name: /^All/ }).waitFor({ timeout: 30000 });
     const row = page.locator('tr', { hasText: title });
-    await row.getByTitle('More actions').click();
+    await row.getByRole('button', { name: /^More actions/ }).click();
   }
 
   async function withBehavior(behavior, run) {
@@ -190,7 +190,7 @@ test.describe('Forms list delete behaviour (#343)', () => {
   });
   }
 
-  test('in the Trash, the row menu asks first, Cancel keeps the form, confirming deletes it for good', async ({ page }) => {
+  test('in the Trash, the delete button asks first, Cancel keeps the form, confirming deletes it for good', async ({ page }) => {
     const title = `Delete for good ${Date.now()}`;
     const made = await publishForm(client, { title, fields });
     try {
@@ -199,17 +199,17 @@ test.describe('Forms list delete behaviour (#343)', () => {
       await page.goto(formsUrl, { waitUntil: 'domcontentloaded' });
       await page.getByRole('tab', { name: /^Trash/ }).click();
       const row = page.locator('tr', { hasText: title });
-      await row.getByTitle('More actions').click();
-      await expect(page.getByRole('menuitem', { name: 'Move to Trash' })).toHaveCount(0);
-      await page.getByRole('menuitem', { name: 'Delete permanently' }).click();
+      const remove = row.getByRole('button', { name: `Delete ${title} permanently`, exact: true });
+      await expect(remove).toBeVisible();
+      await expect(row.getByRole('button', { name: /^More actions|Move to Trash/ })).toHaveCount(0);
+      await remove.click();
       const dialog = page.getByRole('dialog');
       await expect(dialog).toContainText('cannot be undone');
       await dialog.getByRole('button', { name: 'Cancel' }).click();
       await expect(dialog).toHaveCount(0);
       expect((await client.call('GET', `/forms/${made.id}`)).status).toBe(200);
 
-      await row.getByTitle('More actions').click();
-      await page.getByRole('menuitem', { name: 'Delete permanently' }).click();
+      await remove.click();
       await expect(dialog).toContainText('cannot be undone');
       await dialog.getByRole('button', { name: 'Delete permanently' }).click();
       await expect(row).toHaveCount(0);

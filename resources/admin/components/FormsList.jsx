@@ -1,1014 +1,779 @@
-import { useState, useEffect, useRef } from '@wordpress/element';
-import {
-  Spinner,
-  Dropdown,
-  MenuGroup,
-  MenuItem,
-  Modal,
-  Notice,
-} from '@wordpress/components';
-import { Button, TextControl, SelectControl } from '../ui/controls';
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { useState, useEffect, useRef, useMemo } from '@wordpress/element';
+import { Modal, Notice } from '@wordpress/components';
 import { useDispatch } from '@wordpress/data';
 import { store as noticesStore } from '@wordpress/notices';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import clsx from 'clsx';
 import Icon from '../ui/Icon';
 import { ContextualTip } from '../ui';
-import DataTable from './DataTable';
-import ReviewPromptCard from './ReviewPromptCard';
-import { getSlotItems } from '../../shared/extend';
+import { Button, SelectControl } from '../ui/controls';
 import { ConfirmModal } from '../ui/modals';
-import { apiGet, apiPost, apiPut, apiDelete } from '../utils/api';
-import {
-  getFormTypeBadge,
-  getFormStatusBadge,
-} from '../utils/formMeta';
-import { formatRelativeDate, formatDate, isNewForm } from '../utils/formatDate';
-import { logger, perfMarkers } from '../diagnostics';
-import './FormsList.scss';
-import { formsEmptyState } from './formsEmptyState';
-import { keepRowsAfterFailedLoad, listQueryKey } from '../utils/failedLoad';
+import { ListTable, EmptyState } from '../ui/kit';
+import RowMenu from '../ui/navigation/RowMenu';
+import { getSlotItems } from '../../shared/extend';
+import usePhoneLayout from '../hooks/usePhoneLayout';
+import useElementWidth from '../hooks/useElementWidth';
+import useFormsRows from '../hooks/useFormsRows';
+import { apiPost, apiPut, apiDelete } from '../utils/api';
 import { confirmDialog } from '../utils/confirmDialog';
 import { fetchDeleteNotices, createNoticesGuard } from '../utils/deleteNotices';
-import { chunkPages } from '../utils/listBatches';
-import { takePreloaded } from '../data/preload';
-import { formsBatchPath, preloadedFormsBatch } from '../utils/formsBatch';
+import IconAction from './IconAction';
+import ReviewPromptCard from './ReviewPromptCard';
+import { formsEmptyState } from './formsEmptyState';
+import {
+  CopyShortcode,
+  FormEntries,
+  FormIdentity,
+  FormStatus,
+  FormTile,
+  FormTitle,
+  FormUpdated,
+  formEditUrl,
+  formEntriesUrl,
+  statusChoices,
+} from './forms/FormCells';
+import './SubmissionsTable.scss';
+import './ListCard.scss';
+import '../pages/SubmissionsPage.scss';
+import './FormsList.scss';
 
-export const ALL_FORM_COLUMNS = ['title', 'form_type', 'status', 'id', 'submission_count', 'performance', 'updated_at', 'actions'];
-export const DEFAULT_FORM_VISIBLE = ['title', 'form_type', 'status', 'id', 'submission_count', 'performance', 'updated_at', 'actions'];
+/** Columns the View menu can show or hide, in menu order. The form itself always shows. */
+export const ALL_FORM_COLUMNS = ['status', 'submission_count', 'performance', 'updated_at', 'id'];
+export const DEFAULT_FORM_VISIBLE = ['status', 'submission_count', 'performance', 'updated_at'];
 export const FORM_COLUMN_LABELS = {
-  title: __('Form Name', 'subtleforms'),
-  form_type: __('Type', 'subtleforms'),
   status: __('Status', 'subtleforms'),
   id: __('Shortcode', 'subtleforms'),
   submission_count: __('Entries', 'subtleforms'),
   performance: __('Conversion (30 days)', 'subtleforms'),
-  updated_at: __('Last Updated', 'subtleforms'),
+  updated_at: __('Updated', 'subtleforms'),
 };
 
-/**
- * fetch-style shim over the shared REST helpers.
- *
- * Call sites here pass `{ method, body: JSON.stringify(...) }`, so this
- * translates that to the helper signatures rather than hand-rolling a second
- * transport with its own nonce handling.
- */
-function apiRequest(path, options = {}) {
-  const { method = 'GET', body } = options;
-  const payload = typeof body === 'string' ? JSON.parse(body) : body;
+/** The list draws rows instead of a table below this width of its own. */
+const COMPACT_BELOW = 720;
+const COMPACT_BELOW_WITH_EXTRA = 880;
 
-  switch (method.toUpperCase()) {
-    case 'POST':
-      return apiPost(path, payload);
-    case 'PUT':
-      return apiPut(path, payload);
-    case 'DELETE':
-      return apiDelete(path);
-    default:
-      return apiGet(path);
+// The list opens with the newest form first, which has no column of its own.
+const EXTRA_SORTS = [{ key: 'created_at', title: __('Created', 'subtleforms') }];
+
+const snackbar = { type: 'snackbar' };
+const shortcodeOf = (form) => `[subtleforms id="${form.id}"]`;
+const isTrashed = (form) => form.status === 'trash';
+
+/** Run one request per form, one after the other. Gives the ids that worked. */
+async function runEach(ids, request) {
+  const saved = [];
+  for (const id of ids) {
+    const { ok } = await request(id);
+    if (ok) saved.push(id);
   }
+  return saved;
 }
 
+/**
+ * The Forms list: the card with the toolbar, the rows and the paging.
+ *
+ * @param {Object}   props
+ * @param {string}   props.searchTerm       Search text, settled.
+ * @param {string}   props.statusFilter     Tab: all, published, draft, archived, trash.
+ * @param {string[]} props.visibleColumns   Columns to show.
+ * @param {number}   props.initialPage      Page to open first.
+ * @param {Function} props.onPage           Called with the page on screen.
+ * @param {Function} props.onFormsChanged   Called after any change, to refresh the counts.
+ * @param {Function} props.toolbar          ( { compact, selecting, selectMode, onSelectMode } ) => the row above the list.
+ * @param {Function} props.onNewForm        Start a new form.
+ * @param {Function} props.onImport         Open the import screen.
+ * @param {Function} props.onClearSearch    Empty the search box.
+ * @param {Function} props.onSearchAll      Search in every form instead of this tab.
+ */
 export default function FormsList({
-  onSelect,
-  onEdit,
-  onBuild,
-  searchTerm,
+  searchTerm = '',
   statusFilter = 'all',
   visibleColumns = DEFAULT_FORM_VISIBLE,
+  initialPage = 1,
+  onPage,
   onFormsChanged,
+  toolbar,
+  onNewForm,
+  onImport,
+  onClearSearch,
+  onSearchAll,
 }) {
-  // Chunked prefetch: buffer accumulates rows; sliced client-side per page.
-  // The first batch can arrive with the page (see data/preload.js). It is read
-  // once, before the first render, so the list is in the first paint.
-  const firstBatchRef = useRef(undefined);
-  if (firstBatchRef.current === undefined) {
-    firstBatchRef.current = preloadedFormsBatch(takePreloaded, {
-      statusFilter, searchTerm, sortBy: 'created_at', sortDirection: 'desc', perPage: 20,
-    });
-  }
-  const firstBatch = firstBatchRef.current;
-  const skipFirstLoadRef = useRef(!!firstBatch);
-  const [buffer, setBuffer] = useState(firstBatch ? firstBatch.rows : []);
-  const [loadError, setLoadError] = useState('');
-  const loadedQueryRef = useRef(
-    firstBatch ? listQueryKey([statusFilter, searchTerm, 'created_at', 'desc', 20]) : ''
-  );
-  const loadGenerationRef = useRef(0);
-  const [pagesLoaded, setPagesLoaded] = useState(firstBatch ? Math.ceil(firstBatch.rows.length / 20) || 0 : 0);
-  const [isLoading, setIsLoading] = useState(!firstBatch);
-  const [totalItems, setTotalItems] = useState(firstBatch ? firstBatch.total : 0);
-  const [currentPage, setCurrentPage] = useState(1);
+  const inTrash = statusFilter === 'trash';
   const [perPage, setPerPage] = useState(20);
-  // Each API call fetches several pages at once, never more rows than the
-  // forms route allows in one request (100): 5 pages of 20, 2 of 50, 1 of 100.
-  const CHUNK_PAGES = chunkPages(perPage);
-  const [sortBy, setSortBy] = useState('created_at');
-  const [sortDirection, setSortDirection] = useState('desc');
-  const [deleteModal, setDeleteModal] = useState(null);
-  const [deleteNotices, setDeleteNotices] = useState([]);
+  const [sort, setSort] = useState({ key: 'created_at', direction: 'desc' });
+  const [rootRef, rootWidth] = useElementWidth();
+  const phone = usePhoneLayout();
+
+  // The page and the ticked rows belong to one view. Another tab, search, sort
+  // or page size starts on page 1; another tab or search clears the ticks.
+  const listKey = `${statusFilter}|${searchTerm}`;
+  const pageKey = `${listKey}|${sort.key}|${sort.direction}|${perPage}`;
+  const [pageState, setPageState] = useState({ key: pageKey, page: initialPage });
+  const [tickState, setTickState] = useState({ key: listKey, ids: [] });
+  const page = pageState.key === pageKey ? pageState.page : 1;
+  const selected = tickState.key === listKey ? tickState.ids : [];
+  const setPage = (next) => setPageState({ key: pageKey, page: next });
+  const setSelected = (ids) => setTickState({ key: listKey, ids });
+  useEffect(() => {
+    setPageState((last) => (last.key === pageKey ? last : { key: pageKey, page: 1 }));
+  }, [pageKey]);
+  useEffect(() => {
+    setTickState((last) => (last.key === listKey ? last : { key: listKey, ids: [] }));
+  }, [listKey]);
+  useEffect(() => {
+    onPage?.(page);
+  }, [page, onPage]);
+
+  const { rows, total, loading, turning, ready, failed, reload, patch } = useFormsRows({
+    statusFilter,
+    searchTerm,
+    sortBy: sort.key,
+    sortDirection: sort.direction,
+    perPage,
+    page,
+  });
+
+  // A page past the end (an old address, or its last row was just removed).
+  // Only the total decides: rows leave the screen before the server has answered.
+  const lastPage = Math.max(1, Math.ceil(total / perPage));
+  useEffect(() => {
+    if (ready && !failed && page > lastPage) {
+      setPageState({ key: pageKey, page: lastPage });
+    }
+  }, [ready, failed, page, lastPage, pageKey]);
+
+  const [deleting, setDeleting] = useState(null); // { form, notices }
   const [noticesBusy, setNoticesBusy] = useState(null);
   const noticesGuard = useRef(createNoticesGuard()).current;
-  const [statusModal, setStatusModal] = useState(null);
-  const [statusValue, setStatusValue] = useState('draft');
-  const [selectedForms, setSelectedForms] = useState([]);
-  const isPrefetchingRef = useRef(false);
+  const [statusModal, setStatusModal] = useState(null); // { form, value }
+  const [selectMode, setSelectMode] = useState(false);
   const { createSuccessNotice, createErrorNotice } = useDispatch(noticesStore);
 
-  const handleCopyShortcode = (shortcode) => {
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard
-        .writeText(shortcode)
-        .then(() => {
-          createSuccessNotice(
-            __('Shortcode copied to clipboard', 'subtleforms'),
-            {
-              type: 'snackbar',
-              isDismissible: true,
-            }
-          );
-        })
-        .catch(() => {
-          createErrorNotice(__('Failed to copy shortcode', 'subtleforms'), {
-            type: 'snackbar',
-            isDismissible: true,
-          });
-        });
-    }
-  };
+  // A column an add-on brings (for example conversion). Nothing is shown,
+  // fetched or reserved without one. Forms in the Trash collect nothing.
+  const [extraColumn] = getSlotItems('forms.list.column');
+  const showExtra = !!extraColumn && !inTrash && visibleColumns.includes('performance');
 
-  const handleEditForm = (formId) => {
-    window.location.href = `admin.php?page=subtleforms-new-form&form_id=${formId}`;
-  };
+  const compact = rootWidth !== null && rootWidth < (showExtra ? COMPACT_BELOW_WITH_EXTRA : COMPACT_BELOW);
+  const selecting = selected.length > 0;
+  const canTick = !compact || selectMode || selecting;
 
-  const handleSort = (column, direction) => {
-    setSortBy(column);
-    setSortDirection(direction);
-  };
-
-  const handlePageChange = (page) => {
-    setCurrentPage(page);
-  };
-
-  const handlePerPageChange = (newPerPage) => {
-    setPerPage(parseInt(newPerPage));
-    setCurrentPage(1);
-  };
-
-  // Fetch one batch: batchIndex 0 → rows 1..(CHUNK_PAGES*perPage), index 1 → next batch, etc.
-  const fetchBatch = async (batchIndex) => {
-    const batchSize = perPage * CHUNK_PAGES;
-    const { ok, status, body, headers } = await apiGet(
-      formsBatchPath({ statusFilter, searchTerm, sortBy, sortDirection, page: batchIndex + 1, perPage: batchSize })
-    );
-    if (!ok) throw new Error(`API request failed: ${status}`);
-
-    const data = body || {};
-    const rows = Array.isArray(data.data) ? data.data : [];
-    const total =
-      data.meta && typeof data.meta.total === 'number'
-        ? data.meta.total
-        : parseInt(headers?.get('X-WP-Total') || '0');
-    return { rows, total };
-  };
-
-  // Full reset + reload from page 1 (fresh filters/sort)
-  const loadFresh = async () => {
-    const requestQuery = listQueryKey([statusFilter, searchTerm, sortBy, sortDirection, perPage]);
-    const generation = ++loadGenerationRef.current;
-    setIsLoading(true);
-    setCurrentPage(1);
-    try {
-      const { rows, total } = await fetchBatch(0);
-      if (generation !== loadGenerationRef.current) return;
-      loadedQueryRef.current = requestQuery;
-      setLoadError('');
-      setBuffer(rows);
-      setPagesLoaded(Math.ceil(rows.length / perPage) || 0);
-      setTotalItems(total);
-    } catch (err) {
-      if (generation !== loadGenerationRef.current) return;
-      console.error('FormsList fetch error:', err);
-      // Keep rows only for the same tab, search, and sort. A failed switch
-      // to Trash must not leave the Published forms on screen.
-      setLoadError(__('Forms could not be loaded.', 'subtleforms'));
-      if (!keepRowsAfterFailedLoad(loadedQueryRef.current, requestQuery)) {
-        setBuffer([]);
-        setPagesLoaded(0);
-        setTotalItems(0);
-      }
-    } finally {
-      if (generation === loadGenerationRef.current) setIsLoading(false);
-    }
-  };
-
-  // Background prefetch: appends next batch to buffer
-  const prefetchNextChunk = async () => {
-    if (isPrefetchingRef.current) return;
-    isPrefetchingRef.current = true;
-    const batchIndex = Math.ceil(pagesLoaded / CHUNK_PAGES);
-    try {
-      const { rows, total } = await fetchBatch(batchIndex);
-      if (rows.length > 0) {
-        setBuffer((prev) => [...prev, ...rows]);
-        setPagesLoaded((prev) => prev + Math.ceil(rows.length / perPage));
-        setTotalItems(total);
-      }
-    } catch (err) {
-      console.warn('SubtleForms: forms prefetch failed', err);
-    } finally {
-      isPrefetchingRef.current = false;
-    }
-  };
-
-  // Fresh load on any filter, sort, or perPage change
+  // The bar with the actions goes away with the last tick. Focus returns to
+  // the "Select all" box instead of the top of the page.
+  const cardRef = useRef(null);
+  // Another page or view starts at its first row.
+  const scrollRef = useRef(null);
   useEffect(() => {
-    // The page came with the first batch: nothing to load until a filter changes.
-    if (skipFirstLoadRef.current) {
-      skipFirstLoadRef.current = false;
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [page, pageKey]);
+  const wasSelecting = useRef(false);
+  useEffect(() => {
+    if (wasSelecting.current && !selecting && document.activeElement === document.body) {
+      cardRef.current?.querySelector('thead input[type="checkbox"], .sf-data-table__compact-all input')?.focus();
+    }
+    wasSelecting.current = selecting;
+  }, [selecting]);
+
+  useEffect(() => {
+    const handleFormSaved = () => reload();
+    window.addEventListener('subtleforms:form-saved', handleFormSaved);
+    return () => window.removeEventListener('subtleforms:form-saved', handleFormSaved);
+  }, [reload]);
+
+  /** Load the list and the counts again after a change. */
+  const refresh = () => {
+    onFormsChanged?.();
+    return reload();
+  };
+  // An Undo can be used after the tab has changed; it must refresh the view
+  // that is on screen then.
+  const refreshRef = useRef(refresh);
+  refreshRef.current = refresh;
+
+  const removeRows = (ids) => patch((all) => all.filter((form) => !ids.includes(form.id)));
+
+  const copyShortcode = async (form) => {
+    try {
+      await navigator.clipboard.writeText(shortcodeOf(form));
+      createSuccessNotice(__('Shortcode copied', 'subtleforms'), snackbar);
+      return true;
+    } catch (error) {
+      createErrorNotice(
+        sprintf(
+          /* translators: %s: shortcode */
+          __('The shortcode could not be copied. It is %s', 'subtleforms'),
+          shortcodeOf(form)
+        ),
+        { ...snackbar, explicitDismiss: true }
+      );
+      return false;
+    }
+  };
+
+  // The copy is made on the server in one request: a draft with a new ID and
+  // no entries. A failure shows the real reason.
+  const duplicate = async (form) => {
+    const { ok, body } = await apiPost(`/forms/${form.id}/duplicate`, {});
+    if (ok && (body?.id ?? body?.data?.id)) {
+      createSuccessNotice(__('Form duplicated', 'subtleforms'), snackbar);
+      refreshRef.current();
       return;
     }
-    loadFresh();
-  }, [statusFilter, searchTerm, sortBy, sortDirection, perPage]);
-
-  // Prefetch next batch when user reaches 3rd page of loaded window
-  useEffect(() => {
-    if (pagesLoaded === 0) return;
-    const totalPages = Math.ceil(totalItems / perPage);
-    if (
-      currentPage >= pagesLoaded - 2 &&
-      pagesLoaded < totalPages &&
-      !isPrefetchingRef.current
-    ) {
-      prefetchNextChunk();
-    }
-  }, [currentPage, pagesLoaded, totalItems, perPage]);
-
-  // Define table columns
-  // A column an add-on brings (for example conversion and completion).
-  // Nothing is shown, fetched or reserved without one.
-  const [extraColumn] = getSlotItems('forms.list.column');
-
-  const columns = [
-    {
-      key: 'title',
-      title: __('Form Name', 'subtleforms'),
-      sortable: true,
-      render: (title, form) => (
-        <div className='sf-form-name'>
-          <span className='sf-form-name__title'>{title}</span>
-          {isNewForm(form) && (
-            <span className='sf-form-name__new-badge'>
-              {__('New', 'subtleforms')}
-            </span>
-          )}
-        </div>
-      ),
-    },
-    {
-      key: 'form_type',
-      title: __('Type', 'subtleforms'),
-      render: (_, form) => {
-        const config = getFormTypeBadge(form);
-        const IconComponent = config.icon;
-
-        return (
-          <span className={clsx('sf-form-type-badge', config.classes)}>
-            <IconComponent />
-            {config.label}
-          </span>
-        );
-      },
-    },
-    {
-      key: 'status',
-      title: __('Status', 'subtleforms'),
-      sortable: true,
-      render: (status, form) => {
-        const config = getFormStatusBadge(form);
-        const IconComponent = config.icon;
-
-        void IconComponent;
-        return (
-          <span className={clsx('sf-status-badge', config.classes)}>
-            {config.label}
-          </span>
-        );
-      },
-    },
-    {
-      key: 'id',
-      title: __('Shortcode', 'subtleforms'),
-      render: (id, form) => {
-        const shortcode = `[subtleforms id="${id}"]`;
-        return (
-          <button
-            type='button'
-            className='sf-shortcode-btn'
-            onClick={(e) => {
-              e.stopPropagation();
-              handleCopyShortcode(shortcode);
-            }}
-            title={__('Click to copy', 'subtleforms')}>
-            <code>{shortcode}</code>
-            <Icon.Copy size={13} />
-          </button>
-        );
-      },
-    },
-    {
-      key: 'submission_count',
-      title: __('Entries', 'subtleforms'),
-      render: (submissionCount, form) => {
-        const unreadCount = form.unread_count || 0;
-        const hasUnread = unreadCount > 0;
-        return (
-          <a
-            href={`admin.php?page=subtleforms-submissions&form_id=${form.id}`}
-            className={clsx('sf-entries-display', {
-              'sf-entries-display--unread': hasUnread,
-              'sf-entries-display--read': !hasUnread,
-            })}
-            onClick={(e) => e.stopPropagation()}
-            title={(() => {
-              return sprintf(
-                /* translators: %1$d: unread count, %2$d: total submissions */
-                __('%1$d unread, %2$d total entries', 'subtleforms'),
-                unreadCount,
-                submissionCount
-              );
-            })()}>
-            <span className='sf-entries-display__total'>{submissionCount}</span>
-            {hasUnread && (
-              <span className='sf-entries-display__new'>
-                {sprintf(
-                  /* translators: %d: number of unread entries */
-                  __('%d new', 'subtleforms'),
-                  unreadCount
-                )}
-              </span>
-            )}
-          </a>
-        );
-      },
-    },
-    ...(extraColumn
-      ? [
-          {
-            // The key the "View" menu and saved column choices already use.
-            key: 'performance',
-            title: extraColumn.header || '',
-            render: (_value, form) => {
-              const Cell = extraColumn.component;
-              return <Cell form={form} />;
-            },
-          },
-        ]
-      : []),
-    {
-      key: 'updated_at',
-      title: __('Last Updated', 'subtleforms'),
-      sortable: true,
-      render: (updatedAt) => {
-        // Relative for the last 48h, then the site's WP date format
-        // everywhere (Part B8), one helper shared with the Dashboard.
-        const displayText = formatRelativeDate(updatedAt);
-        const absolute = formatDate(updatedAt);
-        return (
-          <time className='sf-form-date' title={absolute}>
-            {displayText}
-          </time>
-        );
-      },
-    },
-    {
-      key: 'actions',
-      title: null,
-      render: (_, form) => (
-        <div className='subtleforms-row-actions'>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEditForm(form.id);
-            }}
-            className='sf-row-action-btn'
-            title={__('Edit', 'subtleforms')}>
-            <Icon.Edit size={16} />
-          </button>
-          <Dropdown
-            renderToggle={({ onToggle }) => (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggle();
-                }}
-                className='sf-row-action-btn'
-                title={__('More actions', 'subtleforms')}>
-                <Icon.MoreVertical size={16} />
-              </button>
-            )}
-            renderContent={({ onClose }) => (
-              <MenuGroup>
-                {form.status === 'trash' ? (
-                  <>
-                    <MenuItem
-                      icon={<Icon.CheckCircle size={16} />}
-                      onClick={(e) => {
-                        if (e && e.stopPropagation) e.stopPropagation();
-                        handleRestore(form.id);
-                        onClose();
-                      }}>
-                      {__('Restore', 'subtleforms')}
-                    </MenuItem>
-                    <MenuItem
-                      icon={noticesBusy === form.id ? <Spinner /> : <Icon.Delete size={16} />}
-                      onClick={(e) => {
-                        if (e && e.stopPropagation) e.stopPropagation();
-                        askDelete(form, onClose);
-                      }}
-                      disabled={noticesBusy === form.id}
-                      isDestructive>
-                      {__('Delete permanently', 'subtleforms')}
-                    </MenuItem>
-                  </>
-                ) : (
-                  <>
-                    <MenuItem
-                      icon={<Icon.CheckCircle size={16} />}
-                      onClick={(e) => {
-                        if (e && e.stopPropagation) e.stopPropagation();
-                        setStatusModal(form.id);
-                        setStatusValue(form.status);
-                        onClose();
-                      }}>
-                      {__('Change status', 'subtleforms')}
-                    </MenuItem>
-                    <MenuItem
-                      icon={<Icon.Copy size={16} />}
-                      onClick={(e) => {
-                        if (e && e.stopPropagation) e.stopPropagation();
-                        handleDuplicate(form.id);
-                        onClose();
-                      }}>
-                      {__('Duplicate', 'subtleforms')}
-                    </MenuItem>
-                    <MenuItem
-                      icon={<Icon.Eye size={16} />}
-                      onClick={(e) => {
-                        if (e && e.stopPropagation) e.stopPropagation();
-                        window.location.href = `admin.php?page=subtleforms-submissions&form_id=${form.id}`;
-                        onClose();
-                      }}>
-                      {__('View submissions', 'subtleforms')}
-                    </MenuItem>
-                    <MenuItem
-                      icon={noticesBusy === form.id ? <Spinner /> : <Icon.Delete size={16} />}
-                      onClick={(e) => {
-                        if (e && e.stopPropagation) e.stopPropagation();
-                        askDelete(form, onClose);
-                      }}
-                      disabled={noticesBusy === form.id}
-                      isDestructive>
-                      {__('Move to Trash', 'subtleforms')}
-                    </MenuItem>
-                  </>
-                )}
-              </MenuGroup>
-            )}
-          />
-        </div>
-      ),
-    },
-  ];
-
-  useEffect(() => {
-    const handleFormSaved = () => loadFresh();
-    window.addEventListener('subtleforms:form-saved', handleFormSaved);
-    return () =>
-      window.removeEventListener('subtleforms:form-saved', handleFormSaved);
-  }, []);
-
-  // Duplicate on the server in one request (QA-12): the copy is a draft
-  // with a new ID and no entries; a failure shows the real reason and
-  // leaves no half-made copy behind.
-  const handleDuplicate = async (formId) => {
-    const form = buffer.find((f) => f.id === formId);
-    if (!form) return;
-
-    const tempId = `temp-${Date.now()}`;
-    setBuffer((prev) => [
-      {
-        id: tempId,
-        title: sprintf(
-          /* translators: %s: form title */
-          __('%s (copy)', 'subtleforms'),
-          form.title
-        ),
-        status: 'draft',
-        created_at: new Date().toISOString(),
-        _temp: true,
-      },
-      ...prev,
-    ]);
-
-    const { ok, body } = await apiPost(`/forms/${formId}/duplicate`, {});
-    const newId = body?.id ?? body?.data?.id;
-
-    if (ok && newId) {
-      createSuccessNotice(__('Form duplicated', 'subtleforms'), {
-        type: 'snackbar',
-      });
-      onFormsChanged?.();
-      loadFresh();
-    } else {
-      setBuffer((prev) => prev.filter((f) => f.id !== tempId));
-      const reason = body?.error?.message || body?.message || '';
-      createErrorNotice(
-        reason
-          ? sprintf(
-              /* translators: %s: reason the copy failed */
-              __('Failed to duplicate form: %s', 'subtleforms'),
-              reason
-            )
-          : __('Failed to duplicate form. Please try again.', 'subtleforms'),
-        { type: 'snackbar', explicitDismiss: true }
-      );
-    }
-  };
-
-  // Open the delete confirm. A permanent delete first asks add-ons for notices.
-  const askDelete = async (form, onClose) => {
-    const permanent = form.status === 'trash';
-    let notices = [];
-    const token = noticesGuard.next();
-    if (permanent) {
-      setNoticesBusy(form.id);
-      notices = await fetchDeleteNotices({ type: 'forms', ids: [form.id] });
-      if (!noticesGuard.isLatest(token)) return;
-      setNoticesBusy(null);
-    }
-    setDeleteNotices(notices);
-    setDeleteModal(form.id);
-    onClose();
-  };
-
-  const handleDelete = async (formId) => {
-    setDeleteModal(null);
-    setBuffer((prev) => prev.filter((f) => f.id !== formId));
-
-    // Move to Trash (soft delete) so the form can be restored or permanently
-    // deleted from the Trash tab (Part B10).
-    const { ok } = await apiRequest(`/forms/${formId}?move_to_trash=1`, {
-      method: 'DELETE',
-    });
-
-    if (ok) {
-      createSuccessNotice(__('Form moved to Trash', 'subtleforms'), {
-        type: 'snackbar',
-      });
-      onFormsChanged?.();
-    } else {
-      createErrorNotice(__('Failed to delete form', 'subtleforms'), {
-        type: 'snackbar',
-      });
-      loadFresh();
-    }
-  };
-
-  const handleRestore = async (formId) => {
-    setBuffer((prev) => prev.filter((f) => f.id !== formId));
-    const { ok } = await apiPost(`/forms/${formId}/restore`);
-    if (ok) {
-      createSuccessNotice(__('Form restored from Trash', 'subtleforms'), {
-        type: 'snackbar',
-      });
-      onFormsChanged?.();
-    } else {
-      createErrorNotice(__('Failed to restore form', 'subtleforms'), {
-        type: 'snackbar',
-      });
-      loadFresh();
-    }
-  };
-
-  const handleDeletePermanently = async (formId) => {
-    setDeleteModal(null);
-    setBuffer((prev) => prev.filter((f) => f.id !== formId));
-    const { ok } = await apiRequest(`/forms/${formId}?force=1`, {
-      method: 'DELETE',
-    });
-    if (ok) {
-      createSuccessNotice(__('Form permanently deleted', 'subtleforms'), {
-        type: 'snackbar',
-      });
-      onFormsChanged?.();
-    } else {
-      createErrorNotice(
-        __('Failed to permanently delete form', 'subtleforms'),
-        { type: 'snackbar' }
-      );
-      loadFresh();
-    }
-  };
-
-  const handleStatusChange = async () => {
-    if (!statusModal) return;
-
-    setStatusModal(null);
-    const formId = statusModal;
-    const oldBuffer = [...buffer];
-
-    setBuffer((prev) =>
-      prev.map((f) => (f.id === formId ? { ...f, status: statusValue } : f))
+    const reason = body?.error?.message || body?.message || '';
+    createErrorNotice(
+      reason
+        ? sprintf(
+            /* translators: %s: reason the copy failed */
+            __('Failed to duplicate form: %s', 'subtleforms'),
+            reason
+          )
+        : __('Failed to duplicate form. Please try again.', 'subtleforms'),
+      { ...snackbar, explicitDismiss: true }
     );
-
-    const { ok } = await apiRequest(`/forms/${formId}`, {
-      method: 'PUT',
-      body: JSON.stringify({ status: statusValue }),
-    });
-
-    if (ok) {
-      createSuccessNotice(__('Status updated', 'subtleforms'), {
-        type: 'snackbar',
-      });
-    } else {
-      setBuffer(oldBuffer);
-      createErrorNotice(__('Failed to update status', 'subtleforms'), {
-        type: 'snackbar',
-      });
-    }
   };
 
-  // Restore several trashed forms, each to the status it had (QA-11).
-  const handleBulkRestore = async (ids) => {
-    setBuffer((prev) => prev.filter((f) => !ids.includes(f.id)));
-    setSelectedForms([]);
-    let successCount = 0;
-    for (const id of ids) {
-      const { ok } = await apiPost(`/forms/${id}/restore`);
-      if (ok) successCount++;
+  /** Restore forms, each to the status it had. */
+  const restore = async (ids) => {
+    let putBack;
+    if (inTrash) {
+      putBack = removeRows(ids);
+      setSelected([]);
     }
-    onFormsChanged?.();
-    if (successCount === ids.length) {
+    const saved = await runEach(ids, (id) => apiPost(`/forms/${id}/restore`));
+    putBack?.(ids.filter((id) => !saved.includes(id)));
+    const done = saved.length;
+    if (done === ids.length) {
       createSuccessNotice(
         sprintf(
           /* translators: %d: number of forms */
-          _n('%d form restored', '%d forms restored', successCount, 'subtleforms'),
-          successCount
+          _n('%d form restored', '%d forms restored', done, 'subtleforms'),
+          done
         ),
-        { type: 'snackbar' }
+        snackbar
       );
     } else {
       createErrorNotice(
         sprintf(
           /* translators: 1: restored, 2: selected */
           __('Some forms could not be restored (%1$d of %2$d restored).', 'subtleforms'),
-          successCount,
+          done,
           ids.length
         ),
-        { type: 'snackbar' }
+        snackbar
       );
-      loadFresh();
     }
+    refreshRef.current();
   };
 
-  const handleBulkDelete = async (ids) => {
-    const permanent = statusFilter === 'trash';
+  /** Move forms to the Trash, with an Undo, or delete the ones in it for good. */
+  const remove = async (ids) => {
+    const putBack = removeRows(ids);
+    setSelected([]);
+    const moved = await runEach(ids, (id) => apiDelete(`/forms/${id}?${inTrash ? 'force=1' : 'move_to_trash=1'}`));
+    putBack(ids.filter((id) => !moved.includes(id)));
+    const undo = {
+      actions: [{ label: __('Undo', 'subtleforms'), onClick: () => restore(moved) }],
+    };
+    if (moved.length === ids.length) {
+      createSuccessNotice(
+        sprintf(
+          inTrash
+            ? /* translators: %d: number of forms */
+              _n('%d form permanently deleted', '%d forms permanently deleted', moved.length, 'subtleforms')
+            : /* translators: %d: number of forms */
+              _n('%d form moved to the Trash', '%d forms moved to the Trash', moved.length, 'subtleforms'),
+          moved.length
+        ),
+        inTrash ? snackbar : { ...snackbar, ...undo }
+      );
+    } else {
+      createErrorNotice(
+        sprintf(
+          /* translators: 1: forms deleted, 2: forms selected */
+          __('Some forms could not be deleted (%1$d of %2$d deleted).', 'subtleforms'),
+          moved.length,
+          ids.length
+        ),
+        !inTrash && moved.length ? { ...snackbar, ...undo } : snackbar
+      );
+    }
+    refreshRef.current();
+  };
+
+  const changeStatus = async (ids, status) => {
+    const putBack = patch((all) => all.map((form) => (ids.includes(form.id) ? { ...form, status } : form)));
+    const saved = await runEach(ids, (id) => apiPut(`/forms/${id}`, { status }));
+    putBack(ids.filter((id) => !saved.includes(id)));
+    const done = saved.length;
+    if (done === ids.length) {
+      createSuccessNotice(
+        ids.length === 1
+          ? __('Status updated', 'subtleforms')
+          : sprintf(
+              /* translators: %d: number of forms */
+              _n('%d form updated', '%d forms updated', done, 'subtleforms'),
+              done
+            ),
+        snackbar
+      );
+    } else {
+      createErrorNotice(
+        ids.length === 1
+          ? __('Failed to update status', 'subtleforms')
+          : sprintf(
+              /* translators: 1: forms updated, 2: forms selected */
+              __('Some forms could not be updated (%1$d of %2$d updated).', 'subtleforms'),
+              done,
+              ids.length
+            ),
+        snackbar
+      );
+    }
+    refreshRef.current();
+  };
+
+  const bulkStatus = (ids, status) => {
+    setSelected([]);
+    return changeStatus(ids, status);
+  };
+
+  // Open the delete confirm. A permanent delete first asks add-ons for notices.
+  const askDelete = async (form) => {
     let notices = [];
     const token = noticesGuard.next();
-    if (permanent) {
+    if (isTrashed(form)) {
+      setNoticesBusy(form.id);
+      notices = await fetchDeleteNotices({ type: 'forms', ids: [form.id] });
+      if (!noticesGuard.isLatest(token)) return;
+      setNoticesBusy(null);
+    }
+    setDeleting({ form, notices });
+  };
+
+  const askBulkDelete = async (ids) => {
+    let notices = [];
+    const token = noticesGuard.next();
+    if (inTrash) {
       setNoticesBusy('bulk');
       notices = await fetchDeleteNotices({ type: 'forms', ids });
       if (!noticesGuard.isLatest(token)) return;
       setNoticesBusy(null);
     }
-    if (
-      !(await confirmDialog({
-        destructive: true,
-        notices,
-        confirmText: permanent ? __('Delete permanently', 'subtleforms') : __('Move to Trash', 'subtleforms'),
-        message: permanent
-          ? sprintf(
-              /* translators: %d: number of forms */
-              _n(
-                'Delete %d form permanently? Its entries are deleted too. This cannot be undone.',
-                'Delete %d forms permanently? Their entries are deleted too. This cannot be undone.',
-                ids.length,
-                'subtleforms'
-              ),
-              ids.length
+    const confirmed = await confirmDialog({
+      destructive: true,
+      notices,
+      confirmText: inTrash ? __('Delete permanently', 'subtleforms') : __('Move to Trash', 'subtleforms'),
+      message: sprintf(
+        inTrash
+          ? /* translators: %d: number of forms */
+            _n(
+              'Delete %d form permanently? Its entries are deleted too. This cannot be undone.',
+              'Delete %d forms permanently? Their entries are deleted too. This cannot be undone.',
+              ids.length,
+              'subtleforms'
             )
-          : sprintf(
-              /* translators: %d: number of forms */
-              _n(
-                'Move %d form to the Trash? You can restore it from the Trash tab.',
-                'Move %d forms to the Trash? You can restore them from the Trash tab.',
-                ids.length,
-                'subtleforms'
-              ),
-              ids.length
-            ),
-      }))
-    ) {
-      return;
-    }
-
-    const oldBuffer = [...buffer];
-    setBuffer((prev) => prev.filter((f) => !ids.includes(f.id)));
-    setSelectedForms([]);
-
-    // In the Trash tab, bulk delete is permanent (force=1). Elsewhere it
-    // moves forms to the Trash (move_to_trash=1) (Part B10).
-    const query = permanent ? '?force=1' : '?move_to_trash=1';
-
-    let successCount = 0;
-    for (const id of ids) {
-      const { ok } = await apiRequest(`/forms/${id}${query}`, {
-        method: 'DELETE',
-      });
-      if (ok) successCount++;
-    }
-
-    onFormsChanged?.();
-
-    if (successCount === ids.length) {
-      createSuccessNotice(
-        (() => {
-          return sprintf(
-            /* translators: %1$d: number of forms */
-            permanent
-              ? _n('%1$d form permanently deleted', '%1$d forms permanently deleted', successCount, 'subtleforms')
-              : _n('%1$d form moved to the Trash', '%1$d forms moved to the Trash', successCount, 'subtleforms'),
-            successCount
-          );
-        })(),
-        { type: 'snackbar' }
-      );
-    } else {
-      createErrorNotice(
-        (() => {
-          return sprintf(
-            /* translators: %1$d: number deleted, %2$d: total requested */
-            __(
-              'Failed to delete some forms (%1$d/%2$d deleted)',
+          : /* translators: %d: number of forms */
+            _n(
+              'Move %d form to the Trash? You can restore it from the Trash tab.',
+              'Move %d forms to the Trash? You can restore them from the Trash tab.',
+              ids.length,
               'subtleforms'
             ),
-            successCount,
-            ids.length
-          );
-        })(),
-        { type: 'snackbar' }
-      );
-      loadFresh(); // Reload to sync state
+        ids.length
+      ),
+    });
+    if (confirmed) {
+      await remove(ids);
     }
   };
 
-  const handleBulkStatusChange = async (ids, status) => {
-    const oldBuffer = [...buffer];
-    setBuffer((prev) =>
-      prev.map((f) => (ids.includes(f.id) ? { ...f, status } : f))
+  const openForm = (form) => {
+    window.location.href = formEditUrl(form.id);
+  };
+
+  const rowMenu = (form) => {
+    const label = sprintf(
+      /* translators: %s: form name */
+      __('More actions for %s', 'subtleforms'),
+      form.title
     );
-    setSelectedForms([]);
-
-    let successCount = 0;
-    for (const id of ids) {
-      const { ok } = await apiRequest(`/forms/${id}`, {
-        method: 'PUT',
-        body: JSON.stringify({ status }),
-      });
-      if (ok) successCount++;
-    }
-
-    if (successCount === ids.length) {
-      createSuccessNotice(
-        (() => {
-          /* translators: %1$d: number of forms updated */ return sprintf(
-            __('%1$d forms updated', 'subtleforms'),
-            successCount
-          );
-        })(),
-        { type: 'snackbar' }
+    const busy = noticesBusy === form.id;
+    if (isTrashed(form)) {
+      return (
+        <RowMenu
+          label={label}
+          busy={busy}
+          items={[
+            { key: 'restore', label: __('Restore', 'subtleforms'), icon: <Icon.Undo size={16} />, onClick: () => restore([form.id]) },
+            {
+              key: 'delete',
+              label: __('Delete permanently', 'subtleforms'),
+              icon: <Icon.Delete size={16} />,
+              isDestructive: true,
+              onClick: () => askDelete(form),
+            },
+          ]}
+        />
       );
-    } else {
-      createErrorNotice(
-        (() => {
-          return sprintf(
-            /* translators: %1$d: number updated, %2$d: total requested */
-            __(
-              'Failed to update some forms (%1$d/%2$d updated)',
-              'subtleforms'
-            ),
-            successCount,
-            ids.length
-          );
-        })(),
-        { type: 'snackbar' }
-      );
-      loadFresh(); // Reload to sync state
     }
+    return (
+      <RowMenu
+        label={label}
+        items={[
+          [
+            { key: 'edit', label: __('Edit', 'subtleforms'), icon: <Icon.Edit size={16} />, onClick: () => openForm(form) },
+            {
+              key: 'entries',
+              label: __('View submissions', 'subtleforms'),
+              icon: <Icon.Inbox size={16} />,
+              onClick: () => {
+                window.location.href = formEntriesUrl(form.id);
+              },
+            },
+            { key: 'copy', label: __('Copy shortcode', 'subtleforms'), icon: <Icon.Code size={16} />, onClick: () => copyShortcode(form) },
+          ],
+          [
+            {
+              key: 'status',
+              label: __('Change status', 'subtleforms'),
+              icon: <Icon.CheckCircle size={16} />,
+              onClick: () => setStatusModal({ form, value: form.status }),
+            },
+            { key: 'duplicate', label: __('Duplicate', 'subtleforms'), icon: <Icon.Copy size={16} />, onClick: () => duplicate(form) },
+          ],
+          [
+            {
+              key: 'trash',
+              label: __('Move to Trash', 'subtleforms'),
+              icon: <Icon.Delete size={16} />,
+              isDestructive: true,
+              onClick: () => askDelete(form),
+            },
+          ],
+        ]}
+      />
+    );
   };
 
-  // Filter allColumns to visible columns (always show actions)
-  const allColumns = columns;
-  const displayColumns = allColumns.filter(
-    (col) => col.key === 'actions' || visibleColumns.includes(col.key)
+  const columns = [
+    {
+      key: 'title',
+      title: __('Form', 'subtleforms'),
+      sortable: true,
+      render: (_title, form) => <FormIdentity form={form} />,
+    },
+    {
+      key: 'status',
+      title: __('Status', 'subtleforms'),
+      sortable: !inTrash,
+      render: (_status, form) => (
+        <FormStatus form={form} onChange={isTrashed(form) ? undefined : (status) => changeStatus([form.id], status)} />
+      ),
+    },
+    {
+      key: 'submission_count',
+      title: __('Entries', 'subtleforms'),
+      render: (_count, form) => <FormEntries form={form} />,
+    },
+    showExtra && {
+      // The key the View menu and saved column choices already use.
+      key: 'performance',
+      title: extraColumn.header || '',
+      render: (_value, form) => {
+        const Cell = extraColumn.component;
+        return <Cell form={form} />;
+      },
+    },
+    {
+      key: 'updated_at',
+      title: __('Updated', 'subtleforms'),
+      sortable: true,
+      render: (date) => <FormUpdated date={date} />,
+    },
+    {
+      key: 'id',
+      title: __('Shortcode', 'subtleforms'),
+      render: (_id, form) => <code className='sf-form-shortcode'>{shortcodeOf(form)}</code>,
+    },
+    {
+      key: 'actions',
+      title: <span className='screen-reader-text'>{__('Actions', 'subtleforms')}</span>,
+      render: (_value, form) => (
+        // The wrapper only stops the row's own click; the buttons inside are the controls.
+        <span className='sf-form-actions' onClick={(event) => event.stopPropagation()}>
+          {isTrashed(form) ? (
+            <>
+              <Button variant='secondary' size='compact' onClick={() => restore([form.id])}>
+                {__('Restore', 'subtleforms')}
+                <span className='screen-reader-text'> {form.title}</span>
+              </Button>
+              <IconAction
+                className='sf-form-delete'
+                isDestructive
+                disabled={noticesBusy === form.id}
+                label={sprintf(
+                  /* translators: %s: form name */
+                  __('Delete %s permanently', 'subtleforms'),
+                  form.title
+                )}
+                icon={<Icon.Delete size={16} />}
+                onClick={() => askDelete(form)}
+              />
+            </>
+          ) : (
+            <>
+              <CopyShortcode form={form} onCopy={copyShortcode} />
+              {rowMenu(form)}
+            </>
+          )}
+        </span>
+      ),
+    },
+  ].filter((column) => column && (['title', 'actions'].includes(column.key) || visibleColumns.includes(column.key)));
+
+  const renderCompactRow = (form) => (
+    <div className='sf-form-compact'>
+      <FormTile form={form} />
+      <div className='sf-form-compact__main'>
+        <FormTitle form={form} />
+        <div className='sf-form-compact__meta'>
+          <FormStatus form={form} />
+          <FormEntries form={form} withWord />
+        </div>
+      </div>
+      {rowMenu(form)}
+    </div>
   );
 
-  // Slice the buffer for the current page (client-side pagination)
-  const displayedRows = buffer.slice(
-    (currentPage - 1) * perPage,
-    currentPage * perPage
+  const bulkActions = useMemo(
+    () =>
+      inTrash
+        ? [
+            { key: 'restore', label: __('Restore', 'subtleforms'), icon: <Icon.Undo size={16} />, onClick: restore },
+            {
+              key: 'delete',
+              label: __('Delete permanently', 'subtleforms'),
+              icon: <Icon.Delete size={16} />,
+              onClick: askBulkDelete,
+              busy: noticesBusy === 'bulk',
+              isDestructive: true,
+            },
+          ]
+        : [
+            {
+              key: 'publish',
+              label: __('Publish', 'subtleforms'),
+              icon: <Icon.CheckCircle size={16} />,
+              onClick: (ids) => bulkStatus(ids, 'published'),
+            },
+            {
+              key: 'draft',
+              label: __('Move to draft', 'subtleforms'),
+              icon: <Icon.PenLine size={16} />,
+              onClick: (ids) => bulkStatus(ids, 'draft'),
+            },
+            {
+              key: 'trash',
+              label: __('Move to Trash', 'subtleforms'),
+              icon: <Icon.Delete size={16} />,
+              onClick: askBulkDelete,
+              isDestructive: true,
+            },
+          ],
+    [inTrash, noticesBusy, listKey, reload] // eslint-disable-line react-hooks/exhaustive-deps
   );
 
-  const emptyState = formsEmptyState(searchTerm, statusFilter);
-
-  return (
-    <div className='sf-forms-list'>
-      <ReviewPromptCard />
-      {buffer.length > 0 && buffer.length <= 3 && (
-        <ContextualTip 
-          id='forms-list-shortcuts' 
-          variant='info'
-          dismissible>
-          {__('Tip: click any row to open the builder, or use the ⋮ menu to duplicate, export or delete.', 'subtleforms')}
-        </ContextualTip>
-      )}
-      
-      {loadError && buffer.length > 0 && (
-        <Notice status='error' isDismissible={false}>
-          {loadError}{' '}
-          <Button variant='link' onClick={loadFresh}>
+  const empty = formsEmptyState(searchTerm, statusFilter);
+  const emptyNode = failed ? (
+    <div role='alert'>
+      <EmptyState
+        icon={<Icon.AlertCircle size={20} />}
+        title={__('Forms could not be loaded.', 'subtleforms')}
+        text={__('Check your connection, then try again.', 'subtleforms')}
+        action={
+          <Button variant='primary' onClick={reload}>
             {__('Retry', 'subtleforms')}
           </Button>
-        </Notice>
-      )}
-      <DataTable
-        columns={displayColumns}
-        data={displayedRows}
-        totalItems={totalItems}
-        currentPage={currentPage}
-        perPage={perPage}
-        sortBy={sortBy}
-        sortDirection={sortDirection}
-        onSort={handleSort}
-        onPageChange={handlePageChange}
-        onPerPageChange={handlePerPageChange}
-        loading={isLoading}
-        paginationInFooter
-        selectable={true}
-        selectedItems={selectedForms}
-        onSelectionChange={setSelectedForms}
-        bulkActions={
-          statusFilter === 'trash'
-            ? [
-                {
-                  label: __('Restore', 'subtleforms'),
-                  onClick: handleBulkRestore,
-                },
-                {
-                  label: __('Delete permanently', 'subtleforms'),
-                  onClick: handleBulkDelete,
-                  busy: noticesBusy === 'bulk',
-                  isDestructive: true,
-                },
-              ]
-            : [
-                {
-                  label: __('Mark as Published', 'subtleforms'),
-                  onClick: (ids) => handleBulkStatusChange(ids, 'published'),
-                },
-                {
-                  label: __('Mark as Draft', 'subtleforms'),
-                  onClick: (ids) => handleBulkStatusChange(ids, 'draft'),
-                },
-                {
-                  label: __('Move to Trash', 'subtleforms'),
-                  onClick: handleBulkDelete,
-                  isDestructive: true,
-                },
-              ]
         }
-        emptyMessage={
-          loadError && buffer.length === 0 ? (
-            <div className='sf-empty' role='alert'>
-              <h3 className='sf-empty__title'>{__('Forms could not be loaded.', 'subtleforms')}</h3>
-              <p className='sf-empty__text'>{__('Check your connection, then try again.', 'subtleforms')}</p>
-              <div className='sf-empty__actions'>
-                <Button variant='primary' onClick={loadFresh}>
-                  {__('Retry', 'subtleforms')}
-                </Button>
-              </div>
-            </div>
-          ) : (
-          <div className='sf-empty'>
-            <span className='sf-empty__icon'>
-              {searchTerm ? <Icon.Search size={20} /> : <Icon.FileText size={20} />}
-            </span>
-            <h3 className='sf-empty__title'>{emptyState.title}</h3>
-            <p className='sf-empty__text'>{emptyState.text}</p>
-            {emptyState.showCreate && (
-              <div className='sf-empty__actions'>
-                <Button
-                  variant='primary'
-                  icon={<Icon.Plus size={16} />}
-                  onClick={() =>
-                    (window.location.href = 'admin.php?page=subtleforms-new-form')
-                  }>
+      />
+    </div>
+  ) : (
+    <EmptyState
+      icon={searchTerm ? <Icon.Search size={20} /> : <Icon.FileText size={20} />}
+      title={empty.title}
+      text={empty.text}
+      action={
+        empty.showCreate || empty.showClear ? (
+          <div className='sf-forms-list__empty-actions'>
+            {empty.showCreate && (
+              <>
+                <Button variant='primary' icon={<Icon.Plus size={16} />} onClick={onNewForm}>
                   {__('New form', 'subtleforms')}
                 </Button>
-              </div>
+                <Button variant='secondary' onClick={onImport}>
+                  {__('Import forms', 'subtleforms')}
+                </Button>
+              </>
+            )}
+            {empty.showClear && (
+              <Button variant='secondary' onClick={onClearSearch}>
+                {__('Clear search', 'subtleforms')}
+              </Button>
+            )}
+            {empty.showSearchAll && (
+              <Button variant='tertiary' onClick={onSearchAll}>
+                {__('Search all forms', 'subtleforms')}
+              </Button>
             )}
           </div>
-          )
-        }
-        onRowClick={(form) => handleEditForm(form.id)}
-      />
+        ) : null
+      }
+    />
+  );
 
-      {!!deleteModal && (
-      <ConfirmModal
-        onCancel={() => setDeleteModal(null)}
-        notices={deleteNotices}
-        title={
-          buffer.find((f) => f.id === deleteModal)?.status === 'trash'
-            ? __('Delete form permanently', 'subtleforms')
-            : __('Move Form to Trash', 'subtleforms')
-        }
-        message={(() => {
-          const form = buffer.find((f) => f.id === deleteModal);
-          const count = form?.submission_count || 0;
-          if (form?.status === 'trash') {
-            return count > 0
-              ? sprintf(
-                  /* translators: %1$d: number of submissions belonging to this form */
-                  __(
-                    'Are you sure you want to permanently delete this form? It has %1$d submissions which will also be permanently deleted. This action cannot be undone.',
-                    'subtleforms'
-                  ),
-                  count
-                )
-              : __(
-                  'Are you sure you want to permanently delete this form? This action cannot be undone.',
-                  'subtleforms'
-                );
+  return (
+    <>
+      <div ref={cardRef} className={clsx('sf-list-card', 'sf-forms-list', { 'is-compact': compact })}>
+        {(compact || !selecting) &&
+          toolbar?.({
+            compact,
+            selecting,
+            selectMode,
+            onSelectMode: (on) => {
+              setSelectMode(on);
+              if (!on) setSelected([]);
+            },
+          })}
+        {/* The same scrolling pane as the Submissions list: the page stays, the rows
+            move. On a phone the whole page scrolls. */}
+        <div className={clsx('sf-inbox', phone ? 'sf-inbox--off' : 'sf-inbox--below')}>
+          <div ref={scrollRef} className='sf-inbox__list'>
+            <ListTable
+              look='list'
+              wrapperRef={rootRef}
+              className={clsx({ 'is-turning-page': turning })}
+              compact={compact}
+              columns={columns}
+              rows={rows}
+              renderCompactRow={renderCompactRow}
+              totalItems={total}
+              currentPage={page}
+              perPage={perPage}
+              sort={sort}
+              onSort={(key, direction) => setSort({ key, direction })}
+              extraSorts={EXTRA_SORTS}
+              onPageChange={setPage}
+              onPerPageChange={(size) => setPerPage(parseInt(size, 10))}
+              loading={loading}
+              virtualize={false}
+              selected={selected}
+              onSelect={canTick ? setSelected : undefined}
+              bulkActions={bulkActions}
+              onRowClick={inTrash ? null : openForm}
+              empty={emptyNode}
+              notice={
+                failed && rows.length > 0 ? (
+                  <Notice status='error' isDismissible={false}>
+                    {__('Forms could not be loaded.', 'subtleforms')}{' '}
+                    <Button variant='link' onClick={reload}>
+                      {__('Retry', 'subtleforms')}
+                    </Button>
+                  </Notice>
+                ) : null
+              }
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className='sf-forms-after'>
+        {!inTrash && !searchTerm && rows.length > 0 && total <= 3 && (
+          <ContextualTip id='forms-list-shortcuts' variant='info' dismissible>
+            {__('Tip: click a form to open it, or use its … menu to duplicate it or move it to the Trash.', 'subtleforms')}
+          </ContextualTip>
+        )}
+        <ReviewPromptCard slim />
+      </div>
+
+      {deleting && (
+        <ConfirmModal
+          onCancel={() => setDeleting(null)}
+          notices={deleting.notices}
+          title={
+            isTrashed(deleting.form)
+              ? __('Delete form permanently', 'subtleforms')
+              : __('Move form to the Trash', 'subtleforms')
           }
-          return count > 0
-            ? sprintf(
-                /* translators: %1$d: number of submissions belonging to this form */
-                __(
-                  'Move this form to the Trash? It has %1$d submissions, which will be kept with the form and can be restored.',
-                  'subtleforms'
-                ),
-                count
-              )
-            : __(
-                'Move this form to the Trash? You can restore it or delete it permanently from the Trash tab.',
-                'subtleforms'
-              );
-        })()}
-        onConfirm={() => {
-          const form = buffer.find((f) => f.id === deleteModal);
-          if (form?.status === 'trash') {
-            handleDeletePermanently(deleteModal);
-          } else {
-            handleDelete(deleteModal);
-          }
-        }}
-        confirmLabel={
-          buffer.find((f) => f.id === deleteModal)?.status === 'trash'
-            ? __('Delete permanently', 'subtleforms')
-            : __('Move to Trash', 'subtleforms')
-        }
-        destructive
-      />
+          message={deleteMessage(deleting.form)}
+          onConfirm={() => {
+            const { form } = deleting;
+            setDeleting(null);
+            remove([form.id]);
+          }}
+          confirmLabel={isTrashed(deleting.form) ? __('Delete permanently', 'subtleforms') : __('Move to Trash', 'subtleforms')}
+          destructive
+        />
       )}
 
       {statusModal && (
         <Modal
-          title={__('Change Status', 'subtleforms')}
+          title={__('Change status', 'subtleforms')}
           onRequestClose={() => setStatusModal(null)}
           className='subtleforms-status-modal'>
           <div className='subtleforms-admin'>
             <SelectControl
               label={__('Status', 'subtleforms')}
-              value={statusValue}
-              onChange={setStatusValue}
-              options={[
-                { label: __('Draft', 'subtleforms'), value: 'draft' },
-                { label: __('Published', 'subtleforms'), value: 'published' },
-                { label: __('Archived', 'subtleforms'), value: 'archived' },
-              ]}
+              value={statusModal.value}
+              onChange={(value) => setStatusModal({ ...statusModal, value })}
+              options={statusChoices().map(({ value, label }) => ({ value, label }))}
+              help={statusChoices().find(({ value }) => value === statusModal.value)?.info}
             />
             <div className='sf-modal-actions'>
               <Button variant='tertiary' onClick={() => setStatusModal(null)}>
                 {__('Cancel', 'subtleforms')}
               </Button>
-              <Button variant='primary' onClick={handleStatusChange}>
+              <Button
+                variant='primary'
+                onClick={() => {
+                  const { form, value } = statusModal;
+                  setStatusModal(null);
+                  if (value !== form.status) {
+                    changeStatus([form.id], value);
+                  }
+                }}>
                 {__('Update', 'subtleforms')}
               </Button>
             </div>
           </div>
         </Modal>
       )}
-    </div>
+    </>
   );
+}
+
+/** What deleting this form does, in words. */
+function deleteMessage(form) {
+  const count = Number(form.submission_count) || 0;
+  if (isTrashed(form)) {
+    return count > 0
+      ? sprintf(
+          /* translators: %1$d: number of submissions belonging to this form */
+          __(
+            'Are you sure you want to permanently delete this form? It has %1$d submissions which will also be permanently deleted. This action cannot be undone.',
+            'subtleforms'
+          ),
+          count
+        )
+      : __('Are you sure you want to permanently delete this form? This action cannot be undone.', 'subtleforms');
+  }
+  return count > 0
+    ? sprintf(
+        /* translators: %1$d: number of submissions belonging to this form */
+        __(
+          'Move this form to the Trash? It has %1$d submissions, which will be kept with the form and can be restored.',
+          'subtleforms'
+        ),
+        count
+      )
+    : __('Move this form to the Trash? You can restore it or delete it permanently from the Trash tab.', 'subtleforms');
 }

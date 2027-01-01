@@ -37,6 +37,7 @@ import './DataTable.scss';
  * @param {string} props.sortDirection - Sort direction ('asc' or 'desc')
  * @param {Function} props.onSort - Callback when sort changes (columnKey, direction)
  * @param {Function} props.onPageChange - Callback when page changes (newPage)
+ * @param {Array} props.extraSorts - Sort orders without a column of their own [{ key, title }], offered by the compact list
  * @param {Function} props.onPerPageChange - Callback when per page changes (newPerPage)
  * @param {boolean} props.loading - Loading state
  * @param {string} props.emptyMessage - Message when no data
@@ -482,6 +483,7 @@ const DataTable = memo(function DataTable({
   sortBy = null,
   sortDirection = 'desc',
   onSort = () => {},
+  extraSorts = [],
   onPageChange = () => {},
   onPerPageChange = () => {},
   loading = false,
@@ -675,7 +677,7 @@ const DataTable = memo(function DataTable({
   };
 
   if (compact && renderCompactRow) {
-    const sortable = columns.filter((column) => column.sortable);
+    const sortable = [...extraSorts, ...columns.filter((column) => column.sortable)];
     return (
       <div className='sf-data-table sf-data-table--compact'>
         {selectable && selectedItems.length > 0 ? (

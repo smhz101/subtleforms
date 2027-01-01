@@ -18,6 +18,7 @@ export const REVIEW_URL = 'https://wordpress.org/support/plugin/subtleforms/revi
  * @param {Function} props.onRate    Called when the rate link is used.
  * @param {Function} props.onLater   Called for "Maybe later" and Dismiss.
  * @param {Function} props.onDone    Called for "I already did".
+ * @param {boolean}  props.slim      One line instead of a card.
  */
 export default function ReviewPrompt({
   title = __('Enjoying Subtle Forms?', 'subtleforms'),
@@ -27,6 +28,7 @@ export default function ReviewPrompt({
   onRate,
   onLater,
   onDone,
+  slim = false,
 }) {
   const [hidden, setHidden] = useState(false);
   const titleId = useId();
@@ -41,7 +43,7 @@ export default function ReviewPrompt({
   };
 
   return (
-    <section className='sf-panel sf-review-prompt' aria-labelledby={titleId}>
+    <section className={slim ? 'sf-panel sf-review-prompt sf-review-prompt--slim' : 'sf-panel sf-review-prompt'} aria-labelledby={titleId}>
       <header className='sf-panel__header'>
         <h2 className='sf-panel__title' id={titleId}>
           {title}
@@ -58,7 +60,7 @@ export default function ReviewPrompt({
         <p className='sf-review-prompt__text'>{text}</p>
         <div className='sf-review-prompt__actions'>
           <Button
-            variant='primary'
+            variant={slim ? 'link' : 'primary'}
             href={rateUrl}
             target='_blank'
             rel='noopener noreferrer'
@@ -66,7 +68,7 @@ export default function ReviewPrompt({
             {rateLabel}
             <span className='screen-reader-text'> {__('(opens in a new tab)', 'subtleforms')}</span>
           </Button>
-          <Button variant='secondary' onClick={act(onLater)}>
+          <Button variant={slim ? 'tertiary' : 'secondary'} onClick={act(onLater)}>
             {__('Maybe later', 'subtleforms')}
           </Button>
           <Button variant='tertiary' onClick={act(onDone)}>

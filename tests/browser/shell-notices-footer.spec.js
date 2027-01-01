@@ -79,10 +79,11 @@ test('the footer shows the version and links, and the page scrolls between heade
   expect(m.mainOverflow).toBe('auto');
 });
 
-test('the forms list pagination is in the footer', async ({ page }) => {
+test('the forms list pagination is in the list card', async ({ page }) => {
   await open(page, '/wp-admin/admin.php?page=subtleforms-forms');
-  const footer = page.locator('.sf-footer__page');
-  await expect(footer.getByLabel('Rows per page')).toBeVisible();
-  await expect(footer).toContainText(/Page \d+ of \d+/);
-  await expect(page.locator('.sf-app__main .sf-data-table__pagination')).toHaveCount(0);
+  const paging = page.locator('.sf-list-card .sf-data-table__pagination');
+  await expect(paging).toHaveCount(1);
+  await expect(paging.getByLabel('Rows per page')).toBeVisible();
+  await expect(paging).toContainText(/\d+ to \d+ of \d+/);
+  await expect(page.locator('.sf-footer .sf-data-table__pagination')).toHaveCount(0);
 });

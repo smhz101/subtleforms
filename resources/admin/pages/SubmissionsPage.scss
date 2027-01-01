@@ -25,45 +25,6 @@
 	background: var(--sf-brand);
 }
 
-// Tabs, toolbar, filters, table and paging sit in one card. It fills the page
-// when the reading pane is on, because the list then scrolls on its own. The
-// card does not clip, so the menus it opens can reach over its edge.
-.sf-list-card {
-	--sf-gutter: 16px;
-	display: flex;
-	flex: 1 1 auto;
-	flex-direction: column;
-	min-width: 0;
-	min-height: 0;
-	margin: 24px 32px;
-	border: 1px solid var(--sf-border-card);
-	border-radius: var(--sf-radius-card);
-	background: var(--sf-bg-surface);
-
-	> .sf-action-bar {
-		position: sticky;
-		top: 0;
-		z-index: 20;
-		flex-shrink: 0;
-		border-start-start-radius: var(--sf-radius-card);
-		border-start-end-radius: var(--sf-radius-card);
-	}
-
-	> .sf-inbox,
-	> .sf-submissions-table {
-		border-end-start-radius: var(--sf-radius-card);
-		border-end-end-radius: var(--sf-radius-card);
-	}
-
-	@media (max-width: 782px) {
-		margin: 12px;
-
-		> .sf-action-bar {
-			position: static;
-		}
-	}
-}
-
 // Above the table, so the open Form list is not painted over by it.
 .sf-submissions-filters.sf-kit-filter-bar {
 	position: relative;

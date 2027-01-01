@@ -19,8 +19,9 @@ function focusHeading() {
  *
  * @param {Object}  props
  * @param {boolean} props.show Eligibility (tests); read from the page when omitted.
+ * @param {boolean} props.slim One line instead of a card.
  */
-export default function ReviewPromptCard({ show }) {
+export default function ReviewPromptCard({ show, slim = false }) {
   const eligible = show ?? !!window.subtleformsAdmin?.reviewPrompt;
   if (!eligible) {
     return null;
@@ -29,5 +30,5 @@ export default function ReviewPromptCard({ show }) {
     focusHeading();
     apiClient.post('/review-prompt', { action }).catch(() => {});
   };
-  return <ReviewPrompt onRate={send('rate')} onLater={send('later')} onDone={send('done')} />;
+  return <ReviewPrompt slim={slim} onRate={send('rate')} onLater={send('later')} onDone={send('done')} />;
 }

@@ -54,10 +54,10 @@ test('at 540px a long forms list shows cards that do not overlap', async ({ page
   await loginPage(page);
   await page.goto('/wp-admin/admin.php?page=subtleforms-forms');
   await page.getByLabel('Rows per page').selectOption('50');
-  await expect.poll(() => page.locator('.sf-data-table__row').count()).toBeGreaterThan(20);
+  await expect.poll(() => page.locator('.sf-data-table__row--compact').count()).toBeGreaterThan(20);
 
   const boxes = await page
-    .locator('.sf-data-table__row')
+    .locator('.sf-data-table__row--compact')
     .evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().toJSON()).filter((b) => b.height > 0));
   expect(boxes.length).toBeGreaterThan(20);
   for (let i = 0; i < boxes.length; i++) {

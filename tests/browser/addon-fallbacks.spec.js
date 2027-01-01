@@ -160,9 +160,9 @@ test.describe('lists without the add-on', () => {
     await loginPage(page);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/wp-admin/admin.php?page=subtleforms-forms');
-    await expect(page.locator('thead th', { hasText: 'Form Name' })).toBeVisible({ timeout: 30000 });
+    await expect(page.locator('thead th', { hasText: /^Form$/ })).toBeVisible({ timeout: 30000 });
     await expect(page.locator('thead th', { hasText: 'Conversion' })).toHaveCount(0);
-    await page.getByRole('button', { name: 'View' }).click();
+    await page.getByRole('button', { name: 'View', exact: true }).click();
     await expect(page.locator('.sf-col-picker__item', { hasText: 'Entries' })).toBeVisible();
     await expect(page.locator('.sf-col-picker__item', { hasText: 'Conversion' })).toHaveCount(0);
   });
