@@ -3,9 +3,8 @@
  * The SubtleForms item in the WordPress admin bar.
  *
  * Shown on the front end and in the admin to people who can manage SubtleForms
- * entries: the mark and a bubble with the unread entries (styled like the
- * Comments bubble, absent when nothing is unread). The name is there for screen
- * readers only, except where the site uses a name of its own. Its sub items are
+ * entries: the mark, the name and a bubble with the unread entries (styled
+ * like the Comments bubble, absent when nothing is unread). Its sub items are
  * Submissions, All Forms, Add New and, while no add-on is active, the
  * Upgrade item. The count is the one the admin menu badge uses, read once per request.
  *
@@ -64,8 +63,7 @@ final class AdminBar {
 		// versions get an empty box that enqueue_styles() fills with the solid one.
 		$icon  = MarkIcon::name();
 		$title = '' !== $icon ? '' : '<span class="ab-icon" aria-hidden="true"></span>';
-		// A brand of the site's own is not in the mark, so its name stays in view.
-		$title .= '<span class="' . ( __( 'Subtle Forms', 'subtleforms' ) === $name ? 'screen-reader-text' : 'ab-label' ) . ' sf-ab-name">' . esc_html( $name ) . '</span>';
+		$title .= '<span class="ab-label sf-ab-name">' . esc_html( $name ) . '</span>';
 		if ( $unread > 0 ) {
 			$label  = number_format_i18n( $unread );
 			$title .= '<span class="ab-label awaiting-mod pending-count count-' . (int) min( $unread, 99 ) . '" aria-hidden="true">' . esc_html( $label ) . '</span>'
@@ -139,11 +137,11 @@ final class AdminBar {
 			return;
 		}
 		$node = '#wpadminbar #wp-admin-bar-subtleforms';
-		$css  = '';
+		// The mark fills more of its box than the core icons do. Drawn at 82% it is as
+		// large as they are (15px, or 20px on small screens) with the same line weight.
+		$css  = $node . ' .ab-icon svg{transform:scale(.82);}' . $node . ' .ab-icon path{stroke-width:1.83;}';
 		$tall = '';
-		$gap  = '0';
 		if ( '' === MarkIcon::name() ) {
-			$gap  = '6px';
 			$mark = AdminMenu::default_menu_icon();
 			// The icon box is core's: .ab-icon keeps its float, its 4px vertical padding and
 			// font metrics, so it is 20 by 20 inside that padding with the same 6px gap as
@@ -155,8 +153,7 @@ final class AdminBar {
 			$tall = $node . ' .ab-icon{width:52px!important;height:46px!important;margin:0;text-align:center;}' . $node . ' .ab-icon::before{width:26px;height:26px;top:0;margin:10px auto 0;}';
 		}
 		$css .= $node . ' .awaiting-mod,' . $node . ' .sf-ab-count{box-sizing:border-box;border-radius:9px;background:#d63638;color:#fff;text-align:center;}'
-			. $node . ' .awaiting-mod{display:inline-block;min-width:18px;height:18px;margin:7px 0 0;margin-inline-start:' . $gap . ';padding:0 5px;font-size:11px;line-height:1.6;}'
-			. $node . ' .ab-label.sf-ab-name + .awaiting-mod{margin-inline-start:6px;}'
+			. $node . ' .awaiting-mod{display:inline-block;min-width:18px;height:18px;margin:7px 0 0;margin-inline-start:6px;padding:0 5px;font-size:11px;line-height:1.6;}'
 			. $node . ' .sf-ab-count{display:inline-block;min-width:18px;margin-inline-start:4px;padding:0 5px;font-size:11px;line-height:18px;}'
 			// Hover and focus turn the item text blue, never the bubble.
 			. '#wpadminbar:not(.mobile)>#wp-toolbar #wp-admin-bar-subtleforms:hover .awaiting-mod,#wpadminbar>#wp-toolbar #wp-admin-bar-subtleforms.hover .awaiting-mod,'
@@ -168,7 +165,7 @@ final class AdminBar {
 			. $node . ' a:hover .sf-ab-upgrade,' . $node . ' a:focus .sf-ab-upgrade{background:#b4e01c;}'
 			. '@media screen and (max-width:782px){' . $node . '{display:block;}' . $tall
 			// Core clips toolbar labels away on small screens; the count stays.
-			. $node . ' .sf-ab-name + .awaiting-mod{position:absolute;top:4px;inset-inline-start:28px;margin:0!important;clip:auto;clip-path:none;}}';
+			. $node . ' .awaiting-mod{position:absolute;top:4px;inset-inline-start:28px;margin:0;clip:auto;clip-path:none;}}';
 		wp_register_style( 'subtleforms-admin-bar', false, array(), SUBTLEFORMS_VERSION );
 		wp_enqueue_style( 'subtleforms-admin-bar' );
 		wp_add_inline_style( 'subtleforms-admin-bar', $css );

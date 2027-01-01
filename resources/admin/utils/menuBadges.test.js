@@ -11,7 +11,7 @@ beforeEach(() => {
       <ul class="wp-submenu"><li><a href="admin.php?page=subtleforms-submissions">Submissions ${badge(3, 3)}</a></li></ul>
     </li></ul>
     <ul>
-      <li id="wp-admin-bar-subtleforms"><a href="http://localhost/wp-admin/admin.php?page=subtleforms-submissions&tab=unread"><span class="screen-reader-text sf-ab-name">Subtle Forms</span><span class="ab-label awaiting-mod pending-count count-3" aria-hidden="true">3</span><span class="screen-reader-text">3 unread entries</span></a>
+      <li id="wp-admin-bar-subtleforms"><a href="http://localhost/wp-admin/admin.php?page=subtleforms-submissions&tab=unread"><span class="ab-label sf-ab-name">Subtle Forms</span><span class="ab-label awaiting-mod pending-count count-3" aria-hidden="true">3</span><span class="screen-reader-text">3 unread entries</span></a>
         <ul><li id="wp-admin-bar-subtleforms-submissions"><a href="#">Submissions <span class="sf-ab-count">3</span></a></li></ul>
       </li>
     </ul>`;
@@ -32,20 +32,20 @@ test('writes the same number everywhere, and none beside the plugin name in the 
   expect(document.querySelector('.wp-menu-name').textContent).toBe('Subtle Forms');
   expect(document.querySelector('.awaiting-mod').className).toBe('awaiting-mod count-10');
   expect(barLink().querySelector('.awaiting-mod').textContent).toBe('12');
-  expect(barLink().querySelector('.screen-reader-text:not(.sf-ab-name)').textContent).toBe('12 unread entries');
+  expect(barLink().querySelector('.screen-reader-text').textContent).toBe('12 unread entries');
   expect(document.querySelector('.sf-ab-count').textContent).toBe('12');
 });
 
 test('removes the badges at zero and brings them back', () => {
   setMenuUnread(0);
-  expect(document.querySelector('.awaiting-mod, .sf-ab-count, .screen-reader-text:not(.sf-ab-name)')).toBeNull();
+  expect(document.querySelector('.awaiting-mod, .sf-ab-count, .screen-reader-text')).toBeNull();
   // The toolbar item still has its name.
   expect(barLink().textContent).toBe('Subtle Forms');
   expect(barLink().href).not.toContain('tab=unread');
   setMenuUnread(1);
   expect(menuLabels()).toEqual(['1']);
   expect(barLink().href).toContain('tab=unread');
-  expect(barLink().querySelector('.screen-reader-text:not(.sf-ab-name)').textContent).toBe('1 unread entry');
+  expect(barLink().querySelector('.screen-reader-text').textContent).toBe('1 unread entry');
 });
 
 test('moves by what changed', () => {

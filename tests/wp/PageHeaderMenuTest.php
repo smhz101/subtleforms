@@ -244,7 +244,7 @@ final class PageHeaderMenuTest extends TestCase {
 		} else {
 			$this->assertStringContainsString( 'ab-icon', $node->title );
 		}
-		$this->assertStringContainsString( '<span class="screen-reader-text sf-ab-name">', $node->title, 'The name is for screen readers only' );
+		$this->assertStringContainsString( '<span class="ab-label sf-ab-name">', $node->title );
 		$this->assertStringContainsString( 'awaiting-mod', $node->title );
 		$this->assertStringContainsString( 'tab=unread', $node->href );
 		foreach ( array( 'submissions', 'forms', 'new' ) as $child ) {
