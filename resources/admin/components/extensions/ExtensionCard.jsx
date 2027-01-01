@@ -5,6 +5,7 @@ import { Button } from '../../ui/controls';
 import { apiClient } from '../../data/apiClient';
 import Icon from '../../ui/Icon';
 import { getPlanLabels } from './catalog';
+import { getExtensionIcon } from './extensionIcons';
 import './ExtensionCard.scss';
 
 const POST_KINDS = ['install', 'activate', 'update'];
@@ -21,6 +22,7 @@ export default function ExtensionCard({ entry, onChanged }) {
   const [settingsUrl, setSettingsUrl] = useState('');
   const plans = getPlanLabels();
   const { action, status } = entry;
+  const TileIcon = getExtensionIcon(entry.icon);
 
   const statusPill = {
     active: __('Active', 'subtleforms'),
@@ -88,7 +90,7 @@ export default function ExtensionCard({ entry, onChanged }) {
           {/^https:\/\//.test(entry.image || '') ? (
             <img className='sf-ext-card__image' src={entry.image} alt={entry.title} width={48} height={48} loading='lazy' />
           ) : (
-            <span className={`dashicons dashicons-${entry.icon}`} />
+            <TileIcon className='sf-ext-card__icon' size={22} strokeWidth={1.5} />
           )}
         </span>
         <div>
