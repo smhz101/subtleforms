@@ -50,6 +50,9 @@ export const FORM_COLUMN_LABELS = {
 const COMPACT_BELOW = 720;
 const COMPACT_BELOW_WITH_EXTRA = 880;
 
+// The list opens with the newest form first, which has no column of its own.
+const EXTRA_SORTS = [{ key: 'created_at', title: __('Created', 'subtleforms') }];
+
 const snackbar = { type: 'snackbar' };
 const shortcodeOf = (form) => `[subtleforms id="${form.id}"]`;
 const isTrashed = (form) => form.status === 'trash';
@@ -643,6 +646,7 @@ export default function FormsList({
           perPage={perPage}
           sort={sort}
           onSort={(key, direction) => setSort({ key, direction })}
+          extraSorts={EXTRA_SORTS}
           onPageChange={setPage}
           onPerPageChange={(size) => setPerPage(parseInt(size, 10))}
           loading={loading}

@@ -133,42 +133,55 @@ test('UX2-18: a wide inbox keeps the list beside the entry', async ({ page }) =>
 
 // Submissions has its own two-line rows on a phone (see submissions-list.spec.js).
 for (const screen of [{ slug: 'subtleforms-forms', name: 'All Forms' }]) {
-  test(`UX2-19: ${screen.name} at 390 shows cards without sideways scrolling`, async ({ page }) => {
+  test(`UX2-19: ${screen.name} at 390 shows compact rows without sideways scrolling`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await loginPage(page);
     await page.goto(`/wp-admin/admin.php?page=${screen.slug}`);
-    await page.waitForSelector('.sf-data-table__row');
+    await page.waitForSelector('.sf-data-table__row--compact');
+    // Checkboxes show after "Select forms".
+    await page.getByRole('button', { name: 'Select forms' }).click();
+    await page.waitForSelector('.sf-data-table__row--compact input[type="checkbox"]');
     const m = await page.evaluate(() => {
-      const sc = document.querySelector('.sf-data-table__scroll-container');
-      const box = document.querySelector('.sf-data-table__row input[type="checkbox"]').getBoundingClientRect();
-      const row = document.querySelector('.sf-data-table__row');
+      const card = document.querySelector('.sf-list-card');
+      const list = document.querySelector('.sf-data-table__compact-list');
+      const row = document.querySelector('.sf-data-table__row--compact');
+      const box = row.querySelector('input[type="checkbox"]').getBoundingClientRect();
       const tabs = [...document.querySelectorAll('.sf-tab-bar__tab')].map((t) => Math.round(t.getBoundingClientRect().top));
+      const edge = card.getBoundingClientRect();
+      // The table wrapper clips, so a scroll width alone would not show a row that is too wide.
+      const outside = [...list.querySelectorAll('*')].filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 1 && (r.left < edge.left - 1 || r.right > edge.right + 1);
+      }).length;
       return {
-        scroll: sc.scrollWidth - sc.clientWidth,
+        scroll: list.scrollWidth - list.clientWidth,
+        outside,
         doc: document.documentElement.scrollWidth - window.innerWidth,
         box: [box.width, box.height],
-        rowDisplay: getComputedStyle(row).display,
-        labelled: row.querySelectorAll('td[data-label]').length,
+        tables: card.querySelectorAll('table').length,
+        status: !!row.querySelector('.sf-status-badge'),
+        entries: row.querySelector('.sf-entries-display')?.textContent || '',
         tabRows: new Set(tabs).size,
       };
     });
     expect(m.scroll).toBeLessThanOrEqual(1);
+    expect(m.outside).toBe(0);
     expect(m.doc).toBeLessThanOrEqual(1);
     expect(m.box[0]).toBeLessThanOrEqual(26);
     expect(m.box[1]).toBeLessThanOrEqual(26);
-    expect(m.rowDisplay).not.toBe('table-row');
-    expect(m.labelled).toBeGreaterThan(0);
+    expect(m.tables).toBe(0);
+    expect(m.status).toBe(true);
+    expect(m.entries).toMatch(/\d+ entr(y|ies)/);
     expect(m.tabRows).toBe(1);
 
-    // The column headers stay for screen readers, and a sortable one sorts
-    // from the keyboard.
-    expect(await page.getByRole('columnheader').count()).toBeGreaterThan(2);
-    const sortable = page.locator('.sf-data-table__th--sortable').first();
-    await expect(sortable).toBeVisible();
-    const before = await sortable.getAttribute('aria-sort');
-    await sortable.focus();
+    // Sorting is a select and a direction button, which works from the keyboard.
+    await expect(page.getByLabel('Sort by')).toBeVisible();
+    const direction = page.getByRole('button', { name: /^(Ascending|Descending), switch to/ });
+    const before = await direction.getAttribute('aria-label');
+    const after = before.startsWith('Ascending') ? 'Descending, switch to ascending' : 'Ascending, switch to descending';
+    await direction.focus();
     await page.keyboard.press('Enter');
-    await expect(sortable).not.toHaveAttribute('aria-sort', before || 'none');
+    await expect(page.getByRole('button', { name: after })).toBeVisible();
   });
 }
 

@@ -11,11 +11,13 @@ import { keepRowsAfterFailedLoad, listQueryKey } from '../utils/failedLoad';
  * itself (see data/preload.js).
  *
  * @param {Object} view { statusFilter, searchTerm, sortBy, sortDirection, perPage, page }.
- * @return {Object} { rows, total, loading, turning, failed, reload, patch }.
+ * @return {Object} { rows, total, loading, turning, ready, failed, reload, patch }.
  */
 export default function useFormsRows( { statusFilter, searchTerm, sortBy, sortDirection, perPage, page } ) {
 	const pagesPerBatch = chunkPages( perPage );
 	const batchIndex = Math.floor( ( page - 1 ) / pagesPerBatch );
+	// The tab and search decide which forms; the rest only orders and cuts them.
+	const list = listQueryKey( [ statusFilter, searchTerm ] );
 	const query = listQueryKey( [ statusFilter, searchTerm, sortBy, sortDirection, perPage ] );
 
 	// Read once, before the first render, so the list is in the first paint.
@@ -30,7 +32,7 @@ export default function useFormsRows( { statusFilter, searchTerm, sortBy, sortDi
 	const skipFirstLoad = useRef( !! first );
 
 	const [ loaded, setLoaded ] = useState(
-		first ? { query, batchIndex: 0, rows: first.rows, total: first.total } : { query: '', batchIndex: 0, rows: [], total: 0 }
+		first ? { list, query, batchIndex: 0, rows: first.rows, total: first.total } : { list: '', query: '', batchIndex: 0, rows: [], total: 0 }
 	);
 	const [ busy, setBusy ] = useState( ! first );
 	const [ failed, setFailed ] = useState( false );
@@ -52,7 +54,7 @@ export default function useFormsRows( { statusFilter, searchTerm, sortBy, sortDi
 			const rows = Array.isArray( body?.data ) ? body.data : [];
 			const total =
 				typeof body?.meta?.total === 'number' ? body.meta.total : parseInt( headers?.get( 'X-WP-Total' ) || '0', 10 );
-			setLoaded( { query, batchIndex, rows, total } );
+			setLoaded( { list, query, batchIndex, rows, total } );
 			setFailed( false );
 		} catch ( error ) {
 			if ( current !== generation.current ) {
@@ -65,14 +67,14 @@ export default function useFormsRows( { statusFilter, searchTerm, sortBy, sortDi
 			setLoaded( ( last ) =>
 				keepRowsAfterFailedLoad( last.query, query ) && last.batchIndex === batchIndex
 					? last
-					: { query, batchIndex, rows: [], total: 0 }
+					: { list, query, batchIndex, rows: [], total: 0 }
 			);
 		} finally {
 			if ( current === generation.current ) {
 				setBusy( false );
 			}
 		}
-	}, [ statusFilter, searchTerm, sortBy, sortDirection, perPage, pagesPerBatch, batchIndex, query ] );
+	}, [ statusFilter, searchTerm, sortBy, sortDirection, perPage, pagesPerBatch, batchIndex, list, query ] );
 
 	useEffect( () => {
 		// The page came with the first batch: nothing to load until the view changes.
@@ -91,10 +93,10 @@ export default function useFormsRows( { statusFilter, searchTerm, sortBy, sortDi
 	return {
 		rows: loaded.rows.slice( start, start + perPage ),
 		total: loaded.total,
-		// Another view, or nothing to show yet: placeholder rows.
-		loading: ! sameView || ( busy && loaded.rows.length === 0 ),
-		// More pages of the same view: the current rows stay, dimmed.
-		turning: sameView && busy && loaded.batchIndex !== batchIndex,
+		// Other forms, or nothing to show yet: placeholder rows.
+		loading: loaded.list !== list || ( busy && loaded.rows.length === 0 ),
+		// Another order or page of the same forms: the current rows stay, dimmed.
+		turning: loaded.list === list && busy && ( ! sameView || loaded.batchIndex !== batchIndex ),
 		ready: sameView && ! busy,
 		failed: failed && ! busy,
 		reload,

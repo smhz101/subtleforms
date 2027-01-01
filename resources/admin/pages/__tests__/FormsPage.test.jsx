@@ -216,3 +216,16 @@ test('on a narrow list the boxes appear after Select forms', async () => {
   expect(tabs().length).toBeGreaterThan(0);
   expect(host.querySelector('input[type="search"]')).toBeNull();
 });
+
+test('the narrow list says it is sorted by Created, and sorting keeps the rows on screen', async () => {
+  mockWidth.value = 360;
+  await mount();
+  const select = host.querySelector('select[aria-label="Sort by"]');
+  expect(select.selectedOptions[0].textContent).toBe('Created');
+  const button = byName('Descending, switch to ascending');
+  button.focus();
+  await act(async () => { button.click(); });
+  expect(document.activeElement).toBe(button);
+  await wait();
+  expect(lastList().get('order')).toBe('asc');
+});

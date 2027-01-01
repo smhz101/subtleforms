@@ -234,6 +234,34 @@
 		white-space: nowrap;
 	}
 
+	// One line: the box, the count, the actions, and Clear at the end.
+	.sf-data-table__bulk-actions--list.sf-data-table__bulk-actions--compact {
+		flex-wrap: nowrap;
+		padding-inline: var(--sf-gutter);
+
+		.sf-data-table__bulk-actions-selected {
+			white-space: nowrap;
+		}
+
+		.sf-data-table__bulk-actions-buttons {
+			flex: 1 1 auto;
+			flex-wrap: nowrap;
+			justify-content: flex-end;
+		}
+
+		.sf-data-table__bulk-clear-icon {
+			order: 1;
+		}
+
+		.sf-data-table__bulk-end {
+			display: none;
+		}
+
+		.sf-icon-action.is-destructive {
+			color: var(--sf-danger);
+		}
+	}
+
 	// ── Phone rows ───────────────────────────────────────────────────────────
 	.sf-data-table__row--compact {
 		align-items: center;
@@ -252,6 +280,15 @@
 			flex: 1 1 auto;
 			gap: 4px;
 			min-width: 0;
+		}
+
+		// The whole row opens the form, so the name needs no height of its own.
+		.sf-form-name__title {
+			min-height: 0;
+		}
+
+		.sf-entries-display {
+			min-height: 32px;
 		}
 
 		&__meta {

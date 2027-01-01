@@ -1,5 +1,5 @@
 /**
- * QA-11: Trash tab rows show "Trashed" with only Restore and Delete
+ * QA-11: Trash tab rows show "In Trash" with only Restore and Delete
  * permanently; bulk trash and restore; restore returns the previous status;
  * trashed forms stop rendering and accepting entries; counts refresh.
  *
@@ -81,18 +81,17 @@ test('trashing, the Trash tab, restore and permanent delete (QA-11)', async ({ p
   await page.goto(`${BASE}${live.url}`);
   await expect(page.locator('.subtleforms-form-container form')).toHaveCount(0);
 
-  // Trash tab: Trashed status, only Restore and Delete permanently.
+  // Trash tab: In Trash status, only Restore and Delete permanently.
   await openForms(page, 'Trash');
   const counts = (await client.call('GET', '/forms/counts')).body.data;
   const trashCount = page.getByRole('tab', { name: /^Trash/ }).locator('.sf-tab-bar__count');
   await expect(trashCount).toHaveText(String(counts.trash));
   const liveRow = row(page, `Trash live ${stamp}`);
-  await expect(liveRow.locator('.sf-status-badge')).toHaveText('Trashed');
-  await liveRow.getByTitle('More actions').click();
-  const menu = page.locator('.components-dropdown__content');
-  await expect(menu.getByRole('menuitem')).toHaveText(['Restore', 'Delete permanently']);
+  await expect(liveRow.locator('.sf-status-badge')).toHaveText('In Trash');
+  await expect(liveRow.getByRole('button')).toHaveCount(2);
+  await expect(liveRow.getByRole('button', { name: `Restore Trash live ${stamp}`, exact: true })).toBeVisible();
+  await expect(liveRow.getByRole('button', { name: `Delete Trash live ${stamp} permanently`, exact: true })).toBeVisible();
   await page.screenshot({ path: 'test-results/shots/free231/qa11-trash-tab.png' });
-  await page.keyboard.press('Escape');
 
   // Bulk restore: each returns to its previous status.
   await page.getByRole('checkbox', { name: `Select row ${live.id}`, exact: true }).check();
@@ -110,12 +109,31 @@ test('trashing, the Trash tab, restore and permanent delete (QA-11)', async ({ p
   // Delete permanently asks first.
   await client.call('DELETE', `/forms/${draft.id}?move_to_trash=1`);
   await openForms(page, 'Trash');
-  await row(page, `Trash draft ${stamp}`).getByTitle('More actions').click();
-  await page.getByRole('menuitem', { name: 'Delete permanently' }).click();
+  await row(page, `Trash draft ${stamp}`).getByRole('button', { name: `Delete Trash draft ${stamp} permanently`, exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText(/permanently/i);
   await page.getByRole('dialog').getByRole('button', { name: /Delete permanently/ }).click();
   await expect(row(page, `Trash draft ${stamp}`)).toHaveCount(0);
   await expect.poll(async () => (await client.call('GET', `/forms/${draft.id}`)).status).toBe(404);
+});
+
+test('Undo in the snackbar brings a trashed form back', async ({ page }) => {
+  const title = `Trash undo ${Date.now()}`;
+  const form = await draftForm(title, [{ id: 'n', key: 'name', type: 'text', label: 'Name' }]);
+
+  await loginPage(page);
+  await openForms(page);
+  await row(page, title).getByRole('button', { name: /^More actions/ }).click();
+  await page.getByRole('menuitem', { name: 'Move to Trash' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Move to Trash' }).click();
+  await expect(row(page, title)).toHaveCount(0);
+
+  const moved = page.locator('.components-snackbar', { hasText: '1 form moved to the Trash' });
+  await moved.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByText('1 form restored').first()).toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole('tab', { name: /^All/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(row(page, title)).toHaveCount(1);
+  await expect(row(page, title).locator('.sf-status-badge')).toHaveText('Draft');
+  expect((await client.call('GET', `/forms/${form.id}`)).body.data.status).toBe('draft');
 });
 
 test('duplicating the form 9 shape and other forms (QA-12)', async ({ page }) => {
@@ -128,7 +146,7 @@ test('duplicating the form 9 shape and other forms (QA-12)', async ({ page }) =>
 
   await loginPage(page);
   await openForms(page);
-  await row(page, `QA form 9 ${stamp}`).first().getByTitle('More actions').click();
+  await row(page, `QA form 9 ${stamp}`).first().getByRole('button', { name: /^More actions/ }).click();
   await page.getByRole('menuitem', { name: 'Duplicate' }).click();
   await expect(page.getByText('Form duplicated').first()).toBeVisible({ timeout: 20000 });
   const copyRow = row(page, `QA form 9 ${stamp} (copy)`);
@@ -148,7 +166,7 @@ test('duplicating the form 9 shape and other forms (QA-12)', async ({ page }) =>
   await page.route('**/duplicate*', (route) =>
     route.fulfill({ status: 422, contentType: 'application/json', body: JSON.stringify({ error: { code: 'validation_error', message: 'The form could not be copied: disk full' } }) })
   );
-  await row(page, `QA form 9 ${stamp}`).first().getByTitle('More actions').click();
+  await row(page, `QA form 9 ${stamp}`).first().getByRole('button', { name: /^More actions/ }).click();
   await page.getByRole('menuitem', { name: 'Duplicate' }).click();
   await expect(page.getByText('Failed to duplicate form: The form could not be copied: disk full').first()).toBeVisible();
   await expect(page.locator('tr', { hasText: '(copy)' }).filter({ hasText: `QA form 9 ${stamp}` })).toHaveCount(1);
