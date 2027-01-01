@@ -3,6 +3,18 @@
  */
 
 .sf-list-card.sf-forms-list {
+	// Room for a few rows, whatever is above the list. In a low window the page
+	// scrolls as well (below).
+	@media (min-width: 600px) {
+		flex: 1 0 400px;
+		min-height: 400px;
+	}
+
+	// The column names stay in sight under the bar for ticked forms.
+	&:not(.is-compact) .sf-data-table__bulk-actions--list ~ .sf-data-table__scroll-container th {
+		top: 57px;
+	}
+
 	// The bar for ticked forms takes the place of the toolbar, at its height.
 	&:not(.is-compact) .sf-data-table__bulk-actions--list {
 		min-height: 57px;
@@ -16,6 +28,15 @@
 
 	.components-notice {
 		margin: 12px var(--sf-gutter);
+	}
+}
+
+.sf-app__main.is-fixed:has(.sf-forms-list) {
+	overflow-y: auto;
+
+	.sf-app__body {
+		flex: 1 0 auto;
+		overflow: visible;
 	}
 }
 

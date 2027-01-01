@@ -8,6 +8,7 @@ import TabBar from '../components/TabBar';
 import IconAction from '../components/IconAction';
 import { ListToolbar, SearchInput } from '../ui/kit';
 import { goToToolsMigrate } from '../components/ImportOfferModal';
+import usePhoneLayout from '../hooks/usePhoneLayout';
 import useDebouncedValue from '../hooks/useDebouncedValue';
 import { readListAddress, writeListAddress } from '../utils/listAddress';
 import { getSlotItems } from '../../shared/extend';
@@ -22,6 +23,7 @@ const TABS = ['all', 'published', 'draft', 'archived', 'trash'];
 
 export default function FormsPage() {
   const navigate = useNavigate();
+  const phone = usePhoneLayout();
   // The tab, search and page live in the address, so a reload or the Back
   // button returns to the same view.
   const [opened] = useState(() => readListAddress(TABS));
@@ -213,7 +215,7 @@ export default function FormsPage() {
   return (
     <>
       <AdminShell
-        noScroll
+        noScroll={!phone}
         title={__('Forms', 'subtleforms')}
         description={__(
           'Build, publish and manage every form on your site.',

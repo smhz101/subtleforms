@@ -32,8 +32,9 @@
 	}
 
 	// One line under a list.
-	&--slim {
+	&.sf-review-prompt--slim {
 		display: flex;
+		flex-direction: row;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 4px 12px;

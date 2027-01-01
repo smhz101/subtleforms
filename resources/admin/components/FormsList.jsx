@@ -11,6 +11,7 @@ import { ConfirmModal } from '../ui/modals';
 import { ListTable, EmptyState } from '../ui/kit';
 import RowMenu from '../ui/navigation/RowMenu';
 import { getSlotItems } from '../../shared/extend';
+import usePhoneLayout from '../hooks/usePhoneLayout';
 import useElementWidth from '../hooks/useElementWidth';
 import useFormsRows from '../hooks/useFormsRows';
 import { apiPost, apiPut, apiDelete } from '../utils/api';
@@ -101,6 +102,7 @@ export default function FormsList({
   const [perPage, setPerPage] = useState(20);
   const [sort, setSort] = useState({ key: 'created_at', direction: 'desc' });
   const [rootRef, rootWidth] = useElementWidth();
+  const phone = usePhoneLayout();
 
   // The page and the ticked rows belong to one view. Another tab, search, sort
   // or page size starts on page 1; another tab or search clears the ticks.
@@ -639,8 +641,9 @@ export default function FormsList({
               if (!on) setSelected([]);
             },
           })}
-        {/* The same scrolling pane as the Submissions list: the page stays, the rows move. */}
-        <div className='sf-inbox sf-inbox--below'>
+        {/* The same scrolling pane as the Submissions list: the page stays, the rows
+            move. On a phone the whole page scrolls. */}
+        <div className={clsx('sf-inbox', phone ? 'sf-inbox--off' : 'sf-inbox--below')}>
           <div ref={scrollRef} className='sf-inbox__list'>
             <ListTable
               look='list'
