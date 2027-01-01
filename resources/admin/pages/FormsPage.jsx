@@ -86,6 +86,24 @@ export default function FormsPage() {
     refreshCounts();
   }, [refreshCounts]);
 
+  // The tabs scroll sideways on a phone. Bring the chosen one into sight, also
+  // once the counts have made the tabs wider. Only sideways: the page stays put.
+  useEffect(() => {
+    const tab = document.querySelector('.sf-forms-list [role="tab"][aria-selected="true"]');
+    let scroller = tab?.parentElement;
+    while (scroller && scroller.scrollWidth <= scroller.clientWidth && !scroller.matches('.sf-forms-list')) {
+      scroller = scroller.parentElement;
+    }
+    if (!scroller || scroller.matches('.sf-forms-list')) return;
+    const box = scroller.getBoundingClientRect();
+    const at = tab.getBoundingClientRect();
+    if (at.left < box.left) {
+      scroller.scrollLeft -= box.left - at.left;
+    } else if (at.right > box.right) {
+      scroller.scrollLeft += at.right - box.right;
+    }
+  }, [statusFilter, statusCounts]);
+
   const handleWizardComplete = async (formData) => {
     setWizardError('');
     try {
