@@ -1,7 +1,7 @@
 /**
- * The Submissions badge in the plugin navigation is the total number of
- * entries, short from 1,000 up, with a tooltip and a screen reader label that
- * say what it counts. The unread count is not shown here.
+ * The Submissions badge in the plugin navigation is the number of unread
+ * entries, the same as in the WordPress menu and the admin bar, with a tooltip
+ * and a screen reader label that say what it counts.
  */
 import { createRoot } from '@wordpress/element';
 import { act } from 'react';
@@ -10,7 +10,8 @@ jest.mock('react-router-dom', () => ({
   useNavigate: () => jest.fn(),
 }));
 
-import AppNav, { NAV_ITEMS, totalLabel } from './AppNav';
+import AppNav, { NAV_ITEMS } from './AppNav';
+import { setMenuUnread } from '../utils/menuBadges';
 
 global.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -27,46 +28,27 @@ afterEach(() => {
 });
 
 describe('AppNav Submissions badge', () => {
-  test('shows the total, not the unread count', () => {
-    window.subtleformsAdmin = { unreadCount: 3, totalCount: 128 };
+  const number = (container) => container.querySelector('.sf-appnav__count [aria-hidden="true"]')?.textContent;
+
+  test('shows the unread count in full and says what it is', () => {
+    window.subtleformsAdmin = { unreadCount: 1234 };
     const { container, unmount } = mount();
-    const badge = container.querySelector('.sf-appnav__count');
-    expect(badge).not.toBeNull();
-    expect(badge.querySelector('[aria-hidden="true"]').textContent).toBe('128');
-    expect(badge.getAttribute('title')).toBe('128 submissions in total');
-    expect(badge.querySelector('.screen-reader-text').textContent).toBe('128 submissions in total');
+    const label = (1234).toLocaleString() + ' unread entries';
+    expect(number(container)).toBe((1234).toLocaleString());
+    expect(container.querySelector('.sf-appnav__count').getAttribute('title')).toBe(label);
+    expect(container.querySelector('.sf-appnav__count .screen-reader-text').textContent).toBe(label);
     unmount();
   });
 
-  test('is exact up to 999 and short after that', () => {
-    window.subtleformsAdmin = { totalCount: 999 };
-    let view = mount();
-    expect(view.container.querySelector('.sf-appnav__count [aria-hidden]').textContent).toBe('999');
-    view.unmount();
-
-    window.subtleformsAdmin = { totalCount: 1234 };
-    view = mount();
-    const badge = view.container.querySelector('.sf-appnav__count');
-    expect(badge.querySelector('[aria-hidden]').textContent).toBe('1.2k');
-    // The label keeps the exact number.
-    expect(badge.getAttribute('title')).toBe((1234).toLocaleString() + ' submissions in total');
-    view.unmount();
-
-    window.subtleformsAdmin = { totalCount: 12500 };
-    view = mount();
-    expect(view.container.querySelector('.sf-appnav__count [aria-hidden]').textContent).toBe('12k');
-    view.unmount();
-  });
-
-  test('has no badge when there are no entries', () => {
-    window.subtleformsAdmin = { unreadCount: 0, totalCount: 0 };
+  test('follows the count and goes away at zero', () => {
+    window.subtleformsAdmin = { unreadCount: 2 };
     const { container, unmount } = mount();
+    act(() => setMenuUnread(1));
+    expect(number(container)).toBe('1');
+    expect(container.querySelector('.sf-appnav__count').getAttribute('title')).toBe('1 unread entry');
+    act(() => setMenuUnread(0));
     expect(container.querySelector('.sf-appnav__count')).toBeNull();
     unmount();
-  });
-
-  test('the label is singular for one entry', () => {
-    expect(totalLabel(1)).toBe('1 submission in total');
   });
 });
 

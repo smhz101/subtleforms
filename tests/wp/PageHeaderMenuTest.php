@@ -253,6 +253,15 @@ final class PageHeaderMenuTest extends TestCase {
 		$this->assertStringContainsString( 'sf-ab-count', $bar->get_node( 'subtleforms-submissions' )->title );
 	}
 
+	public function test_admin_bar_shows_the_name_of_a_site_with_its_own_brand(): void {
+		$this->asAdmin();
+		$own = static fn( $b ) => array_merge( (array) $b, array( 'name' => 'Acme', 'menuName' => 'Acme' ) );
+		add_filter( 'subtleforms/admin_branding', $own, 99 );
+		$title = $this->bar()->get_node( 'subtleforms' )->title;
+		remove_filter( 'subtleforms/admin_branding', $own, 99 );
+		$this->assertStringContainsString( '<span class="ab-label sf-ab-name">Acme</span>', $title );
+	}
+
 	public function test_admin_bar_has_the_upgrade_item_last_and_the_filter_removes_it(): void {
 		// Free mode, even where an add-on is active on the test site.
 		add_filter( 'subtleforms/admin/upgrade_menu_item', '__return_true' );

@@ -7,7 +7,7 @@ beforeEach(() => {
   window.subtleformsAdmin = { unreadCount: 3 };
   document.body.innerHTML = `
     <ul><li id="toplevel_page_subtleforms">
-      <a href="admin.php?page=subtleforms"><div class="wp-menu-name">Subtle Forms ${badge(3, 3)}</div></a>
+      <a href="admin.php?page=subtleforms"><div class="wp-menu-name">Subtle Forms</div></a>
       <ul class="wp-submenu"><li><a href="admin.php?page=subtleforms-submissions">Submissions ${badge(3, 3)}</a></li></ul>
     </li></ul>
     <ul>
@@ -26,9 +26,10 @@ const menuLabels = () => [...document.querySelectorAll('.pending-count:not(.ab-l
 const barLink = () => document.querySelector('#wp-admin-bar-subtleforms > a');
 const unread = { id: 1, status: 'completed', is_read: 0 };
 
-test('writes the new number, "9+" above 9 in the menu only', () => {
+test('writes the same number everywhere, and none beside the plugin name in the menu', () => {
   setMenuUnread(12);
-  expect(menuLabels()).toEqual(['9+', '9+']);
+  expect(menuLabels()).toEqual(['12']);
+  expect(document.querySelector('.wp-menu-name').textContent).toBe('Subtle Forms');
   expect(document.querySelector('.awaiting-mod').className).toBe('awaiting-mod count-10');
   expect(barLink().querySelector('.awaiting-mod').textContent).toBe('12');
   expect(barLink().querySelector('.screen-reader-text:not(.sf-ab-name)').textContent).toBe('12 unread entries');
@@ -42,18 +43,18 @@ test('removes the badges at zero and brings them back', () => {
   expect(barLink().textContent).toBe('Subtle Forms');
   expect(barLink().href).not.toContain('tab=unread');
   setMenuUnread(1);
-  expect(menuLabels()).toEqual(['1', '1']);
+  expect(menuLabels()).toEqual(['1']);
   expect(barLink().href).toContain('tab=unread');
   expect(barLink().querySelector('.screen-reader-text:not(.sf-ab-name)').textContent).toBe('1 unread entry');
 });
 
 test('moves by what changed', () => {
   shiftMenuUnread([{ before: unread, after: { ...unread, is_read: 1 } }]);
-  expect(menuLabels()).toEqual(['2', '2']);
+  expect(menuLabels()).toEqual(['2']);
   shiftMenuUnread([{ before: unread, after: { ...unread, status: 'trash' } }]);
-  expect(menuLabels()).toEqual(['1', '1']);
+  expect(menuLabels()).toEqual(['1']);
   // Spam is not in the count, so reading it changes nothing.
   const spam = { ...unread, status: 'spam' };
   shiftMenuUnread([{ before: spam, after: { ...spam, is_read: 1 } }]);
-  expect(menuLabels()).toEqual(['1', '1']);
+  expect(menuLabels()).toEqual(['1']);
 });

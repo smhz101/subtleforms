@@ -1,9 +1,10 @@
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { useEffect, useState } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import { useLocation, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import Icon from '../ui/Icon';
 import { getBranding } from '../utils/branding';
-import { formatCompactCount } from '../utils/compactCount';
+import { UNREAD_EVENT, unreadLabel } from '../utils/menuBadges';
 
 /**
  * Primary navigation for the SubtleForms frame.
@@ -36,9 +37,8 @@ export const NAV_ITEMS = [
     label: __('Submissions', 'subtleforms'),
     icon: Icon.Inbox,
     match: (pathname) => pathname.startsWith('/submissions'),
-    // The badge is the total number of entries, not the unread ones. The
-    // WordPress menu badge and the admin bar bubble keep counting unread.
-    count: () => Number(window.subtleformsAdmin?.totalCount || 0),
+    // Unread entries, the same number as in the WordPress menu and the admin bar.
+    count: () => Number(window.subtleformsAdmin?.unreadCount || 0),
   },
   {
     key: 'reports',
@@ -58,23 +58,17 @@ export const NAV_ITEMS = [
   },
 ];
 
-/**
- * "N submissions in total", the tooltip and the screen reader text of the badge.
- *
- * @param {number} count Total entries.
- * @return {string} Label.
- */
-export function totalLabel(count) {
-  return sprintf(
-    /* translators: %s: total number of submissions. */
-    _n('%s submission in total', '%s submissions in total', count, 'subtleforms'),
-    count.toLocaleString()
-  );
-}
-
 export default function AppNav() {
   const location = useLocation();
   const navigate = useNavigate();
+  const [, redraw] = useState(0);
+
+  // Entries are read, trashed and restored on these screens.
+  useEffect(() => {
+    const onChange = () => redraw((n) => n + 1);
+    window.addEventListener(UNREAD_EVENT, onChange);
+    return () => window.removeEventListener(UNREAD_EVENT, onChange);
+  }, []);
 
   return (
     <nav
@@ -115,9 +109,9 @@ export default function AppNav() {
                 {count > 0 && (
                   <span
                     className='sf-appnav__count'
-                    title={totalLabel(count)}>
-                    <span aria-hidden='true'>{formatCompactCount(count)}</span>
-                    <span className='screen-reader-text'>{totalLabel(count)}</span>
+                    title={unreadLabel(count)}>
+                    <span aria-hidden='true'>{count.toLocaleString()}</span>
+                    <span className='screen-reader-text'>{unreadLabel(count)}</span>
                   </span>
                 )}
               </a>
