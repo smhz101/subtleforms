@@ -13,6 +13,7 @@ import {
   MenuGroup,
   MenuItem,
 } from '@wordpress/components';
+import clsx from 'clsx';
 import { Button, TextareaControl } from '../ui/controls';
 import { dispatch } from '@wordpress/data';
 import { useNavigate } from 'react-router-dom';
@@ -1374,8 +1375,9 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
       ) }
       <IconAction
         label={ starLabel }
-        icon={ <Icon.Star size={ 18 } fill={ isStarred ? 'currentColor' : 'none' } /> }
+        icon={ <Icon.Star size={ 18 } fill={ isStarred ? 'var(--sf-star)' : 'none' } /> }
         pressed={ isStarred }
+        className={ clsx( 'sf-entry-star', isStarred && 'is-starred' ) }
         disabled={ updating }
         onClick={ handleStarToggle }
       />

@@ -74,6 +74,9 @@ body.subtleforms-admin-scope {
   --sf-danger-bg: var(--wpds-color-background-surface-error-weak, #fff6f5);
   --sf-danger-border: var(--wpds-color-stroke-surface-error, #dab1aa);
 
+  // A starred entry: yellow, with a darker edge that keeps 3:1 on white.
+  --sf-star: #f5b400;
+  --sf-star-edge: #b87a00;
   --sf-warning: var(--wpds-color-foreground-content-warning-weak, #926300);
   --sf-warning-strong: #6b4800;
   --sf-warning-bg: var(--wpds-color-background-surface-warning-weak, #fff7e1);
