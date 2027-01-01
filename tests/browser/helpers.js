@@ -111,7 +111,13 @@ async function openLog(page) {
   await page.getByRole('button', { name: 'Open the log' }).click();
 }
 
-module.exports = { openLog, adminApi, publishForm, entries, cleanup, waitForForm, BASE };
+/** Choose an item of the More menu of the entry on screen (page or reading pane). */
+async function entryMenuItem(page, name) {
+  await page.locator('.sf-entry-header').getByRole('button', { name: 'More actions' }).click();
+  return page.getByRole('menuitem', { name, exact: true });
+}
+
+module.exports = { openLog, entryMenuItem, adminApi, publishForm, entries, cleanup, waitForForm, BASE };
 
 /**
  * Whether every given field type is registered on the site. Signature,

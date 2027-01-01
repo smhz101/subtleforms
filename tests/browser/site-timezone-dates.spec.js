@@ -64,7 +64,7 @@ test('header, first log row and list row show the site time, not the browser tim
   const detail = page.locator('.sf-inbox-entry');
   await expect(detail).toBeVisible();
 
-  const received = detail.locator('dt', { hasText: /^Received$/ }).locator('xpath=following-sibling::dd[1]');
+  const received = detail.locator('.sf-entry-header__meta time');
   await expect(received).toHaveText(expected);
   await expect(received).toHaveAttribute('title', `${expected} (UTC)`);
 

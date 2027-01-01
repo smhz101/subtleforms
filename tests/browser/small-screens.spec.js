@@ -45,12 +45,12 @@ async function openEntry(page, width, height) {
 
 async function actionsInView(page) {
   const pane = page.locator('.sf-inbox__pane');
-  for (const name of [/Close/i, /Move to Trash/i, /Resend notifications/i, /^Star$/]) {
+  for (const name of [/^Close$/, /^Open full page$/, /^Older submission$/, /^Star$/, /^More actions$/]) {
     const button = pane.getByRole('button', { name }).first();
     await expect(button).toBeInViewport();
   }
   // No two actions overlap.
-  const boxes = await pane.locator('.sf-sub-toolbar__group .components-button').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+  const boxes = await pane.locator('.sf-entry-bar .components-button, .sf-entry-header__actions .components-button').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
   for (let i = 0; i < boxes.length; i++) {
     for (let j = i + 1; j < boxes.length; j++) {
       const a = boxes[i];

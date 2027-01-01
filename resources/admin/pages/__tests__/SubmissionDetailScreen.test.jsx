@@ -11,7 +11,8 @@ jest.mock('../../components/AdminShell', () => {
   Shell.displayName = 'AdminShellMock';
   return Shell;
 });
-jest.mock('react-router-dom', () => ({ useNavigate: () => () => {} }));
+const mockNavigate = jest.fn();
+jest.mock('react-router-dom', () => ({ useNavigate: () => mockNavigate }));
 jest.mock('../../data', () => ({
   apiClient: { get: jest.fn(), put: jest.fn() },
   useSettings: () => ({ data: { delete_behavior: 'soft' } }),
@@ -143,6 +144,17 @@ describe('multi-step layout', () => {
   });
 });
 
+test.each(['fields', 'children'])('answers in columns stored as { %s } stay in their step', async (list) => {
+  const host = await mount({
+    payload: { city: 'Lahore' },
+    schema: { fields: [ { type: 'step', title: 'Address', children: [ { type: 'columns', columns: [ { [list]: [ text('city', 'City') ] } ] } ] } ] },
+  });
+  expect(host.querySelector('.sf-answers__step').textContent).toContain('Lahore');
+  expect(labels(host)).toEqual(['City']);
+  expect(host.textContent).not.toContain('Nothing was answered in this step.');
+  expect(texts(host, '.sf-answers__heading')).not.toContain('Other answers');
+});
+
 describe('conversational layout', () => {
   test('numbers the questions and counts the answered ones', async () => {
     useSlot();
@@ -204,6 +216,86 @@ describe('activity log', () => {
     expect(host.querySelector('#sf-entry-activity')).toBeNull();
     expect(document.activeElement).toBe(button(host, 'Open the log'));
     expect(mounts).toBe(1);
+  });
+});
+
+describe('reading pane', () => {
+  const pane = (onBrowse = {}) => ({
+    embedded: true,
+    onBrowse: { hasPrev: false, hasNext: true, position: 3, total: 27, onPrev: jest.fn(), onNext: jest.fn(), ...onBrowse },
+  });
+  const row = (action_type, status, id = action_type) => ({ level: 'info', created_at: '2026-01-01 10:00:00', context: { step_id: id, action_type, status, data: {} } });
+
+  test('the bar browses, says the place in the list, opens the full page and closes', async () => {
+    const onBack = jest.fn();
+    const props = pane();
+    const host = await mount({ payload: { name: 'Ada', email: 'ada@example.com' } }, [], { ...props, onBack });
+    expect(host.querySelector('.sf-entry-bar__position').textContent).toBe('3 of 27');
+    expect(button(host, 'Newer submission').getAttribute('aria-disabled')).toBe('true');
+    await click(button(host, 'Older submission'));
+    expect(props.onBrowse.onNext).toHaveBeenCalledTimes(1);
+    await click(button(host, 'Open full page'));
+    expect(mockNavigate).toHaveBeenCalledWith('/submissions/7?form_id=3');
+    await click(button(host, 'Close'));
+    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(host.querySelector('.sf-entry-header h2').textContent).toBe('Ada');
+    expect(host.querySelector('h1')).toBeNull();
+    expect(all(host, 'a').find((a) => a.textContent === 'Reply')).toBeDefined();
+  });
+
+  test('an entry that is not in the list has no place', async () => {
+    const host = await mount({ payload: { name: 'Ada' } }, [], pane({ position: 0 }));
+    expect(host.querySelector('.sf-entry-bar__position')).toBeNull();
+  });
+
+  test('the bar and its focus stay while the next entry loads', async () => {
+    const props = pane();
+    const host = await mount({ payload: { name: 'Ada' } }, [], props);
+    const next = button(host, 'Older submission');
+    next.focus();
+    apiClient.get.mockImplementation(() => new Promise(() => {}));
+    await act(async () => { mounted[0].root.render(<SubmissionDetailPage submissionId={8} formId={3} onBack={() => {}} {...props} />); });
+    expect(host.textContent).toContain('Loading submission');
+    expect(host.textContent).not.toContain('Ada');
+    expect(document.activeElement).toBe(next);
+  });
+
+  test('the strip names each step and opens the log', async () => {
+    const host = await mount({ payload: { name: 'Ada' } }, [
+      row('save', 'succeeded'), row('email', 'succeeded'), row('email', 'async_completed'), row('email', 'succeeded', 'second'), row('webhook', 'failed'),
+    ], pane());
+    expect(texts(host, '.sf-activity-strip__step')).toEqual(['Saved', 'Email sent', 'Email queued', 'Webhook failed']);
+    expect(host.querySelector('.sf-activity-strip .sf-pill')).toBeNull();
+    await click(button(host, 'Open the log'));
+    expect(document.activeElement.textContent).toBe('Activity');
+    await click(button(host, 'Close the log'));
+    expect(document.activeElement).toBe(button(host, 'Open the log'));
+  });
+
+  test.each([
+    ['a delivery that failed and then succeeded', ['succeeded', 'async_failed', 'async_completed'], 'Email sent'],
+    ['a delivery that failed on its last try', ['succeeded', 'async_failed', 'async_failed'], 'Email failed'],
+    ['a resend that waits in the queue', ['started', 'succeeded', 'async_completed', 'started', 'succeeded'], 'Email queued'],
+    ['a resend that was delivered', ['succeeded', 'async_failed', 'succeeded', 'async_completed'], 'Email sent'],
+    ['a resend that has only started', ['succeeded', 'async_completed', 'started'], 'Email queued'],
+  ])('the strip shows the latest result: %s', async (_name, statuses, expected) => {
+    const host = await mount({ payload: { name: 'Ada' } }, statuses.map((status) => row('email', status)), pane());
+    expect(texts(host, '.sf-activity-strip__step')).toEqual([expected]);
+  });
+
+  test('the strip shows the status of an entry that is not completed', async () => {
+    const host = await mount({ payload: { name: 'Ada' }, status: 'spam' }, [], pane());
+    expect(host.querySelector('.sf-activity-strip .sf-pill')).not.toBeNull();
+    expect(button(host, 'Not spam')).toBeDefined();
+  });
+
+  test('notes and technical details are folded, with the number of notes', async () => {
+    const host = await mount({ payload: { name: 'Ada' }, ip_address: '192.0.2.1', meta: { notes: [ { id: 1, text: 'Called back', created_at: '2026-01-01 10:00:00' } ] } }, [], pane());
+    const folds = all(host, '.sf-entry-fold');
+    expect(folds.map((f) => f.open)).toEqual([false, false]);
+    expect(folds[0].querySelector('summary').textContent).toContain('1');
+    expect(folds[0].textContent).toContain('Called back');
+    expect(folds[1].textContent).toContain('192.0.2.1');
   });
 });
 

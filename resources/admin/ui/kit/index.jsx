@@ -20,6 +20,7 @@ export { BulkBar, IconAction };
 export { default as PageNumbers } from '../../components/PageNumbers';
 export * from '../controls';
 export { default as Avatar } from '../../components/Avatar';
+export { default as EntryBar } from '../../components/entry/EntryBar';
 export { default as EntryHeader } from '../../components/entry/EntryHeader';
 export { default as AnswerList } from '../../components/entry/AnswerList';
 export { default as StepAnswers } from '../../components/entry/StepAnswers';

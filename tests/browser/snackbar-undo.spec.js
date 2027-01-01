@@ -5,7 +5,7 @@
  * first.
  */
 const { test, expect } = require('@playwright/test');
-const { adminApi, publishForm, cleanup, entries, loginPage, BASE, spamToken } = require('./helpers');
+const { entryMenuItem, adminApi, publishForm, cleanup, entries, loginPage, BASE, spamToken } = require('./helpers');
 
 let client;
 let form;
@@ -110,9 +110,11 @@ test('Hard delete behaviour asks first and Cancel keeps the entry', async ({ pag
     // The reading pane.
     await page.goto(`${listUrl()}&submission_id=${(await entries(client, form.id))[0].id}`);
     const pane = page.locator('.sf-inbox-entry');
-    await expect(pane.getByRole('button', { name: 'Delete permanently' })).toBeVisible({ timeout: 30000 });
-    await expect(pane.getByRole('button', { name: 'Move to Trash' })).toHaveCount(0);
-    await pane.getByRole('button', { name: 'Delete permanently' }).click();
+    await expect(pane.getByRole('button', { name: 'More actions' })).toBeVisible({ timeout: 30000 });
+    const erase = await entryMenuItem(page, 'Delete permanently');
+    await expect(erase).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Move to Trash', exact: true })).toHaveCount(0);
+    await erase.click();
     await expect(dialog).toContainText('cannot be undone');
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(dialog).toHaveCount(0);

@@ -13,7 +13,7 @@ import {
   MenuGroup,
   MenuItem,
 } from '@wordpress/components';
-import { Button, ToggleControl, TextareaControl } from '../ui/controls';
+import { Button, TextareaControl } from '../ui/controls';
 import { dispatch } from '@wordpress/data';
 import { useNavigate } from 'react-router-dom';
 import { __, _n, sprintf } from '@wordpress/i18n';
@@ -29,14 +29,14 @@ import { formatSiteDateTime, siteDateTitle } from '../utils/formatDate';
 import {
   ActivitySummary,
   AnswerList,
+  EntryBar,
   EntryHeader,
-  EntryShell,
   IconAction,
-  PanelActions,
   QuestionAnswers,
   StepAnswers,
 } from '../ui/kit';
 import { layoutAnswers } from '../utils/entryAnswers';
+import { columnFields } from '../../frontend/utils/columnFields';
 import './SubmissionDetailPage.scss';
 
 // ─── Pipeline timeline helpers ──────────────────────────────────────────────
@@ -59,7 +59,9 @@ const getActionMeta = ( actionType ) =>
 /** Group log rows into per-step objects, preserving order of first appearance. */
 const buildTimeline = ( logs ) => {
   const map = new Map();
-  logs.forEach( ( log ) => {
+  // Rows of the same second keep the order they were written in.
+  const ordered = [ ...logs ].sort( ( a, b ) => ( Number( a.id ) || 0 ) - ( Number( b.id ) || 0 ) );
+  ordered.forEach( ( log ) => {
     const ctx    = log.context  || {};
     const stepId = ctx.step_id || '__unknown__';
     if ( ! map.has( stepId ) ) {
@@ -114,26 +116,48 @@ const TONES = {
   started: 'info',
 };
 
+/**
+ * The entry that says how a step ended. A step can run again (Resend), and a
+ * queued delivery can fail and succeed on a later try, so only the latest run
+ * counts, and in it the latest delivery result.
+ */
+const latestOutcome = ( entries ) => {
+  const isAsync = ( e ) => e.status.startsWith( 'async_' );
+  const newestFirst = [ ...entries ].reverse();
+  const start = newestFirst.findIndex( ( e ) => ! isAsync( e ) );
+  const run = start < 0 ? newestFirst : newestFirst.slice( 0, start + 1 );
+  return run.find( isAsync ) || run[ run.length - 1 ];
+};
+
+/** Short words for the one-line strip of the reading pane. */
+const SHORT = {
+  save: { name: __( 'Saving', 'subtleforms' ), done: __( 'Saved', 'subtleforms' ) },
+  email: { name: __( 'Email', 'subtleforms' ), done: __( 'Email sent', 'subtleforms' ), queued: __( 'Email queued', 'subtleforms' ) },
+  webhook: { name: __( 'Webhook', 'subtleforms' ), done: __( 'Webhook sent', 'subtleforms' ), queued: __( 'Webhook queued', 'subtleforms' ) },
+};
+
 /** One line of "What happened next" for a pipeline step. */
 const summaryLine = ( step ) => {
-  const main = step.entries.filter( ( e ) => e.status !== 'started' && ! e.status.startsWith( 'async_' ) );
-  const last = main[ main.length - 1 ] || step.entries[ 0 ];
-  // A later delivery failure is the news, even when the step itself was queued.
-  const late = step.entries.find( ( e ) => e.status === 'async_failed' );
-  const status = late ? 'async_failed' : stepStatus( step.entries );
-  const source = late || last;
+  const source = latestOutcome( step.entries );
+  const status = source.status || 'started';
   const { label } = getActionMeta( step.actionType );
   const error = source.error || '';
+  const named = ( name, done ) =>
+    TONES[ status ] === 'danger'
+      ? sprintf( /* translators: %s: step name */ __( '%s failed', 'subtleforms' ), name )
+      : status === 'skipped'
+      ? sprintf( /* translators: %s: step name */ __( '%s skipped', 'subtleforms' ), name )
+      : done;
+  const short = SHORT[ step.actionType ] || { name: label, done: label };
+  // A step handed to the queue is not sent until its delivery is logged.
+  const waiting = !! short.queued && [ 'succeeded', 'started' ].includes( status );
   return {
     key: step.stepId,
     tone: TONES[ status ] || 'info',
     toneLabel: STATUS_LABEL[ status ] || status,
-    label:
-      TONES[ status ] === 'danger'
-        ? sprintf( /* translators: %s: step name */ __( '%s failed', 'subtleforms' ), label )
-        : status === 'skipped'
-        ? sprintf( /* translators: %s: step name */ __( '%s skipped', 'subtleforms' ), label )
-        : label,
+    label: named( label, label ),
+    short: named( short.name, waiting ? short.queued : short.done ),
+    waiting,
     time: formatSiteDateTime( source.createdAt ),
     timeTitle: siteDateTitle( source.createdAt ),
     note: status === 'skipped' ? skipReasonText( error ) : error,
@@ -696,6 +720,10 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
           const found = findField(childFields);
           if (found) return found;
         }
+        if (Array.isArray(field?.columns)) {
+          const found = findField(field.columns.flatMap(columnFields));
+          if (found) return found;
+        }
       }
       return null;
     };
@@ -720,23 +748,40 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
   const canPrev = onBrowse ? onBrowse.hasPrev : !!adjacent?.prev;
   const canNext = onBrowse ? onBrowse.hasNext : !!adjacent?.next;
 
+  // The bar stays while the next entry loads, so its buttons keep the focus.
+  const bar = embedded ? (
+    <EntryBar
+      onPrev={() => navigate('prev')}
+      onNext={() => navigate('next')}
+      canPrev={canPrev}
+      canNext={canNext}
+      prevLabel={__('Newer submission', 'subtleforms')}
+      nextLabel={__('Older submission', 'subtleforms')}
+      browseLabel={__('Browse submissions', 'subtleforms')}
+      position={onBrowse?.position}
+      total={onBrowse?.total}
+      onOpen={() => routerNavigate(`/submissions/${submissionId}${formId ? `?form_id=${formId}` : ''}`)}
+      onClose={onBack}
+    />
+  ) : null;
+
   if (loading || error || !submission) {
     if (embedded) {
       return (
-        <div className='sf-inbox-entry sf-inbox-entry--state' role='status'>
-          <p>
-            {loading
-              ? __('Loading submission…', 'subtleforms')
-              : error || __('Submission not found', 'subtleforms')}
-          </p>
-          {!loading && (
-            <Button variant='secondary' onClick={loadSubmission}>
-              {__('Try again', 'subtleforms')}
-            </Button>
-          )}
-          <Button variant='tertiary' onClick={onBack}>
-            {__('Close', 'subtleforms')}
-          </Button>
+        <div className='sf-inbox-entry sf-inbox-entry--screen'>
+          {bar}
+          <div className='sf-inbox-entry__state' role='status'>
+            <p>
+              {loading
+                ? __('Loading submission…', 'subtleforms')
+                : error || __('Submission not found', 'subtleforms')}
+            </p>
+            {!loading && (
+              <Button variant='secondary' onClick={loadSubmission}>
+                {__('Try again', 'subtleforms')}
+              </Button>
+            )}
+          </div>
         </div>
       );
     }
@@ -792,27 +837,7 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
       : __( 'Desktop', 'subtleforms' )
     : __( 'N/A', 'subtleforms' );
 
-  // Stored timestamps are UTC without a zone suffix.
-  const toDate = ( value ) => {
-    const raw = String( value || '' );
-    return new Date( raw && ! /[zZ]|[+-]\d{2}:?\d{2}$/.test( raw ) ? `${ raw.replace( ' ', 'T' ) }Z` : raw );
-  };
-
-  const formatRelDate = ( iso ) => {
-    try {
-      const diff = Math.max( 0, Math.floor( ( Date.now() - toDate( iso ).getTime() ) / 1000 ) );
-      if ( diff < 60 )    return __( 'just now', 'subtleforms' );
-      if ( diff < 60 )    return sprintf( __( '%ds ago', 'subtleforms' ), diff );
-      if ( diff < 3600 )  return sprintf( __( '%dm ago', 'subtleforms' ), Math.floor( diff / 60 ) );
-      if ( diff < 86400 ) return sprintf( __( '%dh ago', 'subtleforms' ), Math.floor( diff / 3600 ) );
-      return sprintf( __( '%dd ago', 'subtleforms' ), Math.floor( diff / 86400 ) );
-    } catch {
-      return '';
-    }
-  };
-
   const absDate = formatSiteDateTime( submission.created_at );
-  const relDate = formatRelDate( submission.created_at );
 
   const isUnread = parseInt( submission.is_read, 10 ) === 0;
   const isFlagged = submission.status === 'flagged';
@@ -838,7 +863,7 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
       }
       collect( f.children );
       collect( Array.isArray( f.fields ) ? f.fields : null );
-      ( f.columns || [] ).forEach( ( c ) => Array.isArray( c ) && collect( c ) );
+      ( Array.isArray( f.columns ) ? f.columns : [] ).forEach( ( c ) => collect( columnFields( c ) ) );
     } );
   } )( submission.schema?.fields );
 
@@ -862,74 +887,6 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
     sprintf( __( 'Submission #%d', 'subtleforms' ), submission.id );
 
   const pipeline = submissionStatus( submission.status );
-
-  const actions = (
-    <PanelActions
-      onClose={ embedded ? onBack : undefined }
-      onPrev={ () => navigate( 'prev' ) }
-      onNext={ () => navigate( 'next' ) }
-      canPrev={ canPrev }
-      canNext={ canNext }
-      prevLabel={ __( 'Newer submission', 'subtleforms' ) }
-      nextLabel={ __( 'Older submission', 'subtleforms' ) }
-      browseLabel={ __( 'Browse submissions', 'subtleforms' ) }
-      actionsLabel={ __( 'Submission actions', 'subtleforms' ) }
-      actions={ [
-        {
-          key: 'read',
-          label: isUnread ? __( 'Mark read', 'subtleforms' ) : __( 'Mark unread', 'subtleforms' ),
-          icon: isUnread ? <Icon.Eye size={ 16 } /> : <Icon.EyeOff size={ 16 } />,
-          onClick: handleReadToggle,
-          disabled: updating,
-        },
-        {
-          key: 'star',
-          label: isStarred ? __( 'Starred', 'subtleforms' ) : __( 'Star', 'subtleforms' ),
-          icon: <Icon.Star size={ 16 } fill={ isStarred ? 'currentColor' : 'none' } />,
-          pressed: isStarred,
-          disabled: updating,
-          onClick: handleStarToggle,
-        },
-        ! isTrashed && {
-          key: 'resend',
-          label: __( 'Resend notifications', 'subtleforms' ),
-          icon: <Icon.Mail size={ 16 } />,
-          disabled: updating || resend.busy,
-          busy: resend.busy,
-          onClick: () => setConfirmResend( true ),
-        },
-        ! isTrashed && {
-          key: 'flag',
-          label: isFlagged ? __( 'Flagged', 'subtleforms' ) : __( 'Flag', 'subtleforms' ),
-          icon: <Icon.AlertCircle size={ 16 } />,
-          pressed: isFlagged,
-          disabled: updating,
-          onClick: () => handleStatusChange( nextReviewStatus( isFlagged ) ),
-        },
-        isTrashed && {
-          key: 'restore',
-          label: __( 'Restore', 'subtleforms' ),
-          icon: <Icon.Undo size={ 16 } />,
-          variant: 'secondary',
-          disabled: updating,
-          onClick: handleRestore,
-        },
-        submission.status === 'spam' && {
-          key: 'not-spam',
-          label: __( 'Not spam', 'subtleforms' ),
-          icon: <Icon.Undo size={ 16 } />,
-          variant: 'secondary',
-          disabled: updating,
-          onClick: handleNotSpam,
-        },
-      ].filter( Boolean ) }
-      onDelete={ () => ( permanent ? setConfirmDelete( true ) : handleDelete() ) }
-      deleteLabel={ permanent ? __( 'Delete permanently', 'subtleforms' ) : __( 'Move to Trash', 'subtleforms' ) }
-      deleteDisabled={ updating }>
-      {/* Buttons from add-ons (submission.actions slot). */}
-      <ExtensionSlot name='submission.actions' submission={ submission } />
-    </PanelActions>
-  );
 
   // ─── answers ─────────────────────────────────────────────────────────────
   const answerValue = ( key, value ) => {
@@ -1091,6 +1048,102 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
     </>
   );
 
+  const activity = (
+    <ActivitySummary
+      compact={ embedded }
+      steps={ timeline.map( summaryLine ).map( ( step ) =>
+        embedded && step.waiting ? { ...step, tone: 'info', toneLabel: STATUS_LABEL.started } : step
+      ) }
+      status={ embedded && submission.status === 'completed' ? undefined : pipeline }
+      open={ logOpen }
+      onToggle={ toggleLog }
+      buttonRef={ logButtonRef }
+      logId='sf-entry-activity'
+    />
+  );
+
+  // The page shows these as cards, the reading pane folds them away.
+  const notesBody = (
+    <div className='sf-panel__body'>
+      { notes.length > 0 ? (
+        <ul className='sf-notes'>
+          { notes.map( ( note ) => (
+            <li key={ note.id } className='sf-notes__item'>
+              <div className='sf-notes__meta'>
+                <strong>{ note.author_name || __( 'Unknown user', 'subtleforms' ) }</strong>
+                <span title={ siteDateTitle( note.created_at ) }>{ formatSiteDateTime( note.created_at ) }</span>
+                <Button
+                  size='small'
+                  isDestructive
+                  variant='tertiary'
+                  icon={ <Icon.Trash size={ 14 } /> }
+                  label={ __( 'Delete note', 'subtleforms' ) }
+                  onClick={ () => removeNote( note.id ) }
+                />
+              </div>
+              <p className='sf-notes__text'>{ note.text }</p>
+            </li>
+          ) ) }
+        </ul>
+      ) : (
+        <p className='sf-notes__empty'>{ __( 'Private notes for your team. Visitors never see them.', 'subtleforms' ) }</p>
+      ) }
+      <TextareaControl
+        __nextHasNoMarginBottom
+        label={ __( 'Add a note', 'subtleforms' ) }
+        value={ noteText }
+        rows={ 3 }
+        onChange={ setNoteText }
+      />
+      <Button
+        variant='secondary'
+        size='compact'
+        className='sf-notes__add'
+        isBusy={ noteBusy }
+        disabled={ noteBusy || ! noteText.trim() }
+        onClick={ addNote }>
+        { __( 'Add note', 'subtleforms' ) }
+      </Button>
+    </div>
+  );
+
+  const detailsBody = (
+    <div className='sf-panel__body'>
+      <dl className='sf-kv'>
+        <dt>{ __( 'Submitted by', 'subtleforms' ) }</dt>
+        <dd>
+          { meta.user_id
+            ? sprintf( __( 'User #%d', 'subtleforms' ), meta.user_id )
+            : __( 'Guest', 'subtleforms' ) }
+        </dd>
+        <dt>{ __( 'Form type', 'subtleforms' ) }</dt>
+        <dd>{ formTypeLabel }</dd>
+        <dt>{ __( 'IP address', 'subtleforms' ) }</dt>
+        <dd><code>{ submission.ip_address || __( 'Not stored', 'subtleforms' ) }</code></dd>
+        <dt>{ __( 'Browser', 'subtleforms' ) }</dt>
+        <dd>{ parsedBrowser }</dd>
+        <dt>{ __( 'Device', 'subtleforms' ) }</dt>
+        <dd>{ parsedDevice }</dd>
+        { meta.locale && (
+          <>
+            <dt>{ __( 'Language', 'subtleforms' ) }</dt>
+            <dd><code>{ meta.locale }</code></dd>
+          </>
+        ) }
+        { meta.source_url && (
+          <>
+            <dt>{ __( 'Page', 'subtleforms' ) }</dt>
+            <dd>
+              <a href={ meta.source_url } target='_blank' rel='noopener noreferrer'>
+                { meta.source_url.replace( /^https?:\/\//, '' ) }
+              </a>
+            </dd>
+          </>
+        ) }
+      </dl>
+    </div>
+  );
+
   const content = (
     <div className='sf-detail'>
       <div className='sf-detail__main'>
@@ -1194,55 +1247,17 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
           ) }
         </section>
 
-        <section className='sf-panel sf-notes-panel' aria-labelledby='sf-notes-title'>
-          <header className='sf-panel__header'>
-            <h2 className='sf-panel__title' id='sf-notes-title'>
-              { __( 'Notes', 'subtleforms' ) }
-              { notes.length > 0 && <span className='sf-panel__count'>{ notes.length }</span> }
-            </h2>
-          </header>
-          <div className='sf-panel__body'>
-            { notes.length > 0 ? (
-              <ul className='sf-notes'>
-                { notes.map( ( note ) => (
-                  <li key={ note.id } className='sf-notes__item'>
-                    <div className='sf-notes__meta'>
-                      <strong>{ note.author_name || __( 'Unknown user', 'subtleforms' ) }</strong>
-                      <span title={ siteDateTitle( note.created_at ) }>{ formatSiteDateTime( note.created_at ) }</span>
-                      <Button
-                        size='small'
-                        isDestructive
-                        variant='tertiary'
-                        icon={ <Icon.Trash size={ 14 } /> }
-                        label={ __( 'Delete note', 'subtleforms' ) }
-                        onClick={ () => removeNote( note.id ) }
-                      />
-                    </div>
-                    <p className='sf-notes__text'>{ note.text }</p>
-                  </li>
-                ) ) }
-              </ul>
-            ) : (
-              <p className='sf-notes__empty'>{ __( 'Private notes for your team. Visitors never see them.', 'subtleforms' ) }</p>
-            ) }
-            <TextareaControl
-              __nextHasNoMarginBottom
-              label={ __( 'Add a note', 'subtleforms' ) }
-              value={ noteText }
-              rows={ 3 }
-              onChange={ setNoteText }
-            />
-            <Button
-              variant='secondary'
-              size='compact'
-              className='sf-notes__add'
-              isBusy={ noteBusy }
-              disabled={ noteBusy || ! noteText.trim() }
-              onClick={ addNote }>
-              { __( 'Add note', 'subtleforms' ) }
-            </Button>
-          </div>
-        </section>
+        { ! embedded && (
+          <section className='sf-panel sf-notes-panel' aria-labelledby='sf-notes-title'>
+            <header className='sf-panel__header'>
+              <h2 className='sf-panel__title' id='sf-notes-title'>
+                { __( 'Notes', 'subtleforms' ) }
+                { notes.length > 0 && <span className='sf-panel__count'>{ notes.length }</span> }
+              </h2>
+            </header>
+            { notesBody }
+          </section>
+        ) }
 
         {/* An add-on's integration log for this entry, when it provides one (2.3.0). */}
         { window.SubtleFormsPro?.EntryIntegrations && ( () => {
@@ -1253,113 +1268,41 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
 
       {/* ── Sidebar ── */}
       <aside className='sf-detail__side'>
-        <ActivitySummary
-          steps={ timeline.map( summaryLine ) }
-          status={ pipeline }
-          open={ logOpen }
-          onToggle={ toggleLog }
-          buttonRef={ logButtonRef }
-          logId='sf-entry-activity'
-        />
+        { ! embedded && activity }
 
         {/* Panels from add-ons (submission.panels slot). */}
         <ExtensionSlot name='submission.panels' submission={ submission } meta={ meta } />
 
-        <section className='sf-panel'>
-          <header className='sf-panel__header'>
-            <h2 className='sf-panel__title'>{ __( 'Details', 'subtleforms' ) }</h2>
-            { isUnread && <span className='sf-pill sf-pill--brand'>{ __( 'Unread', 'subtleforms' ) }</span> }
-          </header>
-          <div className='sf-panel__body'>
-            <dl className='sf-kv'>
-              {/* The full page names these in its header. */}
-              { embedded && (
-                <>
-                  <dt>{ __( 'Entry', 'subtleforms' ) }</dt>
-                  <dd><code>#{ submission.id }</code></dd>
-                  <dt>{ __( 'Received', 'subtleforms' ) }</dt>
-                  <dd title={ siteDateTitle( submission.created_at ) }>{ absDate }</dd>
-                </>
-              ) }
-              <dt>{ __( 'Submitted by', 'subtleforms' ) }</dt>
-              <dd>
-                { meta.user_id
-                  ? sprintf( __( 'User #%d', 'subtleforms' ), meta.user_id )
-                  : __( 'Guest', 'subtleforms' ) }
-              </dd>
-              { embedded && (
-                <>
-                  <dt>{ __( 'Form', 'subtleforms' ) }</dt>
-                  <dd>
-                    <a
-                      href={ `admin.php?page=subtleforms-new-form&form_id=${ submission.form_id }` }
-                      onClick={ ( e ) => {
-                        e.preventDefault();
-                        routerNavigate( `/forms/${ submission.form_id }` );
-                      } }>
-                      { submission.form_title || sprintf( __( 'Form #%d', 'subtleforms' ), submission.form_id ) }
-                    </a>
-                  </dd>
-                </>
-              ) }
-              <dt>{ __( 'Form type', 'subtleforms' ) }</dt>
-              <dd>{ formTypeLabel }</dd>
-              <dt>{ __( 'IP address', 'subtleforms' ) }</dt>
-              <dd><code>{ submission.ip_address || __( 'Not stored', 'subtleforms' ) }</code></dd>
-              <dt>{ __( 'Browser', 'subtleforms' ) }</dt>
-              <dd>{ parsedBrowser }</dd>
-              <dt>{ __( 'Device', 'subtleforms' ) }</dt>
-              <dd>{ parsedDevice }</dd>
-              { meta.locale && (
-                <>
-                  <dt>{ __( 'Language', 'subtleforms' ) }</dt>
-                  <dd><code>{ meta.locale }</code></dd>
-                </>
-              ) }
-              { meta.source_url && (
-                <>
-                  <dt>{ __( 'Page', 'subtleforms' ) }</dt>
-                  <dd>
-                    <a href={ meta.source_url } target='_blank' rel='noopener noreferrer'>
-                      { meta.source_url.replace( /^https?:\/\//, '' ) }
-                    </a>
-                  </dd>
-                </>
-              ) }
-            </dl>
-            {/* The reading pane has no More menu, so the switch is here. */}
-            { embedded && (
-              <div className='sf-detail__keys'>
-                <ToggleControl
-                  __nextHasNoMarginBottom
-                  label={ __( 'Show field keys', 'subtleforms' ) }
-                  checked={ showTechnical }
-                  onChange={ setShowTechnical }
-                />
-              </div>
-            ) }
-          </div>
-        </section>
+        { embedded ? (
+          <section className='sf-panel sf-entry-folds'>
+            <details className='sf-entry-fold sf-notes-panel'>
+              <summary>
+                <Icon.ChevronRight size={ 16 } aria-hidden='true' />
+                { __( 'Notes', 'subtleforms' ) }
+                { notes.length > 0 && <span className='sf-entry-fold__count'>{ notes.length }</span> }
+              </summary>
+              { notesBody }
+            </details>
+            <details className='sf-entry-fold'>
+              <summary>
+                <Icon.ChevronRight size={ 16 } aria-hidden='true' />
+                { __( 'Device and technical details', 'subtleforms' ) }
+              </summary>
+              { detailsBody }
+            </details>
+          </section>
+        ) : (
+          <section className='sf-panel'>
+            <header className='sf-panel__header'>
+              <h2 className='sf-panel__title'>{ __( 'Details', 'subtleforms' ) }</h2>
+              { isUnread && <span className='sf-pill sf-pill--brand'>{ __( 'Unread', 'subtleforms' ) }</span> }
+            </header>
+            { detailsBody }
+          </section>
+        ) }
       </aside>
     </div>
   );
-
-  if (embedded) {
-    return (
-      <EntryShell
-        title={ heading }
-        meta={ sprintf(
-          /* translators: 1: absolute date, 2: relative time */
-          __( 'Received %1$s · %2$s', 'subtleforms' ),
-          absDate,
-          relDate
-        ) }
-        actions={ actions }>
-        { dialogs }
-        { content }
-      </EntryShell>
-    );
-  }
 
   const formTitle = submission.form_title || sprintf( __( 'Form #%d', 'subtleforms' ), submission.form_id );
   // Reply needs an address: an email answer that looks like one.
@@ -1453,6 +1396,47 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
     </>
   );
 
+  const header = (
+    <EntryHeader
+      level={ embedded ? 2 : 1 }
+      title={ heading }
+      avatarName={ senderName || senderEmail }
+      email={ replyEmail }
+      phone={ phone }
+      actionsLabel={ __( 'Submission actions', 'subtleforms' ) }
+      meta={
+        <>
+          <a
+            href={ `admin.php?page=subtleforms-new-form&form_id=${ submission.form_id }` }
+            onClick={ ( e ) => {
+              e.preventDefault();
+              routerNavigate( `/forms/${ submission.form_id }` );
+            } }>
+            { formTitle }
+          </a>
+          <span aria-hidden='true'> · </span>#{ submission.id }
+          <span aria-hidden='true'> · </span>
+          <time title={ siteDateTitle( submission.created_at ) }>{ absDate }</time>
+        </>
+      }>
+      { headerActions }
+    </EntryHeader>
+  );
+
+  if (embedded) {
+    return (
+      <div className='sf-inbox-entry sf-inbox-entry--screen'>
+        { bar }
+        <div className='sf-inbox-entry__body'>
+          { header }
+          { activity }
+          { dialogs }
+          { content }
+        </div>
+      </div>
+    );
+  }
+
   return (
     <AdminShell>
       <div className='sf-entry-page'>
@@ -1483,29 +1467,7 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
           </div>
         </div>
         <div className='sf-entry-page__area'>
-          <EntryHeader
-            title={ heading }
-            avatarName={ senderName || senderEmail }
-            email={ replyEmail }
-            phone={ phone }
-            actionsLabel={ __( 'Submission actions', 'subtleforms' ) }
-            meta={
-              <>
-                <a
-                  href={ `admin.php?page=subtleforms-new-form&form_id=${ submission.form_id }` }
-                  onClick={ ( e ) => {
-                    e.preventDefault();
-                    routerNavigate( `/forms/${ submission.form_id }` );
-                  } }>
-                  { formTitle }
-                </a>
-                <span aria-hidden='true'> · </span>#{ submission.id }
-                <span aria-hidden='true'> · </span>
-                <time title={ siteDateTitle( submission.created_at ) }>{ absDate }</time>
-              </>
-            }>
-            { headerActions }
-          </EntryHeader>
+          { header }
           { dialogs }
           { content }
         </div>

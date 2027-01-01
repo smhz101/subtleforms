@@ -438,6 +438,9 @@ const SubmissionsTable = forwardRef(
       onNeighbors({
         hasPrev: index > 0 || (index === 0 && bufferStart > 0),
         hasNext: index >= 0 && (index < buffer.length - 1 || bufferStart + buffer.length < totalItems),
+        // The place in the whole filtered list, or 0 when the entry is not in it.
+        position: index >= 0 ? bufferStart + index + 1 : 0,
+        total: totalItems,
       });
     }, [buffer, bufferStart, readingId, totalItems, onNeighbors]);
 

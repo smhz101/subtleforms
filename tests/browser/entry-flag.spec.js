@@ -1,9 +1,9 @@
 /**
- * COMPAT5-01: Flag and Flagged on the entry detail toggle the entry and do not
+ * COMPAT5-01: Flag and Remove flag on the entry detail toggle the entry and do not
  * throw a page error.
  */
 const { test, expect } = require('@playwright/test');
-const { adminApi, publishForm, cleanup, entries, loginPage, spamToken } = require('./helpers');
+const { entryMenuItem, adminApi, publishForm, cleanup, entries, loginPage, spamToken } = require('./helpers');
 
 let client;
 let form;
@@ -26,7 +26,7 @@ test.afterAll(async () => {
   await cleanup(client, form);
 });
 
-test('Flag then Flagged on the entry detail flags and unflags the entry', async ({ page }) => {
+test('Flag then Remove flag on the entry detail flags and unflags the entry', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(e.message));
 
@@ -44,13 +44,12 @@ test('Flag then Flagged on the entry detail flags and unflags the entry', async 
 
   const status = async () => (await entries(client, form.id))[0]?.status;
 
-  await detail.getByRole('button', { name: 'Flag', exact: true }).click();
+  await (await entryMenuItem(page, 'Flag')).click();
   await expect.poll(status).toBe('flagged');
-  await expect(detail.getByRole('button', { name: 'Flagged', exact: true })).toBeVisible();
 
-  await detail.getByRole('button', { name: 'Flagged', exact: true }).click();
+  await (await entryMenuItem(page, 'Remove flag')).click();
   await expect.poll(status).not.toBe('flagged');
-  await expect(detail.getByRole('button', { name: 'Flag', exact: true })).toBeVisible();
+  await expect(await entryMenuItem(page, 'Flag')).toBeVisible();
 
   expect(pageErrors).toEqual([]);
 });

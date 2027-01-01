@@ -125,7 +125,12 @@
 	@media (max-width: 782px) {
 		&__top .sf-breadcrumb { min-height: 44px; }
 		&__browse .components-button { min-width: 44px; min-height: 44px; }
+	}
+}
 
+.sf-entry-page,
+.sf-inbox-entry--screen {
+	@media (max-width: 782px) {
 		.sf-detail__side .sf-kv a,
 		.sf-answers a { display: inline-block; padding: 12px 0; }
 
@@ -152,8 +157,6 @@
 		font-size: var(--sf-text-sm);
 		color: var(--sf-text-muted);
 	}
-
-	&__keys { margin-top: 16px; }
 }
 
 .sf-detail {
@@ -685,4 +688,84 @@ $pipe-status-colors: (
 	}
 
 	.sf-detail__side { position: static; }
+
+	&__state {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 12px;
+		min-height: 160px;
+		padding: 24px;
+		color: var(--sf-text-muted);
+		text-align: center;
+
+		p { margin: 0; }
+	}
+}
+
+// The reading pane of the Submissions list. Its layout follows the width of
+// the pane, not the window.
+.sf-inbox-entry--screen {
+	background: var(--sf-primary-50);
+
+	.sf-inbox-entry__body {
+		container: sf-entry / inline-size;
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+		padding: 20px 24px 24px;
+
+		> * { flex: none; }
+
+		@media (max-width: 782px) { padding: 16px; }
+	}
+
+	.sf-entry-header h2 { font-size: 20px; }
+
+	// Little height is left for the answers on a phone.
+	@media (max-width: 782px) {
+		.sf-entry-header { gap: 8px 12px; }
+		.sf-entry-header__text .sf-entry-header__meta a { display: inline; padding: 0; }
+		.sf-inbox-entry__body { gap: 12px; }
+	}
+
+	.sf-detail { gap: 18px; padding: 0; }
+	.sf-detail__main,
+	.sf-detail__side { gap: 18px; }
+	.sf-detail__notice { margin: 0; }
+
+	@container sf-entry (min-width: 860px) {
+		.sf-detail { grid-template-columns: minmax(0, 1fr) 300px; }
+	}
+}
+
+.sf-entry-folds { padding: 0 20px; }
+
+.sf-entry-fold {
+	& + & { border-top: 1px solid var(--sf-border-subtle); }
+
+	> summary {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		font-size: var(--sf-text-sm);
+		font-weight: var(--sf-weight-semibold);
+		list-style: none;
+		cursor: pointer;
+
+		&::-webkit-details-marker { display: none; }
+		&:focus-visible { outline: 2px solid var(--sf-brand); outline-offset: 2px; }
+
+		svg { flex: none; fill: none; }
+	}
+
+	&[open] > summary svg { transform: rotate(90deg); }
+	html[dir='rtl'] &:not([open]) > summary svg { transform: scaleX(-1); }
+
+	&__count { font-weight: 400; color: var(--sf-text-muted); }
+
+	> .sf-panel__body { padding: 4px 0 20px; }
 }

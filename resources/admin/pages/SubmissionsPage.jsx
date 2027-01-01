@@ -114,10 +114,10 @@ export default function SubmissionsPage({ formId }) {
     const id = parseInt(searchParams.get('submission_id') || '', 10);
     return id > 0 ? id : null;
   });
-  const [neighbors, setNeighbors] = useState({ hasPrev: false, hasNext: false });
+  const [neighbors, setNeighbors] = useState({ hasPrev: false, hasNext: false, position: 0, total: 0 });
   const onNeighbors = useCallback((next) => {
     setNeighbors((prev) =>
-      prev.hasPrev === next.hasPrev && prev.hasNext === next.hasNext ? prev : next
+      ['hasPrev', 'hasNext', 'position', 'total'].every((key) => prev[key] === next[key]) ? prev : next
     );
   }, []);
 
@@ -716,8 +716,7 @@ export default function SubmissionsPage({ formId }) {
               onEntryUpdated={entryUpdated}
               listPatch={listPatch}
               onBrowse={{
-                hasPrev: neighbors.hasPrev,
-                hasNext: neighbors.hasNext,
+                ...neighbors,
                 onPrev: () => browseEntry('prev'),
                 onNext: () => browseEntry('next'),
               }}

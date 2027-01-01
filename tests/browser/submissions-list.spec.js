@@ -5,7 +5,7 @@
  * rows have no background tint, and each icon's tooltip is its own.
  */
 const { test, expect } = require('@playwright/test');
-const { adminApi, publishForm, cleanup, entries, loginPage, BASE, spamToken } = require('./helpers');
+const { entryMenuItem, adminApi, publishForm, cleanup, entries, loginPage, BASE, spamToken } = require('./helpers');
 
 let client;
 let form;
@@ -186,7 +186,7 @@ test('actions in the entry pane update the counts too', async ({ page }) => {
   await expect(pane.getByRole('button', { name: 'Star', exact: true })).toBeVisible({ timeout: 20000 });
   await pane.getByRole('button', { name: 'Star', exact: true }).click();
   await expectCounts(page, { Starred: before.starred + 1 });
-  await pane.getByRole('button', { name: 'Move to Trash' }).click();
+  await (await entryMenuItem(page, 'Move to Trash')).click();
   await expectCounts(page, { Trash: before.trash + 1, All: before.all - 1, Starred: before.starred });
 });
 
@@ -222,7 +222,7 @@ for (const width of [782, 1000, 1280, 1600, 2000]) {
     await page.getByRole('button', { name: 'Clear selection' }).click();
 
     await rows(page).nth(1).locator('.sf-sub-compact__title, td[data-column="id"] .sf-sub-entry__name').first().click();
-    await expect(page.locator('.sf-inbox__pane .sf-sub-toolbar__group, .sf-inbox__pane h2, .sf-inbox__pane h1').first()).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('.sf-inbox__pane .sf-entry-header').first()).toBeVisible({ timeout: 20000 });
     await page.waitForTimeout(500);
     await check('open');
   });

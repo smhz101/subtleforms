@@ -251,10 +251,10 @@ describe('IconAction', () => {
 describe('window.SubtleFormsExtend.ui', () => {
   test('hands out the kit components, not copies', () => {
     const target = exposeUi({});
-    ['ListTable', 'ListToolbar', 'FilterSelect', 'SearchInput', 'IconButton', 'BulkBar', 'Pagination', 'PageNumbers', 'SplitPanel', 'Avatar', 'StatusChip', 'RelativeTime', 'EmptyState', 'PanelHeader', 'PanelActions', 'IconAction', 'Modal', 'ConfirmModal', 'useConfirm', 'useNotices', 'useSettingsSave', 'Button', 'TextControl', 'TextareaControl', 'NumberControl', 'SelectControl', 'ComboboxControl', 'CheckboxControl', 'RadioControl', 'ToggleControl', 'DateTimePicker', 'ColorPicker', 'Card', 'Field', 'FieldGrid', 'SwitchRow', 'AdvancedCard', 'DangerZone', 'InlineNotice', 'RadioCards', 'DropZone', 'ProgressBar', 'DataTable', 'StatusBadge', 'KeyValueList', 'CodeBlock', 'SecretField', 'SegmentedChoice', 'FilterBar', 'ActiveFilters', 'RowMenu', 'EntryHeader', 'AnswerList', 'StepAnswers', 'QuestionAnswers', 'ActivitySummary'].forEach((name) => {
+    ['ListTable', 'ListToolbar', 'FilterSelect', 'SearchInput', 'IconButton', 'BulkBar', 'Pagination', 'PageNumbers', 'SplitPanel', 'Avatar', 'StatusChip', 'RelativeTime', 'EmptyState', 'PanelHeader', 'PanelActions', 'IconAction', 'Modal', 'ConfirmModal', 'useConfirm', 'useNotices', 'useSettingsSave', 'Button', 'TextControl', 'TextareaControl', 'NumberControl', 'SelectControl', 'ComboboxControl', 'CheckboxControl', 'RadioControl', 'ToggleControl', 'DateTimePicker', 'ColorPicker', 'Card', 'Field', 'FieldGrid', 'SwitchRow', 'AdvancedCard', 'DangerZone', 'InlineNotice', 'RadioCards', 'DropZone', 'ProgressBar', 'DataTable', 'StatusBadge', 'KeyValueList', 'CodeBlock', 'SecretField', 'SegmentedChoice', 'FilterBar', 'ActiveFilters', 'RowMenu', 'EntryBar', 'EntryHeader', 'AnswerList', 'StepAnswers', 'QuestionAnswers', 'ActivitySummary'].forEach((name) => {
       expect(target.ui[name]).toBe(kit[name]);
     });
-    expect(Object.keys(target.ui)).toHaveLength(58);
+    expect(Object.keys(target.ui)).toHaveLength(59);
     expect(window.SubtleFormsExtend.ui.ListTable).toBe(kit.ListTable);
   });
 });

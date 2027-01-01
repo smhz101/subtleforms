@@ -142,6 +142,11 @@ const ACTIVITY = [
 ];
 
 export const SECTIONS = {
+  EntryBar: () =>
+    states([
+      ['default', <kit.EntryBar onPrev={NOOP} onNext={NOOP} position={3} total={27} onOpen={NOOP} onClose={NOOP} />],
+      ['disabled', <kit.EntryBar onPrev={NOOP} onNext={NOOP} canPrev={false} canNext={false} position={1} total={1} onClose={NOOP} />],
+    ]),
   EntryHeader: () =>
     states([
       ['default', <kit.EntryHeader title='Sofia Lindqvist' avatarName='Sofia' email='sofia@example.com' phone='+1 555 0142' meta='Catering request · #209884'><kit.Button variant='primary'>Reply</kit.Button></kit.EntryHeader>],
@@ -168,6 +173,7 @@ export const SECTIONS = {
   ActivitySummary: () =>
     states([
       ['default', <kit.ActivitySummary steps={ACTIVITY} status={{ label: 'Completed', cls: 'sf-pill--success' }} onToggle={NOOP} />],
+      ['compact', <kit.ActivitySummary compact steps={ACTIVITY} onToggle={NOOP} />],
       ['empty', <kit.ActivitySummary />],
       ['long text', <div style={NARROW}><kit.ActivitySummary steps={[{ key: 'x', tone: 'neutral', toneLabel: 'Skipped', label: LONG, note: LONG }]} /></div>],
     ]),
