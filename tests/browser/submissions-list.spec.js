@@ -253,8 +253,9 @@ test('a narrow pane shows two-line rows with the actions under the title', async
 test('the sender can be read on a phone, below the form name', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await loginPage(page);
-  await page.goto(listUrl());
-  const sender = page.locator('.sf-sub-compact__sender', { hasText: 'Ken' }).first();
+  // Without a form filter the row names the form, and the sender has its own line.
+  await page.goto('/wp-admin/admin.php?page=subtleforms-submissions');
+  const sender = page.locator('.sf-sub-compact__sender').first();
   await expect(sender).toBeVisible({ timeout: 30000 });
   const m = await sender.evaluate((el) => ({
     cut: el.scrollWidth - el.clientWidth,
