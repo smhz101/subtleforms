@@ -60,14 +60,14 @@ const snackbar = { type: 'snackbar' };
 const shortcodeOf = (form) => `[subtleforms id="${form.id}"]`;
 const isTrashed = (form) => form.status === 'trash';
 
-/** Run one request per form and count the ones that worked. */
+/** Run one request per form, one after the other. Gives the ids that worked. */
 async function runEach(ids, request) {
-  let done = 0;
+  const saved = [];
   for (const id of ids) {
     const { ok } = await request(id);
-    if (ok) done++;
+    if (ok) saved.push(id);
   }
-  return done;
+  return saved;
 }
 
 /**
@@ -243,11 +243,14 @@ export default function FormsList({
 
   /** Restore forms, each to the status it had. */
   const restore = async (ids) => {
+    let putBack;
     if (inTrash) {
-      removeRows(ids);
+      putBack = removeRows(ids);
       setSelected([]);
     }
-    const done = await runEach(ids, (id) => apiPost(`/forms/${id}/restore`));
+    const saved = await runEach(ids, (id) => apiPost(`/forms/${id}/restore`));
+    putBack?.(ids.filter((id) => !saved.includes(id)));
+    const done = saved.length;
     if (done === ids.length) {
       createSuccessNotice(
         sprintf(
@@ -273,14 +276,10 @@ export default function FormsList({
 
   /** Move forms to the Trash, with an Undo, or delete the ones in it for good. */
   const remove = async (ids) => {
-    removeRows(ids);
+    const putBack = removeRows(ids);
     setSelected([]);
-    const moved = [];
-    await runEach(ids, async (id) => {
-      const answer = await apiDelete(`/forms/${id}?${inTrash ? 'force=1' : 'move_to_trash=1'}`);
-      if (answer.ok) moved.push(id);
-      return answer;
-    });
+    const moved = await runEach(ids, (id) => apiDelete(`/forms/${id}?${inTrash ? 'force=1' : 'move_to_trash=1'}`));
+    putBack(ids.filter((id) => !moved.includes(id)));
     const undo = {
       actions: [{ label: __('Undo', 'subtleforms'), onClick: () => restore(moved) }],
     };
@@ -311,8 +310,10 @@ export default function FormsList({
   };
 
   const changeStatus = async (ids, status) => {
-    patch((all) => all.map((form) => (ids.includes(form.id) ? { ...form, status } : form)));
-    const done = await runEach(ids, (id) => apiPut(`/forms/${id}`, { status }));
+    const putBack = patch((all) => all.map((form) => (ids.includes(form.id) ? { ...form, status } : form)));
+    const saved = await runEach(ids, (id) => apiPut(`/forms/${id}`, { status }));
+    putBack(ids.filter((id) => !saved.includes(id)));
+    const done = saved.length;
     if (done === ids.length) {
       createSuccessNotice(
         ids.length === 1
