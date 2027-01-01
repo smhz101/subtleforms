@@ -108,3 +108,31 @@ describe('useRealTimeUpdates counts', () => {
     expect(onSubmissionsUpdate).not.toHaveBeenCalled();
   });
 });
+
+describe('useRealTimeUpdates and the WordPress menu count', () => {
+  beforeEach(() => {
+    apiClient.get.mockReset();
+    window.subtleformsAdmin = { unreadCount: 9 };
+  });
+  afterEach(() => {
+    delete window.subtleformsAdmin;
+  });
+
+  test('takes the count of all forms', async () => {
+    apiClient.get.mockResolvedValue(answer(serverCounts()));
+    renderHook(() => useRealTimeUpdates({ pollInterval: 600000 }));
+    await flush();
+    expect(window.subtleformsAdmin.unreadCount).toBe(4);
+  });
+
+  test('never takes the count of one form, and moves by the change there', async () => {
+    apiClient.get.mockResolvedValue(answer(serverCounts()));
+    const { result } = renderHook(() => useRealTimeUpdates({ pollInterval: 600000, formId: 9 }));
+    await flush();
+    expect(window.subtleformsAdmin.unreadCount).toBe(9);
+    await act(async () => {
+      result.current.adjustCounts([{ before: entry(), after: entry({ is_read: 1 }) }]);
+    });
+    expect(window.subtleformsAdmin.unreadCount).toBe(8);
+  });
+});

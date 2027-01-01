@@ -111,6 +111,9 @@
 
 	&__browse { display: flex; gap: 4px; }
 
+	html[dir='rtl'] &__browse .components-button svg,
+	html[dir='rtl'] & .sf-breadcrumb svg { transform: scaleX(-1); }
+
 	&__area {
 		display: flex;
 		flex-direction: column;
@@ -727,7 +730,6 @@ $pipe-status-colors: (
 	// Little height is left for the answers on a phone.
 	@media (max-width: 782px) {
 		.sf-entry-header { gap: 8px 12px; }
-		.sf-entry-header__text .sf-entry-header__meta a { display: inline; padding: 0; }
 		.sf-inbox-entry__body { gap: 12px; }
 	}
 

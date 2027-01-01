@@ -72,6 +72,8 @@
 
 		&__who { align-items: flex-start; }
 		&__text a { display: inline-block; padding: 12px 0; }
+		// A link in the grey meta line stays inline, so the line can wrap.
+		&__text &__meta a { display: inline; padding: 0; }
 		&__text p { margin: 0; }
 	}
 }

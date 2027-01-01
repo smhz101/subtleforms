@@ -94,6 +94,8 @@ export default function AppNav() {
                   'is-active': isActive,
                 })}
                 aria-current={isActive ? 'page' : undefined}
+                // Names the item where the width leaves only its icon.
+                title={item.label}
                 onClick={(event) => {
                   if (
                     event.defaultPrevented ||

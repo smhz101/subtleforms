@@ -344,3 +344,20 @@ describe('page numbers', () => {
     expect(host.querySelector('nav[aria-label="Pages"]')).toBeNull();
   });
 });
+
+describe('the empty text', () => {
+  test('a tab alone is not a filter', async () => {
+    apiGet.mockResolvedValue(list(0, []));
+    render({ statusFilter: 'trash' });
+    await flush();
+    expect(host.textContent).toContain('sends one of your forms.');
+    expect(host.textContent).not.toContain('clear the filters');
+  });
+
+  test('with a filter it says to clear the filters', async () => {
+    apiGet.mockResolvedValue(list(0, []));
+    render({ statusFilter: 'trash', searchTerm: 'x' });
+    await flush();
+    expect(host.textContent).toContain('clear the filters');
+  });
+});

@@ -71,6 +71,16 @@
 	}
 }
 
+@mixin appnav-hidden-label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+}
+
 // ── App navigation ───────────────────────────────────────────────────────────
 
 .sf-appnav {
@@ -158,12 +168,20 @@
 		font-variant-numeric: tabular-nums;
 	}
 
+	// Icons only. The label stays in the page for screen readers.
 	@media (max-width: 1100px) {
 		&__label {
 			// Keep the active label so the current section is always named.
 			.sf-appnav__link:not(.is-active) & {
-				display: none;
+				@include appnav-hidden-label;
 			}
+		}
+	}
+
+	// On phones the active label goes too, so every item fits.
+	@media (max-width: 599px) {
+		&__link &__label {
+			@include appnav-hidden-label;
 		}
 	}
 }

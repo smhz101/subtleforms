@@ -368,7 +368,6 @@ export default function SubmissionsPage({ formId }) {
 
   const hasActiveFilters =
     search ||
-    statusFilter !== 'all' ||
     selectedFormId !== 'all' ||
     dateRange !== 'all' ||
     fieldValue ||
