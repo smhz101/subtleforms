@@ -38,7 +38,12 @@ final class MarkIcon {
 	 * Register the collection and the mark where menus can use them.
 	 */
 	public static function add(): void {
-		if ( ! function_exists( 'wp_is_valid_icon_name' ) || '' !== self::name() ) {
+		// WordPress 7.1 has the registry, 7.2 the menus that draw from it.
+		if ( ! function_exists( 'wp_is_valid_icon_name' )
+			|| ! function_exists( 'wp_register_icon_collection' )
+			|| ! function_exists( 'wp_register_icon' )
+			|| '' !== self::name()
+		) {
 			return;
 		}
 		// Not public: the mark is for the admin, not for the Icon block.
