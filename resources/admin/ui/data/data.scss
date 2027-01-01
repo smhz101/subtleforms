@@ -201,10 +201,13 @@
 
 // The label above each field, on a quiet strip.
 .sf-kit-filter-bar--stacked {
-  align-items: flex-end;
+  // Line the labels and fields up from the top; the controls differ in height.
+  align-items: flex-start;
   gap: 12px 16px;
   padding: 14px 16px;
   background: var(--sf-bg-muted);
+
+  .sf-kit-filter-bar__clear { align-self: flex-end; }
 
   .sf-kit-filter-bar__cell {
     flex: 0 1 auto;

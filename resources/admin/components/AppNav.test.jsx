@@ -10,7 +10,7 @@ jest.mock('react-router-dom', () => ({
   useNavigate: () => jest.fn(),
 }));
 
-import AppNav, { totalLabel } from './AppNav';
+import AppNav, { NAV_ITEMS, totalLabel } from './AppNav';
 
 global.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -67,5 +67,17 @@ describe('AppNav Submissions badge', () => {
 
   test('the label is singular for one entry', () => {
     expect(totalLabel(1)).toBe('1 submission in total');
+  });
+});
+
+describe('AppNav names', () => {
+  test('every link keeps its label in the page and has it as a tooltip', () => {
+    const { container, unmount } = mount();
+    const links = [...container.querySelectorAll('.sf-appnav__link')];
+    expect(links.map((link) => link.getAttribute('title'))).toEqual(NAV_ITEMS.map((item) => item.label));
+    expect(links.map((link) => link.querySelector('.sf-appnav__label').textContent)).toEqual(
+      NAV_ITEMS.map((item) => item.label)
+    );
+    unmount();
   });
 });

@@ -36,6 +36,7 @@ import {
   StepAnswers,
 } from '../ui/kit';
 import { layoutAnswers } from '../utils/entryAnswers';
+import { shiftMenuUnread } from '../utils/menuBadges';
 import './SubmissionDetailPage.scss';
 
 // ─── Pipeline timeline helpers ──────────────────────────────────────────────
@@ -442,6 +443,9 @@ function FileLinks( { files, submissionId } ) {
 }
 
 export default function SubmissionDetailPage({ submissionId, onBack, formId, embedded = false, onBrowse = null, onEntryChanged = null, onEntryUpdated = null, listPatch = null }) {
+  // Without a list around it, the page moves the WordPress unread badges itself.
+  const entryChanged = (before, after) =>
+    onEntryUpdated ? onEntryUpdated(before, after) : shiftMenuUnread([{ before, after }]);
   const routerNavigate = useNavigate();
   const [submission, setSubmission] = useState(null);
   const [logs, setLogs] = useState([]);
@@ -510,7 +514,7 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
       // response says the entry was unread, and the server change happened.
       const loaded = subData && subData.data ? subData.data : subData;
       if (loaded && loaded.marked_read === true) {
-        onEntryUpdated?.({ ...loaded, is_read: 0 }, loaded);
+        entryChanged({ ...loaded, is_read: 0 }, loaded);
       }
       if (requestId !== requestRef.current) {
         return;
@@ -545,7 +549,7 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
     try {
       await apiClient.put(`/submissions/${submission.id}`, { status: newStatus });
       setSubmission({ ...submission, status: newStatus });
-      onEntryUpdated?.(submission, { ...submission, status: newStatus });
+      entryChanged(submission, { ...submission, status: newStatus });
     } catch (err) {
       setError(__('Failed to update status', 'subtleforms'));
     } finally {
@@ -561,7 +565,7 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
     try {
       await apiClient.put(`/submissions/${submission.id}`, { is_read: nextRead });
       setSubmission({ ...submission, is_read: nextRead });
-      onEntryUpdated?.(submission, { ...submission, is_read: nextRead });
+      entryChanged(submission, { ...submission, is_read: nextRead });
     } catch (err) {
       setError(__('Failed to update status', 'subtleforms'));
     } finally {
@@ -577,7 +581,7 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
     try {
       await apiClient.put(`/submissions/${submission.id}`, { starred: !!next });
       setSubmission({ ...submission, starred: next });
-      onEntryUpdated?.(submission, { ...submission, starred: next });
+      entryChanged(submission, { ...submission, starred: next });
     } catch (err) {
       setError(__('Failed to update status', 'subtleforms'));
     } finally {
@@ -653,7 +657,7 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
     try {
       await apiClient.delete(`/submissions/${submission.id}${isTrashed ? '?force=1' : ''}`);
       onEntryChanged?.();
-      onEntryUpdated?.(
+      entryChanged(
         submission,
         permanent ? null : { ...submission, status: 'trash', trashed_from: submission.status }
       );
@@ -670,7 +674,7 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
       await apiClient.post('/submissions/bulk', { ids: [submission.id], action: 'restore' });
       const after = { ...submission, status: 'completed' };
       setSubmission(after);
-      onEntryUpdated?.(submission, after);
+      entryChanged(submission, after);
       dispatch('core/notices')?.createSuccessNotice?.(__('Moved to the inbox.', 'subtleforms'), {
         type: 'snackbar',
       });
@@ -684,7 +688,7 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
     try {
       const res = await apiClient.post(`/submissions/${submission.id}/restore`, {});
       setSubmission((prev) => ({ ...prev, status: res?.status || 'completed' }));
-      onEntryUpdated?.(submission, { ...submission, status: res?.status || 'completed' });
+      entryChanged(submission, { ...submission, status: res?.status || 'completed' });
     } catch (err) {
       setError(__('The entry could not be restored. Please try again.', 'subtleforms'));
     }

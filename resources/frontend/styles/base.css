@@ -120,9 +120,13 @@
 	background: transparent;
 	border: 1px solid currentColor;
 	border-radius: var(--subtleforms-radius-sm);
-	padding: 0;
+	padding: 12px 16px;
 	color: var(--subtleforms-color-error, #b3261e);
 	margin-bottom: var(--subtleforms-spacing-md);
+}
+
+.subtleforms-error:empty {
+	padding: 0;
 }
 
 /* A short notice above the form, set by an add-on (initializer or form.actions item). */

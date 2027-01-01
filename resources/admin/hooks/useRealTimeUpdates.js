@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from '@wordpress/element';
 import { apiClient } from '../data';
 import { applyChanges, normalizeCounts, emptyCounts } from '../utils/tabCounts';
+import { setMenuUnread, shiftMenuUnread } from '../utils/menuBadges';
 
 /**
  * Custom hook for real-time updates of submission counts and data
@@ -70,6 +71,10 @@ export function useRealTimeUpdates(options = {}) {
       const newCount = nextCounts.unread;
 
       setCounts(nextCounts);
+      // A count filtered by form is not what the WordPress menus show.
+      if (!formId) {
+        setMenuUnread(newCount);
+      }
       setLastUpdate(new Date(data.timestamp || Date.now()));
 
       if (silent) {
@@ -179,6 +184,7 @@ export function useRealTimeUpdates(options = {}) {
         return;
       }
       changeVersionRef.current += 1;
+      shiftMenuUnread(changes);
       const next = applyChanges(countsRef.current, changes);
       countsRef.current = next;
       lastUnreadCountRef.current = next.unread;

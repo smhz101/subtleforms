@@ -215,3 +215,9 @@ describe('filters', () => {
     expect(screen.queryByRole('group', { name: 'Active filters' })).toBeNull();
   });
 });
+
+test('a tab alone does not put the dot on Filters', async () => {
+  mockParams = new URLSearchParams('tab=trash');
+  const { host } = await mount();
+  expect(host.querySelector('.sf-filter-dot')).toBeNull();
+});

@@ -13,7 +13,7 @@
 	padding: 20px var(--sf-gutter) var(--sf-gutter);
 
 	@media (max-width: 900px) {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 16px;
 	}
 
