@@ -37,6 +37,7 @@ import {
 } from '../ui/kit';
 import { layoutAnswers } from '../utils/entryAnswers';
 import { shiftMenuUnread } from '../utils/menuBadges';
+import { columnFields } from '../../frontend/utils/columnFields';
 import './SubmissionDetailPage.scss';
 
 // ─── Pipeline timeline helpers ──────────────────────────────────────────────
@@ -59,7 +60,9 @@ const getActionMeta = ( actionType ) =>
 /** Group log rows into per-step objects, preserving order of first appearance. */
 const buildTimeline = ( logs ) => {
   const map = new Map();
-  logs.forEach( ( log ) => {
+  // Rows of the same second keep the order they were written in.
+  const ordered = [ ...logs ].sort( ( a, b ) => ( Number( a.id ) || 0 ) - ( Number( b.id ) || 0 ) );
+  ordered.forEach( ( log ) => {
     const ctx    = log.context  || {};
     const stepId = ctx.step_id || '__unknown__';
     if ( ! map.has( stepId ) ) {
@@ -114,6 +117,19 @@ const TONES = {
   started: 'info',
 };
 
+/**
+ * The entry that says how a step ended. A step can run again (Resend), and a
+ * queued delivery can fail and succeed on a later try, so only the latest run
+ * counts, and in it the latest delivery result.
+ */
+const latestOutcome = ( entries ) => {
+  const isAsync = ( e ) => e.status.startsWith( 'async_' );
+  const newestFirst = [ ...entries ].reverse();
+  const start = newestFirst.findIndex( ( e ) => ! isAsync( e ) );
+  const run = start < 0 ? newestFirst : newestFirst.slice( 0, start + 1 );
+  return run.find( isAsync ) || run[ run.length - 1 ];
+};
+
 /** Short words for the one-line strip of the reading pane. */
 const SHORT = {
   save: { name: __( 'Saving', 'subtleforms' ), done: __( 'Saved', 'subtleforms' ) },
@@ -123,12 +139,8 @@ const SHORT = {
 
 /** One line of "What happened next" for a pipeline step. */
 const summaryLine = ( step ) => {
-  const main = step.entries.filter( ( e ) => e.status !== 'started' && ! e.status.startsWith( 'async_' ) );
-  const last = main[ main.length - 1 ] || step.entries[ 0 ];
-  // A later delivery failure is the news, even when the step itself was queued.
-  const late = step.entries.find( ( e ) => e.status === 'async_failed' );
-  const status = late ? 'async_failed' : stepStatus( step.entries );
-  const source = late || last;
+  const source = latestOutcome( step.entries );
+  const status = source.status || 'started';
   const { label } = getActionMeta( step.actionType );
   const error = source.error || '';
   const named = ( name, done ) =>
@@ -139,10 +151,7 @@ const summaryLine = ( step ) => {
       : done;
   const short = SHORT[ step.actionType ] || { name: label, done: label };
   // A step handed to the queue is not sent until its delivery is logged.
-  const waiting =
-    !! short.queued &&
-    [ 'succeeded', 'started' ].includes( status ) &&
-    ! step.entries.some( ( e ) => e.status === 'async_completed' );
+  const waiting = !! short.queued && [ 'succeeded', 'started' ].includes( status );
   return {
     key: step.stepId,
     tone: TONES[ status ] || 'info',
@@ -715,6 +724,10 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
           const found = findField(childFields);
           if (found) return found;
         }
+        if (Array.isArray(field?.columns)) {
+          const found = findField(field.columns.flatMap(columnFields));
+          if (found) return found;
+        }
       }
       return null;
     };
@@ -854,7 +867,7 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
       }
       collect( f.children );
       collect( Array.isArray( f.fields ) ? f.fields : null );
-      ( f.columns || [] ).forEach( ( c ) => Array.isArray( c ) && collect( c ) );
+      ( Array.isArray( f.columns ) ? f.columns : [] ).forEach( ( c ) => collect( columnFields( c ) ) );
     } );
   } )( submission.schema?.fields );
 

@@ -144,6 +144,17 @@ describe('multi-step layout', () => {
   });
 });
 
+test.each(['fields', 'children'])('answers in columns stored as { %s } stay in their step', async (list) => {
+  const host = await mount({
+    payload: { city: 'Lahore' },
+    schema: { fields: [ { type: 'step', title: 'Address', children: [ { type: 'columns', columns: [ { [list]: [ text('city', 'City') ] } ] } ] } ] },
+  });
+  expect(host.querySelector('.sf-answers__step').textContent).toContain('Lahore');
+  expect(labels(host)).toEqual(['City']);
+  expect(host.textContent).not.toContain('Nothing was answered in this step.');
+  expect(texts(host, '.sf-answers__heading')).not.toContain('Other answers');
+});
+
 describe('conversational layout', () => {
   test('numbers the questions and counts the answered ones', async () => {
     useSlot();
@@ -259,6 +270,17 @@ describe('reading pane', () => {
     expect(document.activeElement.textContent).toBe('Activity');
     await click(button(host, 'Close the log'));
     expect(document.activeElement).toBe(button(host, 'Open the log'));
+  });
+
+  test.each([
+    ['a delivery that failed and then succeeded', ['succeeded', 'async_failed', 'async_completed'], 'Email sent'],
+    ['a delivery that failed on its last try', ['succeeded', 'async_failed', 'async_failed'], 'Email failed'],
+    ['a resend that waits in the queue', ['started', 'succeeded', 'async_completed', 'started', 'succeeded'], 'Email queued'],
+    ['a resend that was delivered', ['succeeded', 'async_failed', 'succeeded', 'async_completed'], 'Email sent'],
+    ['a resend that has only started', ['succeeded', 'async_completed', 'started'], 'Email queued'],
+  ])('the strip shows the latest result: %s', async (_name, statuses, expected) => {
+    const host = await mount({ payload: { name: 'Ada' } }, statuses.map((status) => row('email', status)), pane());
+    expect(texts(host, '.sf-activity-strip__step')).toEqual([expected]);
   });
 
   test('the strip shows the status of an entry that is not completed', async () => {
