@@ -252,6 +252,17 @@ describe('card', () => {
     expect(container.querySelector('.sf-ext-card__footer a, .sf-ext-card__footer button')).toBeNull();
   });
 
+  test.each([
+    ['included', true, 'Needs setup'],
+    ['active', true, 'Needs setup'],
+    ['active', false, 'Active'],
+    ['update', true, 'Update available'],
+    ['installed', true, 'Installed, off'],
+  ])('%s with needsSetup %s says "%s"', async (status, needsSetup, text) => {
+    await render(<ExtensionCard entry={e('a', { status, needsSetup, action: null })} />);
+    expect(container.querySelector('.sf-status-badge').textContent).toBe(text);
+  });
+
   test('an active extension with settings has a Settings button', async () => {
     await render(<ExtensionCard entry={e('a', { status: 'active', action: null, settingsUrl: '/open' })} />);
     expect(byText('a', 'Settings').getAttribute('href')).toBe('/open');

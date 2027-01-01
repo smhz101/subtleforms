@@ -557,6 +557,7 @@ Use the exact path string the script requests, query included. A preloaded answe
 | `docsUrl`, `settingsUrl` | A URL or an empty string. |
 | `source` | `core` (built into this plugin) or `addon`. |
 | `status` | `included`, `locked`, `available`, `installed`, `active` or `update`. This plugin sets `included` or `locked`. |
+| `needsSetup` | Optional, `true` while the extension still has to be connected or configured. An `included` or `active` card then says "Needs setup". Default `false`. Since 2.18.0. |
 | `action` | `array( 'label' => ..., 'url' => ..., 'kind' => ... )` with `kind` one of `settings`, `plans`, `install`, `activate`, `update`, or `null`. |
 
 ```php

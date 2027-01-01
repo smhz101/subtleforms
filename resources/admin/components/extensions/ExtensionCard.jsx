@@ -50,7 +50,10 @@ export default function ExtensionCard({ entry, onChanged }) {
   }, [busy, status, action?.kind]);
 
   const planLabel = plans[entry.plan] || entry.plan;
-  const state = getStates()[status];
+  // In use here, but not connected yet. Other states come first: an extension
+  // that is off or has an update says that.
+  const needsSetup = !!entry.needsSetup && ['included', 'active'].includes(status);
+  const state = needsSetup ? { tone: 'neutral', label: __('Needs setup', 'subtleforms') } : getStates()[status];
   let plainState = __('In your plan', 'subtleforms');
   if (status === 'included') {
     plainState = __('Included', 'subtleforms');
