@@ -486,7 +486,8 @@ Screen slots for `registerSlotItem( slot, id, { component, order } )` that the a
 
 | Slot | Where | The component receives |
 | --- | --- | --- |
-| `submission.panels` | Panels on the entry screen | `{ submission, meta }` |
+| `submission.main` | Sections in the main column of an entry, below the answers, on the entry screen and in the reading pane. Since 2.18.0 | `{ submission, meta }` |
+| `submission.panels` | Panels in the side column of an entry | `{ submission, meta, hasMainSlot }` (`hasMainSlot` is true since 2.18.0, where `submission.main` is drawn; without it, show everything here) |
 | `submission.actions` | Buttons on the entry screen | `{ submission }` |
 | `entry.answer.after` | More under each answer in the entry's answers list (repeater cells are not included). Return `null` for answers you have nothing to add to. Since 2.9.0 | `{ fieldKey, value, field, fieldType, submission }` (`field` is the field's schema node) |
 | `builder.canvas.notes` | A note above the builder canvas | `{ schema }` |
@@ -557,6 +558,7 @@ Use the exact path string the script requests, query included. A preloaded answe
 | `docsUrl`, `settingsUrl` | A URL or an empty string. |
 | `source` | `core` (built into this plugin) or `addon`. |
 | `status` | `included`, `locked`, `available`, `installed`, `active` or `update`. This plugin sets `included` or `locked`. |
+| `needsSetup` | Optional, `true` while the extension still has to be connected or configured. An `included` or `active` card then says "Needs setup". Default `false`. Since 2.18.0. |
 | `action` | `array( 'label' => ..., 'url' => ..., 'kind' => ... )` with `kind` one of `settings`, `plans`, `install`, `activate`, `update`, or `null`. |
 
 ```php
@@ -858,12 +860,12 @@ A form with a saved `payment_*` field and no add-on that registers it is not sho
 
 ## Delete notices (PHP, 2.12.0)
 
-An add-on can add a warning to the confirm that opens before a permanent delete of forms, entries or the Trash.
+An add-on can add a warning to the confirm that opens before a permanent delete of forms, entries or the Trash. Since 2.18.0 it can also warn before entries move to the Trash: with a notice, a confirm opens first; without one, the entries move at once and can be restored with Undo.
 
 | Item | Type | Use |
 | --- | --- | --- |
-| `subtleforms/delete/notices` | filter `( string[] $notices, array $context )` | Return the notices to show. `$context` is `type` (`forms`, `entries` or `trash`), `ids` (int[], empty for `trash`) and `form_id` (int or null, only for `trash`). Non-string and empty entries are dropped. Strings are plain text and are escaped on output. Since 2.12.0. |
-| `POST subtleforms/v1/delete-notices` | REST route | Body `{ type, ids, form_id? }`. Needs the same permission as deleting: an administrator with a valid REST nonce. Ids are cast to positive integers and capped at 500. Returns `{ data: { notices: string[] } }`. The admin app calls it with a 2 second limit; on a failure or a timeout the confirm opens without notices. Since 2.12.0. |
+| `subtleforms/delete/notices` | filter `( string[] $notices, array $context )` | Return the notices to show. `$context` is `type` (`forms`, `entries`, `trash`, or since 2.18.0 `move_to_trash`), `ids` (int[], empty for `trash`) and `form_id` (int or null, only for `trash` and for a view filtered by form). `forms`, `entries` and `trash` are deleted for good; `move_to_trash` entries can be restored, so check the type before you word a notice. Non-string and empty entries are dropped. Strings are plain text and are escaped on output. Since 2.12.0. |
+| `POST subtleforms/v1/delete-notices` | REST route | Body `{ type, ids, form_id? }`. With `move_to_trash`, `match: true` and the filters of the entries list take the place of `ids` (up to 20,000 entries; since 2.18.0). Needs the same permission as deleting: an administrator with a valid REST nonce. Ids are cast to positive integers and capped at 500. Returns `{ data: { notices: string[] } }`. The admin app calls it with a 2 second limit; on a failure or a timeout the confirm opens without notices. Since 2.12.0. |
 | `subtleforms/submissions/purged` | action `( array $context )` | The retention cleanup deleted entries in bulk. `$context['before']` is the UTC cutoff (`Y-m-d H:i:s`): entries created before it are gone. Not fired when no row was deleted. Per-entry hooks do not fire for this bulk delete, so an add-on that keeps an index of entries reconciles on this action. Since 2.12.0. |
 
 ```php

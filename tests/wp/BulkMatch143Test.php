@@ -53,6 +53,35 @@ final class BulkMatch143Test extends TestCase {
 		$this->assertCount( 1, $repo->findAll( array( 'form_id' => $id, 'is_read' => 0 ) ), 'Grace is still unread' );
 	}
 
+	public function test_trash_notices_for_a_view_are_asked_about_the_entries_it_shows() {
+		$id = $this->form();
+		$this->submit( $id, array( 'name' => 'Ada' ) );
+		$this->submit( $id, array( 'name' => 'Grace' ) );
+		$ada  = ( new SubmissionsRepository() )->findAll( array( 'form_id' => $id, 'search' => 'Ada' ) );
+		$seen = array();
+		$warn = static function ( $notices, $context ) use ( &$seen ) {
+			$seen[] = $context;
+			return array( 'One payment.' );
+		};
+		add_filter( 'subtleforms/delete/notices', $warn, 10, 2 );
+		$this->asAdmin();
+		$ask = function ( string $search ) use ( $id ) {
+			$request = new \WP_REST_Request( 'POST', '/subtleforms/v1/delete-notices' );
+			$request->set_header( 'X-WP-Nonce', wp_create_nonce( 'wp_rest' ) );
+			$request->set_header( 'content-type', 'application/json' );
+			$request->set_body( wp_json_encode( array( 'type' => 'move_to_trash', 'match' => true, 'form_id' => $id, 'search' => $search ) ) );
+			$response = rest_do_request( $request );
+			$this->assertSame( 200, $response->get_status(), wp_json_encode( $response->get_data() ) );
+			return $response->get_data()['data']['notices'];
+		};
+		$this->assertSame( array( 'One payment.' ), $ask( 'Ada' ) );
+		$this->assertSame( array(), $ask( 'Nobody here' ), 'An empty view has nothing to warn about' );
+		remove_filter( 'subtleforms/delete/notices', $warn, 10 );
+		$this->assertCount( 1, $seen );
+		$this->assertSame( 'move_to_trash', $seen[0]['type'] );
+		$this->assertSame( array( (int) $ada[0]['id'] ), $seen[0]['ids'] );
+	}
+
 	public function test_ids_and_match_together_or_neither_are_refused() {
 		$id = $this->form();
 		$this->submit( $id, array( 'name' => 'Ada' ) );

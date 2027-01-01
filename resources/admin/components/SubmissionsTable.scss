@@ -8,9 +8,6 @@
 	flex-direction: column;
 	min-height: 0;
 
-	// Amber, flat. At least 3.5:1 on every row background, 4.4:1 on white.
-	--sf-star: #a86a00;
-
 	min-width: 0;
 	max-width: 100%;
 	// Contain off-screen text (screen reader labels) without making the
@@ -71,12 +68,12 @@
 		color: var(--sf-text-subtle);
 	}
 
-	// Starred: a filled amber star, nothing else changes. Flagged: amber icon.
+	// Starred: a filled yellow star, nothing else changes. Flagged: amber icon.
 	.sf-icon-action.is-starred {
-		color: var(--sf-star);
+		color: var(--sf-star-edge);
 
 		svg {
-			fill: currentColor;
+			fill: var(--sf-star);
 		}
 	}
 
@@ -298,7 +295,12 @@
 		font-size: var(--sf-text-2xs);
 	}
 
-	.sf-sub-entry__name,
+	// The title keeps its size, as on the Forms list; the rest gets smaller.
+	.sf-sub-entry__name {
+		font-size: var(--sf-text-sm);
+		line-height: 1.3;
+	}
+
 	.sf-sub-form,
 	.sf-sub-muted,
 	.sf-sub-time,
@@ -389,10 +391,10 @@
 	&__star {
 		display: inline-flex;
 		flex: 0 0 auto;
-		color: var(--sf-star);
+		color: var(--sf-star-edge);
 
 		svg {
-			fill: currentColor;
+			fill: var(--sf-star);
 		}
 	}
 
@@ -520,6 +522,11 @@
 
 // ── The 2.18.0 list look (`look='list'`) ─────────────────────────────────────
 .sf-submissions-table--list {
+	// Same weight as the status on the Forms list.
+	.sf-status-badge {
+		font-weight: var(--sf-weight-medium);
+	}
+
 	.sf-data-table__header th {
 		padding-inline: 8px;
 		background: var(--sf-bg-muted);

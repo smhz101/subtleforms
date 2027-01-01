@@ -10,6 +10,7 @@ namespace SubtleForms\Tests\WP;
 
 use SubtleForms\Admin\AdminMenu;
 use SubtleForms\Extensions\Catalog;
+use SubtleForms\Integrations\EmailMarketing\Connection;
 use SubtleForms\Support\Capabilities;
 
 final class ExtensionsCatalogTest extends TestCase {
@@ -52,7 +53,7 @@ final class ExtensionsCatalogTest extends TestCase {
 		$this->assertCount( 20, $entries );
 		$ids = wp_list_pluck( Catalog::categories(), 'id' );
 		foreach ( $entries as $e ) {
-			$this->assertSame( array( 'slug', 'title', 'description', 'category', 'plan', 'icon', 'image', 'docsUrl', 'settingsUrl', 'source', 'status', 'action' ), array_keys( $e ) );
+			$this->assertSame( array( 'slug', 'title', 'description', 'category', 'plan', 'icon', 'image', 'docsUrl', 'settingsUrl', 'source', 'status', 'needsSetup', 'action' ), array_keys( $e ) );
 			$this->assertContains( $e['category'], $ids );
 			$this->assertNotSame( '', $e['title'] );
 			$this->assertStringNotContainsString( "\u{2014}", $e['description'] );
@@ -79,6 +80,35 @@ final class ExtensionsCatalogTest extends TestCase {
 				$this->assertSame( AdminMenu::upgrade_url( 'extensions' ), $e['action']['url'] );
 			}
 		}
+	}
+
+	public function test_a_service_needs_setup_until_it_is_connected_and_links_to_its_own_settings(): void {
+		$option = Connection::optionName( 'brevo' );
+		$before = get_option( $option, false );
+		delete_option( $option );
+		$brevo = $this->bySlug()['brevo'];
+		$this->assertTrue( $brevo['needsSetup'] );
+		$this->assertStringEndsWith( '#tab=extensions&ext=email_marketing&service=brevo', $brevo['settingsUrl'] );
+		$this->assertSame( $brevo['settingsUrl'], $brevo['action']['url'] );
+		$this->assertStringEndsWith( '#tab=extensions&ext=crm&service=hubspot', $this->bySlug()['hubspot']['settingsUrl'] );
+
+		( new Connection( 'brevo' ) )->save( 'test-key' );
+		$this->assertFalse( $this->bySlug()['brevo']['needsSetup'] );
+
+		// An add-on that took email marketing over has its own settings.
+		$takeover = static function ( $all ) {
+			$all['email_marketing'] = array( 'slug' => 'email_marketing', 'label' => 'Other' );
+			return $all;
+		};
+		delete_option( $option );
+		add_filter( 'subtleforms/admin/integrations', $takeover );
+		$brevo = $this->bySlug()['brevo'];
+		remove_filter( 'subtleforms/admin/integrations', $takeover );
+		$this->assertFalse( $brevo['needsSetup'] );
+		$this->assertStringEndsWith( '#tab=extensions', $brevo['settingsUrl'] );
+
+		false === $before ? delete_option( $option ) : update_option( $option, $before, false );
+		$this->assertFalse( $this->bySlug()['payments']['needsSetup'] );
 	}
 
 	public function test_filter_can_add_and_modify_an_entry(): void {

@@ -10,7 +10,7 @@
 
 import { useEffect, useRef } from '@wordpress/element';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { adminUrlToRoute, historyMode } from './adminHistory';
+import { addonViewParams, adminUrlToRoute, historyMode } from './adminHistory';
 
 /**
  * Map an in-app route to the wp-admin query it corresponds to.
@@ -178,6 +178,7 @@ export default function useWpAdminSync(getLabel) {
 			const next = new URLSearchParams();
 			next.set('page', page);
 			Object.entries(params).forEach(([key, value]) => next.set(key, value));
+			addonViewParams(url.searchParams, { page, params }).forEach(([key, value]) => next.append(key, value));
 			const nextUrl = `${url.pathname}?${next.toString()}${url.hash}`;
 			if (nextUrl !== `${url.pathname}${url.search}${url.hash}`) {
 				window.history[mode === 'push' ? 'pushState' : 'replaceState'](window.history.state, '', nextUrl);

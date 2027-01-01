@@ -29,6 +29,12 @@ describe('fetchDeleteNotices', () => {
     expect(apiPost).toHaveBeenCalledWith('/delete-notices', { type: 'forms', ids: [4], form_id: 9 });
   });
 
+  test('a whole view is asked about with its filters, without ids', async () => {
+    apiPost.mockResolvedValue({ ok: true, body: { data: { notices: [] } } });
+    await fetchDeleteNotices({ type: 'move_to_trash', match: { form_id: 9, search: 'ada' } });
+    expect(apiPost).toHaveBeenCalledWith('/delete-notices', { type: 'move_to_trash', match: true, form_id: 9, search: 'ada' });
+  });
+
   test('a failed call gives no notices', async () => {
     apiPost.mockResolvedValue({ ok: false, status: 500, body: null });
     await expect(fetchDeleteNotices({ type: 'entries', ids: [1] })).resolves.toEqual([]);
