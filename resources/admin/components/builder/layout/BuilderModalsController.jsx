@@ -12,6 +12,7 @@ import { FormPreviewModal } from '../../form-preview';
 export default function BuilderModalsController({
   // Delete modal
   showDeleteConfirm,
+  isTrashed = false,
   onCloseDeleteConfirm,
   onConfirmDelete,
   deleteNotices = [],
@@ -53,13 +54,20 @@ export default function BuilderModalsController({
       <ConfirmModal
         onCancel={onCloseDeleteConfirm}
         notices={deleteNotices}
-        title={__('Delete Form', 'subtleforms')}
-        message={__(
-          'Are you sure you want to delete this form? This action cannot be undone.',
-          'subtleforms'
-        )}
+        title={isTrashed ? __('Delete form permanently', 'subtleforms') : __('Move Form to Trash', 'subtleforms')}
+        message={
+          isTrashed
+            ? __(
+                'Are you sure you want to permanently delete this form? This action cannot be undone.',
+                'subtleforms'
+              )
+            : __(
+                'Move this form to the Trash? You can restore it or delete it permanently from the Trash tab.',
+                'subtleforms'
+              )
+        }
         onConfirm={onConfirmDelete}
-        confirmLabel={__('Delete', 'subtleforms')}
+        confirmLabel={isTrashed ? __('Delete permanently', 'subtleforms') : __('Move to Trash', 'subtleforms')}
         destructive
       />
       )}

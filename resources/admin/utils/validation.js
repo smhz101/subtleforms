@@ -34,13 +34,10 @@ export const settingsSchema = Joi.object({
       'any.required': __('Autosave Interval is required', 'subtleforms'),
     }),
 
-  delete_behavior: Joi.string()
-    .valid('soft', 'hard')
-    .required()
-    .messages({
-      'any.only': __('Delete behavior must be either soft or hard', 'subtleforms'),
-      'any.required': __('Delete behavior is required', 'subtleforms'),
-    }),
+  entries_trash_auto_empty: Joi.boolean(),
+
+  // Accepted from saved settings, not used.
+  delete_behavior: Joi.string().valid('soft', 'hard'),
 
   submissions_density: Joi.string()
     .valid('comfortable', 'default', 'compact')

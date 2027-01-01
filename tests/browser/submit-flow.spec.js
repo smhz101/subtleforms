@@ -10,7 +10,7 @@
  * - bug 16: honeypot has a random name and no visible label text
  */
 const { test, expect } = require('@playwright/test');
-const { adminApi, publishForm, cleanup, entries, waitForForm, useBundleOverride, hasFieldTypes } = require('./helpers');
+const { adminApi, publishForm, cleanup, entries, waitForForm, useBundleOverride, hasFieldTypes, removeForm } = require('./helpers');
 
 let client;
 const created = [];
@@ -226,5 +226,5 @@ test('a single checkbox with options cannot be published (bug 7)', async () => {
   });
   expect(res.status).toBe(422);
   expect(JSON.stringify(res.body)).toContain('Multiple choice');
-  await client.call('DELETE', `/forms/${id}?force=true`);
+  await removeForm(client, id);
 });

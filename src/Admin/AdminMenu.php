@@ -1362,13 +1362,20 @@ class AdminMenu {
 			wp_die( esc_html__( 'Invalid request.', 'subtleforms' ) );
 		}
 
-		$this->formsRepo->delete( $id );
+		// To the Trash first; a form already there is deleted for good.
+		$form    = $this->formsRepo->find( $id );
+		$inTrash = $form && ( $form['status'] ?? '' ) === 'trash';
+		if ( $inTrash ) {
+			$this->formsRepo->delete( $id );
+		} else {
+			$this->formsRepo->trash( $id );
+		}
 
 		wp_safe_redirect(
 			add_query_arg(
 				array(
 					'page'    => 'subtleforms-forms',
-					'message' => 'deleted',
+					'message' => $inTrash ? 'deleted' : 'trashed',
 				),
 				admin_url( 'admin.php' )
 			)
@@ -1417,13 +1424,21 @@ class AdminMenu {
 			wp_die( esc_html__( 'Invalid request.', 'subtleforms' ) );
 		}
 
-		$this->submissionsRepo->delete( $id );
+		// To the Trash first; an entry already there is deleted for good.
+		$entry   = $this->submissionsRepo->find( $id );
+		$inTrash = $entry && ( $entry['status'] ?? '' ) === SubmissionsRepository::TRASH;
+		if ( $inTrash ) {
+			$this->submissionsRepo->delete( $id );
+			( new \SubtleForms\Repositories\LogsRepository() )->deleteBySubmission( $id );
+		} else {
+			$this->submissionsRepo->trash( $id );
+		}
 
 		wp_safe_redirect(
 			add_query_arg(
 				array(
 					'page'    => 'subtleforms-submissions',
-					'message' => 'deleted',
+					'message' => $inTrash ? 'deleted' : 'trashed',
 				),
 				admin_url( 'admin.php' )
 			)

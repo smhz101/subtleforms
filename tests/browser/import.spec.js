@@ -18,7 +18,7 @@ const path = require('path');
 const { execSync } = require('child_process');
 const { test, expect } = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
-const { adminApi, loginPage, waitForForm } = require('./helpers');
+const { adminApi, loginPage, waitForForm, removeForm } = require('./helpers');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHOTS = path.join(ROOT, 'test-results', 'screens-2.6.0');
@@ -86,7 +86,7 @@ test.afterAll(async () => {
     await client.call('DELETE', `/wp/v2/pages/${id}?force=true`);
   }
   for (const id of created) {
-    await client.call('DELETE', `/forms/${id}?force=true`);
+    await removeForm(client, id);
   }
   wp(`eval-file ${SEED} clean`);
 });

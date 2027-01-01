@@ -162,6 +162,7 @@ class Schemas {
 					'time_trap_min_seconds',
 					// Privacy & GDPR
 					'data_retention_days',
+					'entries_trash_auto_empty',
 					'entries_trash_days',
 					'keep_data_on_uninstall',
 					// Extensions, Webhooks
@@ -223,6 +224,7 @@ class Schemas {
 				'time_trap_min_seconds'        => 'optional|int|min:1|max:60',
 				// Privacy & GDPR
 				'data_retention_days'          => 'optional|int|min:0|max:3650',
+				'entries_trash_auto_empty'     => 'optional|bool',
 				'entries_trash_days'           => 'optional|int|min:1|max:365',
 				'keep_data_on_uninstall'       => 'optional|bool',
 				// Extensions, Webhooks

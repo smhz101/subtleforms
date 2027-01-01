@@ -952,6 +952,28 @@ final class FormsRepository {
 	}
 
 	/**
+	 * Whether a form is a draft that was never published and has no entries.
+	 *
+	 * Creating a form stores at most one schema version and publishing adds
+	 * another, so a higher version number means it has been live.
+	 *
+	 * @param int $id Form ID.
+	 * @return bool
+	 */
+	public function isUnusedDraft( int $id ): bool {
+		global $wpdb;
+		$form = $this->find( $id );
+		if ( ! $form || ( $form['status'] ?? '' ) !== 'draft' ) {
+			return false;
+		}
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Checked right before a delete, so read fresh.
+		$version = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(version) FROM %i WHERE form_id = %d', $this->schemas_table, $id ) );
+		$entry   = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE form_id = %d LIMIT 1', $wpdb->prefix . 'subtleforms_submissions', $id ) );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return $version <= 1 && null === $entry && '' === $wpdb->last_error;
+	}
+
+	/**
 	 * Move a form to the Trash (soft delete).
 	 *
 	 * Sets status to 'trash'; the row and all schema versions are kept so the

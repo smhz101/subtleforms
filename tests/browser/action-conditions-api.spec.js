@@ -4,7 +4,7 @@
  * the issue 137 shape) is kept under settings.logic, not dropped.
  */
 const { test, expect } = require('@playwright/test');
-const { adminApi } = require('./helpers');
+const { adminApi, removeForm } = require('./helpers');
 
 const LOGIC = {
   action: 'show',
@@ -44,6 +44,6 @@ test('logic sent on an action is stored under settings.logic', async () => {
     expect(action.logic).toBeUndefined();
     expect(action.settings.logic).toEqual(LOGIC);
   } finally {
-    await client.call('DELETE', `/forms/${id}?force=true`);
+    await removeForm(client, id);
   }
 });

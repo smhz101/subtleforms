@@ -34,7 +34,6 @@ export function SubmissionStar({ submission, onMark }) {
  *
  * @param {Object} props
  * @param {Object} props.submission The entry row.
- * @param {boolean} props.hardDelete Entries are deleted for good, not trashed.
  * @param {Function} props.onView Open the entry (submission).
  * @param {Function} props.onMark Bulk action on one entry (id, action).
  * @param {Function} props.onRestore Restore from the Trash (id).
@@ -43,7 +42,7 @@ export function SubmissionStar({ submission, onMark }) {
  * @param {boolean} [props.showStar] Offer the star in the menu.
  * @param {boolean} [props.deleteBusy] Waiting for delete notices: the menu button is busy.
  */
-export default function SubmissionRowActions({ submission, hardDelete, onView, onMark, onRestore, onTrash, onDelete, showStar = false, deleteBusy = false }) {
+export default function SubmissionRowActions({ submission, onView, onMark, onRestore, onTrash, onDelete, showStar = false, deleteBusy = false }) {
   const { id, status } = submission;
   const inTrash = status === 'trash';
   const isFlagged = status === 'flagged';
@@ -85,7 +84,7 @@ export default function SubmissionRowActions({ submission, hardDelete, onView, o
           onClick: () => onMark(id, 'restore'),
         },
         inTrash && { key: 'restore', label: __('Restore', 'subtleforms'), icon: <Icon.Undo size={16} />, onClick: () => onRestore(id) },
-        inTrash || hardDelete
+        inTrash
           ? remove
           : { key: 'trash', label: __('Move to Trash', 'subtleforms'), icon: <Icon.Trash size={16} />, isDestructive: true, onClick: () => onTrash(id) },
       ]}

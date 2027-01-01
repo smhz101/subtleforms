@@ -53,6 +53,7 @@ function normalizeSettings( data ) {
 		user_confirmation_enabled: Boolean( data.user_confirmation_enabled ),
 		debug_mode: Boolean( data.debug_mode ),
 		keep_data_on_uninstall: Boolean( data.keep_data_on_uninstall ),
+		entries_trash_auto_empty: Boolean( data.entries_trash_auto_empty ),
 		captcha_enabled: Boolean( data.captcha_enabled ),
 		captcha_recaptcha_enabled: Boolean( data.captcha_recaptcha_enabled ),
 		captcha_hcaptcha_enabled: Boolean( data.captcha_hcaptcha_enabled ),

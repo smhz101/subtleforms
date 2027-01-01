@@ -1,6 +1,6 @@
 /**
- * The Delete behaviour setting reaches the entry detail through the real
- * settings query (#343). Only the network is faked.
+ * Deleting from the entry detail: Move to Trash outside the Trash, Delete
+ * permanently inside it. Only the network is faked.
  */
 import { createRoot } from '@wordpress/element';
 import { act } from 'react';
@@ -65,9 +65,9 @@ const openMore = () => click(button('More actions'));
 const dialog = () => document.querySelector('[role="dialog"]');
 const deletes = () => calls.filter((c) => c.method === 'DELETE');
 
-describe('Hard delete behaviour on the entry detail (#343)', () => {
+describe('Delete permanently on a trashed entry', () => {
   test('the button asks first and Cancel sends nothing', async () => {
-    await mount('hard');
+    await mount('soft', 'trash');
     await openMore();
     expect(button('Move to Trash')).toBeFalsy();
     await click(button('Delete permanently'));
@@ -80,37 +80,28 @@ describe('Hard delete behaviour on the entry detail (#343)', () => {
     expect(onEntryUpdated).not.toHaveBeenCalled();
   });
 
-  test('confirming sends one DELETE and removes the entry from the list', async () => {
-    await mount('hard');
+  test('confirming sends one DELETE with force and removes the entry from the list', async () => {
+    await mount('soft', 'trash');
     await openMore();
     await click(button('Delete permanently'));
     await click([...dialog().querySelectorAll('button')].find((b) => b.textContent === 'Delete permanently'));
     await flush();
-    expect(deletes()).toHaveLength(1);
+    expect(deletes().map((c) => c.path)).toEqual(['/subtleforms/v1/submissions/7?force=1']);
     expect(onEntryUpdated).toHaveBeenCalledTimes(1);
     expect(onEntryUpdated.mock.calls[0][0].id).toBe(7);
     expect(onEntryUpdated.mock.calls[0][1]).toBeNull();
   });
 });
 
-describe('Soft delete behaviour on the entry detail (#343)', () => {
+describe.each(['soft', 'hard'])('Move to Trash on the entry detail with a saved %s setting', (saved) => {
   test('the button moves to the Trash at once', async () => {
-    await mount('soft');
+    await mount(saved);
     await openMore();
     expect(button('Delete permanently')).toBeFalsy();
     await click(button('Move to Trash'));
     await flush();
     expect(dialog()).toBeFalsy();
-    expect(deletes()).toHaveLength(1);
+    expect(deletes().map((c) => c.path)).toEqual(['/subtleforms/v1/submissions/7']);
     expect(onEntryUpdated.mock.calls[0][1].status).toBe('trash');
-  });
-
-  test('an entry already in the Trash asks first', async () => {
-    await mount('soft', 'trash');
-    await openMore();
-    expect(button('Move to Trash')).toBeFalsy();
-    await click(button('Delete permanently'));
-    expect(dialog()).toBeTruthy();
-    expect(deletes()).toHaveLength(0);
   });
 });

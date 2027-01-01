@@ -335,24 +335,37 @@ export default function AdvancedSettings( {
 							max="3650"
 						/>
 					</Field>
-					<Field
-						label={ __( 'Empty the entries Trash after (days)', 'subtleforms' ) }
-						help={ __(
-							'Deleted entries stay in the Trash for this many days and can be restored. After that they are deleted permanently, with their uploaded files.',
-							'subtleforms'
-						) }
-						error={ err( fieldErrors.entries_trash_days ) }
-					>
-						<TextControl
-							__nextHasNoMarginBottom
-							type="number"
-							value={ String( settings.entries_trash_days ?? 30 ) }
-							onChange={ ( value ) => updateSetting( 'entries_trash_days', parseInt( value ) ) }
-							min="1"
-							max="365"
-						/>
-					</Field>
 				</FieldGrid>
+				<div>
+					<SwitchRow
+						label={ __( 'Empty the Trash automatically', 'subtleforms' ) }
+						checked={ !! settings.entries_trash_auto_empty }
+						onChange={ ( value ) => updateSetting( 'entries_trash_auto_empty', !! value ) }
+						help={ __( 'Off: entries stay in the Trash until you delete them.', 'subtleforms' ) }
+					/>
+					{ switchError( 'entries_trash_auto_empty' ) }
+				</div>
+				{ !! settings.entries_trash_auto_empty && (
+					<FieldGrid>
+						<Field
+							label={ __( 'Delete from the Trash after (days)', 'subtleforms' ) }
+							help={ __(
+								'Entries are deleted for good after this many days in the Trash, with their uploaded files.',
+								'subtleforms'
+							) }
+							error={ err( fieldErrors.entries_trash_days ) }
+						>
+							<TextControl
+								__nextHasNoMarginBottom
+								type="number"
+								value={ String( settings.entries_trash_days ?? 30 ) }
+								onChange={ ( value ) => updateSetting( 'entries_trash_days', parseInt( value ) ) }
+								min="1"
+								max="365"
+							/>
+						</Field>
+					</FieldGrid>
+				) }
 				<div>
 					<SwitchRow
 						label={ __( 'Keep my data when the plugin is deleted', 'subtleforms' ) }

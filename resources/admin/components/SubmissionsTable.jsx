@@ -16,8 +16,7 @@ import clsx from 'clsx';
 import { ListTable, StatusBadge, RelativeTime, EmptyState, InlineNotice } from '../ui/kit';
 import { ConfirmModal } from '../ui/modals';
 import { apiGet } from '../utils/api';
-import { apiClient, useSettings } from '../data';
-import { deletesPermanently } from '../utils/deleteBehavior';
+import { apiClient } from '../data';
 import { fetchDeleteNotices, createNoticesGuard } from '../utils/deleteNotices';
 import { Icon } from '../ui';
 import { keepRowsAfterFailedLoad, listQueryKey } from '../utils/failedLoad';
@@ -136,8 +135,6 @@ const SubmissionsTable = forwardRef(
     // the destructive action waiting for a yes.
     const [allMatching, setAllMatching] = useState(false);
     const [matchConfirm, setMatchConfirm] = useState(null);
-    const { data: siteSettings } = useSettings();
-    const hardDelete = deletesPermanently(siteSettings?.delete_behavior, false);
     const isPrefetchingRef = useRef(false);
     const prefetchPromiseRef = useRef(null);
     const stepRef = useRef(async () => ({ id: null }));
@@ -704,8 +701,7 @@ const SubmissionsTable = forwardRef(
       allMatching
         ? actions.map((action) => {
             if (action.key === 'export') return { ...action, onClick: exportMatching };
-            // With permanent deletion on, the trash button deletes for good.
-            const key = action.key === 'trash' && hardDelete ? 'delete' : action.key;
+            const key = action.key;
             const serverAction = MATCH_ACTIONS[key];
             if (!serverAction) return action;
             return {
@@ -874,7 +870,6 @@ const SubmissionsTable = forwardRef(
     const renderActions = (submission, showStar = false) => (
       <SubmissionRowActions
         submission={submission}
-        hardDelete={hardDelete}
         onView={handleRowClick}
         onMark={(id, action) => handleBulkMarkStatus([id], action)}
         onRestore={(id) => restoreEntries([id])}
@@ -1153,10 +1148,9 @@ const SubmissionsTable = forwardRef(
                 },
                 {
                   key: 'trash',
-                  label: hardDelete ? __('Delete permanently', 'subtleforms') : __('Move to Trash', 'subtleforms'),
+                  label: __('Move to Trash', 'subtleforms'),
                   icon: <Icon.Trash size={16} />,
-                  onClick: hardDelete ? handleBulkDelete : trashEntries,
-                  busy: hardDelete && noticesBusy === 'bulk',
+                  onClick: trashEntries,
                   isDestructive: true,
                   atEnd: true,
                 },

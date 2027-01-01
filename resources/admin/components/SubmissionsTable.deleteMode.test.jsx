@@ -1,7 +1,7 @@
 /**
- * The Delete behaviour setting reaches the entries table through the real
- * settings query (#343). Only the network is faked: `GET /settings` answers
- * with the envelope the server sends, so a reader of the wrong shape fails.
+ * Deleting from the entries table: Move to Trash outside the Trash, Delete
+ * permanently inside it, whatever a saved delete_behavior says. Only the
+ * network is faked.
  */
 import { createRoot } from '@wordpress/element';
 import { act } from 'react';
@@ -29,18 +29,18 @@ import SubmissionsTable from './SubmissionsTable';
 global.IS_REACT_ACT_ENVIRONMENT = true;
 
 const flush = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
-const row = (id) => ({ id, form_id: 1, form_title: 'Contact', status: 'none', is_read: 0, starred: 0, created_at: '2026-10-01 10:00:00', payload: { name: `Person ${id}` } });
+const row = (id, status = 'none') => ({ id, form_id: 1, form_title: 'Contact', status, is_read: 0, starred: 0, created_at: '2026-10-01 10:00:00', payload: { name: `Person ${id}` } });
 
 let host;
 let root;
 let calls;
 
-async function mount(behavior, total = 2) {
+async function mount(behavior, total = 2, statusFilter) {
   seenBefore = select('core/notices').getNotices().length;
   calls = fakeServer((method, path) => {
     if (path.startsWith('/subtleforms/v1/settings')) return settingsAnswer({ delete_behavior: behavior });
     if (path.startsWith('/subtleforms/v1/submissions/bulk')) return { data: { updated: [1] } };
-    if (path.startsWith('/subtleforms/v1/submissions')) return { data: [row(1), row(2)], meta: { total } };
+    if (path.startsWith('/subtleforms/v1/submissions')) return { data: [row(1, statusFilter), row(2, statusFilter)], meta: { total } };
     if (path.startsWith('/subtleforms/v1/delete-notices')) return { data: { notices: [] } };
     return {};
   });
@@ -48,7 +48,7 @@ async function mount(behavior, total = 2) {
   document.body.appendChild(host);
   root = createRoot(host);
   await act(async () => root.render(
-    <QueryClientProvider client={testClient()}><SubmissionsTable /></QueryClientProvider>
+    <QueryClientProvider client={testClient()}><SubmissionsTable statusFilter={statusFilter} /></QueryClientProvider>
   ));
   await flush();
   await flush();
@@ -74,9 +74,9 @@ const deletes = () => calls.filter((c) => c.method === 'DELETE');
 let seenBefore = 0;
 const notices = () => select('core/notices').getNotices().slice(seenBefore);
 
-describe('Hard delete behaviour (#343)', () => {
+describe('Delete permanently in the Trash', () => {
   test('the row button asks first and sends nothing until confirmed', async () => {
-    await mount('hard');
+    await mount('soft', 2, 'trash');
     await openRowMenu(1);
     expect(menuItem('Move to Trash')).toBeFalsy();
     await click(menuItem('Delete permanently'));
@@ -91,8 +91,17 @@ describe('Hard delete behaviour (#343)', () => {
     expect(notices()).toHaveLength(0);
   });
 
+  test('confirming the row dialog sends force=1', async () => {
+    await mount('soft', 2, 'trash');
+    await openRowMenu(1);
+    await click(menuItem('Delete permanently'));
+    await click([...dialog().querySelectorAll('button')].find((b) => b.textContent === 'Delete permanently'));
+    await flush();
+    expect(deletes().map((c) => c.path)).toEqual(['/subtleforms/v1/submissions/1?force=1']);
+  });
+
   test('the bulk button asks first, then deletes for good with no Undo', async () => {
-    await mount('hard');
+    await mount('soft', 2, 'trash');
     await selectRow(1);
     expect(bulkButton('Move to Trash')).toBeFalsy();
     await click(bulkButton('Delete permanently'));
@@ -105,11 +114,9 @@ describe('Hard delete behaviour (#343)', () => {
     expect(bulkPosts().map((c) => c.data)).toEqual([{ ids: [1], action: 'delete' }]);
     expect(notices().flatMap((n) => n.actions || [])).toHaveLength(0);
   });
-});
 
-describe('Hard delete on every matching entry (#343)', () => {
-  test('the trash button deletes for good with the permanent wording', async () => {
-    await mount('hard', 30);
+  test('on every matching entry it asks with the permanent wording', async () => {
+    await mount('soft', 30, 'trash');
     await selectRow(1);
     await click(bulkButton('Select all 30'));
     await click(bulkButton('Delete permanently'));
@@ -119,13 +126,13 @@ describe('Hard delete on every matching entry (#343)', () => {
     expect(bulkPosts()).toHaveLength(0);
     await click([...dialog().querySelectorAll('button')].find((b) => b.textContent === 'Delete permanently'));
     await flush();
-    expect(bulkPosts().map((c) => c.data)).toEqual([{ match: true, action: 'delete' }]);
+    expect(bulkPosts().map((c) => c.data)).toEqual([{ match: true, action: 'delete', status: 'trash' }]);
   });
 });
 
-describe('Soft delete behaviour (#343)', () => {
+describe.each(['soft', 'hard'])('Move to Trash with a saved %s setting', (saved) => {
   test('the row button moves to the Trash at once and the snackbar offers a working Undo', async () => {
-    await mount('soft');
+    await mount(saved);
     await openRowMenu(1);
     expect(menuItem('Delete permanently')).toBeFalsy();
     await click(menuItem('Move to Trash'));
@@ -141,7 +148,7 @@ describe('Soft delete behaviour (#343)', () => {
   });
 
   test('the bulk button says Move to Trash and sends the trash request at once', async () => {
-    await mount('soft');
+    await mount(saved);
     await selectRow(1);
     expect(bulkButton('Delete permanently')).toBeFalsy();
     await click(bulkButton('Move to Trash'));

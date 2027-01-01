@@ -589,6 +589,7 @@ class SettingsApi {
 				'minimum' => 0,
 				'maximum' => 3650,
 			),
+			'entries_trash_auto_empty'   => array( 'type' => 'boolean' ),
 			'entries_trash_days'         => array(
 				'type'    => 'integer',
 				'minimum' => 1,

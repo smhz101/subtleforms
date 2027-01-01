@@ -184,16 +184,19 @@ final class FormsApi {
 						'required'          => true,
 						'sanitize_callback' => 'absint',
 					),
-					// move_to_trash=1 soft-deletes (status='trash'); force=1 hard-deletes.
-					// Default (neither) is a hard delete, preserving the existing
-					// behaviour relied on by the builder's orphan-draft cleanup
-					// (Part B10).
+					// A form goes to the Trash; force=1 deletes one already there.
+					// move_to_trash is accepted and changes nothing.
 					'move_to_trash' => array(
 						'type'              => 'boolean',
 						'default'           => false,
 						'sanitize_callback' => function ( $v ) {
 							return (bool) $v;
 						},
+					),
+					// Remove a draft that was never published and has no entries.
+					'discard'       => array(
+						'type'    => 'boolean',
+						'default' => false,
 					),
 					'force' => array(
 						'type'              => 'boolean',
@@ -1146,15 +1149,18 @@ final class FormsApi {
 			return $conflictResponse;
 		}
 
-		// The forms screen sends move_to_trash. A bare DELETE is the builder
-		// dropping a new form the visitor never saved, and that stays a
-		// permanent delete. Hard delete ignores the query.
-		$alreadyTrashed = ( $form['status'] ?? '' ) === 'trash';
-		$settings       = get_option( 'subtleforms_settings', array() );
-		$behavior       = is_array( $settings ) ? (string) ( $settings['delete_behavior'] ?? 'soft' ) : 'soft';
-		$wantsTrash     = rest_sanitize_boolean( $request->get_param( 'move_to_trash' ) );
-		if ( $wantsTrash && \SubtleForms\Support\Settings::deletionMode( $behavior, $alreadyTrashed ) === 'trash' ) {
-			$this->formsRepo->trash( $id );
+		// A form goes to the Trash first. force=1 deletes one already there.
+		// discard=1 is the builder dropping a new form nobody used.
+		if ( ( $form['status'] ?? '' ) === 'trash' ) {
+			$permanent = rest_sanitize_boolean( $request->get_param( 'force' ) );
+		} else {
+			$permanent = rest_sanitize_boolean( $request->get_param( 'discard' ) ) && $this->formsRepo->isUnusedDraft( $id );
+			if ( ! $permanent && ! $this->formsRepo->trash( $id ) ) {
+				return ApiResponse::server_error( __( 'The form could not be moved to the Trash.', 'subtleforms' ) );
+			}
+		}
+
+		if ( ! $permanent ) {
 			return ApiResponse::success( array( 'success' => true, 'trashed' => true ) );
 		}
 

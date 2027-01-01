@@ -3,7 +3,7 @@
  * and it can be searched.
  */
 const { test, expect } = require('@playwright/test');
-const { adminApi, publishForm, cleanup, loginPage, spamToken } = require('./helpers');
+const { adminApi, publishForm, cleanup, loginPage, spamToken, removeForm } = require('./helpers');
 
 test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
 
@@ -35,7 +35,7 @@ test.beforeAll(async ({ playwright }) => {
 
 test.afterAll(async () => {
   for (const id of fillers) {
-    if (id) await client.call('DELETE', `/forms/${id}?force=true`);
+    if (id) await removeForm(client, id);
   }
   await cleanup(client, oldest);
 });
