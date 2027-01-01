@@ -1255,6 +1255,9 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
           ) }
         </section>
 
+        {/* Sections from add-ons (submission.main slot). */}
+        <ExtensionSlot name='submission.main' submission={ submission } meta={ meta } />
+
         { ! embedded && (
           <section className='sf-panel sf-notes-panel' aria-labelledby='sf-notes-title'>
             <header className='sf-panel__header'>
@@ -1279,7 +1282,7 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
         { ! embedded && activity }
 
         {/* Panels from add-ons (submission.panels slot). */}
-        <ExtensionSlot name='submission.panels' submission={ submission } meta={ meta } />
+        <ExtensionSlot name='submission.panels' submission={ submission } meta={ meta } hasMainSlot />
 
         { embedded ? (
           <section className='sf-panel sf-entry-folds'>

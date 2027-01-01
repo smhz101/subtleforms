@@ -321,4 +321,16 @@ test('the add-on action and panel slots get the submission and meta', async () =
   expect(seen.actions.submission.id).toBe(7);
   expect(seen.panels.submission.id).toBe(7);
   expect(seen.panels.meta).toEqual({ locale: 'en_US' });
+  expect(seen.panels.hasMainSlot).toBe(true);
+});
+
+test('the main slot draws below the answers with the submission and meta', async () => {
+  const seen = {};
+  registerSlotItem('submission.main', 'test-main', { component: (p) => { seen.main = p; return <section className='test-main' />; } });
+  const host = await mount({ payload: { name: 'Ada' }, meta: { locale: 'en_US' } });
+  const section = host.querySelector('.sf-detail__main > .test-main');
+  expect(section).not.toBeNull();
+  expect(section.previousElementSibling.textContent).toContain('Ada');
+  expect(seen.main.submission.id).toBe(7);
+  expect(seen.main.meta).toEqual({ locale: 'en_US' });
 });
