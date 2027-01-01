@@ -631,6 +631,19 @@ $pipe-status-colors: (
 	}
 }
 
+// The header star when starred. The fill is set here too, because IconAction
+// turns the fill of its icons off.
+.sf-icon-action.sf-entry-star.is-starred {
+	&,
+	&:hover:not(:disabled) {
+		color: var(--sf-star-edge);
+	}
+
+	svg {
+		fill: var(--sf-star);
+	}
+}
+
 // Entry body when it is shown in the submissions reading pane.
 .sf-inbox-entry {
 	display: flex;

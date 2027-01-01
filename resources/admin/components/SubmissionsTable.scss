@@ -8,9 +8,6 @@
 	flex-direction: column;
 	min-height: 0;
 
-	// Amber, flat. At least 3.5:1 on every row background, 4.4:1 on white.
-	--sf-star: #a86a00;
-
 	min-width: 0;
 	max-width: 100%;
 	// Contain off-screen text (screen reader labels) without making the
@@ -71,12 +68,12 @@
 		color: var(--sf-text-subtle);
 	}
 
-	// Starred: a filled amber star, nothing else changes. Flagged: amber icon.
+	// Starred: a filled yellow star, nothing else changes. Flagged: amber icon.
 	.sf-icon-action.is-starred {
-		color: var(--sf-star);
+		color: var(--sf-star-edge);
 
 		svg {
-			fill: currentColor;
+			fill: var(--sf-star);
 		}
 	}
 
@@ -389,10 +386,10 @@
 	&__star {
 		display: inline-flex;
 		flex: 0 0 auto;
-		color: var(--sf-star);
+		color: var(--sf-star-edge);
 
 		svg {
-			fill: currentColor;
+			fill: var(--sf-star);
 		}
 	}
 
