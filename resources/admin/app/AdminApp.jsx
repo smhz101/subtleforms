@@ -40,6 +40,7 @@ import PageErrorBoundary from '../components/PageErrorBoundary';
 import { RouteLoadingFallback } from '../components/RouteTransition';
 import { CreateFormModal } from '../modals';
 import useWpAdminSync from './useWpAdminSync';
+import { adminUrlToRoute } from './adminHistory';
 
 // ─── Code-split pages ─────────────────────────────────────────────────────────
 
@@ -87,7 +88,6 @@ function getInitialPath() {
 	const url        = new URL(window.location.href);
 	const page       = url.searchParams.get('page') || 'subtleforms';
 	const formId     = url.searchParams.get('form_id');
-	const subId      = url.searchParams.get('submission_id');
 
 	switch (page) {
 		case 'subtleforms-forms':
@@ -96,42 +96,8 @@ function getInitialPath() {
 		case 'subtleforms-new-form':
 			return formId ? `/forms/${formId}` : '/forms/new';
 
-		case 'subtleforms-submissions': {
-			const pane = window.subtleformsAdmin?.submissionsView?.reading_pane ?? 'right';
-			const params = new URLSearchParams();
-			if (formId) {
-				params.set('form_id', formId);
-			}
-			const tab = url.searchParams.get('tab');
-			const search = url.searchParams.get('search');
-			if (tab && tab !== 'all') {
-				params.set('tab', tab);
-			}
-			if (search) {
-				params.set('search', search);
-			}
-			// A date range a link can set (the Dashboard tiles use it). An older
-			// link with unread=1 opens the Unread tab.
-			if (url.searchParams.get('unread') === '1') {
-				params.set('tab', 'unread');
-			}
-			const range = url.searchParams.get('range');
-			if (range) {
-				params.set('range', range);
-			}
-			// A split inbox stays on the list and opens the entry in the pane.
-			// No split keeps the full entry page.
-			if (subId && pane !== 'off') {
-				params.set('submission_id', subId);
-				return `/submissions?${params.toString()}`;
-			}
-			if (subId) {
-				const query = params.toString();
-				return `/submissions/${subId}${query ? `?${query}` : ''}`;
-			}
-			const query = params.toString();
-			return query ? `/submissions?${query}` : '/submissions';
-		}
+		case 'subtleforms-submissions':
+			return adminUrlToRoute(url.href);
 
 		case 'subtleforms-settings':
 			return '/settings';
