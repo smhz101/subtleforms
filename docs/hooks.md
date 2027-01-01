@@ -486,7 +486,8 @@ Screen slots for `registerSlotItem( slot, id, { component, order } )` that the a
 
 | Slot | Where | The component receives |
 | --- | --- | --- |
-| `submission.panels` | Panels on the entry screen | `{ submission, meta }` |
+| `submission.main` | Sections in the main column of an entry, below the answers, on the entry screen and in the reading pane. Since 2.18.0 | `{ submission, meta }` |
+| `submission.panels` | Panels in the side column of an entry | `{ submission, meta, hasMainSlot }` (`hasMainSlot` is true since 2.18.0, where `submission.main` is drawn; without it, show everything here) |
 | `submission.actions` | Buttons on the entry screen | `{ submission }` |
 | `entry.answer.after` | More under each answer in the entry's answers list (repeater cells are not included). Return `null` for answers you have nothing to add to. Since 2.9.0 | `{ fieldKey, value, field, fieldType, submission }` (`field` is the field's schema node) |
 | `builder.canvas.notes` | A note above the builder canvas | `{ schema }` |
