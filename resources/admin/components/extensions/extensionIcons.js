@@ -8,6 +8,7 @@ import Icon from '../../ui/Icon';
 const ICONS = {
   'admin-plugins': Icon.Puzzle,
   'admin-users': Icon.User,
+  backup: Icon.Clock,
   cart: Icon.ShoppingCart,
   'chart-area': Icon.BarChart2,
   'chart-bar': Icon.BarChart2,
