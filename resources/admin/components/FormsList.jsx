@@ -164,6 +164,15 @@ export default function FormsList({
     wasSelecting.current = selecting;
   }, [selecting]);
 
+  // The tabs scroll sideways on a phone; bring the chosen one into sight.
+  useEffect(() => {
+    if (compact) {
+      cardRef.current
+        ?.querySelector('[role="tab"][aria-selected="true"]')
+        ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    }
+  }, [compact, statusFilter]);
+
   useEffect(() => {
     const handleFormSaved = () => reload();
     window.addEventListener('subtleforms:form-saved', handleFormSaved);

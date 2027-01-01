@@ -305,6 +305,33 @@
 	}
 }
 
+// The status menu, drawn over the page. Each choice has a line of explanation.
+.sf-form-status__popover {
+	.components-popover__content {
+		min-width: 240px;
+	}
+
+	.components-menu-item__button.components-button {
+		height: auto;
+		min-height: 48px;
+		padding-block: 6px;
+	}
+
+	.components-menu-item__info-wrapper {
+		align-items: flex-start;
+		text-align: start;
+	}
+
+	.components-menu-item__item {
+		min-width: 0;
+		white-space: normal;
+	}
+
+	.components-menu-item__info {
+		margin-top: 2px;
+	}
+}
+
 // Status modal
 .subtleforms-status-modal {
 	.sf-modal-actions {
