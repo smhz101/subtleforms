@@ -15,6 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use SubtleForms\Admin\AdminMenu;
+use SubtleForms\Integrations\Crm\Services as CrmServices;
+use SubtleForms\Integrations\EmailMarketing\Connection;
+use SubtleForms\Integrations\EmailMarketing\Services as EmailServices;
 
 /**
  * Catalog of extensions.
@@ -98,6 +101,7 @@ final class Catalog {
 				'settingsUrl' => self::url( $entry['settingsUrl'] ?? '' ),
 				'source'      => $entry['source'],
 				'status'      => $entry['status'],
+				'needsSetup'  => ! empty( $entry['needsSetup'] ),
 				'action'      => self::action( $entry['action'] ?? null ),
 			);
 		}
@@ -142,12 +146,36 @@ final class Catalog {
 	}
 
 	/**
+	 * One of this plugin's own services: where its settings are, and whether it
+	 * still has to be connected. Reads what is stored on this site, never asks
+	 * the service. A service an add-on took over has its settings there, so it
+	 * gets the general screen and says nothing about setup.
+	 *
+	 * @param string $slug Service slug.
+	 * @return array{settingsUrl:string,needsSetup:bool}
+	 */
+	private static function service( string $slug ): array {
+		$url = admin_url( 'admin.php?page=subtleforms-settings#tab=extensions' );
+		foreach ( array( EmailServices::class, CrmServices::class ) as $services ) {
+			if ( $services::isBuiltIn( $slug ) && $services::coreOwns( $slug ) ) {
+				return array(
+					'settingsUrl' => $url . '&ext=' . $services::INTEGRATION . '&service=' . $slug,
+					'needsSetup'  => Connection::STATUS_CONNECTED !== $services::status( $slug ),
+				);
+			}
+		}
+		return array(
+			'settingsUrl' => $url,
+			'needsSetup'  => false,
+		);
+	}
+
+	/**
 	 * Built-in entries.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
 	private static function builtin(): array {
-		$settings = admin_url( 'admin.php?page=subtleforms-settings#tab=extensions' );
 		$plans    = AdminMenu::upgrade_url( 'extensions' );
 		$out      = array();
 
@@ -159,6 +187,7 @@ final class Catalog {
 			array( 'hubspot', 'HubSpot', __( 'Send form entries to HubSpot as contacts.', 'subtleforms' ) ),
 		);
 		foreach ( $included as $row ) {
+			$service = self::service( $row[0] );
 			$out[] = array(
 				'slug'        => $row[0],
 				'title'       => $row[1],
@@ -167,12 +196,13 @@ final class Catalog {
 				'plan'        => 'free',
 				'icon'        => 'email-alt',
 				'docsUrl'     => '',
-				'settingsUrl' => $settings,
+				'settingsUrl' => $service['settingsUrl'],
 				'source'      => 'core',
 				'status'      => 'included',
+				'needsSetup'  => $service['needsSetup'],
 				'action'      => array(
 					'label' => __( 'Settings', 'subtleforms' ),
-					'url'   => $settings,
+					'url'   => $service['settingsUrl'],
 					'kind'  => 'settings',
 				),
 			);
