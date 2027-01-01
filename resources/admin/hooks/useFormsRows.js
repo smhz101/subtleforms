@@ -11,7 +11,7 @@ import { keepRowsAfterFailedLoad, listQueryKey } from '../utils/failedLoad';
  * itself (see data/preload.js).
  *
  * @param {Object} view { statusFilter, searchTerm, sortBy, sortDirection, perPage, page }.
- * @return {Object} { rows, total, loading, turning, ready, failed, reload, patch }.
+ * @return {Object} { rows, total, loading, turning, ready, failed, reload, patch }. See patch below.
  */
 export default function useFormsRows( { statusFilter, searchTerm, sortBy, sortDirection, perPage, page } ) {
 	const pagesPerBatch = chunkPages( perPage );
@@ -54,7 +54,7 @@ export default function useFormsRows( { statusFilter, searchTerm, sortBy, sortDi
 			const rows = Array.isArray( body?.data ) ? body.data : [];
 			const total =
 				typeof body?.meta?.total === 'number' ? body.meta.total : parseInt( headers?.get( 'X-WP-Total' ) || '0', 10 );
-			setLoaded( { list, query, batchIndex, rows, total } );
+			setLoaded( { list, query, batchIndex, rows, total, answer: current } );
 			setFailed( false );
 		} catch ( error ) {
 			if ( current !== generation.current ) {
@@ -85,8 +85,23 @@ export default function useFormsRows( { statusFilter, searchTerm, sortBy, sortDi
 		reload();
 	}, [ reload ] );
 
-	// Change the rows on screen before the server answers.
-	const patch = useCallback( ( change ) => setLoaded( ( last ) => ( { ...last, rows: change( last.rows ) } ) ), [] );
+	// Change the rows on screen before the server answers. Gives back a function
+	// that puts the named rows back as they were, for what was not saved. It does
+	// nothing once the server has sent the list again.
+	const latest = useRef( loaded );
+	latest.current = loaded;
+	const patch = useCallback( ( change ) => {
+		const before = latest.current;
+		setLoaded( ( last ) => ( { ...last, rows: change( last.rows ) } ) );
+		return ( ids ) =>
+			setLoaded( ( last ) => {
+				if ( last.answer !== before.answer || last.query !== before.query || last.batchIndex !== before.batchIndex ) {
+					return last;
+				}
+				const now = new Map( last.rows.map( ( row ) => [ row.id, row ] ) );
+				return { ...last, rows: before.rows.map( ( row ) => ( ids.includes( row.id ) ? row : now.get( row.id ) ) ).filter( Boolean ) };
+			} );
+	}, [] );
 
 	const sameView = loaded.query === query;
 	const start = ( ( page - 1 ) % pagesPerBatch ) * perPage;

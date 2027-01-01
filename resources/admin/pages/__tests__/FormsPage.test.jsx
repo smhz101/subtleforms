@@ -45,6 +45,7 @@ let calls;
 let counts;
 let total;
 let statuses;
+let offline;
 
 const listCalls = () => calls.filter((c) => c.path.startsWith('/subtleforms/v1/forms?'));
 const lastList = () => new URLSearchParams(listCalls().pop().path.split('?')[1]);
@@ -58,6 +59,7 @@ const tick = (id) => click(host.querySelector(`input[aria-label="Select row ${id
 async function mount(hash = '') {
   window.history.replaceState(null, '', `/wp-admin/admin.php?page=subtleforms-forms${hash}`);
   calls = fakeServer((method, path) => {
+    if (offline) return { status: 500, body: {} };
     if (path.startsWith('/subtleforms/v1/forms/counts')) return { data: counts };
     if (path.startsWith('/subtleforms/v1/forms?')) {
       const query = new URLSearchParams(path.split('?')[1]);
@@ -89,6 +91,7 @@ beforeEach(() => {
   counts = { all: 3, published: 2, draft: 1, trash: 0 };
   total = 3;
   statuses = {};
+  offline = false;
   mockWidth.value = 1200;
   mockNotices.length = 0;
 });
@@ -195,6 +198,24 @@ test('the status menu changes one form and refreshes the counts', async () => {
   expect(put).toBeTruthy();
   expect(countCalls()).toBeGreaterThan(before);
   expect(mockNotices.pop().text).toBe('Status updated');
+});
+
+test('what the server did not save goes back, also when the refresh fails', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  await mount();
+  offline = true;
+  await click(byName('Published. Change the status of Form 2'));
+  await click(byName('Draft', document.querySelector('[role="menu"]')));
+  await wait(20);
+  expect(mockNotices.pop().text).toBe('Failed to update status');
+  expect(byName('Published. Change the status of Form 2')).toBeTruthy();
+
+  await tick(1);
+  await click(byName('Move to Trash', host.querySelector('.sf-data-table__bulk-actions')));
+  await click(byName('Move to Trash', document.querySelector('[role="dialog"]')));
+  await wait(20);
+  expect([...host.querySelectorAll('.sf-form-name__title')].map((el) => el.textContent)).toEqual(['Form 1', 'Form 2', 'Form 3']);
+  console.error.mockRestore();
 });
 
 test('a move to the Trash can be undone', async () => {
