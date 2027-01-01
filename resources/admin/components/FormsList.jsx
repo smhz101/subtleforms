@@ -589,7 +589,7 @@ export default function FormsList({
         text={__('Check your connection, then try again.', 'subtleforms')}
         action={
           <Button variant='primary' onClick={reload}>
-            {__('Try again', 'subtleforms')}
+            {__('Retry', 'subtleforms')}
           </Button>
         }
       />
@@ -673,7 +673,7 @@ export default function FormsList({
                   <Notice status='error' isDismissible={false}>
                     {__('Forms could not be loaded.', 'subtleforms')}{' '}
                     <Button variant='link' onClick={reload}>
-                      {__('Try again', 'subtleforms')}
+                      {__('Retry', 'subtleforms')}
                     </Button>
                   </Notice>
                 ) : null
