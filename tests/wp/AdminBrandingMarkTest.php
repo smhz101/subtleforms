@@ -46,8 +46,18 @@ final class AdminBrandingMarkTest extends TestCase {
 		$this->assertSame( '', $b['markSvg'] );
 	}
 
-	public function test_menu_icon_is_a_data_uri_by_default(): void {
-		$icon = $this->menuIcon();
+	public function test_menu_icon_is_the_outline_mark_where_wordpress_can_draw_it(): void {
+		if ( ! function_exists( 'wp_is_valid_icon_name' ) ) {
+			$this->markTestSkipped( 'Needs WordPress 7.2.' );
+		}
+		$this->assertSame( 'subtleforms/mark', $this->menuIcon() );
+		$svg = wp_get_icon( 'subtleforms/mark' );
+		$this->assertSame( 2, substr_count( $svg, 'stroke-width="1.5"' ), 'The registry keeps the lines' );
+		$this->assertSame( 2, substr_count( $svg, 'fill="none"' ) );
+	}
+
+	public function test_the_solid_mark_is_a_data_uri(): void {
+		$icon = AdminMenu::default_menu_icon();
 		$this->assertStringStartsWith( 'data:image/svg+xml;base64,', $icon );
 		$svg = base64_decode( substr( $icon, strlen( 'data:image/svg+xml;base64,' ) ), true );
 		$this->assertStringContainsString( 'viewBox="-64 -64 640 640"', $svg );
@@ -82,7 +92,8 @@ final class AdminBrandingMarkTest extends TestCase {
 			$this->assertSame( '', $this->brandingWith( array( 'menuIcon' => $bad ) )['menuIcon'], is_string( $bad ) ? $bad : 'array' );
 		}
 		remove_all_filters( 'subtleforms/admin_branding' );
-		$this->assertStringStartsWith( 'data:image/svg+xml;base64,', $this->menuIcon() );
+		$mark = \SubtleForms\Admin\MarkIcon::name();
+		$this->assertSame( '' !== $mark ? $mark : AdminMenu::default_menu_icon(), $this->menuIcon() );
 	}
 
 	public function test_mark_svg_keeps_only_shapes(): void {

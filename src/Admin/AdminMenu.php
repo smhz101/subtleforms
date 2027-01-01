@@ -244,18 +244,23 @@ class AdminMenu {
 	}
 
 	/**
-	 * Menu icon: the filtered `menuIcon` or the default mark.
+	 * Menu icon: the filtered `menuIcon`, or the default mark: the outline one
+	 * by its registered name on WordPress 7.2 and newer, else the solid one.
 	 *
 	 * @return string
 	 */
 	private static function menu_icon(): string {
 		$icon = self::branding()['menuIcon'];
-		return '' !== $icon ? $icon : self::default_menu_icon();
+		if ( '' !== $icon ) {
+			return $icon;
+		}
+		$name = MarkIcon::name();
+		return '' !== $name ? $name : self::default_menu_icon();
 	}
 
 	/**
 	 * Keep an image-URL menu icon at 16 by 16, the visual size of core icons. Core draws a URL icon as an
-	 * <img> and pads and fades it. A data-URI icon needs no styles.
+	 * <img> and pads and fades it. A data-URI or registered icon needs no styles.
 	 */
 	public function menu_icon_styles(): void {
 		$row = '#adminmenu #toplevel_page_subtleforms';
@@ -264,7 +269,7 @@ class AdminMenu {
 		// colour as the bubble.
 		$css = $row . ' > a .wp-menu-name{white-space:nowrap;padding-right:4px;}'
 			. $row . '.wp-has-current-submenu > a .awaiting-mod,' . $row . '.current > a .awaiting-mod{background:#fff;color:var(--wp-admin-theme-color,#2271b1);}';
-		if ( 0 !== strpos( self::menu_icon(), 'data:' ) ) {
+		if ( 0 === strpos( self::menu_icon(), 'http' ) ) {
 			$css .= $row . ' .wp-menu-image img{width:16px;height:16px;padding:9px 0 0;opacity:1;object-fit:contain;}';
 		}
 		// The upgrade item is a full-width button: lime background, dark centred text, regular

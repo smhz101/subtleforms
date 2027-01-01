@@ -238,7 +238,13 @@ final class PageHeaderMenuTest extends TestCase {
 		$bar  = $this->bar();
 		$node = $bar->get_node( 'subtleforms' );
 		$this->assertNotNull( $node );
-		$this->assertStringContainsString( 'ab-icon', $node->title );
+		if ( function_exists( 'wp_is_valid_icon_name' ) ) {
+			$this->assertSame( 'subtleforms/mark', $node->icon );
+			$this->assertStringNotContainsString( 'ab-icon', $node->title );
+		} else {
+			$this->assertStringContainsString( 'ab-icon', $node->title );
+		}
+		$this->assertStringContainsString( '<span class="screen-reader-text sf-ab-name">', $node->title, 'The name is for screen readers only' );
 		$this->assertStringContainsString( 'awaiting-mod', $node->title );
 		$this->assertStringContainsString( 'tab=unread', $node->href );
 		foreach ( array( 'submissions', 'forms', 'new' ) as $child ) {

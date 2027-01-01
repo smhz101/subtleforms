@@ -60,6 +60,7 @@ final class Plugin {
 			\SubtleForms\Admin\DashboardWidget::register();
 		}
 		// The admin bar shows on the front end too.
+		\SubtleForms\Admin\MarkIcon::register();
 		\SubtleForms\Admin\AdminBar::register();
 
 		// Register REST API

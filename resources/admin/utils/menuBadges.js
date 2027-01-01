@@ -56,7 +56,8 @@ function drawMenu(count) {
 function drawAdminBar(count) {
   const link = document.querySelector('#wp-admin-bar-subtleforms > a');
   if (link) {
-    link.querySelectorAll('.awaiting-mod, .screen-reader-text').forEach((node) => node.remove());
+    // The name of the item is for screen readers too, and stays.
+    link.querySelectorAll('.awaiting-mod, .screen-reader-text:not(.sf-ab-name)').forEach((node) => node.remove());
     if (count > 0) {
       link.append(
         span(`ab-label awaiting-mod pending-count count-${Math.min(count, 99)}`, count.toLocaleString(), true),
