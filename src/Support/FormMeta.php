@@ -40,6 +40,22 @@ final class FormMeta {
 	const STATUS_TRASH     = 'trash';
 
 	/**
+	 * Names a type is saved under, in lower case. Standard has no list: every
+	 * name that is not one of the other types is a standard form.
+	 *
+	 * @param string $type Canonical type constant.
+	 * @return string[]
+	 */
+	public static function type_names( string $type ): array {
+		$names = array(
+			self::TYPE_MULTI_STEP     => array( 'multi-step', 'multistep', 'multi_step', 'sectioned' ),
+			self::TYPE_CONVERSATIONAL => array( 'conversational' ),
+		);
+
+		return $names[ $type ] ?? array();
+	}
+
+	/**
 	 * Normalise a raw form type to a canonical value.
 	 *
 	 * Legacy/alias types are mapped to their canonical equivalent. Unknown
@@ -56,7 +72,7 @@ final class FormMeta {
 
 		$raw = strtolower( $raw );
 
-		if ( $raw === 'multistep' || $raw === 'sectioned' || $raw === 'multi-step' || $raw === 'multi_step' ) {
+		if ( in_array( $raw, self::type_names( self::TYPE_MULTI_STEP ), true ) ) {
 			return self::TYPE_MULTI_STEP;
 		}
 

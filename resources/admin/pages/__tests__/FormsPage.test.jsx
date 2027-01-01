@@ -272,3 +272,48 @@ test('the narrow list says it is sorted by Created, and sorting keeps the rows o
   await wait();
   expect(lastList().get('order')).toBe('asc');
 });
+
+const choose = (label, value) => act(async () => {
+  const field = [...host.querySelectorAll('label')].find((el) => el.textContent.trim() === label);
+  const select = document.getElementById(field.htmlFor);
+  Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(select, value);
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+});
+
+test('a filter asks the server, starts on page 1, clears the ticks and is kept in the address', async () => {
+  total = 60;
+  await mount('#paged=2');
+  await tick(21);
+  await click(byName('Clear selection'));
+  await click(byName('Filters'));
+  await choose('Type', 'multi-step');
+  await choose('Entries', 'new');
+  await choose('Updated', '7days');
+  await wait();
+  const query = lastList();
+  expect([query.get('type'), query.get('entries'), query.get('updated'), query.get('page')]).toEqual(['multi-step', 'new', '7days', '1']);
+  expect(window.location.hash).toBe('#type=multi-step&entries=new&updated=7days');
+  await click(byName('Clear all filters'));
+  await wait();
+  expect(lastList().has('type')).toBe(false);
+  expect(window.location.hash).toBe('');
+});
+
+test('filters in the address are used, shown while the panel is closed, and can be removed', async () => {
+  await mount('#type=conversational&entries=bogus');
+  expect(lastList().get('type')).toBe('conversational');
+  expect(lastList().has('entries')).toBe(false);
+  expect(host.querySelector('.sf-active-filters').textContent).toContain('Type: Conversational');
+  await click(byName('Remove filter: Type'));
+  await wait();
+  expect(lastList().has('type')).toBe(false);
+  expect(host.querySelector('.sf-active-filters')).toBeNull();
+});
+
+test('no match for the filters says so and offers to clear them', async () => {
+  total = 0;
+  await mount('#entries=none');
+  expect(host.textContent).toContain('No forms match these filters');
+  expect(host.textContent).not.toContain('Make your first form');
+  expect(byName('New form', host.querySelector('.sf-forms-list'))).toBeUndefined();
+});

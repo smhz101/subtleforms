@@ -20,22 +20,33 @@ function noMatchTitle(searchTerm, statusFilter) {
 /**
  * Empty-state copy for the forms table.
  *
- * Search wins over the tab. The first-install message is only for an empty
+ * Search wins over the filters, and both win over the tab. The first-install message is only for an empty
  * All list; every other tab says what that view is missing.
  *
  * @param {string} searchTerm
  * @param {string} statusFilter
- * @return {{ title: string, text: string, showCreate: boolean, showClear: boolean, showSearchAll: boolean }}
+ * @param {boolean} filtered A filter is in use.
+ * @return {{ title: string, text: string, showCreate: boolean, showClear: boolean, showClearFilters: boolean, showSearchAll: boolean }}
  */
-export function formsEmptyState(searchTerm, statusFilter = 'all') {
-  const plain = { showCreate: false, showClear: false, showSearchAll: false };
+export function formsEmptyState(searchTerm, statusFilter = 'all', filtered = false) {
+  const plain = { showCreate: false, showClear: false, showClearFilters: filtered, showSearchAll: false };
   if (searchTerm) {
     return {
       ...plain,
       title: noMatchTitle(searchTerm, statusFilter),
-      text: __('Try a different name, or clear the search.', 'subtleforms'),
+      text: filtered
+        ? __('Try a different name, or clear the search or the filters.', 'subtleforms')
+        : __('Try a different name, or clear the search.', 'subtleforms'),
       showClear: true,
       showSearchAll: statusFilter !== 'all',
+    };
+  }
+
+  if (filtered) {
+    return {
+      ...plain,
+      title: __('No forms match these filters', 'subtleforms'),
+      text: __('Change a filter, or clear them to see every form in this tab.', 'subtleforms'),
     };
   }
 
