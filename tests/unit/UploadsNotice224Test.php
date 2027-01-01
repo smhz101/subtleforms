@@ -78,7 +78,7 @@ final class UploadsNotice224Test extends TestCase {
 		$this->assertInOrder( $html, array(
 			'Files uploaded through your forms can be opened by anyone who has the file&#039;s link.',
 			'Add this rule to your nginx site configuration:',
-			'<pre><code>location ^~ /wp-content/uploads/' . self::FOLDER . '/',
+			'<pre style="max-width:100%;overflow-x:auto"><code>location ^~ /wp-content/uploads/' . self::FOLDER . '/',
 			'Reload nginx, then check again in Tools &gt; Site Health.',
 			'If you cannot edit your server settings, send this rule to your host and ask them to add it.',
 			'Open Site Health',
@@ -104,7 +104,7 @@ final class UploadsNotice224Test extends TestCase {
 		$this->assertInOrder( $html, array(
 			'Files uploaded through your forms can be opened by anyone who has the file&#039;s link.',
 			'Add this rule to your nginx site configuration:',
-			'<pre><code>',
+			'<pre style="max-width:100%;overflow-x:auto"><code>',
 			'Reload nginx, then check again',
 			'On Apache or LiteSpeed, ask your host to allow .htaccess files (AllowOverride) in this folder.',
 			'If you cannot edit your server settings, send this rule to your host and ask them to add it.',

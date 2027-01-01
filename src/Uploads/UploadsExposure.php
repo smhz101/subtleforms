@@ -228,7 +228,7 @@ final class UploadsExposure {
 			'description' => '<p>' . esc_html__( 'The site could not request a test file from its own uploads folder. Check that this address returns "403 Forbidden" or "404 Not Found" for any file in it:', 'subtleforms' ) . '</p>'
 				. '<p><code>' . esc_html( self::folderUrl() ) . '</code></p>'
 				. '<p>' . esc_html__( 'On nginx, this rule blocks the folder:', 'subtleforms' ) . '</p>'
-				. '<pre><code>' . esc_html( self::nginxRule( self::folderPath() ) ) . '</code></pre>',
+				. '<pre style="max-width:100%;overflow-x:auto"><code>' . esc_html( self::nginxRule( self::folderPath() ) ) . '</code></pre>',
 			'test'        => 'subtleforms_uploads_private',
 		);
 	}
@@ -342,7 +342,7 @@ final class UploadsExposure {
 	 * this server, then the host fallback.
 	 */
 	private static function stepsHtml( string $kind, bool $notice = false ): string {
-		$rule   = '<pre><code>' . esc_html( self::nginxRule( self::folderPath() ) ) . '</code></pre>';
+		$rule   = '<pre style="max-width:100%;overflow-x:auto"><code>' . esc_html( self::nginxRule( self::folderPath() ) ) . '</code></pre>';
 		$nginx  = '<p>' . esc_html__( 'Add this rule to your nginx site configuration:', 'subtleforms' ) . '</p>' . $rule
 			. '<p>' . esc_html__( 'Reload nginx, then check again in Tools > Site Health.', 'subtleforms' ) . '</p>';
 		$apache = '<p>' . esc_html__( 'Your server is not reading the .htaccess file in the uploads folder. Ask your host to allow .htaccess files (AllowOverride) or to block this folder:', 'subtleforms' ) . '</p>'

@@ -40,6 +40,7 @@ body.subtleforms-admin-scope {
   // admin colour scheme is active.
   --sf-brand: var(--sf-brand-override, var(--wp-admin-theme-color, #3a58df));
   --sf-primary-500: var(--sf-brand);
+  --sf-primary-25: color-mix(in srgb, var(--sf-primary-500) 3%, #ffffff);
   --sf-primary-50: color-mix(in srgb, var(--sf-primary-500) 6%, #ffffff);
   --sf-primary-100: color-mix(in srgb, var(--sf-primary-500) 12%, #ffffff);
   --sf-primary-200: color-mix(in srgb, var(--sf-primary-500) 24%, #ffffff);

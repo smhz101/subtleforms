@@ -219,6 +219,18 @@ describe('activity log', () => {
   });
 });
 
+test('a step of an add-on shows the line the add-on wrote, or a readable name', async () => {
+  const step = (action_type, status, data) => ({ level: 'info', created_at: '2026-01-01 10:00:00', context: { step_id: action_type, action_type, status, data } });
+  const host = await mount({ payload: { name: 'Ada' } }, [
+    step('google_sheets', 'succeeded', { summary: 'Google Sheets: row added' }),
+    step('my_crm', 'skipped', {}),
+  ]);
+  const text = host.querySelector('.sf-activity-summary').textContent;
+  expect(text).toContain('Google Sheets: row added');
+  expect(text).toContain('My crm skipped');
+  expect(text).not.toContain('google_sheets');
+});
+
 describe('reading pane', () => {
   const pane = (onBrowse = {}) => ({
     embedded: true,
