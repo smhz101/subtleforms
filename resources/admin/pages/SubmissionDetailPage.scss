@@ -94,7 +94,16 @@
 	}
 }
 
+// The ground behind the cards reaches the page footer on a short entry too.
+.sf-app__body:has(> .sf-entry-page) {
+	display: flex;
+	flex-direction: column;
+}
+
 .sf-entry-page {
+	display: flex;
+	flex: 1 0 auto;
+	flex-direction: column;
 	min-width: 0;
 
 	&__top {
@@ -116,6 +125,7 @@
 
 	&__area {
 		display: flex;
+		flex: 1 0 auto;
 		flex-direction: column;
 		gap: 24px;
 		padding: 24px var(--sf-gutter) 40px;

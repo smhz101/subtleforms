@@ -53,8 +53,14 @@ const ACTION_META = {
   pdf:     { iconName: 'FileText', label: __( 'Entry PDF', 'subtleforms' ) },
 };
 
+/** "google_sheets" as "Google sheets", for steps of add-ons without a label here. */
+const readableSlug = ( slug ) => {
+  const words = String( slug || '' ).replace( /[_-]+/g, ' ' ).trim();
+  return words.charAt( 0 ).toUpperCase() + words.slice( 1 );
+};
+
 const getActionMeta = ( actionType ) =>
-  ACTION_META[ actionType ] || { iconName: 'Settings', label: actionType || __( 'Step', 'subtleforms' ) };
+  ACTION_META[ actionType ] || { iconName: 'Settings', label: readableSlug( actionType ) || __( 'Step', 'subtleforms' ) };
 
 /** Group log rows into per-step objects, preserving order of first appearance. */
 const buildTimeline = ( logs ) => {
@@ -149,13 +155,15 @@ const summaryLine = ( step ) => {
       ? sprintf( /* translators: %s: step name */ __( '%s skipped', 'subtleforms' ), name )
       : done;
   const short = SHORT[ step.actionType ] || { name: label, done: label };
+  // An add-on writes its own line ("Google Sheets: row added"), which already says how it ended.
+  const ownLine = ACTION_META[ step.actionType ] ? '' : String( source.data?.summary || '' );
   // A step handed to the queue is not sent until its delivery is logged.
   const waiting = !! short.queued && [ 'succeeded', 'started' ].includes( status );
   return {
     key: step.stepId,
     tone: TONES[ status ] || 'info',
     toneLabel: STATUS_LABEL[ status ] || status,
-    label: named( label, label ),
+    label: ownLine || named( label, label ),
     short: named( short.name, waiting ? short.queued : short.done ),
     waiting,
     time: formatSiteDateTime( source.createdAt ),
