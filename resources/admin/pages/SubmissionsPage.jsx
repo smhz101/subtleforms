@@ -21,6 +21,7 @@ import { SlotItemBoundary } from '../components/ExtensionSlot';
 import lazyWithRetry from '../utils/lazyWithRetry';
 import { noticeDialog } from '../utils/confirmDialog';
 import { startCsvDownload } from '../utils/csvExport';
+import '../components/ListCard.scss';
 import './SubmissionsPage.scss';
 
 const SubmissionDetailPage = lazyWithRetry(

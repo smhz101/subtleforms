@@ -30,4 +30,35 @@
 		align-items: center;
 		gap: 8px;
 	}
+
+	// One line under a list.
+	&--slim {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 12px;
+		margin: 0;
+		padding: 8px 16px;
+
+		.sf-panel__header,
+		.sf-panel__body {
+			display: contents;
+		}
+
+		.sf-panel__title {
+			font-size: var(--sf-text-sm);
+		}
+
+		.sf-review-prompt__text {
+			margin: 0;
+		}
+
+		.sf-review-prompt__actions {
+			margin-inline-start: auto;
+		}
+
+		.sf-review-prompt__dismiss {
+			order: 1;
+		}
+	}
 }

@@ -1,12 +1,15 @@
-import { useState, useEffect, useRef } from '@wordpress/element';
-import { SearchControl } from '@wordpress/components';
+import { useState, useEffect, useRef, useCallback } from '@wordpress/element';
 import { Button } from '../components/navigation';
 import { useNavigate } from 'react-router-dom';
 import { __ } from '@wordpress/i18n';
-import { useForms, useCreateForm } from '../data';
 import Icon from '../ui/Icon';
 import AdminShell from '../components/AdminShell';
 import TabBar from '../components/TabBar';
+import IconAction from '../components/IconAction';
+import { ListToolbar, SearchInput } from '../ui/kit';
+import { goToToolsMigrate } from '../components/ImportOfferModal';
+import useDebouncedValue from '../hooks/useDebouncedValue';
+import { readListAddress, writeListAddress } from '../utils/listAddress';
 import { getSlotItems } from '../../shared/extend';
 import FormsList, { ALL_FORM_COLUMNS, DEFAULT_FORM_VISIBLE, FORM_COLUMN_LABELS } from '../components/FormsList';
 import OnboardingWizard from '../components/OnboardingWizard';
@@ -15,18 +18,26 @@ import { apiGet, apiPost } from '../utils/api';
 import { wizardCreateBody } from '../utils/wizardCreate';
 import './FormsPage.scss';
 
+const TABS = ['all', 'published', 'draft', 'archived', 'trash'];
+
 export default function FormsPage() {
   const navigate = useNavigate();
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  // The tab, search and page live in the address, so a reload or the Back
+  // button returns to the same view.
+  const [opened] = useState(() => readListAddress(TABS));
+  const [search, setSearch] = useState(opened.search);
+  const searchTerm = useDebouncedValue(search.trim());
+  const [statusFilter, setStatusFilter] = useState(opened.tab);
+  const [page, setPage] = useState(opened.page);
+  useEffect(() => {
+    writeListAddress({ tab: statusFilter, search: searchTerm, page }, TABS[0]);
+  }, [statusFilter, searchTerm, page]);
   const [showWizard, setShowWizard] = useState(false);
   const [wizardError, setWizardError] = useState('');
-  const [formsCount, setFormsCount] = useState(null);
-  const [isDismissed, setIsDismissed] = useState(true);
   // Per-status counts for the tab bar (Part B10).
   const [statusCounts, setStatusCounts] = useState({});
 
-  const refreshCounts = async () => {
+  const refreshCounts = useCallback(async () => {
     try {
       const { body } = await apiGet('/forms/counts');
       // apiClient unwraps .data, so body is the counts map directly.
@@ -34,7 +45,7 @@ export default function FormsPage() {
     } catch (error) {
       console.error('Failed to load form status counts:', error);
     }
-  };
+  }, []);
 
   // Column visibility, persisted to localStorage
   const [visibleColumns, setVisibleColumns] = useState(() => {
@@ -71,30 +82,9 @@ export default function FormsPage() {
     return () => document.removeEventListener('mousedown', handleClick);
   }, [showColPicker]);
 
-  // Check if we should show the wizard
   useEffect(() => {
-    const checkOnboarding = async () => {
-      try {
-        // Check onboarding status
-        const { body: statusData } = await apiGet('/onboarding/status');
-        setIsDismissed(statusData?.dismissed);
-
-        // Check forms count
-        const { body: formsData } = await apiGet('/forms?per_page=1');
-        const totalForms = formsData?.meta?.total ?? 0;
-        setFormsCount(totalForms);
-
-        // 2.0: first-run users land on the empty state, which opens the
-        // template library. The old setup wizard stays available but no
-        // longer interrupts on load.
-      } catch (error) {
-        console.error('Failed to check onboarding status:', error);
-      }
-    };
-
-    checkOnboarding();
     refreshCounts();
-  }, []);
+  }, [refreshCounts]);
 
   const handleWizardComplete = async (formData) => {
     setWizardError('');
@@ -121,12 +111,86 @@ export default function FormsPage() {
     setShowWizard(false);
   };
 
+  // The counts name every status but this one; what is left over is archived.
+  const archived = Math.max(
+    0,
+    (statusCounts.all || 0) - (statusCounts.published || 0) - (statusCounts.draft || 0)
+  );
   const tabs = [
     { key: 'all', label: __('All', 'subtleforms'), count: statusCounts.all },
     { key: 'published', label: __('Published', 'subtleforms'), count: statusCounts.published },
     { key: 'draft', label: __('Draft', 'subtleforms'), count: statusCounts.draft },
+    (archived > 0 || statusFilter === 'archived') && {
+      key: 'archived',
+      label: __('Archived', 'subtleforms'),
+      count: archived,
+    },
     { key: 'trash', label: __('Trash', 'subtleforms'), count: statusCounts.trash },
-  ];
+  ].filter(Boolean);
+
+  const columnChoices = ALL_FORM_COLUMNS.filter((key) => key !== 'performance' || extraColumn);
+
+  const viewMenu = (
+    <div
+      ref={colPickerRef}
+      className='sf-col-picker'
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && showColPicker) {
+          setShowColPicker(false);
+          colPickerRef.current?.querySelector('button')?.focus();
+        }
+      }}>
+      <Button
+        variant='secondary'
+        onClick={() => setShowColPicker((v) => !v)}
+        className='sf-button-height sf-col-picker__toggle'
+        aria-expanded={showColPicker}
+        title={__('Show/hide columns', 'subtleforms')}>
+        <Icon.Columns size={16} />
+        <span>{__('View', 'subtleforms')}</span>
+        <Icon.ChevronDown size={14} />
+      </Button>
+      {showColPicker && (
+        <div className='sf-col-picker__dropdown'>
+          {columnChoices.map((key) => (
+            <label key={key} className='sf-col-picker__item'>
+              <input
+                type='checkbox'
+                checked={visibleColumns.includes(key)}
+                onChange={() => toggleColumn(key)}
+              />
+              <span>{(key === 'performance' && extraColumn?.header) || FORM_COLUMN_LABELS[key]}</span>
+            </label>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  // On a phone the actions for ticked forms take the place of the search row.
+  const renderToolbar = ({ compact, selecting, selectMode, onSelectMode }) => (
+    <ListToolbar
+      left={<TabBar tabs={tabs} activeTab={statusFilter} onTabChange={setStatusFilter} />}
+      right={
+        compact && selecting ? null : (
+          <div className='sf-forms-toolbar'>
+            <SearchInput value={search} onChange={setSearch} placeholder={__('Search forms', 'subtleforms')} />
+            {compact ? (
+              <IconAction
+                className='sf-forms-toolbar__select'
+                label={__('Select forms', 'subtleforms')}
+                icon={<Icon.CheckSquare size={18} />}
+                pressed={selectMode}
+                onClick={() => onSelectMode(!selectMode)}
+              />
+            ) : (
+              viewMenu
+            )}
+          </div>
+        )
+      }
+    />
+  );
 
   return (
     <>
@@ -151,51 +215,20 @@ export default function FormsPage() {
               {__('New form', 'subtleforms')}
             </Button>
           </>
-        }
-        actionBarLeft={
-          <TabBar
-            tabs={tabs}
-            activeTab={statusFilter}
-            onTabChange={setStatusFilter}
-          />
-        }
-        actionBarRight={
-          <div className='sf-submissions-actions'>
-            <div ref={colPickerRef} className='sf-col-picker'>
-              <Button
-                variant='secondary'
-                onClick={() => setShowColPicker((v) => !v)}
-                className='sf-button-height sf-col-picker__toggle'
-                title={__('Show/hide columns', 'subtleforms')}>
-                <Icon.Columns size={16} />
-                <span>{__('View', 'subtleforms')}</span>
-                <Icon.ChevronDown size={14} />
-              </Button>
-              {showColPicker && (
-                <div className='sf-col-picker__dropdown'>
-                  {ALL_FORM_COLUMNS.filter((k) => k !== 'actions' && (k !== 'performance' || extraColumn)).map((key) => (
-                    <label key={key} className='sf-col-picker__item'>
-                      <input
-                        type='checkbox'
-                        checked={visibleColumns.includes(key)}
-                        onChange={() => toggleColumn(key)}
-                      />
-                      <span>{(key === 'performance' && extraColumn?.header) || FORM_COLUMN_LABELS[key] || key}</span>
-                    </label>
-                  ))}
-                </div>
-              )}
-            </div>
-            <SearchControl
-              value={search}
-              onChange={setSearch}
-              placeholder={__('Search forms', 'subtleforms')}
-              __nextHasNoMarginBottom
-              size='compact'
-            />
-          </div>
         }>
-        <FormsList searchTerm={search} statusFilter={statusFilter} visibleColumns={visibleColumns} onFormsChanged={refreshCounts} />
+        <FormsList
+          searchTerm={searchTerm}
+          statusFilter={statusFilter}
+          visibleColumns={visibleColumns}
+          initialPage={opened.page}
+          onPage={setPage}
+          onFormsChanged={refreshCounts}
+          toolbar={renderToolbar}
+          onNewForm={() => navigate('/forms/new')}
+          onImport={() => goToToolsMigrate(navigate)}
+          onClearSearch={() => setSearch('')}
+          onSearchAll={() => setStatusFilter('all')}
+        />
       </AdminShell>
 
       {showWizard && (

@@ -10,12 +10,13 @@ import './row-menu.scss';
  *
  * @param {Object}  props
  * @param {Array}   props.items   `{ key, label, icon, onClick, isDestructive, disabled }`. Falsy items are skipped.
+ *                                An array of such arrays draws a line between the groups.
  * @param {string}  [props.label] Accessible name of the button. Name the row in it.
  * @param {boolean} [props.busy]  The button waits (an action of this row is being prepared).
  */
 export default function RowMenu({ items = [], label = __('More actions', 'subtleforms'), busy = false }) {
-  const shown = items.filter(Boolean);
-  if (!shown.length) {
+  const groups = (Array.isArray(items[0]) ? items : [items]).map((group) => group.filter(Boolean)).filter((group) => group.length);
+  if (!groups.length) {
     return null;
   }
   return (
@@ -26,24 +27,26 @@ export default function RowMenu({ items = [], label = __('More actions', 'subtle
         label={label}
         toggleProps={{ size: 'small', className: 'sf-row-menu__toggle', isBusy: busy, disabled: busy, accessibleWhenDisabled: true }}
         popoverProps={{ placement: 'bottom-end', className: 'sf-row-menu__popover' }}>
-        {({ onClose }) => (
-          <MenuGroup>
-            {shown.map(({ key, label: text, icon, onClick, isDestructive = false, disabled = false }) => (
-              <MenuItem
-                key={key}
-                icon={icon}
-                iconPosition='left'
-                isDestructive={isDestructive}
-                disabled={disabled}
-                onClick={() => {
-                  onClose();
-                  onClick?.();
-                }}>
-                {text}
-              </MenuItem>
-            ))}
-          </MenuGroup>
-        )}
+        {({ onClose }) =>
+          groups.map((group) => (
+            <MenuGroup key={group[0].key}>
+              {group.map(({ key, label: text, icon, onClick, isDestructive = false, disabled = false }) => (
+                <MenuItem
+                  key={key}
+                  icon={icon}
+                  iconPosition='left'
+                  isDestructive={isDestructive}
+                  disabled={disabled}
+                  onClick={() => {
+                    onClose();
+                    onClick?.();
+                  }}>
+                  {text}
+                </MenuItem>
+              ))}
+            </MenuGroup>
+          ))
+        }
       </DropdownMenu>
     </span>
   );

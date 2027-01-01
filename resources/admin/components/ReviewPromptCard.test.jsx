@@ -65,8 +65,16 @@ test('I already did posts done', () => {
   unmount();
 });
 
-test('the Forms list renders the card above its table', () => {
+test('the Forms list renders the prompt as one line under its table', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, 'FormsList.jsx'), 'utf8');
-  expect(src.indexOf('<ReviewPromptCard />')).toBeGreaterThan(src.indexOf("<div className='sf-forms-list'>"));
-  expect(src.indexOf('<ReviewPromptCard />')).toBeLessThan(src.indexOf('<DataTable'));
+  expect(src.indexOf('<ReviewPromptCard slim />')).toBeGreaterThan(src.indexOf('<ListTable'));
+});
+
+test('slim keeps every action', () => {
+  const { container, unmount } = mount({ show: true, slim: true });
+  expect(container.querySelector('.sf-review-prompt--slim')).not.toBeNull();
+  const names = [...container.querySelectorAll('button, a')].map((el) => el.getAttribute('aria-label') || el.textContent);
+  expect(names).toEqual(expect.arrayContaining(['Dismiss', 'Maybe later', 'I already did']));
+  expect(names.some((name) => name.startsWith('Rate Subtle Forms'))).toBe(true);
+  unmount();
 });

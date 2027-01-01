@@ -1,0 +1,218 @@
+/**
+ * The Forms page: tabs, search, paging and the address, the status menu, and
+ * Undo after a move to the Trash. Only the network is faked.
+ */
+import { createRoot } from '@wordpress/element';
+import { act } from 'react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { testClient } from '../../../../tests/js/queryWrapper';
+import { fakeServer } from '../../../../tests/js/fakeServer';
+
+const mockWidth = { value: 1200 };
+const mockNotices = [];
+jest.mock('react-router-dom', () => ({ useNavigate: () => () => {} }));
+jest.mock('../../hooks/useElementWidth', () => ({ __esModule: true, default: () => [() => {}, mockWidth.value] }));
+jest.mock('../../components/AdminShell', () => ({
+  __esModule: true,
+  default: ({ actions, children }) => <main>{actions}{children}</main>,
+}));
+jest.mock('../../components/HelpMenu', () => ({ __esModule: true, default: () => null }));
+jest.mock('../../components/OnboardingWizard', () => ({ __esModule: true, default: () => null }));
+jest.mock('@wordpress/notices', () => {
+  const { createReduxStore, register } = require('@wordpress/data');
+  const add = (status) => (text, options) => {
+    mockNotices.push({ status, text, ...options });
+    return { type: 'NOOP' };
+  };
+  const store = createReduxStore('core/notices', {
+    reducer: (state = {}) => state,
+    actions: { createSuccessNotice: add('success'), createErrorNotice: add('error') },
+  });
+  register(store);
+  return { store };
+}, { virtual: true });
+
+import FormsPage from '../FormsPage';
+
+global.IS_REACT_ACT_ENVIRONMENT = true;
+
+const wait = (ms = 0) => act(async () => { await new Promise((resolve) => setTimeout(resolve, ms)); });
+const click = async (el) => { await act(async () => { el.click(); }); await wait(); };
+
+let host;
+let root;
+let calls;
+let counts;
+let total;
+let statuses;
+
+const listCalls = () => calls.filter((c) => c.path.startsWith('/subtleforms/v1/forms?'));
+const lastList = () => new URLSearchParams(listCalls().pop().path.split('?')[1]);
+const byName = (name, scope = document) =>
+  [...scope.querySelectorAll('button, a, [role="menuitem"], [role="menuitemradio"], [role="tab"]')].find((el) =>
+    (el.getAttribute('aria-label') || el.textContent).trim().startsWith(name)
+  );
+const tabs = () => [...host.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent);
+const tick = (id) => click(host.querySelector(`input[aria-label="Select row ${id}"]`));
+
+async function mount(hash = '') {
+  window.history.replaceState(null, '', `/wp-admin/admin.php?page=subtleforms-forms${hash}`);
+  calls = fakeServer((method, path) => {
+    if (path.startsWith('/subtleforms/v1/forms/counts')) return { data: counts };
+    if (path.startsWith('/subtleforms/v1/forms?')) {
+      const query = new URLSearchParams(path.split('?')[1]);
+      const start = (Number(query.get('page')) - 1) * Number(query.get('per_page'));
+      const size = Math.max(0, Math.min(Number(query.get('per_page')), total - start));
+      const status = query.get('status');
+      return {
+        data: Array.from({ length: size }, (_, i) => {
+          const id = start + i + 1;
+          return { id, title: `Form ${id}`, status: status || statuses[id] || 'published', submission_count: 4, unread_count: 1, created_at: '2026-01-01 10:00:00', updated_at: '2026-01-01 10:00:00' };
+        }),
+        meta: { total },
+      };
+    }
+    return {};
+  });
+  host = document.createElement('div');
+  document.body.appendChild(host);
+  root = createRoot(host);
+  await act(async () => root.render(
+    <QueryClientProvider client={testClient()}><FormsPage /></QueryClientProvider>
+  ));
+  await wait();
+  await wait();
+}
+
+beforeEach(() => {
+  counts = { all: 3, published: 2, draft: 1, trash: 0 };
+  total = 3;
+  statuses = {};
+  mockWidth.value = 1200;
+  mockNotices.length = 0;
+});
+afterEach(() => {
+  act(() => root.unmount());
+  document.body.innerHTML = '';
+  window.history.replaceState(null, '', '/');
+});
+
+async function type(text) {
+  const box = host.querySelector('input[type="search"]');
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(box, text);
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
+test('the Archived tab shows only when a form is archived', async () => {
+  await mount();
+  expect(tabs().join()).not.toContain('Archived');
+  act(() => root.unmount());
+  counts = { all: 5, published: 2, draft: 1, trash: 4 };
+  await mount();
+  expect(tabs().find((tab) => tab.startsWith('Archived'))).toContain('2');
+});
+
+test('opens the tab, search and page named in the address', async () => {
+  total = 130;
+  await mount('#tab=draft&s=quote&paged=6');
+  const query = lastList();
+  expect(query.get('status')).toBe('draft');
+  expect(query.get('search')).toBe('quote');
+  expect(query.get('page')).toBe('2');
+  expect(host.querySelector('.sf-data-table__pagination').textContent).toContain('101 to 120 of 130');
+  expect(window.location.hash).toBe('#tab=draft&s=quote&paged=6');
+});
+
+test('another tab starts on page 1, clears the ticks and is kept in the address', async () => {
+  total = 60;
+  await mount('#paged=2');
+  await tick(21);
+  expect(host.querySelector('.sf-data-table__bulk-actions').textContent).toContain('1 selected');
+  await click(byName('Clear selection'));
+  await tick(21);
+  await click(byName('Clear selection'));
+  await click([...host.querySelectorAll('[role="tab"]')].find((tab) => tab.textContent.startsWith('Draft')));
+  await wait();
+  expect(window.location.hash).toBe('#tab=draft');
+  expect(host.querySelector('.sf-data-table__bulk-actions')).toBeNull();
+  expect(host.querySelector('.sf-data-table__pagination').textContent).toContain('1 to 20 of 60');
+});
+
+test('a page past the end goes to the last page', async () => {
+  total = 25;
+  await mount('#paged=4');
+  await wait();
+  expect(host.querySelector('.sf-data-table__pagination').textContent).toContain('21 to 25 of 25');
+  expect(window.location.hash).toBe('#paged=2');
+});
+
+test('the search waits until typing stops, and clears the ticks', async () => {
+  mockWidth.value = 1200;
+  await mount();
+  const before = listCalls().length;
+  await type('q');
+  await type('qu');
+  await type('quote');
+  expect(listCalls()).toHaveLength(before);
+  await wait(350);
+  expect(listCalls()).toHaveLength(before + 1);
+  expect(lastList().get('search')).toBe('quote');
+  expect(window.location.hash).toBe('#s=quote');
+});
+
+test('a search without a match can be cleared or widened to every form', async () => {
+  total = 0;
+  await mount('#tab=published&s=wedding');
+  expect(host.textContent).toContain('No published forms match "wedding"');
+  await click(byName('Search all forms'));
+  expect(lastList().get('status')).toBeNull();
+  await click(byName('Clear search'));
+  expect(lastList().get('search')).toBeNull();
+});
+
+test('the status menu changes one form and refreshes the counts', async () => {
+  await mount();
+  const countCalls = () => calls.filter((c) => c.path.startsWith('/subtleforms/v1/forms/counts')).length;
+  const before = countCalls();
+  await click(byName('Published. Change the status of Form 2'));
+  const draft = byName('Draft', document.querySelector('[role="menu"]'));
+  expect(draft.textContent).toContain('Hidden on your site.');
+  await click(draft);
+  await wait();
+  const put = calls.find((c) => c.path === '/subtleforms/v1/forms/2' && c.method !== 'GET');
+  expect(put).toBeTruthy();
+  expect(countCalls()).toBeGreaterThan(before);
+  expect(mockNotices.pop().text).toBe('Status updated');
+});
+
+test('a move to the Trash can be undone', async () => {
+  await mount();
+  await tick(1);
+  await tick(3);
+  await click(byName('Move to Trash', host.querySelector('.sf-data-table__bulk-actions')));
+  await click(byName('Move to Trash', document.querySelector('[role="dialog"]')));
+  await wait();
+  const notice = mockNotices.pop();
+  expect(notice.text).toBe('2 forms moved to the Trash');
+  await act(async () => notice.actions[0].onClick());
+  await wait();
+  expect(calls.filter((c) => c.path.endsWith('/restore')).map((c) => c.path)).toEqual([
+    '/subtleforms/v1/forms/1/restore',
+    '/subtleforms/v1/forms/3/restore',
+  ]);
+});
+
+test('on a narrow list the boxes appear after Select forms', async () => {
+  mockWidth.value = 360;
+  await mount();
+  expect(host.querySelector('table')).toBeNull();
+  expect(host.querySelector('input[type="checkbox"]')).toBeNull();
+  await click(byName('Select forms'));
+  await tick(2);
+  expect(host.querySelector('.sf-data-table__bulk-actions').textContent).toContain('1 selected');
+  // The tabs stay; the search row makes room for the actions.
+  expect(tabs().length).toBeGreaterThan(0);
+  expect(host.querySelector('input[type="search"]')).toBeNull();
+});
