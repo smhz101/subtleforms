@@ -1,4 +1,4 @@
-import { useRef, useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Spinner } from '@wordpress/components';
 import { Button } from '../../ui/controls';
@@ -30,6 +30,21 @@ export default function ExtensionCard({ entry, onChanged }) {
   const [error, setError] = useState(null);
   const [settingsUrl, setSettingsUrl] = useState('');
   const card = useRef(null);
+  const acted = useRef(false);
+
+  // The pressed button is disabled, then often gone. Once the card is drawn
+  // again, keyboard users go on from its next button, or from the card.
+  useEffect(() => {
+    if (busy || !acted.current) {
+      return;
+    }
+    acted.current = false;
+    const doc = card.current.ownerDocument;
+    if (!doc.activeElement || doc.activeElement === doc.body) {
+      (card.current.querySelector('.sf-ext-card__footer .components-button') || card.current).focus();
+    }
+  }, [busy]);
+
   const plans = getPlanLabels();
   const { action, status } = entry;
   const TileIcon = getExtensionIcon(entry.icon);
@@ -45,6 +60,7 @@ export default function ExtensionCard({ entry, onChanged }) {
   }
 
   const run = async () => {
+    acted.current = true;
     setBusy(true);
     setError(null);
     try {
@@ -54,10 +70,6 @@ export default function ExtensionCard({ entry, onChanged }) {
       }
       if (onChanged) {
         await onChanged();
-      }
-      // The pressed button is often gone now: keep keyboard users at this card.
-      if (card.current && card.current.ownerDocument.activeElement === card.current.ownerDocument.body) {
-        card.current.focus();
       }
     } catch (err) {
       setError({
