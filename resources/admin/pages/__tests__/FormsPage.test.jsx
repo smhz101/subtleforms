@@ -125,6 +125,15 @@ test('opens the tab, search and page named in the address', async () => {
   expect(window.location.hash).toBe('#tab=draft&s=quote&paged=6');
 });
 
+test('the page before the first one of a batch opens that page', async () => {
+  total = 130;
+  await mount('#paged=6');
+  await click(host.querySelector('.sf-data-table__pagination [aria-label^="Previous"]'));
+  await wait();
+  expect(window.location.hash).toBe('#paged=5');
+  expect(host.querySelector('.sf-data-table__pagination').textContent).toContain('81 to 100 of 130');
+});
+
 test('another tab starts on page 1, clears the ticks and is kept in the address', async () => {
   total = 60;
   await mount('#paged=2');

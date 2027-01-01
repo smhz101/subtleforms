@@ -99,7 +99,8 @@ export default function useFormsRows( { statusFilter, searchTerm, filters, sortB
 		loading: loaded.list !== list || ( busy && loaded.rows.length === 0 ),
 		// Another order or page of the same forms: the current rows stay, dimmed.
 		turning: loaded.list === list && busy && ( ! sameView || loaded.batchIndex !== batchIndex ),
-		ready: sameView && ! busy,
+		// Only once the rows on screen are the ones asked for.
+		ready: sameView && loaded.batchIndex === batchIndex && ! busy,
 		failed: failed && ! busy,
 		reload,
 		patch,
