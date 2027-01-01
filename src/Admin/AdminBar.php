@@ -140,7 +140,9 @@ final class AdminBar {
 		$node = '#wpadminbar #wp-admin-bar-subtleforms';
 		$css  = '';
 		$tall = '';
+		$gap  = '0';
 		if ( '' === MarkIcon::name() ) {
+			$gap  = '6px';
 			$mark = AdminMenu::default_menu_icon();
 			// The icon box is core's: .ab-icon keeps its float, its 4px vertical padding and
 			// font metrics, so it is 20 by 20 inside that padding with the same 6px gap as
@@ -152,7 +154,7 @@ final class AdminBar {
 			$tall = $node . ' .ab-icon{width:52px!important;height:46px!important;margin:0;text-align:center;}' . $node . ' .ab-icon::before{width:26px;height:26px;top:0;margin:10px auto 0;}';
 		}
 		$css .= $node . ' .awaiting-mod,' . $node . ' .sf-ab-count{box-sizing:border-box;border-radius:9px;background:#d63638;color:#fff;text-align:center;}'
-			. $node . ' .awaiting-mod{display:inline-block;min-width:18px;height:18px;margin:7px 0 0 6px;padding:0 5px;font-size:11px;line-height:1.6;}'
+			. $node . ' .awaiting-mod{display:inline-block;min-width:18px;height:18px;margin:7px 0 0;margin-inline-start:' . $gap . ';padding:0 5px;font-size:11px;line-height:1.6;}'
 			. $node . ' .sf-ab-count{display:inline-block;min-width:18px;margin-inline-start:4px;padding:0 5px;font-size:11px;line-height:18px;}'
 			// Hover and focus turn the item text blue, never the bubble.
 			. '#wpadminbar:not(.mobile)>#wp-toolbar #wp-admin-bar-subtleforms:hover .awaiting-mod,#wpadminbar>#wp-toolbar #wp-admin-bar-subtleforms.hover .awaiting-mod,'
@@ -163,7 +165,8 @@ final class AdminBar {
 			. $node . ' .sf-ab-upgrade,' . $node . ' a:hover .sf-ab-upgrade,' . $node . ' a:focus .sf-ab-upgrade{display:inline-block;padding:0 10px;border-radius:4px;background:#C6F432;color:#0E0E2C;font-weight:400;line-height:22px;}'
 			. $node . ' a:hover .sf-ab-upgrade,' . $node . ' a:focus .sf-ab-upgrade{background:#b4e01c;}'
 			. '@media screen and (max-width:782px){' . $node . '{display:block;}' . $tall
-			. $node . ' .awaiting-mod{position:absolute;top:2px;inset-inline-start:26px;margin:0;}}';
+			// Core clips toolbar labels away on small screens; the count stays.
+			. $node . ' .awaiting-mod{position:absolute;top:4px;inset-inline-start:28px;margin:0;clip:auto;clip-path:none;}}';
 		wp_register_style( 'subtleforms-admin-bar', false, array(), SUBTLEFORMS_VERSION );
 		wp_enqueue_style( 'subtleforms-admin-bar' );
 		wp_add_inline_style( 'subtleforms-admin-bar', $css );
