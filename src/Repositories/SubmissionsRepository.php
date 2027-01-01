@@ -1218,7 +1218,7 @@ $cutoff_date
 	 * Get submission counts grouped by form_id in bulk (performance optimization)
 	 *
 	 * @param array $form_ids Array of form IDs to get counts for
-	 * @param string $status Optional status filter ('unread', 'saved', etc.)
+	 * @param string $status Optional. 'unread' counts the entries nobody has opened yet; any other value is an exact status.
 	 * @return array Associative array [form_id => count]
 	 */
 	public function get_counts_by_forms( array $form_ids, $status = null ): array {
@@ -1240,7 +1240,15 @@ $cutoff_date
 		$placeholders = implode( ',', array_fill( 0, count( $form_ids ), '%d' ) );
 
 		// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Table name from $wpdb->prefix; placeholders are safe.
-		if ( $status ) {
+		if ( 'unread' === $status ) {
+			// Unread is its own column, as in the Submissions tabs and the menu.
+			$query = $wpdb->prepare(
+				"SELECT form_id, COUNT(*) as count FROM {$this->table}
+                WHERE form_id IN ({$placeholders}) AND is_read = 0 AND ( status IS NULL OR status NOT IN ( 'trash', 'preview', 'spam' ) )
+                GROUP BY form_id",
+				$form_ids
+			);
+		} elseif ( $status ) {
 			$query = $wpdb->prepare(
 				"SELECT form_id, COUNT(*) as count FROM {$this->table}
                 WHERE form_id IN ({$placeholders}) AND status = %s AND ( status IS NULL OR status <> 'trash' )

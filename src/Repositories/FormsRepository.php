@@ -199,11 +199,11 @@ final class FormsRepository {
 		}
 
 		// The same entries the list counts (SubmissionsRepository::get_counts_by_forms).
-		$entries = "SELECT 1 FROM {$wpdb->prefix}subtleforms_submissions AS entry WHERE entry.form_id = {$this->table}.id";
+		$entries = "SELECT 1 FROM {$wpdb->prefix}subtleforms_submissions AS entry WHERE entry.form_id = {$this->table}.id AND ( entry.status IS NULL OR entry.status NOT IN ( 'trash', 'preview', 'spam' ) )";
 		if ( 'new' === ( $args['entries'] ?? '' ) ) {
-			$where[] = "EXISTS ( {$entries} AND entry.status = 'unread' )";
+			$where[] = "EXISTS ( {$entries} AND entry.is_read = 0 )";
 		} elseif ( 'none' === ( $args['entries'] ?? '' ) ) {
-			$where[] = "NOT EXISTS ( {$entries} AND ( entry.status IS NULL OR entry.status NOT IN ( 'trash', 'preview', 'spam' ) ) )";
+			$where[] = "NOT EXISTS ( {$entries} )";
 		}
 
 		if ( ! empty( $args['type'] ) ) {

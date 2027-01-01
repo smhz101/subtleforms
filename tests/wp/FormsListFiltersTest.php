@@ -43,9 +43,9 @@ final class FormsListFiltersTest extends TestCase {
 		return $id;
 	}
 
-	private function entry( int $form, string $status ): void {
+	private function entry( int $form, string $status, int $read = 0 ): void {
 		global $wpdb;
-		$wpdb->insert( $wpdb->prefix . 'subtleforms_submissions', array( 'form_id' => $form, 'status' => $status, 'payload' => '{}', 'created_at' => gmdate( 'Y-m-d H:i:s' ) ) );
+		$wpdb->insert( $wpdb->prefix . 'subtleforms_submissions', array( 'form_id' => $form, 'status' => $status, 'is_read' => $read, 'payload' => '{}', 'created_at' => gmdate( 'Y-m-d H:i:s' ) ) );
 		$this->entryIds[] = (int) $wpdb->insert_id;
 	}
 
@@ -96,13 +96,16 @@ final class FormsListFiltersTest extends TestCase {
 		$read = $this->form( 'read' );
 		$none = $this->form( 'none' );
 		$spam = $this->form( 'spam only' );
-		$this->entry( $new, 'unread' );
-		$this->entry( $new, 'unread' );
-		$this->entry( $read, 'read' );
+		$this->entry( $new, 'completed' );
+		$this->entry( $new, 'completed' );
+		$this->entry( $new, 'completed', 1 );
+		$this->entry( $read, 'completed', 1 );
 		$this->entry( $spam, 'spam' );
 		$this->entry( $spam, 'trash' );
 
 		$this->assertForms( array( $new ), array( 'entries' => 'new' ) );
+		$row = $this->get( array( 'entries' => 'new' ) )->get_data()['data'][0];
+		$this->assertSame( array( 3, 2 ), array( (int) $row['submission_count'], (int) $row['unread_count'] ) );
 		$this->assertForms( array( $none, $spam ), array( 'entries' => 'none' ) );
 	}
 
