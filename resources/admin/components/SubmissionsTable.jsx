@@ -128,6 +128,8 @@ const SubmissionsTable = forwardRef(
     const [selectedSubmissions, setSelectedSubmissions] = useState([]);
     const [bulkDelete, setBulkDelete] = useState(null);
     // Add-on notices for the permanent delete confirms, and what is being asked.
+    // Entries waiting for the "Move to the Trash?" confirm: { ids, notices }.
+    const [trashConfirm, setTrashConfirm] = useState(null);
     const [deleteNotices, setDeleteNotices] = useState([]);
     const [noticesBusy, setNoticesBusy] = useState(null);
     const noticesGuard = useRef(createNoticesGuard()).current;
@@ -620,6 +622,21 @@ const SubmissionsTable = forwardRef(
       open();
     };
 
+    // Entries go straight to the Trash, with Undo. Only when an add-on has
+    // something to say about them (a payment, say) does a confirm open first.
+    const askTrash = async (ids, busyKey) => {
+      const token = noticesGuard.next();
+      setNoticesBusy(busyKey);
+      const notices = await fetchDeleteNotices({ type: 'move_to_trash', ids });
+      const latest = noticesGuard.isLatest(token);
+      if (latest) setNoticesBusy(null);
+      if (!notices.length) {
+        trashEntries(ids);
+      } else if (latest) {
+        setTrashConfirm({ ids, notices });
+      }
+    };
+
     const handleBulkDelete = (ids) => withNotices('bulk', { type: 'entries', ids }, () => setBulkDelete(ids));
 
     const confirmBulkDelete = async () => {
@@ -709,6 +726,8 @@ const SubmissionsTable = forwardRef(
               onClick: () =>
                 key === 'delete'
                   ? withNotices('bulk', { type: 'trash', formId: formId ? Number(formId) : undefined }, () => setMatchConfirm(serverAction))
+                  : key === 'trash'
+                  ? withNotices('bulk', { type: 'move_to_trash', match: matchFilters(view) }, () => setMatchConfirm(serverAction))
                   : MATCH_DESTRUCTIVE.includes(key)
                     ? setMatchConfirm(serverAction)
                     : runMatch(serverAction),
@@ -873,7 +892,7 @@ const SubmissionsTable = forwardRef(
         onView={handleRowClick}
         onMark={(id, action) => handleBulkMarkStatus([id], action)}
         onRestore={(id) => restoreEntries([id])}
-        onTrash={(id) => trashEntries([id])}
+        onTrash={(id) => askTrash([id], id)}
         onDelete={(id) => withNotices(id, { type: 'entries', ids: [id] }, () => setDeleteModal(id))}
         showStar={showStar}
         deleteBusy={noticesBusy === submission.id}
@@ -1150,7 +1169,8 @@ const SubmissionsTable = forwardRef(
                   key: 'trash',
                   label: __('Move to Trash', 'subtleforms'),
                   icon: <Icon.Trash size={16} />,
-                  onClick: trashEntries,
+                  onClick: (ids) => askTrash(ids, 'bulk'),
+                  busy: noticesBusy === 'bulk',
                   isDestructive: true,
                   atEnd: true,
                 },
@@ -1165,9 +1185,31 @@ const SubmissionsTable = forwardRef(
       {!!matchConfirm && (
       <ConfirmModal
         onCancel={() => setMatchConfirm(null)}
-        notices={matchConfirm === 'delete' ? deleteNotices : []}
+        notices={matchConfirm === 'spam' ? [] : deleteNotices}
         {...matchConfirmText(matchConfirm)}
         onConfirm={() => runMatch(matchConfirm)}
+        destructive
+      />
+      )}
+      {!!trashConfirm && (
+      <ConfirmModal
+        onCancel={() => setTrashConfirm(null)}
+        title={
+          trashConfirm.ids.length === 1
+            ? __('Move this entry to the Trash?', 'subtleforms')
+            : sprintf(
+                /* translators: %d: number of entries */
+                _n('Move %d entry to the Trash?', 'Move %d entries to the Trash?', trashConfirm.ids.length, 'subtleforms'),
+                trashConfirm.ids.length
+              )
+        }
+        message={trashConfirm.notices[0]}
+        notices={trashConfirm.notices.slice(1)}
+        onConfirm={() => {
+          setTrashConfirm(null);
+          trashEntries(trashConfirm.ids);
+        }}
+        confirmLabel={__('Move to Trash', 'subtleforms')}
         destructive
       />
       )}

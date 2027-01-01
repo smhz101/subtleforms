@@ -1,7 +1,8 @@
 <?php
 
 /**
- * Notices add-ons attach to the permanent delete confirms.
+ * Notices add-ons attach to the confirms before a permanent delete and before
+ * entries move to the Trash.
  *
  * @package SubtleForms\Api
  * @since   2.12.0
@@ -15,7 +16,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class DeleteNotices {
 
-	public const TYPES   = array( 'forms', 'entries', 'trash' );
+	/** Entries about to move to the Trash, where they can be restored (2.18.0). */
+	public const MOVE_TO_TRASH = 'move_to_trash';
+
+	public const TYPES   = array( 'forms', 'entries', 'trash', self::MOVE_TO_TRASH );
 	public const MAX_IDS = 500;
 
 	/**
@@ -38,16 +42,18 @@ final class DeleteNotices {
 	/**
 	 * Run the filter and keep only non-empty plain-text strings.
 	 *
-	 * @param string   $type   forms, entries or trash.
+	 * @param string   $type   forms, entries, trash or move_to_trash.
 	 * @param int[]    $ids    Clean ids.
 	 * @param int|null $formId Optional form scope.
 	 * @return string[]
 	 */
 	public static function collect( string $type, array $ids, ?int $formId ): array {
 		/**
-		 * Lets an add-on warn before a permanent delete.
+		 * Lets an add-on warn before a permanent delete, or before entries
+		 * move to the Trash (type move_to_trash).
 		 *
 		 * @since 2.12.0
+		 * @since 2.18.0 The move_to_trash type.
 		 *
 		 * @param string[] $notices Plain-text notices.
 		 * @param array    $context type, ids and form_id.
