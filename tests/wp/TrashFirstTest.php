@@ -177,6 +177,25 @@ final class TrashFirstTest extends TestCase {
 		$this->assertNull( $this->formStatus( $id ) );
 	}
 
+	public function test_discard_trashes_a_draft_that_was_published_before(): void {
+		$id = $this->newDraft();
+		( new FormsRepository() )->update( $id, array( 'status' => 'published' ) );
+		( new FormsRepository() )->update( $id, array( 'status' => 'draft' ) );
+
+		$res = $this->call( 'DELETE', "/forms/{$id}", array( 'discard' => 1 ) );
+		$this->assertTrue( $res['data']['data']['trashed'] );
+		$this->assertSame( 'trash', $this->formStatus( $id ) );
+	}
+
+	public function test_discard_trashes_a_draft_without_the_new_draft_mark(): void {
+		$id = $this->newDraft();
+		delete_transient( 'subtleforms_new_draft_' . $id );
+
+		$res = $this->call( 'DELETE', "/forms/{$id}", array( 'discard' => 1 ) );
+		$this->assertTrue( $res['data']['data']['trashed'] );
+		$this->assertSame( 'trash', $this->formStatus( $id ) );
+	}
+
 	public function test_discard_moves_any_other_form_to_the_trash(): void {
 		$published = $this->form();
 
