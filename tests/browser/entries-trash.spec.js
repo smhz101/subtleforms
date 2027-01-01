@@ -4,7 +4,7 @@
  * entries leave the other tabs and counts.
  */
 const { test, expect } = require('@playwright/test');
-const { adminApi, publishForm, cleanup, entries, loginPage, BASE, spamToken } = require('./helpers');
+const { adminApi, publishForm, cleanup, entries, loginPage, BASE, spamToken, entryMenuItem } = require('./helpers');
 
 let client;
 let form;
@@ -103,10 +103,10 @@ test('the entry screen moves an entry to the Trash and restores it', async ({ pa
   const [entry] = await entries(client, form.id);
   await loginPage(page);
   await page.goto(`/wp-admin/admin.php?page=subtleforms-submissions&submission_id=${entry.id}&form_id=${form.id}`);
-  // The list stays on screen beside the entry, so the row's trash button is
-  // there too. Use the one in the reading pane.
+  // The list stays on screen beside the entry, so the row menu is there too.
+  // Use the menu of the reading pane.
   const pane = page.locator('.sf-inbox-entry');
-  await pane.getByRole('button', { name: 'Move to Trash' }).click();
+  await (await entryMenuItem(page, 'Move to Trash')).click();
   await expect(rows(page).first()).toBeVisible({ timeout: 30000 });
   const stored = await client.call('GET', `/submissions/${entry.id}`);
   expect((stored.body.data || stored.body).status).toBe('trash');
