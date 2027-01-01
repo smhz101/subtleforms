@@ -352,8 +352,8 @@
 		color: var(--sf-primary-700);
 	}
 
-	// The form title, then who sent it in a quieter colour. Each truncates
-	// with an ellipsis; the title keeps at least half the room.
+	// The form title, then who sent it in a quieter colour. The title gives
+	// way first; the sender takes up to half the room.
 	&__text {
 		display: flex;
 		flex: 1 1 auto;
@@ -364,7 +364,7 @@
 
 	&__title {
 		flex: 0 1 auto;
-		min-width: 50%;
+		min-width: 0;
 		overflow: hidden;
 		font-weight: var(--sf-weight-medium);
 		color: var(--sf-text);
@@ -373,8 +373,8 @@
 	}
 
 	&__sender {
-		flex: 1 1 0;
-		min-width: 0;
+		flex: 0 0 auto;
+		max-width: 50%;
 		overflow: hidden;
 		color: var(--sf-text-muted);
 		font-size: var(--sf-text-xs);
@@ -433,6 +433,33 @@
 .sf-submissions-table.is-narrow .sf-sub-compact__meta {
 	padding-inline-start: 0;
 	gap: 2px 6px;
+}
+
+// The sender goes below the form title, so both have the full width. Both
+// lines lie in the title's 44px tap area, so the row grows no taller.
+.sf-submissions-table.is-narrow .sf-sub-compact__text {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0;
+
+	.sf-sub-compact__title,
+	.sf-sub-compact__sender {
+		flex: 0 0 auto;
+		max-width: 100%;
+	}
+
+	.sf-sub-compact__title:has(+ .sf-sub-compact__sender) {
+		box-sizing: border-box;
+		height: 44px;
+		padding-block: 3px 21px;
+		line-height: 20px;
+	}
+
+	.sf-sub-compact__sender {
+		margin-block-start: -21px;
+		line-height: 18px;
+		pointer-events: none;
+	}
 }
 
 // Inside the split inbox the list is its own scroller, so the header sticks to

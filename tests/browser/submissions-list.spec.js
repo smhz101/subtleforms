@@ -250,6 +250,24 @@ test('a narrow pane shows two-line rows with the actions under the title', async
   await expect(row.locator('.sf-sub-time')).toHaveAttribute('title', /\d{4}/);
 });
 
+test('the sender can be read on a phone, below the form name', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await loginPage(page);
+  await page.goto(listUrl());
+  const sender = page.locator('.sf-sub-compact__sender', { hasText: 'Ken' }).first();
+  await expect(sender).toBeVisible({ timeout: 30000 });
+  const m = await sender.evaluate((el) => ({
+    cut: el.scrollWidth - el.clientWidth,
+    below: el.getBoundingClientRect().top - el.parentElement.querySelector('.sf-sub-compact__title').getBoundingClientRect().top,
+    tap: el.parentElement.querySelector('.sf-sub-compact__title').getBoundingClientRect().height,
+    doc: document.documentElement.scrollWidth - window.innerWidth,
+  }));
+  expect(m.cut).toBeLessThanOrEqual(1);
+  expect(m.below).toBeGreaterThan(18);
+  expect(m.tap).toBeGreaterThanOrEqual(44);
+  expect(m.doc).toBeLessThanOrEqual(1);
+});
+
 test('the footer stays at the bottom of the list pane while the rows scroll', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 560 });
   await loginPage(page);
