@@ -55,18 +55,18 @@ test.describe('Settings General', () => {
 
   test('a changed select saves and persists', async ({ page }) => {
     await open(page);
-    const select = page.getByLabel('Delete Behavior');
+    const select = page.getByLabel('Default New Form Status');
     const before = await select.inputValue();
-    const next = before === 'soft' ? 'hard' : 'soft';
+    const next = before === 'draft' ? 'published' : 'draft';
     try {
       await select.selectOption(next);
       await save(page).click();
       await expect(page.locator('#sf-main').getByText(/Settings (updated|saved)/)).toBeVisible();
       await open(page);
-      await expect(page.getByLabel('Delete Behavior')).toHaveValue(next);
+      await expect(page.getByLabel('Default New Form Status')).toHaveValue(next);
     } finally {
       await open(page);
-      await page.getByLabel('Delete Behavior').selectOption(before);
+      await page.getByLabel('Default New Form Status').selectOption(before);
       if (await save(page).isEnabled()) await save(page).click();
       await expect(save(page)).toBeDisabled();
     }

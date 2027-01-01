@@ -10,7 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 const { test, expect } = require('@playwright/test');
-const { adminApi, loginPage } = require('./helpers');
+const { adminApi, loginPage, removeForm } = require('./helpers');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHOTS = process.env.SF_SHOTS || path.join(ROOT, 'test-results', 'screens-import');
@@ -65,7 +65,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   for (const id of created) {
-    await client.call('DELETE', `/forms/${id}?force=true`);
+    await removeForm(client, id);
   }
   wp(`eval-file ${SEED} clean`);
 });

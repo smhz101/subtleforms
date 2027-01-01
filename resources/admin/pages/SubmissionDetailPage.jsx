@@ -18,8 +18,7 @@ import { dispatch } from '@wordpress/data';
 import { useNavigate } from 'react-router-dom';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import AdminShell from '../components/AdminShell';
-import { apiClient, useSettings } from '../data';
-import { deletesPermanently } from '../utils/deleteBehavior';
+import { apiClient } from '../data';
 import Icon from '../ui/Icon';
 import { isSafeHref } from '../components/integrations/ConnectionSteps';
 import EmailActionDetails from '../components/EmailActionDetails';
@@ -654,12 +653,9 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
   };
 
   const [confirmDelete, setConfirmDelete] = useState(false);
-  // In the Trash, or with the delete behaviour set to Hard, the entry is
-  // deleted for good; otherwise it moves to the Trash, where it can be
-  // restored (2.3.1).
+  // In the Trash the entry is deleted for good; otherwise it moves to the
+  // Trash, where it can be restored (2.3.1).
   const isTrashed = submission?.status === 'trash';
-  const { data: siteSettings } = useSettings();
-  const permanent = deletesPermanently(siteSettings?.delete_behavior, isTrashed);
   const handleDelete = async () => {
     setConfirmDelete(false);
     setUpdating(true);
@@ -668,7 +664,7 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
       onEntryChanged?.();
       entryChanged(
         submission,
-        permanent ? null : { ...submission, status: 'trash', trashed_from: submission.status }
+        isTrashed ? null : { ...submission, status: 'trash', trashed_from: submission.status }
       );
       onBack();
     } catch (err) {
@@ -1389,8 +1385,8 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
                 <MenuItem
                   isDestructive
                   disabled={ updating }
-                  onClick={ run( () => ( permanent ? setConfirmDelete( true ) : handleDelete() ) ) }>
-                  { permanent ? __( 'Delete permanently', 'subtleforms' ) : __( 'Move to Trash', 'subtleforms' ) }
+                  onClick={ run( () => ( isTrashed ? setConfirmDelete( true ) : handleDelete() ) ) }>
+                  { isTrashed ? __( 'Delete permanently', 'subtleforms' ) : __( 'Move to Trash', 'subtleforms' ) }
                 </MenuItem>
               </MenuGroup>
             </>

@@ -95,10 +95,16 @@ async function entries(client, formId) {
   return Array.isArray(list) ? list : list.items || [];
 }
 
+/** A form goes to the Trash first, then it is deleted from there. */
+async function removeForm(client, id) {
+  await client.call('DELETE', `/forms/${id}`);
+  await client.call('DELETE', `/forms/${id}?force=true`);
+}
+
 /** Remove what a test created. */
 async function cleanup(client, { id, pageId }) {
   if (pageId) await client.call('DELETE', `/wp/v2/pages/${pageId}?force=true`);
-  if (id) await client.call('DELETE', `/forms/${id}?force=true`);
+  if (id) await removeForm(client, id);
 }
 
 /** Wait for a mounted SubtleForms form. */
@@ -135,6 +141,7 @@ async function hasFieldTypes(client, types) {
 }
 
 module.exports.hasFieldTypes = hasFieldTypes;
+module.exports.removeForm = removeForm;
 
 /** Log the browser page in as the admin. */
 async function loginPage(page) {

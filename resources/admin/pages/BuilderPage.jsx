@@ -348,7 +348,7 @@ function FormBuilderInner({
         // Deliberately a raw fetch: this fires during page unload and needs
         // `keepalive` so the browser completes the request after teardown.
         // buildApiUrl still gives us correct URLs without pretty permalinks.
-        const url = buildApiUrl(`/forms/${currentFormIdRef.current}`);
+        const url = buildApiUrl(`/forms/${currentFormIdRef.current}?discard=1`);
         const nonce = window.subtleformsAdmin?.restNonce || null;
         void fetch(url, {
           method: 'DELETE',
@@ -628,7 +628,7 @@ function FormBuilderInner({
   const handleSaveAndCloseWrapped = useCallback(async () => {
     if (isNewFormRef.current && !isDirty && currentFormId) {
       try {
-        await apiDelete(`/forms/${currentFormId}`);
+        await apiDelete(`/forms/${currentFormId}?discard=1`);
         sessionStorage.removeItem('sf_new_form_id');
       } catch (_) { /* no-op */ }
       isNewFormRef.current = false;
@@ -809,12 +809,15 @@ function FormBuilderInner({
             onDiscardChanges={handleDiscardChanges}
             onSaveAndClose={handleSaveAndCloseWrapped}
             onDelete={async () => {
-              const token = deleteGuard.next();
-              setDeleteBusy(true);
-              const notices = await fetchDeleteNotices({ type: 'forms', ids: [currentFormId] });
-              if (!deleteGuard.isLatest(token)) return;
-              setDeleteNotices(notices);
-              setDeleteBusy(false);
+              // Only a permanent delete asks add-ons for notices.
+              if (formStatus === 'trash') {
+                const token = deleteGuard.next();
+                setDeleteBusy(true);
+                const notices = await fetchDeleteNotices({ type: 'forms', ids: [currentFormId] });
+                if (!deleteGuard.isLatest(token)) return;
+                setDeleteNotices(notices);
+                setDeleteBusy(false);
+              }
               setShowDeleteConfirm(true);
             }}
             deleteBusy={deleteBusy}
@@ -843,6 +846,7 @@ function FormBuilderInner({
 
       <BuilderModalsController
         showDeleteConfirm={showDeleteConfirm}
+        isTrashed={formStatus === 'trash'}
         showPublishConfirm={showPublishConfirm}
         isPublished={formStatus === 'published'}
         showDiscardConfirm={showDiscardConfirm}

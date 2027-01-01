@@ -110,7 +110,6 @@ describe('SubmissionRowActions menu', () => {
   let host;
   const props = (submission = {}, extra = {}) => ({
     submission: { id: 7, status: 'completed', starred: 0, is_read: 1, ...submission },
-    hardDelete: false,
     onView: jest.fn(),
     onMark: jest.fn(),
     onRestore: jest.fn(),
@@ -193,10 +192,10 @@ describe('SubmissionRowActions menu', () => {
     expect(labels()).toEqual(['View', 'Flag', 'Not spam', 'Move to Trash']);
   });
 
-  test('hard delete replaces Move to Trash with Delete permanently', async () => {
-    await mount(props({}, { hardDelete: true }));
+  test('in the Trash the menu offers Restore and Delete permanently', async () => {
+    await mount(props({ status: 'trash' }));
     await open();
-    expect(labels()).toEqual(['View', 'Flag', 'Delete permanently']);
+    expect(labels()).toEqual(['View', 'Flag', 'Restore', 'Delete permanently']);
   });
 
   test('each action calls its handler with its entry', async () => {
@@ -302,7 +301,6 @@ describe('SubmissionRowActions Not spam (#131)', () => {
       r(
         h(SubmissionRowActions, {
           submission: { id: 7, status: 'completed', starred: 0, is_read: 1, ...submission },
-          hardDelete: false,
           onView: jest.fn(),
           onMark,
           onRestore: jest.fn(),

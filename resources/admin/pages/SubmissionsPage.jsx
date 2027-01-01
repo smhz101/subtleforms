@@ -11,9 +11,8 @@ import useRealTimeUpdates from '../hooks/useRealTimeUpdates';
 import { Icon } from '../ui';
 import { SplitPanel, SearchInput, IconButton, ListToolbar, FilterBar, ActiveFilters, SegmentedChoice, RadioControl, CheckboxControl } from '../ui/kit';
 import { apiPost } from '../utils/api';
-import { useFormTitles, useSettings } from '../data';
+import { useFormTitles } from '../data';
 import { formFilterOptions } from '../utils/formFilterOptions';
-import { deletesPermanently } from '../utils/deleteBehavior';
 import { tabsFor } from '../utils/tabCounts';
 import { isOn } from '../utils/isOn';
 import { buildInboxTabs, tabFromParams } from '../utils/inboxTabs';
@@ -276,14 +275,12 @@ export default function SubmissionsPage({ formId }) {
   });
 
   const forms = Array.isArray(formsData) ? formsData : [];
-  const { data: siteSettings } = useSettings();
-  const hardDelete = deletesPermanently(siteSettings?.delete_behavior, false);
 
   // An entry changed in the entry pane: the tab counts move at once, and the
   // row in the list follows. A row that left the Trash (or went into it)
   // leaves this list.
   const entryUpdated = (before, after) => {
-    const next = after && after.status === 'trash' && hardDelete && before?.status !== 'trash' ? null : after;
+    const next = after;
     adjustCounts([{ before, after: next }]);
     const table = submissionsTableRef.current;
     if (!table || !before) {

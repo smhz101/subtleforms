@@ -41,6 +41,7 @@ class Settings {
 		'default_form_status'        => 'draft',
 		'autosave_enabled'           => true,
 		'autosave_interval'          => 3,
+		// Accepted and returned, but not used.
 		'delete_behavior'            => 'soft',
 		'submissions_density'        => 'default',
 		'submissions_reading_pane'   => 'right',
@@ -86,7 +87,8 @@ class Settings {
 
 		// Privacy & GDPR
 		'data_retention_days'        => 0, // 0 = keep forever
-		'entries_trash_days'         => 30, // Days an entry stays in the Trash (2.3.1).
+		'entries_trash_auto_empty'   => false, // Empty the entries Trash by itself.
+		'entries_trash_days'         => 30, // Days before that, when it is on.
 		'keep_data_on_uninstall'     => false, // Keep forms, entries and settings when the plugin is deleted (2.8.0).
 
 		// ── Extensions ───────────────────────────────────────────────────────
@@ -182,6 +184,7 @@ class Settings {
 			'min' => 0,
 			'max' => 3650,
 		),
+		'entries_trash_auto_empty'   => 'boolean',
 		'entries_trash_days'         => array(
 			'integer',
 			'min' => 1,
@@ -201,26 +204,29 @@ class Settings {
 	 *
 	 * @return array
 	 */
-		/**
-	 * Trash, or delete for good.
-	 *
-	 * An entry or form already in the Trash is always deleted. Otherwise Hard
-	 * deletes and Soft moves it to the Trash. The client does not override this.
-	 *
-	 * @param string $behavior soft or hard.
-	 * @param bool   $alreadyTrashed Already in the Trash.
-	 * @return string trash or delete.
-	 */
-	public static function deletionMode( string $behavior, bool $alreadyTrashed ): string {
-		if ( $alreadyTrashed || 'hard' === $behavior ) {
-			return 'delete';
-		}
-		return 'trash';
-	}
-
 	public function getAll() {
 		$settings = get_option( self::OPTION_NAME, array() );
-		return wp_parse_args( $settings, self::DEFAULTS );
+		$settings = wp_parse_args( $settings, self::DEFAULTS );
+
+		$settings['entries_trash_auto_empty'] = $this->emptiesTrashAutomatically();
+		return $settings;
+	}
+
+	/**
+	 * Whether the entries Trash is emptied by itself.
+	 *
+	 * The saved choice wins. Without one it is on only when a period other
+	 * than 30 days was saved, as somebody then chose it.
+	 *
+	 * @return bool
+	 */
+	public function emptiesTrashAutomatically(): bool {
+		$saved = get_option( self::OPTION_NAME, array() );
+		$saved = is_array( $saved ) ? $saved : array();
+		if ( array_key_exists( 'entries_trash_auto_empty', $saved ) ) {
+			return (bool) $saved['entries_trash_auto_empty'];
+		}
+		return isset( $saved['entries_trash_days'] ) && 30 !== (int) $saved['entries_trash_days'];
 	}
 
 	/**

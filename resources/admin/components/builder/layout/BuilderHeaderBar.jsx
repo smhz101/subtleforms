@@ -380,7 +380,9 @@ export function BuilderActions({
                       await onDelete();
                       onClose();
                     }}>
-                    {__('Delete form', 'subtleforms')}
+                    {formStatus === 'trash'
+                      ? __('Delete permanently', 'subtleforms')
+                      : __('Move to Trash', 'subtleforms')}
                   </MenuItem>
                 </MenuGroup>
               </>

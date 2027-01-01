@@ -88,43 +88,6 @@ export default function GeneralSettings( {
 				) }
 			</Card>
 
-			<Card title={ __( 'Deleting', 'subtleforms' ) }>
-				<FieldGrid>
-					<Field
-						label={ __( 'Delete Behavior', 'subtleforms' ) }
-						help={ __(
-							'How forms and submissions are deleted',
-							'subtleforms'
-						) }
-						error={ err( fieldErrors.delete_behavior ) }
-					>
-						<SelectControl
-							__nextHasNoMarginBottom
-							value={ settings.delete_behavior }
-							options={ [
-								{
-									label: __(
-										'Soft Delete (Move to Trash)',
-										'subtleforms'
-									),
-									value: 'soft',
-								},
-								{
-									label: __(
-										'Hard Delete (Permanent)',
-										'subtleforms'
-									),
-									value: 'hard',
-								},
-							] }
-							onChange={ ( value ) =>
-								updateSetting( 'delete_behavior', value )
-							}
-						/>
-					</Field>
-				</FieldGrid>
-			</Card>
-
 			<Card title={ __( 'Submissions list', 'subtleforms' ) }>
 				<FieldGrid>
 					<Field

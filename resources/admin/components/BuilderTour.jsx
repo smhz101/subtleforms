@@ -51,7 +51,7 @@ export const TOUR_STEPS = [
     id: 'header',
     title: __('Form header', 'subtleforms'),
     content: __(
-      'This is the form title: click it to rename the form. The Publish button on the right makes the form live, and its arrow opens Save draft, Discard changes and Delete form.',
+      'This is the form title: click it to rename the form. The Publish button on the right makes the form live, and its arrow opens Save draft, Discard changes and Move to Trash.',
       'subtleforms'
     ),
     selector: '[data-tour="header"]',

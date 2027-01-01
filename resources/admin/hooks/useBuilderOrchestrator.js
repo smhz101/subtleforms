@@ -763,7 +763,10 @@ export default function useBuilderOrchestrator({
 		setShowDeleteConfirm(false);
 
 		try {
-			const { ok } = await apiDelete(`/forms/${currentFormId}`);
+			const isTrashed = formStatus === 'trash';
+			const { ok } = await apiDelete(
+				`/forms/${currentFormId}${isTrashed ? '?force=1' : ''}`
+			);
 
 			if (!ok) {
 				throw new Error(
@@ -778,7 +781,9 @@ export default function useBuilderOrchestrator({
 			}
 
 			createSuccessNotice(
-				__('Form deleted', 'subtleforms'),
+				isTrashed
+					? __('Form permanently deleted', 'subtleforms')
+					: __('Form moved to Trash', 'subtleforms'),
 				{
 					id: SUCCESS_NOTICE_ID,
 					isDismissible: true,
@@ -800,6 +805,7 @@ export default function useBuilderOrchestrator({
 		}
 	}, [
 		currentFormId,
+		formStatus,
 		createSuccessNotice,
 		createErrorNotice,
 		SUCCESS_NOTICE_ID,

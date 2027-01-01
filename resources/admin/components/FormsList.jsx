@@ -19,8 +19,6 @@ import ReviewPromptCard from './ReviewPromptCard';
 import { getSlotItems } from '../../shared/extend';
 import { ConfirmModal } from '../ui/modals';
 import { apiGet, apiPost, apiPut, apiDelete } from '../utils/api';
-import { deletesPermanently } from '../utils/deleteBehavior';
-import { useSettings } from '../data';
 import {
   getFormTypeBadge,
   getFormStatusBadge,
@@ -116,8 +114,6 @@ export default function FormsList({
   const [selectedForms, setSelectedForms] = useState([]);
   const isPrefetchingRef = useRef(false);
   const { createSuccessNotice, createErrorNotice } = useDispatch(noticesStore);
-  const { data: siteSettings } = useSettings();
-  const hardDelete = siteSettings?.delete_behavior === 'hard';
 
   const handleCopyShortcode = (shortcode) => {
     if (navigator.clipboard?.writeText) {
@@ -473,7 +469,7 @@ export default function FormsList({
                       }}
                       disabled={noticesBusy === form.id}
                       isDestructive>
-                      {hardDelete ? __('Delete permanently', 'subtleforms') : __('Move to Trash', 'subtleforms')}
+                      {__('Move to Trash', 'subtleforms')}
                     </MenuItem>
                   </>
                 )}
@@ -542,7 +538,7 @@ export default function FormsList({
 
   // Open the delete confirm. A permanent delete first asks add-ons for notices.
   const askDelete = async (form, onClose) => {
-    const permanent = deletesPermanently(hardDelete ? 'hard' : 'soft', form.status === 'trash');
+    const permanent = form.status === 'trash';
     let notices = [];
     const token = noticesGuard.next();
     if (permanent) {
@@ -677,7 +673,7 @@ export default function FormsList({
   };
 
   const handleBulkDelete = async (ids) => {
-    const permanent = deletesPermanently(hardDelete ? 'hard' : 'soft', statusFilter === 'trash');
+    const permanent = statusFilter === 'trash';
     let notices = [];
     const token = noticesGuard.next();
     if (permanent) {
@@ -723,8 +719,7 @@ export default function FormsList({
 
     // In the Trash tab, bulk delete is permanent (force=1). Elsewhere it
     // moves forms to the Trash (move_to_trash=1) (Part B10).
-    const inTrash = permanent;
-    const query = inTrash ? '?force=1' : '?move_to_trash=1';
+    const query = permanent ? '?force=1' : '?move_to_trash=1';
 
     let successCount = 0;
     for (const id of ids) {
@@ -741,7 +736,7 @@ export default function FormsList({
         (() => {
           return sprintf(
             /* translators: %1$d: number of forms */
-            inTrash
+            permanent
               ? _n('%1$d form permanently deleted', '%1$d forms permanently deleted', successCount, 'subtleforms')
               : _n('%1$d form moved to the Trash', '%1$d forms moved to the Trash', successCount, 'subtleforms'),
             successCount
@@ -887,9 +882,8 @@ export default function FormsList({
                   onClick: (ids) => handleBulkStatusChange(ids, 'draft'),
                 },
                 {
-                  label: hardDelete ? __('Delete permanently', 'subtleforms') : __('Move to Trash', 'subtleforms'),
+                  label: __('Move to Trash', 'subtleforms'),
                   onClick: handleBulkDelete,
-                  busy: noticesBusy === 'bulk',
                   isDestructive: true,
                 },
               ]
@@ -935,14 +929,14 @@ export default function FormsList({
         onCancel={() => setDeleteModal(null)}
         notices={deleteNotices}
         title={
-          deletesPermanently(hardDelete ? 'hard' : 'soft', buffer.find((f) => f.id === deleteModal)?.status === 'trash')
+          buffer.find((f) => f.id === deleteModal)?.status === 'trash'
             ? __('Delete form permanently', 'subtleforms')
             : __('Move Form to Trash', 'subtleforms')
         }
         message={(() => {
           const form = buffer.find((f) => f.id === deleteModal);
           const count = form?.submission_count || 0;
-          if (deletesPermanently(hardDelete ? 'hard' : 'soft', form?.status === 'trash')) {
+          if (form?.status === 'trash') {
             return count > 0
               ? sprintf(
                   /* translators: %1$d: number of submissions belonging to this form */
@@ -973,14 +967,14 @@ export default function FormsList({
         })()}
         onConfirm={() => {
           const form = buffer.find((f) => f.id === deleteModal);
-          if (deletesPermanently(hardDelete ? 'hard' : 'soft', form?.status === 'trash')) {
+          if (form?.status === 'trash') {
             handleDeletePermanently(deleteModal);
           } else {
             handleDelete(deleteModal);
           }
         }}
         confirmLabel={
-          deletesPermanently(hardDelete ? 'hard' : 'soft', buffer.find((f) => f.id === deleteModal)?.status === 'trash')
+          buffer.find((f) => f.id === deleteModal)?.status === 'trash'
             ? __('Delete permanently', 'subtleforms')
             : __('Move to Trash', 'subtleforms')
         }

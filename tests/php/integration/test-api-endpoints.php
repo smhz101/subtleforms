@@ -201,7 +201,12 @@ class API_Endpoints_Test extends WP_UnitTestCase {
             'status' => 'draft',
         ]);
         
+        // The first delete moves the form to the Trash.
+        rest_do_request(new WP_REST_Request('DELETE', '/subtleforms/v1/forms/' . $form_id));
+        $this->assertEquals('trash', $this->forms_repo->find($form_id)['status']);
+
         $request = new WP_REST_Request('DELETE', '/subtleforms/v1/forms/' . $form_id);
+        $request->set_param('force', true);
         $response = rest_do_request($request);
         
         $this->assertEquals(200, $response->get_status());

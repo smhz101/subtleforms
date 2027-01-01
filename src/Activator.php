@@ -610,7 +610,7 @@ final class Activator {
 	 *   Restore returns it to that status.
 	 * - submissions.trashed_from / trashed_at: entries in the Trash keep their
 	 *   previous status and the time they were trashed, for Restore and for
-	 *   emptying the Trash after the retention period.
+	 *   emptying the Trash when that setting is on.
 	 */
 	private static function migrate_trash_columns(): void {
 		global $wpdb;

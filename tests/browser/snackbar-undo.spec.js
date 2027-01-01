@@ -1,8 +1,8 @@
 /**
  * #343: the snackbar and its Undo button sit inside the window at desktop and
- * phone widths, and a real click on Undo restores the entry. With Delete
- * behaviour set to Hard, the entry buttons say "Delete permanently" and ask
- * first.
+ * phone widths, and a real click on Undo restores the entry. A saved
+ * delete_behavior changes nothing: "Delete permanently" is offered in the
+ * Trash only, and asks first.
  */
 const { test, expect } = require('@playwright/test');
 const { entryMenuItem, adminApi, publishForm, cleanup, entries, loginPage, BASE, spamToken } = require('./helpers');
@@ -90,12 +90,17 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
   });
 }
 
-test('Hard delete behaviour asks first and Cancel keeps the entry', async ({ page }) => {
+test('in the Trash, Delete permanently asks first and Cancel keeps the entry', async ({ page }) => {
   await setBehavior('hard');
+  const [first] = await entries(client, form.id);
+  await client.call('DELETE', `/submissions/${first.id}`);
+  const trashUrl = `${listUrl()}&tab=trash`;
+  const inTrash = async () => (await client.call('GET', `/submissions?status=trash&form_id=${form.id}`)).body.data;
   try {
     await page.setViewportSize({ width: 1440, height: 900 });
     await loginPage(page);
     await page.goto(listUrl());
+    await page.getByRole('tab', { name: /^Trash/ }).click();
     await expect(rows(page)).toHaveCount(1, { timeout: 30000 });
     const dialog = page.getByRole('dialog');
 
@@ -108,7 +113,7 @@ test('Hard delete behaviour asks first and Cancel keeps the entry', async ({ pag
     await expect(rows(page)).toHaveCount(1);
 
     // The reading pane.
-    await page.goto(`${listUrl()}&submission_id=${(await entries(client, form.id))[0].id}`);
+    await page.goto(`${trashUrl}&submission_id=${first.id}`);
     const pane = page.locator('.sf-inbox-entry');
     await expect(pane.getByRole('button', { name: 'More actions' })).toBeVisible({ timeout: 30000 });
     const erase = await entryMenuItem(page, 'Delete permanently');
@@ -118,10 +123,11 @@ test('Hard delete behaviour asks first and Cancel keeps the entry', async ({ pag
     await expect(dialog).toContainText('cannot be undone');
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(dialog).toHaveCount(0);
-    expect(await entries(client, form.id)).toHaveLength(1);
+    expect(await inTrash()).toHaveLength(1);
 
     // The bulk button.
     await page.goto(listUrl());
+    await page.getByRole('tab', { name: /^Trash/ }).click();
     await expect(rows(page)).toHaveCount(1, { timeout: 30000 });
     await page.getByRole('checkbox', { name: /^Select row/ }).first().check();
     await page.locator('.sf-data-table__bulk-actions').getByRole('button', { name: 'Delete permanently' }).click();
@@ -130,8 +136,9 @@ test('Hard delete behaviour asks first and Cancel keeps the entry', async ({ pag
     await expect(dialog).toHaveCount(0);
 
     await expect(rows(page)).toHaveCount(1);
-    expect(await entries(client, form.id)).toHaveLength(1);
+    expect(await inTrash()).toHaveLength(1);
   } finally {
+    await client.call('POST', `/submissions/${first.id}/restore`);
     await setBehavior('soft');
   }
 });
@@ -156,11 +163,12 @@ test.describe('Forms list delete behaviour (#343)', () => {
     }
   }
 
-  test('soft: the row menu moves the form to the Trash after a plain confirm', async ({ page }) => {
-    const title = `Soft delete ${Date.now()}`;
+  for (const saved of ['soft', 'hard']) {
+  test(`saved ${saved}: the row menu moves the form to the Trash after a plain confirm`, async ({ page }) => {
+    const title = `Trash ${saved} ${Date.now()}`;
     const made = await publishForm(client, { title, fields });
     try {
-      await withBehavior('soft', async () => {
+      await withBehavior(saved, async () => {
         await loginPage(page);
         await openRowMenu(page, title);
         await expect(page.getByRole('menuitem', { name: 'Delete permanently' })).toHaveCount(0);
@@ -180,29 +188,32 @@ test.describe('Forms list delete behaviour (#343)', () => {
       await cleanup(client, made);
     }
   });
+  }
 
-  test('hard: the row menu asks first, Cancel keeps the form, confirming deletes it for good', async ({ page }) => {
-    const title = `Hard delete ${Date.now()}`;
+  test('in the Trash, the row menu asks first, Cancel keeps the form, confirming deletes it for good', async ({ page }) => {
+    const title = `Delete for good ${Date.now()}`;
     const made = await publishForm(client, { title, fields });
     try {
-      await withBehavior('hard', async () => {
-        await loginPage(page);
-        await openRowMenu(page, title);
-        await expect(page.getByRole('menuitem', { name: 'Move to Trash' })).toHaveCount(0);
-        await page.getByRole('menuitem', { name: 'Delete permanently' }).click();
-        const dialog = page.getByRole('dialog');
-        await expect(dialog).toContainText('cannot be undone');
-        await dialog.getByRole('button', { name: 'Cancel' }).click();
-        await expect(dialog).toHaveCount(0);
-        expect((await client.call('GET', `/forms/${made.id}`)).status).toBe(200);
+      await client.call('DELETE', `/forms/${made.id}`);
+      await loginPage(page);
+      await page.goto(formsUrl, { waitUntil: 'domcontentloaded' });
+      await page.getByRole('tab', { name: /^Trash/ }).click();
+      const row = page.locator('tr', { hasText: title });
+      await row.getByTitle('More actions').click();
+      await expect(page.getByRole('menuitem', { name: 'Move to Trash' })).toHaveCount(0);
+      await page.getByRole('menuitem', { name: 'Delete permanently' }).click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toContainText('cannot be undone');
+      await dialog.getByRole('button', { name: 'Cancel' }).click();
+      await expect(dialog).toHaveCount(0);
+      expect((await client.call('GET', `/forms/${made.id}`)).status).toBe(200);
 
-        await page.locator('tr', { hasText: title }).getByTitle('More actions').click();
-        await page.getByRole('menuitem', { name: 'Delete permanently' }).click();
-        await expect(dialog).toContainText('cannot be undone');
-        await dialog.getByRole('button', { name: 'Delete permanently' }).click();
-        await expect(page.locator('tr', { hasText: title })).toHaveCount(0);
-        await expect.poll(async () => (await client.call('GET', `/forms/${made.id}`)).status).toBe(404);
-      });
+      await row.getByTitle('More actions').click();
+      await page.getByRole('menuitem', { name: 'Delete permanently' }).click();
+      await expect(dialog).toContainText('cannot be undone');
+      await dialog.getByRole('button', { name: 'Delete permanently' }).click();
+      await expect(row).toHaveCount(0);
+      await expect.poll(async () => (await client.call('GET', `/forms/${made.id}`)).status).toBe(404);
     } finally {
       await cleanup(client, made);
     }

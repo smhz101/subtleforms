@@ -22,7 +22,6 @@ use SubtleForms\Engine\Actions\WebhookAction;
 use SubtleForms\Repositories\FormsRepository;
 use SubtleForms\Repositories\LogsRepository;
 use SubtleForms\Repositories\SubmissionsRepository;
-use SubtleForms\Support\Settings;
 use SubtleForms\Tools\ReportSeries;
 use SubtleForms\Tools\TransferService;
 
@@ -100,12 +99,6 @@ final class Release2404Test extends TestCase {
 		);
 		$this->assertTrue( $mixed['sent'] );
 		$this->assertSame( 1, $mixed['count'] );
-	}
-
-	public function test_delete_behavior_decides_trash_or_permanent_delete(): void {
-		$this->assertSame( 'trash', Settings::deletionMode( 'soft', false ) );
-		$this->assertSame( 'delete', Settings::deletionMode( 'hard', false ) );
-		$this->assertSame( 'delete', Settings::deletionMode( 'soft', true ) );
 	}
 
 	public function test_a_queued_webhook_is_labelled_queued(): void {

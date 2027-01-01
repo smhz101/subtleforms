@@ -179,7 +179,7 @@ final class SubmissionsApi {
 							'required'          => true,
 							'sanitize_callback' => 'absint',
 						),
-						// 2.3.1: entries go to the Trash; force=1 deletes for good.
+						// Entries go to the Trash; force=1 deletes one already there.
 						'force' => array(
 							'type'    => 'boolean',
 							'default' => false,
@@ -890,12 +890,6 @@ final class SubmissionsApi {
 		);
 	}
 
-	/** The delete behavior setting: soft (Trash) or delete. */
-	private function deleteBehavior(): string {
-		$settings = get_option( 'subtleforms_settings', array() );
-		return is_array( $settings ) ? (string) ( $settings['delete_behavior'] ?? 'soft' ) : 'soft';
-	}
-
 	/**
 	 * Apply one bulk action to up to BULK_BATCH entries.
 	 *
@@ -917,7 +911,7 @@ final class SubmissionsApi {
 		if ( 'untrash' === $action ) {
 			return $this->submissionsRepo->bulkUntrash( $ids );
 		}
-		if ( 'trash' === $action && \SubtleForms\Support\Settings::deletionMode( $this->deleteBehavior(), false ) !== 'delete' ) {
+		if ( 'trash' === $action ) {
 			return $this->submissionsRepo->bulkTrash( $ids );
 		}
 
@@ -939,28 +933,14 @@ final class SubmissionsApi {
 			}
 			$inTrash = ( $row['status'] ?? '' ) === SubmissionsRepository::TRASH;
 			try {
-				if ( $action === 'trash' ) {
-					if ( \SubtleForms\Support\Settings::deletionMode( $this->deleteBehavior(), false ) === 'delete' ) {
-						if ( $this->submissionsRepo->delete( $id ) ) {
-							( new \SubtleForms\Repositories\LogsRepository() )->deleteBySubmission( $id );
-							$done[] = $id;
-						}
-					} elseif ( $this->submissionsRepo->trash( $id ) ) {
-						$done[] = $id;
-					}
-				} elseif ( $action === 'untrash' ) {
-					if ( $inTrash && false !== $this->submissionsRepo->untrash( $id ) ) {
-						$done[] = $id;
-					}
-				} elseif ( $inTrash && $action !== 'delete' ) {
-					// Entries in the Trash are only restored or deleted.
-					continue;
-				} elseif ( $action === 'delete' ) {
-					if ( $this->submissionsRepo->delete( $id ) ) {
+				if ( $action === 'delete' ) {
+					// Only entries in the Trash are deleted for good.
+					if ( $inTrash && $this->submissionsRepo->delete( $id ) ) {
 						( new \SubtleForms\Repositories\LogsRepository() )->deleteBySubmission( $id );
 						$done[] = $id;
 					}
-				} elseif ( isset( $changes[ $action ] ) ) {
+				} elseif ( ! $inTrash && isset( $changes[ $action ] ) ) {
+					// Entries in the Trash are only restored or deleted.
 					$this->submissionsRepo->update( $id, $changes[ $action ] );
 					$done[] = $id;
 				}
@@ -1085,7 +1065,8 @@ final class SubmissionsApi {
 	}
 
 	/**
-	 * Permanently delete a submission, its logs and its uploaded files.
+	 * Move a submission to the Trash. One that is already there is deleted for
+	 * good, with its logs and uploaded files, when force is set.
 	 */
 	public function delete_submission( WP_REST_Request $request ): WP_REST_Response {
 		$rateLimitResponse = $this->guardRateLimit( $request );
@@ -1093,19 +1074,14 @@ final class SubmissionsApi {
 			return $rateLimitResponse;
 		}
 
-		$id = absint( $request->get_param( 'id' ) );
-		if ( ! $id || ! $this->submissionsRepo->find( $id ) ) {
+		$id  = absint( $request->get_param( 'id' ) );
+		$row = $id ? $this->submissionsRepo->find( $id ) : null;
+		if ( ! $row ) {
 			return ApiResponse::not_found( __( 'Submission not found', 'subtleforms' ) );
 		}
 
-		$row = $this->submissionsRepo->find( $id );
-		$alreadyTrashed = is_array( $row ) && ( $row['status'] ?? '' ) === SubmissionsRepository::TRASH;
-		$settings = get_option( 'subtleforms_settings', array() );
-		$behavior = is_array( $settings ) ? (string) ( $settings['delete_behavior'] ?? 'soft' ) : 'soft';
-		// The setting decides. An entry already in the Trash is deleted for good.
-		// force still deletes from the Trash tab.
-		$forced = rest_sanitize_boolean( $request->get_param( 'force' ) ) && $alreadyTrashed;
-		if ( \SubtleForms\Support\Settings::deletionMode( $behavior, $alreadyTrashed || $forced ) === 'trash' ) {
+		$inTrash = ( $row['status'] ?? '' ) === SubmissionsRepository::TRASH;
+		if ( ! $inTrash || ! rest_sanitize_boolean( $request->get_param( 'force' ) ) ) {
 			if ( ! $this->submissionsRepo->trash( $id ) ) {
 				return ApiResponse::server_error( __( 'The submission could not be moved to the Trash.', 'subtleforms' ) );
 			}

@@ -19,6 +19,11 @@ use SubtleForms\Support\Logger;
 final class FormsRepository {
 
 	/**
+	 * Transient prefix marking a draft that has not been published.
+	 */
+	private const NEVER_PUBLISHED = 'subtleforms_new_draft_';
+
+	/**
 	 * @var string
 	 */
 	private $table;
@@ -311,7 +316,7 @@ final class FormsRepository {
 		}
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Direct insert; no caching needed for writes.
-		$wpdb->insert(
+		$inserted = $wpdb->insert(
 			$this->table,
 			array(
 				'title'  => Helpers::safe_sanitize_text( Helpers::safe_string_get( $data, 'title' ) ),
@@ -324,7 +329,12 @@ final class FormsRepository {
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-		return $wpdb->insert_id;
+		$id = (int) $wpdb->insert_id;
+		if ( $inserted && 'draft' === $data['status'] ) {
+			set_transient( self::NEVER_PUBLISHED . $id, 1, DAY_IN_SECONDS );
+		}
+
+		return $id;
 	}
 
 	/**
@@ -862,6 +872,9 @@ final class FormsRepository {
 		if ( isset( $data['status'] ) ) {
 			$update_data['status'] = $data['status'];
 			$format[]              = '%s';
+			if ( 'draft' !== $data['status'] ) {
+				delete_transient( self::NEVER_PUBLISHED . $id );
+			}
 		}
 
 		if ( empty( $update_data ) ) {
@@ -903,6 +916,7 @@ final class FormsRepository {
 			$this->deleteFormData( $id );
 		}
 		if ( $result !== false ) {
+			delete_transient( self::NEVER_PUBLISHED . $id );
 			wp_cache_delete( "subtleforms_form_{$id}", 'subtleforms' );
 			wp_cache_delete( "subtleforms_schema_{$id}", 'subtleforms' );
 		}
@@ -949,6 +963,32 @@ final class FormsRepository {
 		 */
 \SubtleForms\Uploads\UploadsExposure::forgetUploadField();
 		do_action( 'subtleforms/form/deleted', $id );
+	}
+
+	/**
+	 * Whether a form is a draft that was never published and has no entries.
+	 *
+	 * create() marks a new draft with a transient that lasts a day, and
+	 * publishing removes it. A missing mark means the form goes to the Trash.
+	 * A schema version above one also means it has been live.
+	 *
+	 * @param int $id Form ID.
+	 * @return bool
+	 */
+	public function isUnusedDraft( int $id ): bool {
+		global $wpdb;
+		$form = $this->find( $id );
+		if ( ! $form || ( $form['status'] ?? '' ) !== 'draft' ) {
+			return false;
+		}
+		if ( false === get_transient( self::NEVER_PUBLISHED . $id ) ) {
+			return false;
+		}
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Checked right before a delete, so read fresh.
+		$version = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(version) FROM %i WHERE form_id = %d', $this->schemas_table, $id ) );
+		$entry   = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE form_id = %d LIMIT 1', $wpdb->prefix . 'subtleforms_submissions', $id ) );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return $version <= 1 && null === $entry && '' === $wpdb->last_error;
 	}
 
 	/**
@@ -1005,6 +1045,9 @@ final class FormsRepository {
 		}
 		$previous = (string) ( $form['trashed_from'] ?? '' );
 		$status   = in_array( $previous, array( 'draft', 'published', 'archived' ), true ) ? $previous : 'draft';
+		if ( 'draft' !== $status ) {
+			delete_transient( self::NEVER_PUBLISHED . $id );
+		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Write path; no caching.
 		$result = $wpdb->update(
 			$this->table,

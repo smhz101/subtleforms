@@ -14,7 +14,7 @@ describe('builder tour steps (UX2-26)', () => {
     expect(header).not.toMatch(/Save, Publish, or Delete buttons/);
     expect(header).toMatch(/Publish/);
     expect(header).toMatch(/Save draft/);
-    expect(header).toMatch(/Delete form/);
+    expect(header).toMatch(/Move to Trash/);
   });
 
   test('the toolbar and settings steps select a field first', () => {
