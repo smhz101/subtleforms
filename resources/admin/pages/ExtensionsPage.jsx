@@ -11,7 +11,7 @@ import ExtensionCard from '../components/extensions/ExtensionCard';
 import Icon from '../ui/Icon';
 import SectionTabs from '../ui/navigation/SectionTabs';
 import { EmptyState } from '../ui/loading/EmptyState';
-import { readHashParam } from '../components/sectionPanel/SectionPanel';
+import { readHashParam, writeHashParam } from '../components/sectionPanel/SectionPanel';
 import {
   PLANS,
   getPlanLabels,
@@ -99,6 +99,8 @@ export default function ExtensionsPage() {
     setPlan('all');
     setCategory(id);
     setTab('all');
+    // The tab row writes the address only for its own clicks.
+    writeHashParam('view', 'all', ['tab']);
   };
 
   const empty = (

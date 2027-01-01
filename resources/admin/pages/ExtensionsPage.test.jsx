@@ -161,6 +161,14 @@ test('See all jumps to All extensions with the category chip on', async () => {
   expect(titles().sort()).toEqual(['Payments', 'Woocommerce']);
 });
 
+test('See all puts the tab it opens in the address', async () => {
+  await mount(catalog);
+  await click(byText('[role=tab]', 'Discover'));
+  expect(window.location.hash).toContain('view=discover');
+  await click(byText('button', 'See all'));
+  expect(window.location.hash).toContain('view=all');
+});
+
 test('all extensions sorts active before locked', async () => {
   await mount({ ...catalog, entries: [e('zeta'), e('beta', { status: 'active', action: null })] });
   await click(byText('[role=tab]', 'All extensions'));
