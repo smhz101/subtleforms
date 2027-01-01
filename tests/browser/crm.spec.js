@@ -12,7 +12,7 @@ const path = require('path');
 const fs = require('fs');
 const { execSync } = require('child_process');
 const { test, expect } = require('@playwright/test');
-const { adminApi, publishForm, cleanup, loginPage, openBuilder, waitForForm } = require('./helpers');
+const { adminApi, publishForm, cleanup, loginPage, openBuilder, waitForForm, openLog } = require('./helpers');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CLI = process.env.SF_WP_CLI || 'npx --yes @wordpress/env@10 run cli --env-cwd=wp-content/plugins/subtleforms wp';
@@ -218,12 +218,14 @@ test('Submitting: a consenting visitor becomes a HubSpot contact and the entry s
   const byEmail = (email) => items.find((e) => JSON.stringify(e.payload || {}).includes(email));
 
   await page.goto(`/wp-admin/admin.php?page=subtleforms-submissions&submission_id=${byEmail('ada@example.com').id}`);
+  await openLog(page);
   await expect(page.locator('.sf-pipe-step', { hasText: 'HubSpot' }).first()).toContainText('HubSpot: contact created', { timeout: 30000 });
   await shot(page, 'crm-free-entry-activity-created', page.locator('.sf-pipeline-timeline'));
 
   await expect(async () => {
     runQueue();
     await page.goto(`/wp-admin/admin.php?page=subtleforms-submissions&submission_id=${byEmail('bob@example.com').id}`);
+    await openLog(page);
     await expect(page.locator('.sf-pipe-step', { hasText: 'HubSpot' }).first()).toContainText('HubSpot: skipped (consent not given)', { timeout: 8000 });
   }).toPass({ timeout: 90000 });
 });

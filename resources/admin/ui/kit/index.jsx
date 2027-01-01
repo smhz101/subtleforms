@@ -19,6 +19,12 @@ import { timeAgo, siteDateTitle } from '../../utils/formatDate';
 export { BulkBar, IconAction };
 export { default as PageNumbers } from '../../components/PageNumbers';
 export * from '../controls';
+export { default as Avatar } from '../../components/Avatar';
+export { default as EntryHeader } from '../../components/entry/EntryHeader';
+export { default as AnswerList } from '../../components/entry/AnswerList';
+export { default as StepAnswers } from '../../components/entry/StepAnswers';
+export { default as QuestionAnswers } from '../../components/entry/QuestionAnswers';
+export { default as ActivitySummary } from '../../components/entry/ActivitySummary';
 export { RadioCards, DropZone, ProgressBar } from '../inputs';
 export { Card, Field, FieldGrid, SwitchRow, AdvancedCard, DangerZone, InlineNotice, SecretField, SegmentedChoice } from '../settings';
 export { SectionTabs, RowMenu } from '../navigation';
@@ -277,15 +283,6 @@ export function SplitPanel({ open = false, position = 'right', list, title, meta
         </aside>
       )}
     </div>
-  );
-}
-
-/** The initial circle. */
-export function Avatar({ name, title }) {
-  return (
-    <span className='sf-sub-entry__avatar' aria-hidden='true' title={title}>
-      {(name || __('Anonymous', 'subtleforms')).trim().charAt(0).toUpperCase()}
-    </span>
   );
 }
 

@@ -106,7 +106,12 @@ async function waitForForm(page) {
   await page.waitForSelector('.subtleforms-form-container form, .subtleforms-block form', { timeout: 20000 });
 }
 
-module.exports = { adminApi, publishForm, entries, cleanup, waitForForm, BASE };
+/** Open the activity log of the entry on screen; it starts closed. */
+async function openLog(page) {
+  await page.getByRole('button', { name: 'Open the log' }).click();
+}
+
+module.exports = { openLog, adminApi, publishForm, entries, cleanup, waitForForm, BASE };
 
 /**
  * Whether every given field type is registered on the site. Signature,

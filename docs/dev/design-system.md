@@ -89,6 +89,7 @@ Status: **Kit** = exists in Free kit today, **Kit+** = exists, needs restyle or 
 | Service tile and connection status line | New | 1 | Integrations, License |
 | Progress bar | Wrap | 1 | Tools import and export |
 | Avatar and relative time | New | 3 | Submissions |
+| Entry parts (header, answer list, step and question answers, activity summary) | New | 3 | Entry view. `components/entry/`, shared as `EntryHeader`, `AnswerList`, `StepAnswers`, `QuestionAnswers`, `ActivitySummary` |
 | Stat card | New | 3 | Dashboard, Reports |
 | Charts (line, bar, funnel) | New | 5 | Reports; one small SVG chart module, no chart library unless the owner agrees |
 | Rating prompt card | Kit | done | `ReviewPrompt` (2.16.0) |

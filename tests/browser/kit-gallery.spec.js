@@ -45,8 +45,9 @@ for (const width of [1440, 390]) {
       await expect.soft(section).toHaveScreenshot(`${name}-${width}.png`, SHOT);
       await page.evaluate(() => document.activeElement && document.activeElement.blur());
 
-      // Modals and confirm dialogs: open each in turn.
-      const openers = section.getByRole('button', { name: /^Open / });
+      // Modals and confirm dialogs: open each in turn. "Open the log" shows a
+      // card on the entry screen, not a dialog.
+      const openers = section.getByRole('button', { name: /^Open (?!the log)/ });
       for (let i = 0; i < (await openers.count()); i++) {
         await openers.nth(i).click();
         const dialog = page.locator('.components-modal__frame');

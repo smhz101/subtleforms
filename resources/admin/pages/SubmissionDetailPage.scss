@@ -94,6 +94,68 @@
 	}
 }
 
+.sf-entry-page {
+	min-width: 0;
+
+	&__top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 12px var(--sf-gutter);
+		border-bottom: 1px solid var(--sf-border-card);
+
+		.sf-breadcrumb { margin: 0; }
+	}
+
+	&__browse { display: flex; gap: 4px; }
+
+	&__area {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+		padding: 24px var(--sf-gutter) 40px;
+		background: var(--sf-primary-50);
+
+		.sf-detail { padding: 0; }
+		.sf-detail__notice { margin: 0; }
+	}
+
+	@media (max-width: 782px) {
+		&__top .sf-breadcrumb { min-height: 44px; }
+		&__browse .components-button { min-width: 44px; min-height: 44px; }
+
+		.sf-detail__side .sf-kv a,
+		.sf-answers a { display: inline-block; padding: 12px 0; }
+
+		.sf-detail__main .components-button,
+		.sf-pipe-step__head--clickable,
+		.sf-detail__raw summary { min-height: 44px; }
+	}
+}
+
+.sf-detail {
+	.sf-panel {
+		border-color: var(--sf-border-card);
+		border-radius: var(--sf-radius-card);
+	}
+
+	&__subtitle {
+		margin: 2px 0 0;
+		font-size: var(--sf-text-sm);
+		color: var(--sf-text-muted);
+	}
+
+	&__blank {
+		margin: 22px 0 0;
+		font-size: var(--sf-text-sm);
+		color: var(--sf-text-muted);
+	}
+
+	&__keys { margin-top: 16px; }
+}
+
 .sf-detail {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) 320px;
@@ -101,7 +163,7 @@
 	gap: 24px;
 	padding: 0 var(--sf-gutter) var(--sf-gutter);
 
-	@media (max-width: 1080px) {
+	@media (max-width: 1000px) {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
@@ -116,19 +178,9 @@
 	&__side {
 		position: sticky;
 		top: 16px;
-	}
 
-	&__toggles {
-		display: flex;
-		align-items: center;
-		gap: 16px;
-
-		.components-base-control,
-		.components-toggle-control { margin: 0; }
-
-		.components-toggle-control label {
-			font-size: var(--sf-text-xs);
-			color: var(--sf-text-muted);
+		@media (max-width: 1000px) {
+			position: static;
 		}
 	}
 
@@ -194,89 +246,6 @@
 	font-weight: var(--sf-weight-semibold);
 	color: var(--sf-text-secondary);
 	vertical-align: middle;
-}
-
-// ── Answers ─────────────────────────────────────────────────────────────────
-.sf-answers {
-	margin: 0;
-
-	&__row {
-		display: grid;
-		grid-template-columns: 200px minmax(0, 1fr);
-		gap: 24px;
-		padding: 14px 20px;
-		border-bottom: 1px solid var(--sf-border-subtle);
-
-		&:last-child { border-bottom: 0; }
-
-		&:hover { background: var(--sf-bg-subtle); }
-
-		@media (max-width: 720px) {
-			grid-template-columns: 1fr;
-			gap: 4px;
-		}
-	}
-
-	&__label {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-		margin: 0;
-		font-size: var(--sf-text-sm);
-		font-weight: var(--sf-weight-medium);
-		color: var(--sf-text-secondary);
-	}
-
-	&__key {
-		font-family: var(--sf-font-mono);
-		font-size: 11px;
-		font-weight: 400;
-		color: var(--sf-text-subtle);
-	}
-
-	&__value {
-		margin: 0;
-		font-size: var(--sf-text-sm);
-		line-height: 1.6;
-		color: var(--sf-text);
-		overflow-wrap: anywhere;
-
-		a { color: var(--sf-brand); text-decoration: none; }
-		a:hover { text-decoration: underline; }
-	}
-
-	&__text { white-space: pre-wrap; }
-
-	&__empty { color: var(--sf-text-subtle); font-style: italic; }
-
-	&__chips {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px;
-	}
-
-	&__object {
-		display: grid;
-		grid-template-columns: auto 1fr;
-		gap: 2px 12px;
-	}
-
-	&__files {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-
-		li { display: flex; align-items: center; gap: 8px; margin: 0; }
-		a { display: inline-flex; align-items: center; gap: 6px; }
-	}
-
-	&__file-size {
-		color: var(--sf-text-subtle);
-		font-variant-numeric: tabular-nums;
-	}
 }
 
 .sf-submission-field {
@@ -411,6 +380,12 @@ $pipe-status-colors: (
 			user-select: none;
 
 			&:hover { background: var(--sf-slate-50); }
+		}
+
+		// A phone has no room for one row: the parts wrap under the name.
+		@media (max-width: 782px) {
+			display: flex;
+			flex-wrap: wrap;
 		}
 	}
 
@@ -581,24 +556,7 @@ $pipe-status-colors: (
 }
 
 
-// ── 2.3.0: notes, multi-line and rich answers ──────────────────────────────
-.sf-answers__text--multiline {
-	white-space: pre-wrap;
-}
-
-.sf-answers__text--rich {
-	p,
-	ul,
-	ol {
-		margin: 0 0 6px;
-	}
-
-	ul,
-	ol {
-		padding-left: 18px;
-	}
-}
-
+// ── 2.3.0: notes ───────────────────────────────────────────────────────────
 .sf-detail__notice {
 	margin: 0 0 16px;
 }
@@ -655,59 +613,6 @@ $pipe-status-colors: (
 	&__add {
 		align-self: flex-start;
 	}
-}
-
-// Repeater answers (2.3.1): one row per group.
-.sf-answers__repeater {
-	overflow-x: auto;
-	max-width: 100%;
-}
-
-.sf-answers__repeater-table {
-	border-collapse: collapse;
-	width: 100%;
-	font-size: 13px;
-
-	th,
-	td {
-		padding: 6px 10px;
-		border: 1px solid var(--sf-gray-200, #dcdcde);
-		text-align: left;
-		vertical-align: top;
-		// The answer cell breaks anywhere; table cells keep whole words and
-		// the wrapper scrolls sideways instead.
-		overflow-wrap: normal;
-		word-break: normal;
-		min-width: 6em;
-	}
-
-	thead th {
-		background: var(--sf-gray-50, #f6f7f7);
-		font-weight: 600;
-	}
-
-	th:first-child {
-		width: 32px;
-		min-width: 0;
-	}
-
-	tbody th {
-		color: var(--sf-gray-600, #50575e);
-		font-weight: 500;
-	}
-}
-
-// Drawn signatures show as the image, not the stored data (2.3.3).
-.sf-answers__signature {
-  display: block;
-  max-width: 280px;
-  max-height: 120px;
-  width: auto;
-  height: auto;
-  padding: 6px;
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
-  background: #fff;
 }
 
 // Entry body when it is shown in the submissions reading pane.
@@ -778,13 +683,6 @@ $pipe-status-colors: (
 	.sf-detail {
 		grid-template-columns: minmax(0, 1fr);
 	}
-}
 
-// Room for what an add-on draws under an answer; nothing when it draws none.
-.sf-answers__after {
-  margin-top: 8px;
-
-  &:empty {
-    display: none;
-  }
+	.sf-detail__side { position: static; }
 }
