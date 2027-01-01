@@ -59,7 +59,11 @@ final class AdminBar {
 		$unread = AdminMenu::unread_count();
 		$name   = (string) ( AdminMenu::branding()['menuName'] ?? 'Subtle Forms' );
 
-		$title = '<span class="ab-icon" aria-hidden="true"></span><span class="ab-label sf-ab-name">' . esc_html( $name ) . '</span>';
+		// WordPress 7.2 and newer draws the outline mark from its name. Older
+		// versions get an empty box that enqueue_styles() fills with the solid one.
+		$icon  = MarkIcon::name();
+		$title = '' !== $icon ? '' : '<span class="ab-icon" aria-hidden="true"></span>';
+		$title .= '<span class="ab-label sf-ab-name">' . esc_html( $name ) . '</span>';
 		if ( $unread > 0 ) {
 			$label  = number_format_i18n( $unread );
 			$title .= '<span class="ab-label awaiting-mod pending-count count-' . (int) min( $unread, 99 ) . '" aria-hidden="true">' . esc_html( $label ) . '</span>'
@@ -76,6 +80,7 @@ final class AdminBar {
 		$bar->add_node(
 			array(
 				'id'    => self::NODE,
+				'icon'  => '' !== $icon ? $icon : false,
 				'title' => $title,
 				'href'  => $unread > 0 ? add_query_arg( 'tab', 'unread', $submissions ) : $submissions,
 				'meta'  => array( 'class' => 'sf-admin-bar' ),
@@ -131,17 +136,24 @@ final class AdminBar {
 		if ( ! is_admin_bar_showing() || ! self::allowed() ) {
 			return;
 		}
-		$mark = AdminMenu::default_menu_icon();
 		$node = '#wpadminbar #wp-admin-bar-subtleforms';
-		// The icon box is core's: .ab-icon keeps its float, its 4px vertical padding and
-		// font metrics, so it is 20 by 20 inside that padding with the same 6px gap as
-		// the Comments item. The mark is a mask filled with currentColor, which core
-		// colours per scheme and on hover, like the dashicons of the other items.
-		$css = $node . ' .ab-icon{width:20px;height:20px;margin-inline-end:6px;}'
-			. $node . ' .ab-icon::before{content:"";display:block;position:relative;top:2px;width:20px;height:20px;background:currentColor;'
-			. '-webkit-mask:url("' . $mark . '") center/contain no-repeat;mask:url("' . $mark . '") center/contain no-repeat;}'
-			. $node . ' .awaiting-mod,' . $node . ' .sf-ab-count{box-sizing:border-box;border-radius:9px;background:#d63638;color:#fff;text-align:center;}'
-			. $node . ' .awaiting-mod{display:inline-block;min-width:18px;height:18px;margin:7px 0 0 6px;padding:0 5px;font-size:11px;line-height:1.6;}'
+		// The mark fills more of its box than the core icons do. Drawn at 82% it is as
+		// large as they are (15px, or 20px on small screens) with the same line weight.
+		$css  = $node . ' .ab-icon svg{transform:scale(.82);}' . $node . ' .ab-icon path{stroke-width:1.83;}';
+		$tall = '';
+		if ( '' === MarkIcon::name() ) {
+			$mark = AdminMenu::default_menu_icon();
+			// The icon box is core's: .ab-icon keeps its float, its 4px vertical padding and
+			// font metrics, so it is 20 by 20 inside that padding with the same 6px gap as
+			// the Comments item. The mark is a mask filled with currentColor, which core
+			// colours per scheme and on hover, like the dashicons of the other items.
+			$css  = $node . ' .ab-icon{width:20px;height:20px;margin-inline-end:6px;}'
+				. $node . ' .ab-icon::before{content:"";display:block;position:relative;top:2px;width:20px;height:20px;background:currentColor;'
+				. '-webkit-mask:url("' . $mark . '") center/contain no-repeat;mask:url("' . $mark . '") center/contain no-repeat;}';
+			$tall = $node . ' .ab-icon{width:52px!important;height:46px!important;margin:0;text-align:center;}' . $node . ' .ab-icon::before{width:26px;height:26px;top:0;margin:10px auto 0;}';
+		}
+		$css .= $node . ' .awaiting-mod,' . $node . ' .sf-ab-count{box-sizing:border-box;border-radius:9px;background:#d63638;color:#fff;text-align:center;}'
+			. $node . ' .awaiting-mod{display:inline-block;min-width:18px;height:18px;margin:7px 0 0;margin-inline-start:6px;padding:0 5px;font-size:11px;line-height:1.6;}'
 			. $node . ' .sf-ab-count{display:inline-block;min-width:18px;margin-inline-start:4px;padding:0 5px;font-size:11px;line-height:18px;}'
 			// Hover and focus turn the item text blue, never the bubble.
 			. '#wpadminbar:not(.mobile)>#wp-toolbar #wp-admin-bar-subtleforms:hover .awaiting-mod,#wpadminbar>#wp-toolbar #wp-admin-bar-subtleforms.hover .awaiting-mod,'
@@ -151,9 +163,9 @@ final class AdminBar {
 			// text, regular weight, no icon.
 			. $node . ' .sf-ab-upgrade,' . $node . ' a:hover .sf-ab-upgrade,' . $node . ' a:focus .sf-ab-upgrade{display:inline-block;padding:0 10px;border-radius:4px;background:#C6F432;color:#0E0E2C;font-weight:400;line-height:22px;}'
 			. $node . ' a:hover .sf-ab-upgrade,' . $node . ' a:focus .sf-ab-upgrade{background:#b4e01c;}'
-			. '@media screen and (max-width:782px){' . $node . '{display:block;}' . $node . ' .sf-ab-name{display:none;}'
-			. $node . ' .ab-icon{width:52px!important;height:46px!important;margin:0;text-align:center;}' . $node . ' .ab-icon::before{width:26px;height:26px;top:0;margin:10px auto 0;}'
-			. $node . ' .awaiting-mod{position:absolute;top:2px;inset-inline-start:26px;margin:0;}}';
+			. '@media screen and (max-width:782px){' . $node . '{display:block;}' . $tall
+			// Core clips toolbar labels away on small screens; the count stays.
+			. $node . ' .awaiting-mod{position:absolute;top:4px;inset-inline-start:28px;margin:0;clip:auto;clip-path:none;}}';
 		wp_register_style( 'subtleforms-admin-bar', false, array(), SUBTLEFORMS_VERSION );
 		wp_enqueue_style( 'subtleforms-admin-bar' );
 		wp_add_inline_style( 'subtleforms-admin-bar', $css );

@@ -1,6 +1,6 @@
 <?php
 /**
- * The unread count bubble on the SubtleForms menu and its Submissions item.
+ * The unread count bubble on the Submissions item of the SubtleForms menu.
  *
  * @package SubtleForms\Tests\WP
  */
@@ -24,13 +24,11 @@ final class UnreadMenuBadgeTest extends TestCase {
 		$this->assertStringContainsString( '1 unread entry', AdminMenu::unread_badge( 1 ) );
 	}
 
-	public function test_counts_above_9_show_as_9_plus(): void {
-		$this->assertStringContainsString( '>9<', AdminMenu::unread_badge( 9 ) );
-		$this->assertStringContainsString( 'count-9', AdminMenu::unread_badge( 9 ) );
+	public function test_the_count_is_written_in_full(): void {
+		$this->assertStringContainsString( '>19<', AdminMenu::unread_badge( 19 ) );
 		$badge = AdminMenu::unread_badge( 1250 );
-		$this->assertStringContainsString( '>9+<', $badge );
+		$this->assertStringContainsString( '>1,250<', $badge );
 		$this->assertStringContainsString( 'count-10', $badge );
 		$this->assertStringContainsString( '1,250 unread entries', $badge );
-		$this->assertStringContainsString( '>9+<', AdminMenu::unread_badge( 10 ) );
 	}
 }

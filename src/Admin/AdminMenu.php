@@ -148,7 +148,7 @@ class AdminMenu {
 
 	/**
 	 * Every entry the Submissions screen can list (not the Trash, not builder
-	 * previews), for the Submissions badge in the plugin navigation.
+	 * previews).
 	 *
 	 * Cached in a transient named after the counts generation, which the
 	 * entries repository bumps on every new, changed or removed entry, so a
@@ -191,7 +191,7 @@ class AdminMenu {
 
 	/**
 	 * Unread count bubble for a menu label, styled like core's comment count.
-	 * Counts above 9 show as "9+".
+	 * The same number shows in the admin bar and in the plugin navigation.
 	 *
 	 * @param int $count Unread entries.
 	 * @return string Empty when there is nothing unread.
@@ -200,7 +200,7 @@ class AdminMenu {
 		if ( $count < 1 ) {
 			return '';
 		}
-		$label = $count > 9 ? '9+' : number_format_i18n( $count );
+		$label = number_format_i18n( $count );
 		return sprintf(
 			' <span class="awaiting-mod count-%1$d"><span class="pending-count" aria-hidden="true">%2$s</span><span class="screen-reader-text">%3$s</span></span>',
 			min( $count, 10 ),
@@ -244,27 +244,28 @@ class AdminMenu {
 	}
 
 	/**
-	 * Menu icon: the filtered `menuIcon` or the default mark.
+	 * Menu icon: the filtered `menuIcon`, or the default mark: the outline one
+	 * by its registered name on WordPress 7.2 and newer, else the solid one.
 	 *
 	 * @return string
 	 */
 	private static function menu_icon(): string {
 		$icon = self::branding()['menuIcon'];
-		return '' !== $icon ? $icon : self::default_menu_icon();
+		if ( '' !== $icon ) {
+			return $icon;
+		}
+		$name = MarkIcon::name();
+		return '' !== $name ? $name : self::default_menu_icon();
 	}
 
 	/**
 	 * Keep an image-URL menu icon at 16 by 16, the visual size of core icons. Core draws a URL icon as an
-	 * <img> and pads and fades it. A data-URI icon needs no styles.
+	 * <img> and pads and fades it. A data-URI or registered icon needs no styles.
 	 */
 	public function menu_icon_styles(): void {
 		$row = '#adminmenu #toplevel_page_subtleforms';
-		// The name and the unread bubble stay on one line, and the bubble keeps
-		// its contrast on the highlighted row, whose background is the same
-		// colour as the bubble.
-		$css = $row . ' > a .wp-menu-name{white-space:nowrap;padding-right:4px;}'
-			. $row . '.wp-has-current-submenu > a .awaiting-mod,' . $row . '.current > a .awaiting-mod{background:#fff;color:var(--wp-admin-theme-color,#2271b1);}';
-		if ( 0 !== strpos( self::menu_icon(), 'data:' ) ) {
+		$css = '';
+		if ( 0 === strpos( self::menu_icon(), 'http' ) ) {
 			$css .= $row . ' .wp-menu-image img{width:16px;height:16px;padding:9px 0 0;opacity:1;object-fit:contain;}';
 		}
 		// The upgrade item is a full-width button: lime background, dark centred text, regular
@@ -362,7 +363,7 @@ class AdminMenu {
 		$branding = self::branding();
 		add_menu_page(
 			$branding['menuName'],
-			esc_html( $branding['menuName'] ) . self::unread_badge( $this->get_unread_count() ),
+			esc_html( $branding['menuName'] ),
 			$this->caps->manage_cap(),
 			'subtleforms',
 			array( $this, 'render_dashboard' ),
@@ -654,8 +655,6 @@ class AdminMenu {
 			'restNonce'      => wp_create_nonce( 'wp_rest' ),
 			'version'        => SUBTLEFORMS_VERSION,
 			'unreadCount'    => $this->get_unread_count(),
-			// Every entry, for the Submissions badge in the plugin navigation.
-			'totalCount'     => self::total_count(),
 			'capabilities'   => $live_caps->all(),
 			'hasProPlugin'   => self::companion_active(),
 			'knownFieldTypes' => \SubtleForms\Fields\FieldTypeAvailability::knownTypes(),

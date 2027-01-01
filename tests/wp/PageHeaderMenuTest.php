@@ -238,13 +238,28 @@ final class PageHeaderMenuTest extends TestCase {
 		$bar  = $this->bar();
 		$node = $bar->get_node( 'subtleforms' );
 		$this->assertNotNull( $node );
-		$this->assertStringContainsString( 'ab-icon', $node->title );
+		if ( function_exists( 'wp_is_valid_icon_name' ) ) {
+			$this->assertSame( 'subtleforms/mark', $node->icon );
+			$this->assertStringNotContainsString( 'ab-icon', $node->title );
+		} else {
+			$this->assertStringContainsString( 'ab-icon', $node->title );
+		}
+		$this->assertStringContainsString( '<span class="ab-label sf-ab-name">', $node->title );
 		$this->assertStringContainsString( 'awaiting-mod', $node->title );
 		$this->assertStringContainsString( 'tab=unread', $node->href );
 		foreach ( array( 'submissions', 'forms', 'new' ) as $child ) {
 			$this->assertSame( 'subtleforms', $bar->get_node( 'subtleforms-' . $child )->parent );
 		}
 		$this->assertStringContainsString( 'sf-ab-count', $bar->get_node( 'subtleforms-submissions' )->title );
+	}
+
+	public function test_admin_bar_shows_the_name_of_a_site_with_its_own_brand(): void {
+		$this->asAdmin();
+		$own = static fn( $b ) => array_merge( (array) $b, array( 'name' => 'Acme', 'menuName' => 'Acme' ) );
+		add_filter( 'subtleforms/admin_branding', $own, 99 );
+		$title = $this->bar()->get_node( 'subtleforms' )->title;
+		remove_filter( 'subtleforms/admin_branding', $own, 99 );
+		$this->assertStringContainsString( '<span class="ab-label sf-ab-name">Acme</span>', $title );
 	}
 
 	public function test_admin_bar_has_the_upgrade_item_last_and_the_filter_removes_it(): void {

@@ -1,10 +1,14 @@
 /**
- * Keep the unread bubbles of the WordPress menu, submenu and admin bar in step
- * with entries changed on these screens. The server draws them at page load
- * (AdminMenu::unread_badge and AdminBar), so the markup here follows theirs.
- * The count is always the one of all forms.
+ * Keep the unread count in the Submissions item of the WordPress menu, in the
+ * admin bar and in the plugin navigation in step with entries changed on these
+ * screens. The server draws the first two at page load (AdminMenu::unread_badge
+ * and AdminBar), so the markup here follows theirs. The count is always the
+ * one of all forms, and it is written the same way everywhere.
  */
 import { _n, sprintf } from '@wordpress/i18n';
+
+/** Event on the window after the count changed. */
+export const UNREAD_EVENT = 'subtleforms:unread-count';
 
 const countsAsUnread = (entry) =>
   !!entry && !['trash', 'spam', 'preview'].includes(entry.status) && parseInt(entry.is_read, 10) === 0;
@@ -19,16 +23,21 @@ function span(className, text, hidden) {
   return element;
 }
 
-function screenReaderText(count) {
-  return span(
-    'screen-reader-text',
-    sprintf(
-      /* translators: %s: number of unread entries. */
-      _n('%s unread entry', '%s unread entries', count, 'subtleforms'),
-      count.toLocaleString()
-    )
+/**
+ * "N unread entries", for tooltips and screen readers.
+ *
+ * @param {number} count Unread entries.
+ * @return {string} Label.
+ */
+export function unreadLabel(count) {
+  return sprintf(
+    /* translators: %s: number of unread entries. */
+    _n('%s unread entry', '%s unread entries', count, 'subtleforms'),
+    count.toLocaleString()
   );
 }
+
+const screenReaderText = (count) => span('screen-reader-text', unreadLabel(count));
 
 function addSpaced(parent, element) {
   if (!/\s$/.test(parent.textContent)) {
@@ -39,16 +48,14 @@ function addSpaced(parent, element) {
 
 function drawMenu(count) {
   document
-    .querySelectorAll(
-      '#toplevel_page_subtleforms > a .wp-menu-name, #toplevel_page_subtleforms .wp-submenu a[href$="page=subtleforms-submissions"]'
-    )
+    .querySelectorAll('#toplevel_page_subtleforms .wp-submenu a[href$="page=subtleforms-submissions"]')
     .forEach((target) => {
       target.querySelector('.awaiting-mod')?.remove();
       if (count < 1) {
         return;
       }
       const badge = span(`awaiting-mod count-${Math.min(count, 10)}`, '');
-      badge.append(span('pending-count', count > 9 ? '9+' : count.toLocaleString(), true), screenReaderText(count));
+      badge.append(span('pending-count', count.toLocaleString(), true), screenReaderText(count));
       addSpaced(target, badge);
     });
 }
@@ -94,6 +101,7 @@ export function setMenuUnread(count) {
   admin.unreadCount = count;
   drawMenu(count);
   drawAdminBar(count);
+  window.dispatchEvent(new CustomEvent(UNREAD_EVENT));
 }
 
 /**

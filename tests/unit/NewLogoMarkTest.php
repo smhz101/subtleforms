@@ -18,6 +18,19 @@ final class NewLogoMarkTest extends TestCase {
 		$this->assertStringNotContainsString( '<rect', $svg );
 	}
 
+	public function test_the_outline_mark_has_no_fill_and_follows_the_text_colour(): void {
+		$svg = \SubtleForms\Admin\MarkIcon::svg();
+		$this->assertSame( 2, substr_count( $svg, '<path fill="none" stroke="currentColor" stroke-width="1.5"' ) );
+		$this->assertStringContainsString( 'viewBox="0 0 24 24"', $svg );
+		$this->assertLessThan( 700, strlen( $svg ) );
+	}
+
+	public function test_before_wordpress_7_2_there_is_no_outline_mark_to_name(): void {
+		$this->assertFalse( function_exists( 'wp_is_valid_icon_name' ) );
+		\SubtleForms\Admin\MarkIcon::add();
+		$this->assertSame( '', \SubtleForms\Admin\MarkIcon::name() );
+	}
+
 	public function test_shipped_menu_icon_file_is_the_new_mark(): void {
 		$file = dirname( __DIR__, 2 ) . '/assets/menu-icon.svg';
 		$svg  = (string) file_get_contents( $file );
