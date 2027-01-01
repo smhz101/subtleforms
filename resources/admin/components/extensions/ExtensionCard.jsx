@@ -32,18 +32,18 @@ export default function ExtensionCard({ entry, onChanged }) {
   const card = useRef(null);
   const acted = useRef(false);
 
-  // The pressed button is disabled, then often gone. Once the card is drawn
-  // again, keyboard users go on from its next button, or from the card.
+  // The pressed button is disabled, then often gone. Keyboard users go on from
+  // the card's next button, or from the card. The new state can arrive after
+  // the request ends, so this also runs when the state changes.
   useEffect(() => {
     if (busy || !acted.current) {
       return;
     }
-    acted.current = false;
     const doc = card.current.ownerDocument;
     if (!doc.activeElement || doc.activeElement === doc.body) {
       (card.current.querySelector('.sf-ext-card__footer .components-button') || card.current).focus();
     }
-  }, [busy]);
+  }, [busy, status, action?.kind]);
 
   const plans = getPlanLabels();
   const { action, status } = entry;

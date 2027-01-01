@@ -302,6 +302,16 @@ describe('card', () => {
     expect(document.activeElement).toBe(container.querySelector('article'));
   });
 
+  test('focus stays at the card when the new state arrives later', async () => {
+    apiClient.post.mockResolvedValue({ status: 'active' });
+    const entry = e('sig', { status: 'installed', action: act1('activate') });
+    await render(<ExtensionCard entry={entry} />);
+    container.querySelector('button').focus();
+    await click(container.querySelector('button'));
+    await act(async () => root.render(<ExtensionCard entry={{ ...entry, status: 'active', action: null, settingsUrl: '/open' }} />));
+    expect(document.activeElement.textContent).toBe('Settings');
+  });
+
   test('an error shows inline and a 409 offers the zip', async () => {
     const err = Object.assign(new Error('File changes are off.'), { status: 409, data: { downloadUrl: 'https://example.com/z.zip' } });
     apiClient.post.mockRejectedValue(err);
