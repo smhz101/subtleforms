@@ -4,6 +4,8 @@
  * key lands in exactly one place.
  */
 
+import { columnFields } from '../../frontend/utils/columnFields';
+
 const STEP_TYPES = ['step', 'form_step'];
 const HEADING_TYPES = ['section', 'section_break', 'heading'];
 // A Repeater's children are answered inside its groups.
@@ -14,7 +16,7 @@ const nodeTitle = (node) => node.config?.title || node.title || node.config?.lab
 const childLists = (node) => [
   ...(Array.isArray(node.children) ? node.children : []),
   ...(Array.isArray(node.fields) ? node.fields : []),
-  ...(node.columns || []).filter(Array.isArray).flat(),
+  ...(Array.isArray(node.columns) ? node.columns : []).flatMap(columnFields),
 ];
 
 /**
