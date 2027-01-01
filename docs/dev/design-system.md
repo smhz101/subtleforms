@@ -25,6 +25,7 @@ Already in `resources/admin/styles/_theme.scss` as `--sf-*`: neutrals, success, 
 
 Changes in Phase 0:
 - `--sf-brand`: keeps following `var(--wp-admin-theme-color)`, fallback `#3a58df`. Keep `--sf-brand-override` as the single switch. Hover, active and tints stay derived from it.
+- Light tints: `--sf-primary-25` (3%) is the ground of large areas, such as an opened entry behind its cards. `--sf-primary-50` (6%) stays for small marks that must stand out from it: badges, icon tiles, selected rows.
 - Radius: controls 6 px (`--sf-radius-control` is 2 px today), cards 10 px, page panel 12 px.
 - Card border `#e2e4e7`, control border `#c3c4c7`, page background `#f0f0f1`, muted text `#50575e`, as on the canvas.
 - Focus ring: 2 px accent outline with a 2 px gap on every interactive element, set once in `_accessibility.scss`. It is an outline, not a shadow, so it shows in Windows high contrast mode. `--sf-focus-ring` is the shadow version for places where an outline would be clipped.

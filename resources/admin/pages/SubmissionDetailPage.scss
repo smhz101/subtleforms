@@ -119,7 +119,7 @@
 		flex-direction: column;
 		gap: 24px;
 		padding: 24px var(--sf-gutter) 40px;
-		background: var(--sf-primary-50);
+		background: var(--sf-primary-25);
 
 		.sf-detail { padding: 0; }
 		.sf-detail__notice { margin: 0; }
@@ -711,7 +711,7 @@ $pipe-status-colors: (
 // The reading pane of the Submissions list. Its layout follows the width of
 // the pane, not the window.
 .sf-inbox-entry--screen {
-	background: var(--sf-primary-50);
+	background: var(--sf-primary-25);
 
 	.sf-inbox-entry__body {
 		container: sf-entry / inline-size;
