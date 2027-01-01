@@ -35,13 +35,13 @@ let host;
 let root;
 let calls;
 
-async function mount(behavior, total = 2, statusFilter) {
+async function mount(behavior, total = 2, statusFilter, warnings = []) {
   seenBefore = select('core/notices').getNotices().length;
   calls = fakeServer((method, path) => {
     if (path.startsWith('/subtleforms/v1/settings')) return settingsAnswer({ delete_behavior: behavior });
     if (path.startsWith('/subtleforms/v1/submissions/bulk')) return { data: { updated: [1] } };
     if (path.startsWith('/subtleforms/v1/submissions')) return { data: [row(1, statusFilter), row(2, statusFilter)], meta: { total } };
-    if (path.startsWith('/subtleforms/v1/delete-notices')) return { data: { notices: [] } };
+    if (path.startsWith('/subtleforms/v1/delete-notices')) return { data: { notices: warnings } };
     return {};
   });
   host = document.createElement('div');
@@ -155,5 +155,64 @@ describe.each(['soft', 'hard'])('Move to Trash with a saved %s setting', (saved)
     await flush();
     expect(dialog()).toBeFalsy();
     expect(bulkPosts().map((c) => c.data)).toEqual([{ ids: [1], action: 'trash' }]);
+  });
+});
+
+describe('Move to Trash when an add-on has a warning', () => {
+  const PAID = 'This entry has a payment of $50.00.';
+  const DONATION = 'This entry has an active monthly donation of $10.00.';
+  const asked = () => calls.filter((c) => c.path.startsWith('/subtleforms/v1/delete-notices')).map((c) => c.data);
+  const press = (label) => click([...dialog().querySelectorAll('button')].find((b) => b.textContent === label));
+
+  test('the row menu asks first; Cancel moves nothing', async () => {
+    await mount('soft', 2, undefined, [PAID, DONATION]);
+    await openRowMenu(1);
+    await click(menuItem('Move to Trash'));
+    await flush();
+    expect(asked()).toEqual([{ type: 'move_to_trash', ids: [1] }]);
+    expect(dialog().textContent).toContain('Move this entry to the Trash?');
+    expect(dialog().textContent).toContain(PAID);
+    expect(dialog().textContent).toContain(DONATION);
+    expect(bulkPosts()).toHaveLength(0);
+    await press('Cancel');
+    expect(dialog()).toBeFalsy();
+    expect(bulkPosts()).toHaveLength(0);
+  });
+
+  test('confirming moves it, still with Undo', async () => {
+    await mount('soft', 2, undefined, [PAID]);
+    await openRowMenu(1);
+    await click(menuItem('Move to Trash'));
+    await flush();
+    await press('Move to Trash');
+    await flush();
+    expect(dialog()).toBeFalsy();
+    expect(bulkPosts().map((c) => c.data)).toEqual([{ ids: [1], action: 'trash' }]);
+    expect(notices()[0].actions.map((a) => a.label)).toEqual(['Undo']);
+  });
+
+  test('the bulk button asks once for the picked entries', async () => {
+    await mount('soft', 2, undefined, [PAID]);
+    await selectRow(1);
+    await selectRow(2);
+    await click(bulkButton('Move to Trash'));
+    await flush();
+    expect(asked()).toEqual([{ type: 'move_to_trash', ids: [1, 2] }]);
+    expect(dialog().textContent).toContain('Move 2 entries to the Trash?');
+    expect(bulkPosts()).toHaveLength(0);
+  });
+
+  test('on every matching entry the confirm shows the warning, asked with the filters', async () => {
+    await mount('soft', 30, 'spam', [PAID]);
+    await selectRow(1);
+    await click(bulkButton('Select all 30'));
+    await click(bulkButton('Move to Trash'));
+    await flush();
+    expect(asked()).toEqual([{ type: 'move_to_trash', match: true, status: 'spam' }]);
+    expect(dialog().textContent).toContain('Move 30 entries to the Trash?');
+    expect(dialog().textContent).toContain(PAID);
+    await press('Move to Trash');
+    await flush();
+    expect(bulkPosts().map((c) => c.data)).toEqual([{ match: true, action: 'trash', status: 'spam' }]);
   });
 });

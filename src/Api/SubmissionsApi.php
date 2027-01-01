@@ -336,21 +336,29 @@ final class SubmissionsApi {
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'delete_notices' ),
 				'permission_callback' => array( $this, 'check_write_permission' ),
-				'args'                => array(
-					'type'    => array(
-						'type'     => 'string',
-						'required' => true,
-						'enum'     => DeleteNotices::TYPES,
-					),
-					'ids'     => array(
-						'type'  => 'array',
-						'items' => array( 'type' => 'integer' ),
-					),
-					'form_id' => array(
-						'type'              => 'integer',
-						'required'          => false,
-						'sanitize_callback' => 'absint',
-					),
+				'args'                => array_merge(
+					self::listFilterSchema(),
+					array(
+						'type'    => array(
+							'type'     => 'string',
+							'required' => true,
+							'enum'     => DeleteNotices::TYPES,
+						),
+						'ids'     => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'integer' ),
+						),
+						// 2.18.0: with move_to_trash, every entry that matches the
+						// view (filters as in the list) in place of ids.
+						'match'   => array(
+							'type' => 'boolean',
+						),
+						'form_id' => array(
+							'type'              => 'integer',
+							'required'          => false,
+							'sanitize_callback' => 'absint',
+						),
+					)
 				),
 			)
 		);
@@ -399,7 +407,8 @@ final class SubmissionsApi {
 	// ────────────────────────────────────────────────────────────────────
 
 	/**
-	 * Notices for a permanent delete, from the subtleforms/delete/notices filter.
+	 * Notices for a permanent delete or a move to the Trash, from the
+	 * subtleforms/delete/notices filter.
 	 */
 	public function delete_notices( WP_REST_Request $request ): WP_REST_Response {
 		$rateLimitResponse = $this->guardRateLimit( $request );
@@ -413,11 +422,21 @@ final class SubmissionsApi {
 		}
 
 		$formId = absint( $request->get_param( 'form_id' ) );
-		$notices = DeleteNotices::collect(
-			$type,
-			DeleteNotices::cleanIds( $request->get_param( 'ids' ) ),
-			$formId > 0 ? $formId : null
-		);
+		$ids    = DeleteNotices::cleanIds( $request->get_param( 'ids' ) );
+		if ( DeleteNotices::MOVE_TO_TRASH === $type ) {
+			if ( rest_sanitize_boolean( $request->get_param( 'match' ) ) ) {
+				// The same entries the bulk action will move; it refuses a
+				// larger view, so there is nothing to warn about then.
+				$args = $this->listFilterArgs( $request );
+				$ids  = $this->submissionsRepo->count( $args ) <= self::BULK_MATCH_MAX
+					? array_map( 'intval', $this->submissionsRepo->findIds( $args ) )
+					: array();
+			}
+			if ( ! $ids ) {
+				return ApiResponse::success( array( 'notices' => array() ) );
+			}
+		}
+		$notices = DeleteNotices::collect( $type, $ids, $formId > 0 ? $formId : null );
 
 		return ApiResponse::success( array( 'notices' => $notices ) );
 	}

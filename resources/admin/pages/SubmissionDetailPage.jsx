@@ -35,6 +35,8 @@ import {
   StepAnswers,
 } from '../ui/kit';
 import { layoutAnswers } from '../utils/entryAnswers';
+import { ConfirmModal } from '../ui/modals';
+import { fetchDeleteNotices } from '../utils/deleteNotices';
 import { shiftMenuUnread } from '../utils/menuBadges';
 import { columnFields } from '../../frontend/utils/columnFields';
 import './SubmissionDetailPage.scss';
@@ -510,7 +512,7 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
     }
     setError(null);
     setConfirmResend(false);
-    setConfirmDelete(false);
+    setConfirmDelete(null);
 
     try {
       const [subData, logsData, adjData] = await Promise.all([
@@ -660,12 +662,31 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
     }
   };
 
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  // The notices for the open confirm, or null while none is open.
+  const [confirmDelete, setConfirmDelete] = useState(null);
   // In the Trash the entry is deleted for good; otherwise it moves to the
   // Trash, where it can be restored (2.3.1).
   const isTrashed = submission?.status === 'trash';
+  // Deleting for good always asks. Moving to the Trash asks only when an
+  // add-on has something to say about this entry (a payment, say).
+  const askDelete = async () => {
+    const shown = requestRef.current;
+    setUpdating(true);
+    const notices = await fetchDeleteNotices({
+      type: isTrashed ? 'entries' : 'move_to_trash',
+      ids: [Number(submission.id)],
+    });
+    setUpdating(false);
+    // Another entry was opened meanwhile: the question was about the last one.
+    if (shown !== requestRef.current) return;
+    if (isTrashed || notices.length) {
+      setConfirmDelete(notices);
+    } else {
+      handleDelete();
+    }
+  };
   const handleDelete = async () => {
-    setConfirmDelete(false);
+    setConfirmDelete(null);
     setUpdating(true);
     try {
       await apiClient.delete(`/submissions/${submission.id}${isTrashed ? '?force=1' : ''}`);
@@ -1046,12 +1067,19 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
       ) }
 
       { confirmDelete && (
-        <ConfirmDialog
+        <ConfirmModal
+          title={ isTrashed ? __( 'Delete entry permanently', 'subtleforms' ) : __( 'Move this entry to the Trash?', 'subtleforms' ) }
+          message={
+            isTrashed
+              ? __( 'Delete this entry permanently? Its uploaded files are deleted too. This cannot be undone.', 'subtleforms' )
+              : confirmDelete[ 0 ]
+          }
+          notices={ isTrashed ? confirmDelete : confirmDelete.slice( 1 ) }
           onConfirm={ handleDelete }
-          onCancel={ () => setConfirmDelete( false ) }
-          confirmButtonText={ __( 'Delete permanently', 'subtleforms' ) }>
-          { __( 'Delete this entry permanently? Its uploaded files are deleted too. This cannot be undone.', 'subtleforms' ) }
-        </ConfirmDialog>
+          onCancel={ () => setConfirmDelete( null ) }
+          confirmLabel={ isTrashed ? __( 'Delete permanently', 'subtleforms' ) : __( 'Move to Trash', 'subtleforms' ) }
+          destructive
+        />
       ) }
     </>
   );
@@ -1396,7 +1424,7 @@ export default function SubmissionDetailPage({ submissionId, onBack, formId, emb
                 <MenuItem
                   isDestructive
                   disabled={ updating }
-                  onClick={ run( () => ( isTrashed ? setConfirmDelete( true ) : handleDelete() ) ) }>
+                  onClick={ run( askDelete ) }>
                   { isTrashed ? __( 'Delete permanently', 'subtleforms' ) : __( 'Move to Trash', 'subtleforms' ) }
                 </MenuItem>
               </MenuGroup>
