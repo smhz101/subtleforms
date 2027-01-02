@@ -4,6 +4,28 @@ This file keeps the full release history. readme.txt lists only the latest versi
 
 == Changelog ==
 
+= 2.18.0 - 2027-01-02 =
+* New: Add-ons can add a section to the main column of an entry, below the answers.
+* New: The Forms list has filters for the form type, for forms with new entries or none, and for when a form was last changed. They are kept in the address. The number of new entries beside each form now matches Submissions. The forms REST route accepts the same filters as type, entries and updated.
+* New: An add-on can warn before entries move to the Trash, for example when an entry has a payment. Entries without a warning still move at once, with Undo. Deleting an opened entry permanently shows the same warnings as the list does.
+* Change: An opened entry has a lighter background behind its cards, and it now reaches the bottom of the page. Steps of add-ons in "What happened next" show a readable name instead of an internal one. The notice about uploaded files no longer makes the page wider than a phone screen.
+* Change: The cards on the Extensions page use the same outline icons as the rest of the plugin.
+* Change: On the Extensions page, Mailchimp, Brevo, Kit, MailPoet and HubSpot say "Needs setup" until they are connected, and their Settings button opens their own settings. Add-ons can set the same mark with `needsSetup` in the catalog.
+* Change: The Extensions page has clearer cards: the plan at the top, what your site has at the bottom, and one button for the next step. Search sits beside the tabs, and each tab has its own address.
+* Change: The Forms list has a new layout that matches Submissions. Each form shows its type, status, entries and last change. You can change the status from the list, copy the shortcode with one click and undo a move to the Trash. Archived forms have their own tab. The tab, search and page are kept in the address, and the search waits until you stop typing.
+* Change: The Submissions list uses the same title size and status label weight as the Forms list, also with compact rows.
+* Change: The number beside Submissions is the count of unread entries everywhere: in the WordPress menu, in the toolbar and in the top navigation of the plugin, which showed all entries before. It is written in full and follows as entries are read. The number beside Subtle Forms in the WordPress menu is gone.
+* Change: The Subtle Forms icon in the WordPress menu and toolbar is an outline on WordPress 7.2 and newer, like the icons around it. The unread count in the toolbar now shows on phones too.
+* Change: The star on a starred entry is yellow.
+* Change: The single entry screen has a new layout: who sent it at the top with a Reply button, the answers in one card (a long message first, steps numbered on multi-step forms, questions numbered on conversational forms), and a short "What happened next" list with the full log one click away. Blank answers are counted and shown on request, rating answers show stars, and mark unread, resend notifications, flag, field keys and delete are in a More menu.
+* Change: The reading pane in Submissions matches the entry screen: a slim bar with previous, next, the place in the list ("3 of 27"), open full page and close, the same header with Reply, Star and a More menu, and one line that says what happened to the entry. Notes and technical details are folded until opened. With enough room, order and add-on panels sit beside the answers.
+* Change: The bulk actions bar of the Submissions list has a new look with text buttons on wide screens. Select all N picks every matching entry from the bar, Mark unread, Remove star and Mark as flagged moved to More, and the confirm dialog now names the action.
+* Change: The Submissions list has a new look: tabs, filters, list and paging sit in one card, the entry number has its own column, each row has a star and a More actions menu, filters in use stay visible when the filter bar is closed, and Clear all filters also clears the search. Page numbers under the list open any page directly, and the page before and after stay one click away.
+* Change: Every entry and form now goes to the Trash first, and only something already in the Trash can be deleted permanently. The Delete Behavior setting is gone. API requests follow the same rule: DELETE moves to the Trash and needs force=1 on a trashed item to delete it, the bulk delete action works on trashed entries only, and a saved delete_behavior value is accepted and ignored. The builder still removes a new form that was closed without changes. Sites that used Hard Delete now move entries and forms to the Trash as well. Before this version the entries Trash was emptied after 30 days by itself. Now it keeps entries until you delete them, unless you turn on "Empty the Trash automatically" in the settings. Sites that had saved a number of days other than 30 keep automatic emptying on.
+* Fix: Reloading a tab an add-on adds to Submissions keeps that tab open, and a link to it opens it.
+* Fix: On a phone the Submissions list shows who sent an entry below the form name, and a long form name no longer hides the sender.
+* Fix: Small screen and right to left faults are fixed: the New form screen no longer overflows on phones, the top navigation names its items for screen readers and fits at 390 px, and the arrows on the entry page point the right way. The unread numbers in the WordPress menu and admin bar follow as entries are read. The Filters dot and the empty list text no longer count a tab as a filter, and the form error box on the site has padding.
+
 = 2.17.1 - 2026-12-28 =
 * Change: The plugin name is now written as Subtle Forms in the menu, the block, messages and settings. The shortcode, the block and your forms work as before.
 
